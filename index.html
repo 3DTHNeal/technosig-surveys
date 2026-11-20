@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>technosig surveys</title>
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+h1 { font-size: 22px; letter-spacing: 0.18em; color: var(--glow); margin: 0 0 4px; }
+.lede { color: var(--dim); margin: 0 0 28px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+.surveys { list-style: none; margin: 28px 0; padding: 0; display: grid; gap: 12px; }
+.surveys li { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px;
+  align-items: baseline; }
+.surveys .name { font-size: 17px; }
+.surveys .facts, .surveys .licence { color: var(--dim); font-size: 13px; }
+.surveys .licence { grid-column: 1 / -1; }
+.surveys .open { white-space: nowrap; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+@media (max-width: 560px) { .surveys li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>TECHNOSIG</h1>
+<p class="lede">Surveys of public Python repos for complexity their size does not explain.</p>
+<p>technosig reads a repo and asks, of each function, class and module, how much work it takes to
+build from parts the rest of the repo already has. Each survey below is one page: a map of its
+units, and three lists of candidates worth a second look.</p>
+<p>These are snapshots, each of one commit. A page needs nothing but a browser and sends nothing
+anywhere.</p>
+<ul class="surveys">
+<li>
+  <span class="name"><a href="pyrite.html">3DTHNeal/pyrite</a></span>
+  <a class="open" href="pyrite.html">Open survey &rarr;</a>
+  <span class="facts">3,327 units &middot; 466,997 tokens &middot;
+    at <a href="https://github.com/3DTHNeal/pyrite/tree/e7bfb0e320361f40b0cac4474d5087b1eca5e3a8">e7bfb0e</a>
+    &middot; 4.0 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under MIT: <a href="licenses/pyrite.txt">pyrite</a></span>
+</li>
+<li>
+  <span class="name"><a href="requests.html">psf/requests</a></span>
+  <a class="open" href="requests.html">Open survey &rarr;</a>
+  <span class="facts">674 units &middot; 58,757 tokens &middot;
+    at <a href="https://github.com/psf/requests/tree/3c7baaa05ab4aa49cc819ce3a819d260de19c157">3c7baaa</a>
+    &middot; 0.8 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under Apache-2.0: <a href="licenses/requests.txt">requests</a>, <a href="licenses/requests-NOTICE.txt">requests-NOTICE</a></span>
+</li>
+<li>
+  <span class="name"><a href="flask.html">pallets/flask</a></span>
+  <a class="open" href="flask.html">Open survey &rarr;</a>
+  <span class="facts">937 units &middot; 86,122 tokens &middot;
+    at <a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e">49943b5</a>
+    &middot; 1.1 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under BSD-3-Clause: <a href="licenses/flask.txt">flask</a></span>
+</li>
+<li>
+  <span class="name"><a href="rich.html">Textualize/rich</a></span>
+  <a class="open" href="rich.html">Open survey &rarr;</a>
+  <span class="facts">1,904 units &middot; 269,552 tokens &middot;
+    at <a href="https://github.com/Textualize/rich/tree/3a109ccdffe5b2d0e30684a304fbd388e99ce57b">3a109cc</a>
+    &middot; 3.0 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under MIT: <a href="licenses/rich.txt">rich</a></span>
+</li>
+<li>
+  <span class="name"><a href="black.html">psf/black</a></span>
+  <a class="open" href="black.html">Open survey &rarr;</a>
+  <span class="facts">3,213 units &middot; 719,624 tokens &middot;
+    at <a href="https://github.com/psf/black/tree/2d7d76d3746783ab4ec1987d188f0ae1f3623ac6">2d7d76d</a>
+    &middot; 7.8 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under MIT: <a href="licenses/black.txt">black</a></span>
+</li>
+</ul>
+<footer>
+<p>Each page includes source code from the repo it surveys, so any unit can be opened. That code
+belongs to its authors and stays under its own licence, linked beside each survey.</p>
+<p>technosig itself is not open source. Pages written 2026-11-19.</p>
+</footer>
+</main>
+</body>
+</html>

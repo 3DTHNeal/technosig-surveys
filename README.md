@@ -6,11 +6,12 @@ Each page is a technosig survey of one public Python repo at one commit: a map o
 
 ## What is here
 
-- `index.html` lists the surveys.
+- `index.html` lists the notes and the surveys.
+- `notes/` holds short write-ups of what the experiments behind the surveys found, including how far the surveys' lists hold up.
 - `<repo>.html` is one survey.
-- `licenses/` holds the licence of each surveyed repo.
+- `licenses/<repo>/` holds the licence of each surveyed repo.
 
-Everything here is generated. An edit made by hand is overwritten the next time the pages are written.
+Everything here but this README is generated. An edit made by hand is overwritten the next time the pages are written.
 
 ## Whose code this is
 

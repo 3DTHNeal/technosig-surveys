@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to read a survey &middot; technosig</title>
+<meta name="description" content="Each survey lists candidates: units whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings.">
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+main { max-width: 760px; }
+.crumb { color: var(--dim); font-size: 13px; letter-spacing: 0.12em; margin-bottom: 28px; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
+h2 { font-size: 17px; color: var(--glow); margin: 36px 0 12px; }
+h3 { font-size: 15px; margin: 24px 0 10px; }
+article > p:first-of-type { color: var(--dim); }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin: 0 0 6px; }
+strong { color: #e8f5e9; }
+code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+pre code { padding: 0; }
+.table { overflow-x: auto; margin: 0 0 18px; }
+table { border-collapse: collapse; font-size: 13px; }
+th, td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0; text-align: left;
+  vertical-align: top; }
+th { color: var(--dim); font-weight: normal; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../index.html">TECHNOSIG</a> &middot; notes</p>
+<article>
+<h1>How to read a survey</h1>
+<p>Each survey lists candidates: units whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings.</p>
+<h2>What a page shows</h2>
+<p>A survey reads one repo at one commit and splits it into units: each function, and the code of each file outside its functions. It asks how much work each unit takes to build from parts the rest of the repo already has. Nearly every measure of code grows with size, so it compares each unit only with units of about the same size in the same repo.</p>
+<ul>
+<li><strong>The sky map.</strong> Every unit is a star. Left to right is size. Up and down is how far a unit sits from the usual cost for its size, so the horizon is the usual. Click a star to open its code.</li>
+<li><strong>Lone knots</strong> sit high above the horizon. They cost more than their size predicts and borrow little from the rest of the repo: the essential core of something, or a tangle.</li>
+<li><strong>Quiet giants</strong> sit far below it. They are large but cheap to build, such as tables and long runs of similar cases, so a line or branch count overrates them.</li>
+<li><strong>Repeated signals</strong> are runs of 30 or more tokens found in more than one place.</li>
+</ul>
+<h2>How far the lists hold up</h2>
+<p>The lists were tested on four of the repos here, <a href="../pyrite.html">pyrite</a>, <a href="../requests.html">requests</a>, <a href="../rich.html">rich</a> and <a href="../black.html">black</a>, at or near the commits shown. For lone knots and quiet giants, the top 15 of each list was pooled with the top 15 that a cheaper measure draws through the same comparison. The pool was shuffled, and a reader judged one unit at a time from its path, name and code alone: no score, no rank, no source.</p>
+<div class="table"><table>
+<thead><tr><th>List</th><th>What the reader was asked</th><th>The survey&#x27;s top 15s</th><th>A cheaper measure&#x27;s top 15s</th></tr></thead>
+<tbody>
+<tr><td>Lone knots</td><td>Is this worth a maintainer&#x27;s look, because it is hard to follow for its length?</td><td>13 of 60</td><td>10 of 60, ranked by token pairs no other unit has</td></tr>
+<tr><td>Quiet giants</td><td>Is this large but simple, so that a line or branch count would overrate it?</td><td>39 of 60</td><td>52 of 58, ranked by each unit&#x27;s size under zlib</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Lone knots: about one in five.</strong> A plain count of what no other unit says did nearly as well. Most of the misses are short tests and setup code with an unusual mix of names.</li>
+<li><strong>Quiet giants: compression does better.</strong> The survey&#x27;s misses are large functions that borrow much from the rest of the repo but are not simple, such as black&#x27;s <code>whitespace</code>: cheap to build from parts found elsewhere, and still intricate.</li>
+<li><strong>Repeated signals are exact clone detection.</strong> Compared with pylint&#x27;s <code>duplicate-code</code> check on four repos, they also find repeats inside one file, which pylint does not look for, and copies that differ only in a string or a number. A few were worth a refactor, such as requests&#x27; hash helpers.</li>
+<li><strong>The ranking does not predict trouble.</strong> Followed through four repos&#x27; later history, a function&#x27;s place in the ranking said nothing about whether it was fixed later, once its size was known: a correlation of +0.04 (95% interval −0.03 to +0.11) over 772 functions, against +0.29 for size alone.</li>
+</ul>
+<p>The reader was an AI model (Claude), not a maintainer of these repos. A second round with a fresh reader agreed with the first on 92 of 98 units, which says the judging was consistent, not that it was right. With 15 units a list in each of four repos, only the large gaps above mean anything.</p>
+<h2>Reading one</h2>
+<ul>
+<li><strong>Start with the lone knots not marked <em>names</em>.</strong> That mark means a unit stands out for names no other unit uses, not for how it is built. Ranked with every name made alike, 19 of 60 lone knots were judged worth a look, against 12 or 13 as the lists stand.</li>
+<li><strong>Every list fills, whatever the repo.</strong> No page says &quot;nothing stands out here&quot;: a tidy repo still has a top 15.</li>
+<li><strong>The largest units have nothing larger to be compared with.</strong> The page marks such a unit &quot;against smaller units only&quot;, and most quiet giants carry that mark.</li>
+<li><strong>A candidate may be the one hard thing its repo exists to do.</strong> A survey is a map, not a verdict.</li>
+</ul>
+</article>
+<footer>
+<p>Code and names quoted here belong to the repos they come from, under their own licences.
+technosig itself is not open source.</p>
+</footer>
+</main>
+<script id="note" type="application/json">{"title": "How to read a survey", "summary": "Each survey lists candidates: units whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings."}</script>
+</body>
+</html>

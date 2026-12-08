@@ -11,11 +11,19 @@
 body { margin: 0; background: var(--bg); color: var(--text);
   font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
 main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
-h1 { font-size: 22px; letter-spacing: 0.18em; color: var(--glow); margin: 0 0 4px; }
-.lede { color: var(--dim); margin: 0 0 28px; }
 p { margin: 0 0 14px; }
 a { color: var(--glow); text-decoration: none; }
 a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+h1 { font-size: 22px; letter-spacing: 0.18em; color: var(--glow); margin: 0 0 4px; }
+h2 { font-size: 13px; letter-spacing: 0.18em; color: var(--dim); font-weight: normal;
+  margin: 32px 0 0; }
+.lede { color: var(--dim); margin: 0 0 28px; }
+.notes { list-style: none; margin: 12px 0 28px; padding: 0; display: grid; gap: 10px; }
+.notes li { border-left: 2px solid var(--line); padding: 2px 0 2px 14px; }
+.notes .summary { display: block; color: var(--dim); font-size: 13px; }
 .surveys { list-style: none; margin: 28px 0; padding: 0; display: grid; gap: 12px; }
 .surveys li { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px;
@@ -24,8 +32,7 @@ a:hover, a:focus-visible { text-decoration: underline; }
 .surveys .facts, .surveys .licence { color: var(--dim); font-size: 13px; }
 .surveys .licence { grid-column: 1 / -1; }
 .surveys .open { white-space: nowrap; }
-footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
-  margin-top: 32px; }
+h2 + .surveys { margin-top: 12px; }
 @media (max-width: 560px) { .surveys li { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -35,55 +42,58 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
 <p class="lede">Surveys of public Python repos for complexity their size does not explain.</p>
 <p>technosig reads a repo and asks, of each function, class and module, how much work it takes to
 build from parts the rest of the repo already has. Each survey below is one page: a map of its
-units, and three lists of candidates worth a second look.</p>
+units, and three lists of candidates. The lists are places to start reading, not findings.</p>
 <p>These are snapshots, each of one commit. A page needs nothing but a browser and sends nothing
 anywhere.</p>
+<h2>NOTES</h2>
+<ul class="notes">
+<li><a href="notes/how-to-read-a-survey.html">How to read a survey</a>
+  <span class="summary">Each survey lists candidates: units whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings.</span></li>
+<li><a href="notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>
+  <span class="summary">In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes.</span></li>
+</ul>
+<h2>SURVEYS</h2>
 <ul class="surveys">
 <li>
-  <span class="name"><a href="pyrite.html">3DTHNeal/pyrite</a></span>
-  <a class="open" href="pyrite.html">Open survey &rarr;</a>
-  <span class="facts">3,327 units &middot; 466,997 tokens &middot;
-    at <a href="https://github.com/3DTHNeal/pyrite/tree/e7bfb0e320361f40b0cac4474d5087b1eca5e3a8">e7bfb0e</a>
-    &middot; 4.0 MB page, full source</span>
-  <span class="licence">Code shown is &copy; its authors, under MIT: <a href="licenses/pyrite.txt">pyrite</a></span>
-</li>
-<li>
-  <span class="name"><a href="requests.html">psf/requests</a></span>
-  <a class="open" href="requests.html">Open survey &rarr;</a>
-  <span class="facts">674 units &middot; 58,757 tokens &middot;
-    at <a href="https://github.com/psf/requests/tree/3c7baaa05ab4aa49cc819ce3a819d260de19c157">3c7baaa</a>
-    &middot; 0.8 MB page, full source</span>
-  <span class="licence">Code shown is &copy; its authors, under Apache-2.0: <a href="licenses/requests.txt">requests</a>, <a href="licenses/requests-NOTICE.txt">requests-NOTICE</a></span>
+  <span class="name"><a href="black.html">psf/black</a></span>
+  <a class="open" href="black.html">Open survey &rarr;</a>
+  <span class="facts">3,222 units &middot; 721,622 tokens &middot; at <a href="https://github.com/psf/black/tree/a12e95913f5181f357f210207ea2c37f6b970174">a12e959</a>
+    &middot; 7.8 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/black/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="flask.html">pallets/flask</a></span>
   <a class="open" href="flask.html">Open survey &rarr;</a>
-  <span class="facts">937 units &middot; 86,122 tokens &middot;
-    at <a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e">49943b5</a>
+  <span class="facts">937 units &middot; 86,122 tokens &middot; at <a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e">49943b5</a>
     &middot; 1.1 MB page, full source</span>
-  <span class="licence">Code shown is &copy; its authors, under BSD-3-Clause: <a href="licenses/flask.txt">flask</a></span>
+  <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/flask/LICENSE.txt">LICENSE</a></span>
+</li>
+<li>
+  <span class="name"><a href="pyrite.html">3DTHNeal/pyrite</a></span>
+  <a class="open" href="pyrite.html">Open survey &rarr;</a>
+  <span class="facts">3,327 units &middot; 466,997 tokens &middot; at <a href="https://github.com/3DTHNeal/pyrite/tree/e7bfb0e320361f40b0cac4474d5087b1eca5e3a8">e7bfb0e</a>
+    &middot; 4.0 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pyrite/LICENSE.txt">LICENSE</a></span>
+</li>
+<li>
+  <span class="name"><a href="requests.html">psf/requests</a></span>
+  <a class="open" href="requests.html">Open survey &rarr;</a>
+  <span class="facts">674 units &middot; 58,757 tokens &middot; at <a href="https://github.com/psf/requests/tree/3c7baaa05ab4aa49cc819ce3a819d260de19c157">3c7baaa</a>
+    &middot; 0.8 MB page, full source</span>
+  <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/requests/LICENSE.txt">LICENSE</a>, <a href="licenses/requests/NOTICE.txt">NOTICE</a></span>
 </li>
 <li>
   <span class="name"><a href="rich.html">Textualize/rich</a></span>
   <a class="open" href="rich.html">Open survey &rarr;</a>
-  <span class="facts">1,904 units &middot; 269,552 tokens &middot;
-    at <a href="https://github.com/Textualize/rich/tree/3a109ccdffe5b2d0e30684a304fbd388e99ce57b">3a109cc</a>
+  <span class="facts">1,904 units &middot; 269,552 tokens &middot; at <a href="https://github.com/Textualize/rich/tree/3a109ccdffe5b2d0e30684a304fbd388e99ce57b">3a109cc</a>
     &middot; 3.0 MB page, full source</span>
-  <span class="licence">Code shown is &copy; its authors, under MIT: <a href="licenses/rich.txt">rich</a></span>
-</li>
-<li>
-  <span class="name"><a href="black.html">psf/black</a></span>
-  <a class="open" href="black.html">Open survey &rarr;</a>
-  <span class="facts">3,213 units &middot; 719,624 tokens &middot;
-    at <a href="https://github.com/psf/black/tree/2d7d76d3746783ab4ec1987d188f0ae1f3623ac6">2d7d76d</a>
-    &middot; 7.8 MB page, full source</span>
-  <span class="licence">Code shown is &copy; its authors, under MIT: <a href="licenses/black.txt">black</a></span>
+  <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/rich/LICENSE.txt">LICENSE</a></span>
 </li>
 </ul>
 <footer>
 <p>Each page includes source code from the repo it surveys, so any unit can be opened. That code
 belongs to its authors and stays under its own licence, linked beside each survey.</p>
-<p>technosig itself is not open source. Pages written 2026-11-19.</p>
+<p>technosig itself is not open source.</p>
 </footer>
 </main>
 </body>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Most of what a library deletes is still in use &middot; technosig</title>
+<meta name="description" content="In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes.">
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+main { max-width: 760px; }
+.crumb { color: var(--dim); font-size: 13px; letter-spacing: 0.12em; margin-bottom: 28px; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
+h2 { font-size: 17px; color: var(--glow); margin: 36px 0 12px; }
+h3 { font-size: 15px; margin: 24px 0 10px; }
+article > p:first-of-type { color: var(--dim); }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin: 0 0 6px; }
+strong { color: #e8f5e9; }
+code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+pre code { padding: 0; }
+.table { overflow-x: auto; margin: 0 0 18px; }
+table { border-collapse: collapse; font-size: 13px; }
+th, td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0; text-align: left;
+  vertical-align: top; }
+th { color: var(--dim); font-weight: normal; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../index.html">TECHNOSIG</a> &middot; notes</p>
+<article>
+<h1>Most of what a library deletes is still in use</h1>
+<p>In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes.</p>
+<h2>Why count deletions</h2>
+<p>technosig is for finding complexity that can be reduced. A way of reading code that claims to find it can be tested against what a repo later simplified, but only if there is enough simplification to test against. A first try compared snapshots of six libraries five years apart and found eleven removed parameters and fourteen moved functions: far too few. So this counts every commit instead.</p>
+<h2>The census</h2>
+<p>For every first-parent commit that changed Python, from each repo&#x27;s first commit to a recent one, the census compares the functions in each changed file before and after.</p>
+<div class="table"><table>
+<thead><tr><th>Event</th><th>What the commit did</th></tr></thead>
+<tbody>
+<tr><td>deleted</td><td>A function is gone, and the commit added no function of its name or with its body</td></tr>
+<tr><td>moved</td><td>It is gone, and the commit added a function of its name in another file</td></tr>
+<tr><td>renamed</td><td>It is gone, and the commit added one with the same body under another name</td></tr>
+<tr><td>dropped</td><td>A function kept its name and file, and lost a parameter</td></tr>
+<tr><td>swapped</td><td>It lost a parameter and gained another, as a renamed parameter does</td></tr>
+<tr><td>module</td><td>A file that defined functions is gone</td></tr>
+</tbody>
+</table></div>
+<p>Only library code is read. Tests, docs and examples are left out, and so are functions nested in others.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Tip</th><th class="num">Commits</th><th class="num">Deleted</th><th class="num">Moved</th><th class="num">Renamed</th><th class="num">Dropped</th><th class="num">Swapped</th><th class="num">Modules</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td><code>3c7baaa</code></td><td class="num">1,410</td><td class="num">205</td><td class="num">42</td><td class="num">12</td><td class="num">31</td><td class="num">129</td><td class="num">7</td></tr>
+<tr><td>flask</td><td><code>49943b5</code></td><td class="num">1,206</td><td class="num">276</td><td class="num">116</td><td class="num">34</td><td class="num">36</td><td class="num">23</td><td class="num">13</td></tr>
+<tr><td>click</td><td><code>08b803c</code></td><td class="num">862</td><td class="num">199</td><td class="num">17</td><td class="num">56</td><td class="num">18</td><td class="num">52</td><td class="num">3</td></tr>
+<tr><td>attrs</td><td><code>2a1fb86</code></td><td class="num">755</td><td class="num">72</td><td class="num">16</td><td class="num">8</td><td class="num">8</td><td class="num">63</td><td class="num">2</td></tr>
+<tr><td>rich</td><td><code>3a109cc</code></td><td class="num">1,080</td><td class="num">236</td><td class="num">10</td><td class="num">52</td><td class="num">32</td><td class="num">98</td><td class="num">17</td></tr>
+<tr><td>black</td><td><code>c0e143e</code></td><td class="num">1,399</td><td class="num">237</td><td class="num">4</td><td class="num">15</td><td class="num">52</td><td class="num">76</td><td class="num">10</td></tr>
+<tr><td><strong>Six explored first</strong></td><td></td><td class="num">6,712</td><td class="num">1,225</td><td class="num">205</td><td class="num">177</td><td class="num">177</td><td class="num">441</td><td class="num">52</td></tr>
+<tr><td>werkzeug</td><td><code>0f43c6e</code></td><td class="num">2,497</td><td class="num">1,165</td><td class="num">597</td><td class="num">193</td><td class="num">96</td><td class="num">179</td><td class="num">41</td></tr>
+<tr><td>jinja</td><td><code>5ef7011</code></td><td class="num">1,223</td><td class="num">495</td><td class="num">59</td><td class="num">56</td><td class="num">52</td><td class="num">86</td><td class="num">25</td></tr>
+<tr><td>httpx</td><td><code>7cff5f7</code></td><td class="num">915</td><td class="num">594</td><td class="num">247</td><td class="num">196</td><td class="num">219</td><td class="num">258</td><td class="num">36</td></tr>
+<tr><td>starlette</td><td><code>271c277</code></td><td class="num">1,028</td><td class="num">261</td><td class="num">47</td><td class="num">77</td><td class="num">33</td><td class="num">56</td><td class="num">12</td></tr>
+<tr><td>marshmallow</td><td><code>f268f0c</code></td><td class="num">1,509</td><td class="num">267</td><td class="num">43</td><td class="num">113</td><td class="num">101</td><td class="num">74</td><td class="num">8</td></tr>
+<tr><td><strong>Five held out</strong></td><td></td><td class="num">7,172</td><td class="num">2,782</td><td class="num">993</td><td class="num">635</td><td class="num">501</td><td class="num">653</td><td class="num">122</td></tr>
+<tr><td>uvicorn</td><td><code>a99c1b7</code></td><td class="num">896</td><td class="num">183</td><td class="num">50</td><td class="num">29</td><td class="num">33</td><td class="num">116</td><td class="num">16</td></tr>
+<tr><td>structlog</td><td><code>81779f0</code></td><td class="num">737</td><td class="num">74</td><td class="num">61</td><td class="num">22</td><td class="num">12</td><td class="num">31</td><td class="num">3</td></tr>
+<tr><td>packaging</td><td><code>b8ecefd</code></td><td class="num">783</td><td class="num">198</td><td class="num">57</td><td class="num">25</td><td class="num">8</td><td class="num">21</td><td class="num">5</td></tr>
+<tr><td>pip-tools</td><td><code>52e0a32</code></td><td class="num">817</td><td class="num">123</td><td class="num">21</td><td class="num">25</td><td class="num">33</td><td class="num">44</td><td class="num">12</td></tr>
+<tr><td>cattrs</td><td><code>e9239b7</code></td><td class="num">549</td><td class="num">66</td><td class="num">24</td><td class="num">14</td><td class="num">1</td><td class="num">17</td><td class="num">8</td></tr>
+<tr><td>responses</td><td><code>7506408</code></td><td class="num">394</td><td class="num">24</td><td class="num">0</td><td class="num">2</td><td class="num">3</td><td class="num">12</td><td class="num">0</td></tr>
+<tr><td><strong>Six new</strong></td><td></td><td class="num">4,176</td><td class="num">668</td><td class="num">213</td><td class="num">117</td><td class="num">90</td><td class="num">241</td><td class="num">44</td></tr>
+<tr><td><strong>All 17</strong></td><td></td><td class="num">18,060</td><td class="num">4,675</td><td class="num">1,411</td><td class="num">929</td><td class="num">768</td><td class="num">1,335</td><td class="num">218</td></tr>
+</tbody>
+</table></div>
+<p>The tips are commits from 2025 and 2026. <em>Commits</em> counts the first-parent commits that changed Python.</p>
+<ul>
+<li><strong>Deletion is the plentiful simplification.</strong> Libraries deleted six functions for every parameter they dropped.</li>
+<li><strong>It comes in bursts.</strong> Of the 196 parameters with a default that httpx dropped, 149 went in 2019 and 2020. requests has dropped none since 2015 and deleted six functions since 2018. A few years of a settled library see almost nothing, which is what the first try ran into.</li>
+<li><strong>Commit subjects miss most of it.</strong> Of the 1,160 commits in the first eleven histories that drop a parameter or delete a function, 30% say remove, drop, delete, unused, simplify, clean up, deprecate or refactor in their subject. So do 7.5% of the others.</li>
+</ul>
+<h2>Most deleted functions were in use</h2>
+<p>Each repo was read at the commit before every commit that deleted a function: no reading can come nearer. A function is read when it sits at module level, its name is defined once in the repo&#x27;s code and it has no decorator. That covers about half of the deletions.</p>
+<div class="table"><table>
+<thead><tr><th>Repos</th><th class="num">Deleted functions read</th><th class="num">Called by the repo&#x27;s code the commit before</th></tr></thead>
+<tbody>
+<tr><td>Six explored first</td><td class="num">378</td><td class="num">81% [76%, 86%]</td></tr>
+<tr><td>Five held out</td><td class="num">546</td><td class="num">66% [58%, 73%]</td></tr>
+<tr><td>Six new</td><td class="num">—</td><td class="num">75% [66%, 82%]</td></tr>
+</tbody>
+</table></div>
+<p>The brackets are 95% intervals. The share is above one half in each of the first eleven repos. Of the six new ones, structlog alone is below it, at 7 of 25. A hand check of twenty deleted functions that read as called, five each from black, flask, click and requests, found a real caller for every one.</p>
+<p>Of the functions in use when they went, 60% to 66% had a caller that stayed. The code around them was rewritten to do without them, which removing a feature or a script whole can&#x27;t explain.</p>
+<h2>Unused functions go more often, but they are few</h2>
+<div class="table"><table>
+<thead><tr><th>How much likelier to be deleted in the next commit</th><th>Six explored</th><th>Five held out</th><th>Six new</th></tr></thead>
+<tbody>
+<tr><td>A function nothing calls, against one in use</td><td>1.65 [0.92, 2.54]</td><td>3.92 [1.90, 6.83]</td><td>4.83 [1.74, 13.85]</td></tr>
+<tr><td>One called once, against one called more</td><td>1.44 [1.10, 1.88]</td><td>1.46 [1.13, 1.81]</td><td>1.43 [0.94, 2.28]</td></tr>
+</tbody>
+</table></div>
+<p>Each figure is an odds ratio, with its 95% interval.</p>
+<ul>
+<li><strong>Unused functions are a minority of what goes:</strong> 19% of what the five held-out libraries deleted, and 8% of what the six explored first did. A dead-code finder is right that they go more often, and blind to the rest.</li>
+<li><strong>Most of them are public.</strong> In the five, 85 of the 104 were public functions that nothing inside the repo calls, such as werkzeug&#x27;s <code>safe_str_cmp</code> and <code>pbkdf2_hex</code>, which went with the rest of its deprecated code, and marshmallow&#x27;s <code>from_iso</code> and <code>float_to_decimal</code>, in a commit titled &quot;Remove unused functions&quot;. requests is the exception: the public functions nothing inside it calls are its API, and they stay.</li>
+<li><strong>Called once is small and steady.</strong> It survives the function&#x27;s size held fixed (1.52 [1.20, 1.91] on the eleven held out), but on the six new libraries its interval reaches 1.</li>
+</ul>
+<h2>What became of the functions deleted in use</h2>
+<p>For each function deleted while code called it, with a caller that stayed, the commit that deleted it shows what the callers do instead.</p>
+<div class="table"><table>
+<thead><tr><th>Fate</th><th>What the callers did</th><th class="num">Six explored</th><th class="num">Eleven held out</th></tr></thead>
+<tbody>
+<tr><td>inlined</td><td>Took in at least half of its code</td><td class="num">16 (9%)</td><td class="num">12 (4%)</td></tr>
+<tr><td>renamed</td><td>Call a new name that holds at least half of its code</td><td class="num">48 (26%)</td><td class="num">56 (19%)</td></tr>
+<tr><td>replaced</td><td>Call something else: a new function, one already there, the standard library or a builtin</td><td class="num">63 (34%)</td><td class="num">119 (40%)</td></tr>
+<tr><td>dropped</td><td>Make no call they didn&#x27;t make before: they stopped needing it</td><td class="num">59 (32%)</td><td class="num">110 (37%)</td></tr>
+</tbody>
+</table></div>
+<p>The shares are of the 186 and 297 whose callers could be found after the commit; 15 and 21 more could not.</p>
+<ul>
+<li><strong>inlined:</strong> attrs&#x27; <code>_is_slot_cls</code>, in a commit titled &quot;Simplify slot field detection&quot;.</li>
+<li><strong>renamed:</strong> packaging&#x27;s <code>_intersect_ranges</code> became <code>intersect_ranges</code>, and attrs&#x27; <code>_make_eq</code> was rewritten as <code>_make_eq_script</code>.</li>
+<li><strong>replaced:</strong> click&#x27;s <code>is_bytes</code> gave way to <code>isinstance</code>, and its <code>filename_to_ui</code> to <code>os.fsdecode</code>. In the eleven, 46 functions gave way to a name the repo doesn&#x27;t define, such as one from the standard library or a builtin.</li>
+<li><strong>dropped:</strong> the <code>with_metaclass</code> compatibility helper, in flask and packaging alike, when they dropped Python 2.</li>
+</ul>
+<p>A rename that comes with a rewrite looks like a deletion to the census, so these were counted as deleted. Taken out, the share of deleted functions in use is still 78% in the six explored and 66% [59%, 72%] in the eleven held out.</p>
+<h2>A lens that failed</h2>
+<p>John Ousterhout&#x27;s <em>A Philosophy of Software Design</em> warns against shallow modules, which hide too little to be worth their interface. At the grain of one function, the plainest case is his pass-through: a body that hands its parameters on to one other call. If such functions were what libraries cleared away, a pass-through would be deleted more often than another function of its size and call count. It isn&#x27;t: 0.62 [0.16, 1.45] on the six explored and 2.84 [0.66, 11.33] on the eleven held out. A small body fails too, at 1.70 [0.95, 2.74]. The fate that idea predicts, inlining, is 4% to 9% of what happened.</p>
+<p>Parameters fared no better. A parameter every caller passes the same value is dropped no more often than one they vary: 1.09 [0.32, 3.97], on 67 drops in the five held-out libraries. And seventeen histories gave only 101 dropped parameters with a default that a reading could match, too few for the plainer test: whether a parameter nobody passes is dropped more often.</p>
+<h2>What it means</h2>
+<ol>
+<li><strong>Dead code is real and small.</strong> A function nothing calls is four or five times likelier to go, and it is a fifth or less of what goes.</li>
+<li><strong>Most simplification removes code that works.</strong> When callers are rewritten without a function, they rarely absorb it. Its job moves to something else, or ends.</li>
+<li><strong>Seeing it coming means reading two things at once:</strong> a function and what could take its place, such as a standard library function at the oldest Python the repo supports, or a function and whether its callers still need what it does. A lens that judges one function alone is aiming at the 4% to 9%.</li>
+</ol>
+<h2>How it was tested</h2>
+<ul>
+<li><strong>Committed before reading.</strong> The six libraries explored first were requests, flask, click, attrs, rich and black. The hypotheses and scripts were then committed, and run unchanged, before the five held out were read (werkzeug, jinja, httpx, starlette and marshmallow), and again before six that no experiment had read (uvicorn, structlog, packaging, pip-tools, cattrs and responses). The fates were committed before the eleven held out were read.</li>
+<li><strong>Odds and intervals.</strong> The odds ratios are Mantel-Haenszel, within strata of repo, reading, and whether the name is public or private (a leading underscore); for the shallow function, also call count and size. The intervals resample readings within each repo.</li>
+<li><strong>Known flaws.</strong> Folders named <code>testsuite</code>, <code>scripts</code>, <code>bench</code> or <code>gallery</code> count as code: flask&#x27;s <code>scripts</code> holds a fifth of its deletions. Files that today&#x27;s Python can&#x27;t parse are skipped, which undercounts the years before Python 3, most in jinja and werkzeug. Methods are left out of the figures above: a method that overrides one from outside the repo is called by a framework the reading can&#x27;t see.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source. The repos and their tips are listed so the counts can be checked another way.</li>
+</ul>
+</article>
+<footer>
+<p>Code and names quoted here belong to the repos they come from, under their own licences.
+technosig itself is not open source.</p>
+</footer>
+</main>
+<script id="note" type="application/json">{"title": "Most of what a library deletes is still in use", "summary": "In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes."}</script>
+</body>
+</html>

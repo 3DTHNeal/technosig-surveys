@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>technosig surveys</title>
+<title>technosig</title>
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -16,6 +16,24 @@ a { color: var(--glow); text-decoration: none; }
 a:hover, a:focus-visible { text-decoration: underline; }
 footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
   margin-top: 32px; }
+
+.prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
+  margin: 36px 0 12px; }
+.prose h3 { font-size: 15px; margin: 24px 0 10px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 0 0 6px; }
+.prose strong { color: #e8f5e9; }
+.prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; }
+.prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+.prose pre code { padding: 0; }
+.prose .table { overflow-x: auto; margin: 0 0 18px; }
+.prose table { border-collapse: collapse; font-size: 13px; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0;
+  text-align: left; vertical-align: top; }
+.prose th { color: var(--dim); font-weight: normal; }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 h1 { font-size: 22px; letter-spacing: 0.18em; color: var(--glow); margin: 0 0 4px; }
 h2 { font-size: 13px; letter-spacing: 0.18em; color: var(--dim); font-weight: normal;
@@ -39,20 +57,53 @@ h2 + .surveys { margin-top: 12px; }
 <body>
 <main>
 <h1>TECHNOSIG</h1>
-<p class="lede">Surveys of public Python repos for complexity their size does not explain.</p>
-<p>technosig reads a repo and asks, of each function, class and module, how much work it takes to
-build from parts the rest of the repo already has. Each survey below is one page: a map of its
-units, and three lists of candidates. The lists are places to start reading, not findings.</p>
-<p>These are snapshots, each of one commit. A page needs nothing but a browser and sends nothing
-anywhere.</p>
+<p class="lede">Thought experiments turned into ways of reading code, in search of complexity that can be reduced. Each is tested against the cheapest measure that might do as well, against what the code did later, and on repos it has not seen, and most fail.</p>
+<div class="prose">
+<p>A lens takes a thought experiment and turns it into a way of reading a repo. Hypotheses are committed before the repos held out for them are read, and a lens that a line count, a compressor or a dead-code finder matches has not earned its place. The notes report what failed alongside what held.</p>
+<h2>The lenses</h2>
+<div class="table"><table>
+<thead><tr><th>Lens</th><th>Thought experiment</th><th>Where it stands</th></tr></thead>
+<tbody>
+<tr><td><strong>watchmaker</strong></td><td>Herbert Simon&#x27;s two watchmakers, who build the same watch part by part or from sub-assemblies, read through the assembly index of assembly theory</td><td>The surveys below. On one snapshot it finds little that a compressor doesn&#x27;t. On a change it is the best single summary of what a commit adds, though it adds nothing to a model that already has the cheap measures. <a href="notes/assembly-theory-on-code.html">What assembly theory finds in code</a>, and <a href="notes/how-to-read-a-survey.html">how to read a survey</a>.</td></tr>
+<tr><td><strong>fence</strong></td><td>Chesterton&#x27;s fence: don&#x27;t take a fence down until you know why it was put up</td><td>A function nothing calls is deleted four to five times as often as one in use, but most of what libraries delete is still in use when it goes. <a href="notes/what-libraries-delete.html">What libraries delete</a>.</td></tr>
+<tr><td><strong>life</strong></td><td>Conway&#x27;s Game of Life, run along a repo&#x27;s calls</td><td>Real code holds a spreading seed in better than rewired copies of its call graph, but a seed&#x27;s reach predicts nothing about later change. <a href="notes/life-on-a-call-graph.html">Life on a call graph</a>.</td></tr>
+<tr><td><strong>demon</strong></td><td>Maxwell&#x27;s demon: are the functions sorted into the right files?</td><td>A starter. Too few functions moved between files for a test. <a href="notes/three-starter-lenses.html">Three starter lenses</a>.</td></tr>
+<tr><td><strong>sandpile</strong></td><td>Bak&#x27;s sandpile: does a change settle, or set off more?</td><td>A starter. Changes come in runs, mostly by season, and the runs predict nothing that churn does not. In the same note.</td></tr>
+</tbody>
+</table></div>
+<h2>What has held up</h2>
+<p>Each of these held on repos that the idea had not been shaped on.</p>
+<ul>
+<li><strong>Commits that add new structure are more often the ones later fixes blame</strong>, at +0.14 with size taken out, over 8,071 commits in fifteen repos. In a model already holding the cheap change measures, it adds nothing. <a href="notes/discovery-against-production.html">Discovery against production</a>.</li>
+<li><strong>Within one commit, the lines a fix later blames tend to be the ones that add the most new structure</strong>: a per-commit AUC of 0.589 on six repos the test had not seen. In the same note.</li>
+<li><strong>In a run of parallel lines with a slip planted in one row, the assembly score picks that row</strong> 65 to 67% of the time, against 50% for the plain near-miss rule. Real slips are rare. <a href="notes/symmetry-breaking.html">Symmetry breaking</a>.</li>
+<li><strong>A function nothing calls is deleted about four times as often as one in use.</strong> Yet about two thirds or more of the functions libraries delete were still in use. <a href="notes/what-libraries-delete.html">What libraries delete</a>.</li>
+<li><strong>Real call graphs contain spread.</strong> On five held-out repos under three rules, a Life-like seed reached less of the real repo than of every rewired copy, 15 times in 15, whether the copies kept its degrees, its files or its communities. <a href="notes/life-on-a-call-graph.html">Life on a call graph</a>.</li>
+</ul>
+</div>
 <h2>NOTES</h2>
 <ul class="notes">
+<li><a href="notes/assembly-theory-on-code.html">What assembly theory finds in code</a>
+  <span class="summary">On one snapshot of a repo, a unit&#x27;s assembly index says little that a compressor or a count of rare token pairs doesn&#x27;t already say. On change it does better: what a commit adds that the repo didn&#x27;t already have points to the commits and lines later fixes blame, on repos held out for the test, though a model built from cheap measures knows as much.</span></li>
 <li><a href="notes/how-to-read-a-survey.html">How to read a survey</a>
   <span class="summary">Each survey lists candidates: units whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings.</span></li>
 <li><a href="notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>
   <span class="summary">In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes.</span></li>
+<li><a href="notes/life-on-a-call-graph.html">Life on a call graph: code holds spread in, and the spread predicts nothing</a>
+  <span class="summary">Run along the calls of 11 public Python libraries, a rule modelled on Conway&#x27;s Game of Life almost always spreads less far in real code than in copies rewired to keep its degrees, files, communities or clustering, most likely because its chains of calls run longer. But where a probe spreads says nothing about later change that cheap graph figures or a three-step random walk don&#x27;t, and the one lead that survived failed on five repos it had not seen.</span></li>
+<li><a href="notes/three-starter-lenses.html">Three starter lenses, and too little simplification to test them</a>
+  <span class="summary">Three thought experiments, Chesterton&#x27;s fence, Maxwell&#x27;s demon and Bak&#x27;s sandpile, became ways of reading six Python libraries, and all four hypotheses they gave, written down before the libraries&#x27; later history was read, failed. The clearest result was about the test itself: between snapshots about five years apart, these libraries removed and moved too little code to judge a lens by.</span></li>
+<li><a href="notes/discovery-against-production.html">Discovery against production: the lines a fix later blames are the new ones</a>
+  <span class="summary">Read the way assembly theory reads chemistry, a commit is part production, copies of what the repo already has, and part discovery, structure built for the first time. Within one commit, the lines a later fix blames are the more discovered ones, at a per-commit AUC of 0.577 over 2,480 commits in fifteen public Python libraries, though cheap measures taken together know as much.</span></li>
+<li><a href="notes/symmetry-breaking.html">Symmetry breaking: one slipped token in a run of parallel lines</a>
+  <span class="summary">In a run of parallel lines where a paste left one token unchanged, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it is precise and almost never fires.</span></li>
 </ul>
 <h2>SURVEYS</h2>
+<p>technosig's watchmaker lens reads a repo and asks, of each function, class and module, how much
+work it takes to build from parts the rest of the repo already has. Each survey below is one page: a map of its
+units, and three lists of candidates. The lists are places to start reading, not findings.</p>
+<p>These are snapshots, each of one commit. A page needs nothing but a browser and sends nothing
+anywhere.</p>
 <ul class="surveys">
 <li>
   <span class="name"><a href="black.html">psf/black</a></span>

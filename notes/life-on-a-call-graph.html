@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life on a call graph: code holds spread in, and the spread predicts nothing &middot; technosig</title>
+<meta name="description" content="Run along the calls of 11 public Python libraries, a rule modelled on Conway&#x27;s Game of Life almost always spreads less far in real code than in copies rewired to keep its degrees, files, communities or clustering, most likely because its chains of calls run longer. But where a probe spreads says nothing about later change that cheap graph figures or a three-step random walk don&#x27;t, and the one lead that survived failed on five repos it had not seen.">
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+main { max-width: 760px; }
+.crumb { color: var(--dim); font-size: 13px; letter-spacing: 0.12em; margin-bottom: 28px; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
+article > p:first-of-type { color: var(--dim); }
+
+.prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
+  margin: 36px 0 12px; }
+.prose h3 { font-size: 15px; margin: 24px 0 10px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 0 0 6px; }
+.prose strong { color: #e8f5e9; }
+.prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; }
+.prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+.prose pre code { padding: 0; }
+.prose .table { overflow-x: auto; margin: 0 0 18px; }
+.prose table { border-collapse: collapse; font-size: 13px; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0;
+  text-align: left; vertical-align: top; }
+.prose th { color: var(--dim); font-weight: normal; }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../index.html">TECHNOSIG</a> &middot; notes</p>
+<article class="prose">
+<h1>Life on a call graph: code holds spread in, and the spread predicts nothing</h1>
+<p>Run along the calls of 11 public Python libraries, a rule modelled on Conway&#x27;s Game of Life almost always spreads less far in real code than in copies rewired to keep its degrees, files, communities or clustering, most likely because its chains of calls run longer. But where a probe spreads says nothing about later change that cheap graph figures or a three-step random walk don&#x27;t, and the one lead that survived failed on five repos it had not seen.</p>
+<h2>Why Life</h2>
+<p>In Conway&#x27;s <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Game of Life</a>, some small seeds run for a long time and cover much of the board, and others die at once. Is a repo like that? Seed a function, let a Life-like rule spread along calls, and see whether some places reach much more of the repo than others. If they do, does that reach matter later, to what changes together or what gets fixed?</p>
+<p>technosig tests every lens against the cheapest measure that might do as well, against the repo&#x27;s later history, and on repos it has not seen. As a way to predict change, Life failed. Along the way it found one robust fact about how code is built.</p>
+<h2>The method</h2>
+<ul>
+<li><strong>The space.</strong> A node for each function or method, and an edge where one calls another by a name defined at most three times in the repo. Tests, docs and examples are left out, and the largest connected piece is kept: 102 to 619 functions at the tips of the six repos read first.</li>
+<li><strong>Why not a grid.</strong> Laid on a grid by a spectral embedding and run under Life&#x27;s own <code>B3/S23</code>, the ranking of starting places changes with the layout: a 30° rotation keeps only 0.56 to 0.74 of it (Spearman). On the graph, two functions with the same neighbours behave alike: 0 disagreements in 2,268 checks.</li>
+<li><strong>The rule.</strong> A function counts the fraction of its neighbours alive, and is born when that lies in one interval and survives when it lies in another. Three rules were chosen from 24 for the most mixed fates, on degree-preserving rewirings of requests, click and rich, never the repos themselves: <code>B0.2–0.34/S0.2–0.4</code>, <code>B0.15–0.25/S0.34–0.67</code>, and a quiet one, <code>B0.25–0.35/S0.1–0.3</code>. A run stops when it dies, repeats, or reaches 300 steps.</li>
+<li><strong>Seeds and reach.</strong> A seed is a function alone (<em>dot</em>), with its busiest neighbour (<em>pair</em>), its neighbours without it (<em>ring</em>), or it and its neighbours (<em>ball</em>). Its <em>reach</em> is the share of the graph ever alive.</li>
+<li><strong>Cheap figures.</strong> A function&#x27;s lines (logged), its degree, the functions within two steps, its mean distance to every other, and its neighbours&#x27; mean degree.</li>
+</ul>
+<h2>What the graph shows</h2>
+<p>At the tips of requests, flask, click, attrs, rich and black, a <em>ball</em> seed reaches less of the real repo than of three rewirings with the same degrees in 17 of 18 cells (six repos, three rules). On click and attrs it reaches a third to a half as far. Real code contains spread: call it containment. Reach is also more than the cheap figures: with all five held fixed, 14% to 70% of its rank variance is left. And it is close to a yes or no: under the first rule, a seed in black that catches reaches 62% of the graph every time.</p>
+<h2>What history says</h2>
+<p>Each graph was rebuilt at a snapshot from around 2022-01-01, and every function&#x27;s lines were followed through each later first-parent commit to 2026. A commit touching more than a fifth of the tracked functions counts for none. Four hypotheses for a <em>ball</em> under the first rule were written down before any history was read. The first three figures are partial Spearman correlations with the five cheap figures removed, pooled over the six repos with a bootstrap 95% interval. The fourth is an odds ratio.</p>
+<div class="table"><table>
+<thead><tr><th>Hypothesis</th><th class="num">Pooled result</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Reach predicts breadth: the mean number of other functions a function&#x27;s commits also touch</td><td class="num">−0.061 [−0.122, +0.003]</td><td>Fails, leaning the wrong way</td></tr>
+<tr><td>Reach predicts how often a function is touched</td><td class="num">+0.041 [−0.008, +0.091]</td><td>Fails</td></tr>
+<tr><td>Reach predicts fixes, read from commit subjects</td><td class="num">+0.061 [−0.002, +0.113]</td><td>Fails narrowly; rich alone carries it</td></tr>
+<tr><td>Being lit by a probe raises the odds that two touched functions change in the same commit, at a given graph distance (Mantel-Haenszel odds)</td><td class="num">1.03 [0.94, 1.13]</td><td>Fails</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Per repo and per probe, it is noise.</strong> Of eighteen repo-and-outcome cells, three intervals exclude zero on the positive side and two on the negative. Of nine more pooled figures from the other probes, one excludes zero, which is what chance gives.</li>
+<li><strong>The pair odds split by graph size.</strong> Small graphs show an effect (requests 2.63, attrs 1.41, flask 1.25) and large ones don&#x27;t (click 1.04, black 1.00, rich 0.77): in a large graph, a probe that catches lights most of it.</li>
+<li><strong>Sensitivity predicts nothing either.</strong> A later, exploratory test flips one function on a random background and runs both copies for 60 steps: the mean share that differ is its <em>damage</em>. Damage is lower in real code than in its rewirings in 18 of 18 cells, but with the cheap figures held it predicts neither breadth, touches nor fixes.</li>
+</ul>
+<h2>Seeded by change, a probe is a random walk</h2>
+<p>A last test, explored on the same six, seeded the probe with the functions a commit touched, and asked whether the functions it lit beyond the seed are touched in the next five commits more often than the rest. Strata hold fixed the distance to the seed, sharing a file with it, and having been touched in the twenty commits before; recency alone gives odds of 1.9 to 3.9.</p>
+<div class="table"><table>
+<thead><tr><th>Probe</th><th class="num">Given distance, file and recency</th><th class="num">Also given degree and a 3-step random walk</th></tr></thead>
+<tbody>
+<tr><td>seed, <code>B0.2–0.34/S0.2–0.4</code></td><td class="num">1.20 [1.09, 1.30]</td><td class="num">0.97 [0.87, 1.07]</td></tr>
+<tr><td>seed, <code>B0.15–0.25/S0.34–0.67</code></td><td class="num">1.31 [1.19, 1.43]</td><td class="num">0.98 [0.88, 1.09]</td></tr>
+<tr><td>seed, <code>B0.25–0.35/S0.1–0.3</code></td><td class="num">1.01 [0.85, 1.15]</td><td class="num">1.27 [1.05, 1.49]</td></tr>
+<tr><td>seed and its neighbours, <code>B0.2–0.34/S0.2–0.4</code></td><td class="num">1.38 [1.30, 1.48]</td><td class="num">1.03 [0.94, 1.17]</td></tr>
+</tbody>
+</table></div>
+<p>These are Mantel-Haenszel odds pooled over the six, with commits resampled within repo. Once the walk is held fixed, three of the four fall to 1: a cheap diffusion from the same seed sees what the probe saw.</p>
+<p>The quiet rule&#x27;s 1.27 was one probe in four, after controls the first run lacked, so it alone was pre-registered and tested on five repos none of this work had read: werkzeug, jinja, httpx, starlette and marshmallow, from 2022-01-01. It failed, at 1.14 [0.86, 1.55]. On those five, the seed-and-neighbours probe falls from 1.24 [1.13, 1.35] to 1.08 [0.95, 1.24] once the walk is held as well.</p>
+<h2>What containment is</h2>
+<p>Containment held, so the question became what makes it. Two more nulls keep each function&#x27;s degree inside its group and across groups, the groups being files or communities found by label propagation. Communities close much of the gap: on click under the first rule, a <em>ball</em> reaches 0.228 of the real graph, against 0.30 to 0.38 with communities kept and 0.44 to 0.47 with degrees alone. Two others keep the degrees at both ends of every edge, or keep the triangle count within 2%, so clustering stays as it was. All five ran on eleven repos, the six and the five held out, at their tips. A cell counts when a <em>ball</em> reaches less of the real repo than of all three rewirings of a kind:</p>
+<div class="table"><table>
+<thead><tr><th>Null keeps</th><th class="num">Real below all rewirings</th><th class="num">On the five held out</th></tr></thead>
+<tbody>
+<tr><td>degrees</td><td class="num">32 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>files</td><td class="num">32 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>communities</td><td class="num">30 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>joint degrees</td><td class="num">32 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>degrees and triangles</td><td class="num">30 of 33</td><td class="num">15 of 15</td></tr>
+</tbody>
+</table></div>
+<p>None of them explains it. Clustering doesn&#x27;t either: werkzeug contains spread most strongly of the eleven, a probe under the first rule reaching 0.076 of it against 0.20 to 0.34 in every rewiring, yet its clustering is below a random graph&#x27;s.</p>
+<p>What sets real code apart from all five is length. The mean shortest path between functions is longer in the real repo than in every kind of rewiring, in all eleven:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Real</th><th class="num">Longest null</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">4.95</td><td class="num">4.47</td></tr>
+<tr><td>flask</td><td class="num">5.00</td><td class="num">4.67</td></tr>
+<tr><td>click</td><td class="num">5.57</td><td class="num">4.92</td></tr>
+<tr><td>attrs</td><td class="num">5.75</td><td class="num">4.88</td></tr>
+<tr><td>rich</td><td class="num">4.42</td><td class="num">3.90</td></tr>
+<tr><td>black</td><td class="num">4.37</td><td class="num">4.07</td></tr>
+<tr><td>werkzeug</td><td class="num">4.74</td><td class="num">4.51</td></tr>
+<tr><td>jinja</td><td class="num">4.94</td><td class="num">4.12</td></tr>
+<tr><td>httpx</td><td class="num">4.58</td><td class="num">4.10</td></tr>
+<tr><td>starlette</td><td class="num">4.48</td><td class="num">3.97</td></tr>
+<tr><td>marshmallow</td><td class="num">5.27</td><td class="num">5.01</td></tr>
+</tbody>
+</table></div>
+<p>The longest null is the community one in all eleven, and it also comes closest on containment. Chains of calls run longer than degrees, modules, communities or clustering need. A probe under a fraction rule has to keep a share of each next function&#x27;s neighbours alive to move on, and a longer graph gives it more chances to fail. That is the likeliest reading of containment, not a proven one: a null that keeps mean distance would test it, but swapping edges under that constraint is too slow in pure Python at this size.</p>
+<h2>What it means</h2>
+<ol>
+<li><strong>Containment is real, and more than modularity.</strong> It shows in probe reach, in damage and against every null, and long chains of calls are the likeliest cause.</li>
+<li><strong>Where a probe goes says nothing about the future.</strong> What reach adds to the cheap figures behaves like noise as far as history can tell, and seeded by a change, a probe knows nothing a three-step random walk doesn&#x27;t. The survey&#x27;s own ranking fared the same against later fixes (<a href="how-to-read-a-survey.html">How to read a survey</a>).</li>
+<li><strong>Two tests remain:</strong> the null that keeps mean distance, and a rule chosen per graph size so that a probe on a large graph doesn&#x27;t flood, which would need fresh repos.</li>
+</ol>
+<h2>How it was tested</h2>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Snapshot</th><th>Followed to</th><th class="num">Commits</th><th class="num">Functions</th><th class="num">Touched</th><th class="num">Fixed</th></tr></thead>
+<tbody>
+<tr><td>psf/requests</td><td><code>17e6e27</code> (2021-12-29)</td><td><code>3c7baaa</code> (2026-10-26)</td><td class="num">127</td><td class="num">142</td><td class="num">45</td><td class="num">13</td></tr>
+<tr><td>pallets/flask</td><td><code>660994e</code> (2021-12-22)</td><td><code>49943b5</code> (2026-10-30)</td><td class="num">192</td><td class="num">197</td><td class="num">148</td><td class="num">29</td></tr>
+<tr><td>pallets/click</td><td><code>051d57c</code> (2021-12-26)</td><td><code>08b803c</code> (2026-11-16)</td><td class="num">207</td><td class="num">326</td><td class="num">235</td><td class="num">36</td></tr>
+<tr><td>python-attrs/attrs</td><td><code>c162c78</code> (2022-01-01)</td><td><code>2a1fb86</code> (2026-11-14)</td><td class="num">259</td><td class="num">107</td><td class="num">73</td><td class="num">30</td></tr>
+<tr><td>Textualize/rich</td><td><code>aa4546a</code> (2022-02-28)</td><td><code>3a109cc</code> (2026-11-07)</td><td class="num">308</td><td class="num">482</td><td class="num">203</td><td class="num">57</td></tr>
+<tr><td>psf/black</td><td><code>4f5268a</code> (2021-12-30)</td><td><code>c0e143e</code> (2026-11-17)</td><td class="num">724</td><td class="num">384</td><td class="num">289</td><td class="num">128</td></tr>
+</tbody>
+</table></div>
+<p><em>Functions</em> are those in the graph at the snapshot; <em>Touched</em> and <em>Fixed</em> count those a later commit touched, and those touched by a commit whose subject marks a fix. For the change test, the five held out were read from their last commits before 2022-01-01: werkzeug <code>3472918</code>, jinja <code>11065b5</code>, httpx <code>83c81aa</code>, starlette <code>389cbfc</code> and marshmallow <code>37847dd</code>. The nulls read all eleven at their tips.</p>
+<ul>
+<li><strong>Pre-registered, with a caveat.</strong> The four history hypotheses were written into the script before any history was read, but not committed first, so the order rests on that note. The change-seeded lead was pre-registered alone, and tested once.</li>
+<li><strong>Known flaws.</strong> Calls are matched by name, and fixes by commit subject. The rules were chosen on rewirings of three repos. Rich&#x27;s snapshot is two months late, because a partial clone could not be deepened past <code>aa4546a</code>.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so the figures can be checked another way.</li>
+</ul>
+</article>
+<footer>
+<p>Code and names quoted here belong to the repos they come from, under their own licences.
+technosig itself is not open source.</p>
+</footer>
+</main>
+<script id="note" type="application/json">{"title": "Life on a call graph: code holds spread in, and the spread predicts nothing", "summary": "Run along the calls of 11 public Python libraries, a rule modelled on Conway's Game of Life almost always spreads less far in real code than in copies rewired to keep its degrees, files, communities or clustering, most likely because its chains of calls run longer. But where a probe spreads says nothing about later change that cheap graph figures or a three-step random walk don't, and the one lead that survived failed on five repos it had not seen."}</script>
+</body>
+</html>

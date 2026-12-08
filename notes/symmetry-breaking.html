@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetry breaking: one slipped token in a run of parallel lines &middot; technosig</title>
+<meta name="description" content="In a run of parallel lines where a paste left one token unchanged, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it is precise and almost never fires.">
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+main { max-width: 760px; }
+.crumb { color: var(--dim); font-size: 13px; letter-spacing: 0.12em; margin-bottom: 28px; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
+article > p:first-of-type { color: var(--dim); }
+
+.prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
+  margin: 36px 0 12px; }
+.prose h3 { font-size: 15px; margin: 24px 0 10px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 0 0 6px; }
+.prose strong { color: #e8f5e9; }
+.prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; }
+.prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+.prose pre code { padding: 0; }
+.prose .table { overflow-x: auto; margin: 0 0 18px; }
+.prose table { border-collapse: collapse; font-size: 13px; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0;
+  text-align: left; vertical-align: top; }
+.prose th { color: var(--dim); font-weight: normal; }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../index.html">TECHNOSIG</a> &middot; notes</p>
+<article class="prose">
+<h1>Symmetry breaking: one slipped token in a run of parallel lines</h1>
+<p>In a run of parallel lines where a paste left one token unchanged, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it is precise and almost never fires.</p>
+<h2>The thought experiment</h2>
+<p>Assembly theory measures an object by its assembly index: the fewest joins that build it when anything built once can be reused for free. In <a href="https://doi.org/10.1073/pnas.2619198123">a 2026 paper in PNAS</a>, one defect atom in a symmetric molecule raises the index far more than it raises the size: in the paper&#x27;s example, coronene&#x27;s index goes from 6 to 10.</p>
+<p>Code has symmetric runs too: three or more lines in a row of the same shape, differing only in names and literals. Its defect atom is the copy-paste slip, one token not updated after a paste:</p>
+<pre><code>x = a[0] + b[0]
+y = a[1] + b[1]
+z = a[2] + b[1]
+w = a[3] + b[3]</code></pre>
+<p>The third row should read <code>b[2]</code>.</p>
+<h2>Two ways to point at the row</h2>
+<ul>
+<li><strong>The near-miss rule</strong> is the cheap way: two columns that vary together in every row but one. Leaving out the third row restores the pattern, but so does leaving out the second, the row it was copied from. The rule flags both, and picks the right one about half the time.</li>
+<li><strong>The assembly score</strong> runs the paper&#x27;s figure backwards: undo the defect and measure the drop. Each row is scored by the joins a one-token repair would save in building the run&#x27;s varying columns together. Repairing the third row saves 2 joins. Making the second row match the third saves none.</li>
+</ul>
+<h2>Planted slips</h2>
+<p>Runs with no break were taken from each repo&#x27;s current code, and one token of a column that varies with another was copied from the row above, as an unfinished paste would leave it. Each score then ranked the run&#x27;s rows. The prediction for the second set of repos was committed before any of them was read.</p>
+<div class="table"><table>
+<thead><tr><th>Repos</th><th class="num">Slips</th><th class="num">Assembly</th><th class="num">Near-miss rule</th><th class="num">Last line of the run</th><th class="num">Random</th></tr></thead>
+<tbody>
+<tr><td>flask, requests, rich, black</td><td class="num">578</td><td class="num">66.5%</td><td class="num">50.3%</td><td class="num">33.4%</td><td class="num">26.0%</td></tr>
+<tr><td>click, werkzeug, httpx, attrs, textual</td><td class="num">920</td><td class="num">65.1%</td><td class="num">50.1%</td><td class="num">35.3%</td><td class="num">26.1%</td></tr>
+</tbody>
+</table></div>
+<p>Each figure is the share of slips a score ranked first. <em>Last line of the run</em> is the guess from the last-line effect (Beller et al., 2017): slips cluster in the last line of a pasted run. Assembly beat the near-miss rule on each of the five new repos, from 61.5% on textual to 73.5% on httpx.</p>
+<p>The near-miss rule&#x27;s 50% is no accident. It flags the slipped row and the row it was copied from, and has no way to tell them apart. The repair breaks the tie.</p>
+<h2>Real slips</h2>
+<p>Planted slips are a simulation. To find real ones, every first-parent commit in fifteen histories was read for one-line edits that change exactly one token, and each was scored in its run as the code stood before the edit.</p>
+<div class="table"><table>
+<thead><tr><th>Histories</th><th class="num">One-token line edits</th><th class="num">In a run of parallel lines</th></tr></thead>
+<tbody>
+<tr><td>flask, requests, rich, black</td><td class="num">6,107</td><td class="num">172</td></tr>
+<tr><td>click, werkzeug, httpx, attrs, textual</td><td class="num">12,078</td><td class="num">287</td></tr>
+<tr><td>jinja, starlette, marshmallow, alembic, arrow, typer</td><td class="num">10,309</td><td class="num">314</td></tr>
+</tbody>
+</table></div>
+<p>Most edits in a run are data, version numbers, renames and imports. In the first four histories, one edit of the 6,107 was a slip. Over all fifteen, three edited rows earned a mark from the score, and all three were real slips:</p>
+<ul>
+<li>rich <a href="https://github.com/Textualize/rich/commit/5ed34b1954"><code>5ed34b1</code></a> (&quot;pager fix&quot;, October 2020): <code>self.caption_style = title_style</code> became <code>caption_style</code>. The repair saves 2 joins.</li>
+<li>textual <a href="https://github.com/Textualize/textual/commit/08661f952b"><code>08661f9</code></a> (April 2026): <code>dim=text_style.italic</code> became <code>text_style.dim</code>. It saves 2.</li>
+<li>werkzeug <a href="https://github.com/pallets/werkzeug/commit/c3f867ef21"><code>c3f867e</code></a> (&quot;Fix query as fragment unquoting in uri_to_iri&quot;, 2013): <code>fragment = url_quote(query, …)</code> became <code>url_quote(fragment, …)</code>. It saves 1.</li>
+</ul>
+<p>At least seven slips got no mark. In alembic <a href="https://github.com/sqlalchemy/alembic/commit/4b9229b0f8"><code>4b9229b</code></a>, <code>&#x27;minute&#x27;: create_date.month</code> became <code>create_date.minute</code>. The near-miss rule flagged it, but one column holds strings and the other names, so making them agree builds nothing shared, and the score saw no saving.</p>
+<p>At the tips of flask, requests, rich and black, 7 of 5,095 rows in runs have a repair that saves a join. Read by hand, and not blind, all seven are correct code: a run can be meant to break its pattern.</p>
+<h2>What it means</h2>
+<ol>
+<li><strong>The repair breaks a tie the cheap rule can&#x27;t.</strong> It wins by 15 to 16 points, and held on repos it had not seen. This was the first test in technosig where the assembly step beat the cheap version of the same idea, though on a simulation.</li>
+<li><strong>As a lint, it would be precise and rarely fire.</strong> Every edited row it marked was a slip, but it marked three in fifteen histories and missed at least twice as many.</li>
+<li><strong>One limit is plain.</strong> A slip where a string should agree with a name builds nothing shared. Comparing a string&#x27;s text with a name&#x27;s spelling would catch alembic&#x27;s.</li>
+</ol>
+<h2>How it was tested</h2>
+<ul>
+<li><strong>Explored, then held out.</strong> Slips were planted first at the tips of flask <code>49943b5</code>, requests <code>3c7baaa</code>, rich <code>3a109cc</code> and black <code>b4f1fca</code>. The prediction, that assembly ranks the slipped row first more often than the near-miss rule, overall and on at least four of the five, was committed before click <code>8abb77a</code>, werkzeug <code>0f43c6e</code>, httpx <code>b5addb6</code>, attrs <code>9d9f94a</code> and textual <code>5e5b7ef</code> were read. It held on all five.</li>
+<li><strong>Real slips</strong> were read from the histories of those nine and of jinja <code>5ef7011</code>, starlette <code>271c277</code>, marshmallow <code>a38b7f6</code>, alembic <code>1bcba93</code>, arrow <code>2224255</code> and typer <code>7350016</code>. A slip is an edit that makes a row agree with its run where it did not. In the last six, edits were judged with their scores hidden.</li>
+<li><strong>What a run is.</strong> Three or more lines in a row, in one function or in a file&#x27;s code outside its functions, with the same tokens but for names and literals. Only one-line rows of equal shape are read.</li>
+<li><strong>Known flaws.</strong> A planted slip copies a token from the row above, which is one kind of slip among several. Fifteen histories hold too few real slips to measure how often a mark is right. Python only.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so they can be checked another way. The rest of the assembly lens is in <a href="assembly-theory-on-code.html">What assembly theory finds in code</a>.</li>
+</ul>
+</article>
+<footer>
+<p>Code and names quoted here belong to the repos they come from, under their own licences.
+technosig itself is not open source.</p>
+</footer>
+</main>
+<script id="note" type="application/json">{"title": "Symmetry breaking: one slipped token in a run of parallel lines", "summary": "In a run of parallel lines where a paste left one token unchanged, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it is precise and almost never fires."}</script>
+</body>
+</html>

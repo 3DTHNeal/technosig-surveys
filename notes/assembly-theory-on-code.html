@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What assembly theory finds in code &middot; technosig</title>
+<meta name="description" content="On one snapshot of a repo, a unit&#x27;s assembly index says little that a compressor or a count of rare token pairs doesn&#x27;t already say. On change it does better: what a commit adds that the repo didn&#x27;t already have points to the commits and lines later fixes blame, on repos held out for the test, though a model built from cheap measures knows as much.">
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+main { max-width: 760px; }
+.crumb { color: var(--dim); font-size: 13px; letter-spacing: 0.12em; margin-bottom: 28px; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
+article > p:first-of-type { color: var(--dim); }
+
+.prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
+  margin: 36px 0 12px; }
+.prose h3 { font-size: 15px; margin: 24px 0 10px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 0 0 6px; }
+.prose strong { color: #e8f5e9; }
+.prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; }
+.prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+.prose pre code { padding: 0; }
+.prose .table { overflow-x: auto; margin: 0 0 18px; }
+.prose table { border-collapse: collapse; font-size: 13px; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0;
+  text-align: left; vertical-align: top; }
+.prose th { color: var(--dim); font-weight: normal; }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../index.html">TECHNOSIG</a> &middot; notes</p>
+<article class="prose">
+<h1>What assembly theory finds in code</h1>
+<p>On one snapshot of a repo, a unit&#x27;s assembly index says little that a compressor or a count of rare token pairs doesn&#x27;t already say. On change it does better: what a commit adds that the repo didn&#x27;t already have points to the commits and lines later fixes blame, on repos held out for the test, though a model built from cheap measures knows as much.</p>
+<h2>The measure</h2>
+<p>technosig&#x27;s first lens, watchmaker, is named for Herbert Simon&#x27;s two watchmakers, who build the same watch part by part or from sub-assemblies. Its measure is the assembly index, which <a href="https://doi.org/10.1073/pnas.2619198123">a 2026 paper in PNAS</a> proposes as a sign of life.</p>
+<p>A unit, a function or the code of a file outside its functions, is read as Python tokens, every string literal one token and every number another; a second reading also collapses every name to one token. Its index is the fewest joins that build those tokens when anything built once can be reused for free. That is the smallest-grammar problem, which is NP-hard, so the index is bracketed: by a grammar compressor, Re-Pair, from above and a Lempel-Ziv parse from below. Size explains 73% to 89% of it on six repos, against 11% to 44% of cyclomatic complexity, so a unit is only compared with units of about its size in the same repo. Built together, the repo&#x27;s units split each shared piece among its users, and a unit&#x27;s part is its share.</p>
+<p>For change, the lens borrows a split from Sharma et al. (<em>Nature</em>, 2023): discovery, objects built for the first time, against production, copies of what exists. A commit&#x27;s discovery counts the phrases of a Lempel-Ziv parse of the tokens it adds against the repo just before it, each at least one join the repo could not supply. A line&#x27;s discovery is its tokens&#x27; part of those phrases.</p>
+<p>Each result faces a cheap stand-in: zlib for a unit alone; for a unit against its repo, a count of its rare token pairs; for a commit, its novel pairs, the token pairs the repo never had, and Kamei et al.&#x27;s just-in-time measures (2013): lines added and deleted, files touched, and how the change spreads across them.</p>
+<h2>The scorecard</h2>
+<div class="table"><table>
+<thead><tr><th>Signal</th><th>Size</th><th>Replicated?</th><th>Beats its cheap stand-in?</th></tr></thead>
+<tbody>
+<tr><td>A unit&#x27;s own index ranks like zlib</td><td>0.88 to 0.95</td><td>Every repo and alphabet tried</td><td>No: it is compression</td></tr>
+<tr><td>A unit&#x27;s share ranks like a count of its rare token pairs</td><td>0.75 to 0.83</td><td>Five repos</td><td>No, until names are collapsed</td></tr>
+<tr><td>Its rank predicts later fixes</td><td>+0.04 [−0.03, +0.11], 772 functions</td><td>Four repos</td><td>No: zlib gives +0.11 [+0.04, +0.17]</td></tr>
+<tr><td>Commit discovery predicts which commits fixes blame</td><td>+0.14 [+0.12, +0.16], 8,071 commits</td><td>Yes, twice, pre-registered</td><td>Partly, as a correlation. Not in a held-out model</td></tr>
+<tr><td>The blamed file of a commit is the more discovered</td><td>0.636 [0.619, 0.651]</td><td>Once, pre-registered</td><td>Partly: nothing left with every cheap figure held fixed</td></tr>
+<tr><td>The blamed lines of a commit are the more discovered</td><td>0.577 [0.568, 0.587]</td><td>Yes, pre-registered on six new repos</td><td>In-sample, yes. Held out, +0.004, not reliably</td></tr>
+<tr><td>A planted slip in parallel lines is ranked first</td><td>65% to 67%, against 50%</td><td>Yes, on five new repos</td><td>Yes, by 15 to 16 points</td></tr>
+<tr><td>Real slips</td><td>3 rows marked, all slips; at least 7 missed</td><td>Too rare to measure</td><td>Precise, and rarely fires</td></tr>
+<tr><td>Shared construction predicts a fix to a partner</td><td>1.57 times what size predicts</td><td>Four repos</td><td>No: rare shared pairs give 1.68</td></tr>
+<tr><td>Borrowing from the repo predicts survival</td><td>−0.03 [−0.11, +0.04]</td><td>Four repos</td><td>No signal</td></tr>
+<tr><td>Agent-written commits differ in discovery</td><td>0.50 [0.39, 0.61]</td><td>28 commits, one repo</td><td>No: zlib separates them, at 0.35</td></tr>
+</tbody>
+</table></div>
+<p>The first two rows are rank correlations between two measures, and signed figures are rank correlations with an outcome; both have size removed. The other decimals are AUCs, where 0.5 is chance. Brackets are 95% intervals.</p>
+<h2>On a snapshot, the measure is mostly compression</h2>
+<ul>
+<li><strong>Its ranks are a compressor&#x27;s and a pair count&#x27;s.</strong> Once size is out, a unit&#x27;s index ranks like its zlib size at 0.88 to 0.95, and its share like a count of its rare token pairs, at 0.75 to 0.83. Critics of assembly theory call it compression; on a token string it is, by definition. With names collapsed, the link to the pair count falls to 0.42 to 0.51.</li>
+<li><strong>Judged, its lists do little better than cheap ones.</strong> Judged blind by an AI model (Claude), not a maintainer, units costlier than their size predicts were worth a look 13 and 12 times in 60, against 10 and 7 for a pair count&#x27;s, and 19 with names collapsed. Large units cheap to build were large but simple 39 times in 60, against 52 of 58 for zlib&#x27;s (<a href="how-to-read-a-survey.html">how to read a survey</a>).</li>
+<li><strong>The ranking does not predict trouble.</strong> Through the later history of flask, requests, rich and black, a function&#x27;s rank correlates with later fixes at +0.04 [−0.03, +0.11] once size is out, against +0.29 [+0.22, +0.36] for size.</li>
+<li><strong>Its top is neither beyond chance nor stable.</strong> On pyrite, against copies shuffled to keep which token follows which, none of the costliest units holds at a 20% false-discovery rate. Another near-minimal grammar keeps only 7 to 12 of the top 15.</li>
+</ul>
+<h2>Commits</h2>
+<p>Every first-parent commit that changed Python was read, from 2016 to a year before each tip, leaving out commits of more than 20,000 tokens or 50 files. A commit counts as inducing a fix when a later fix, found by its subject or a GitHub bug label, changed a line that <code>git blame</code> credits to it: the SZZ method of Śliwerski, Zimmermann and Zeller (2005).</p>
+<div class="table"><table>
+<thead><tr><th>Discovery&#x27;s correlation with being blamed</th><th class="num">Four explored</th><th class="num">Five held out</th><th class="num">Six held out</th><th class="num">All fifteen</th></tr></thead>
+<tbody>
+<tr><td>Size removed</td><td class="num">+0.14 [+0.10, +0.17]</td><td class="num">+0.11 [+0.08, +0.15]</td><td class="num">+0.17 [+0.14, +0.21]</td><td class="num">+0.14 [+0.12, +0.16]</td></tr>
+<tr><td>Novel pairs also held fixed</td><td class="num">+0.08 [+0.04, +0.12]</td><td class="num">+0.05 [+0.02, +0.09]</td><td class="num">+0.07 [+0.02, +0.11]</td><td class="num">+0.06</td></tr>
+<tr><td>Kamei&#x27;s four held fixed</td><td class="num">+0.12 [+0.08, +0.15]</td><td class="num">+0.08 [+0.04, +0.12]</td><td class="num">+0.14 [+0.10, +0.18]</td><td class="num">+0.11</td></tr>
+<tr><td>All seven cheap measures held fixed</td><td class="num">+0.04 [+0.00, +0.08]</td><td class="num">+0.02 [−0.01, +0.05]</td><td class="num">+0.04 [−0.01, +0.08]</td><td class="num">+0.03 [+0.01, +0.05]</td></tr>
+</tbody>
+</table></div>
+<p>The four are flask, requests, rich and black (2,397 commits), the five click, werkzeug, httpx, attrs and textual (3,478). Size alone gives +0.39 on the four and +0.40 on the five. The seven cheap measures are Kamei&#x27;s four, novel pairs, zlib, and the same parse with no repo behind it.</p>
+<ul>
+<li><strong>The repo is what matters.</strong> With that last parse held fixed, discovery keeps +0.10 [+0.07, +0.14] on the four and +0.08 [+0.05, +0.11] on the five. What counts is what a commit adds that the repo lacked, not how compressible it is.</li>
+<li><strong>It holds more of the cheap version than the reverse.</strong> Once discovery is known, novel pairs keep +0.01 [−0.03, +0.05] on the four and +0.03 [−0.01, +0.06] on the five. This was the first place assembly held information its stand-in lacked, and the gap narrowed on repos held out.</li>
+<li><strong>It is small and uneven.</strong> With all seven held fixed, about +0.03 is left, carried by the larger histories. flask, requests and click show nothing, and click goes the other way with everything held fixed.</li>
+<li><strong>In a model, it adds nothing.</strong> Scored on each of the first nine repos after fitting on the other eight, a logistic model with size and the seven cheap measures reaches an AUC of 0.758, and discovery adds +0.0010 [−0.0004, +0.0024]: the pre-registered prediction failed. Added to size and Kamei&#x27;s four, it gains +0.007 [+0.003, +0.010], as much as the other three together. Size alone reaches 0.743.</li>
+</ul>
+<h2>Within a commit</h2>
+<p>Comparing the lines of one commit cancels who wrote it, when and why. The per-commit AUC is the chance that a line a later fix blamed outranks an unblamed line of the same commit, averaged over commits. Cheap figures are held fixed by ranking within the commit and regressing them out.</p>
+<div class="table"><table>
+<thead><tr><th>Per-commit AUC of line discovery</th><th class="num">First nine repos, 1,892 commits</th><th class="num">Six new repos, 588 commits</th></tr></thead>
+<tbody>
+<tr><td>Tokens held fixed</td><td class="num">0.574 [0.562, 0.585]</td><td class="num">0.589 [0.570, 0.610]</td></tr>
+<tr><td>Tokens and novel pairs held fixed</td><td class="num">0.576 [0.565, 0.587]</td><td class="num">0.583 [0.564, 0.601]</td></tr>
+<tr><td>Tokens and the parse with no repo held fixed</td><td class="num">0.544 [0.534, 0.555]</td><td class="num">0.549 [0.530, 0.568]</td></tr>
+<tr><td>Novel pairs, with tokens and discovery held fixed</td><td class="num">0.484</td><td class="num">0.498 [0.477, 0.519]</td></tr>
+</tbody>
+</table></div>
+<p>In the typical commit, then, the lines a fix later blames are the ones that needed more new joins, beyond their length, novel pairs and own compressibility. With tokens held fixed, that holds in each of the fifteen repos. Over all fifteen, 2,480 commits, it is 0.577 [0.568, 0.587], and 0.544 [0.535, 0.553] with all four cheap line figures held fixed, the fourth being tokens the repo never had.</p>
+<ul>
+<li><strong>The first pre-registered form failed.</strong> Counting every blamed-unblamed pair once gave 0.471 [0.387, 0.548]: the five largest commits held 60% of the pairs, most likely rewrites SZZ blamed whole. The per-commit figure began as a check added after a trial run, then held as the primary on six new repos.</li>
+<li><strong>Held out, it adds nothing reliable.</strong> Fitted on fourteen repos and scored on the fifteenth, discovery adds +0.0043 [−0.0007, +0.0091] to the four cheap figures: that pre-registered test failed. With token count alone, though, it beats the four together, +0.016 [+0.008, +0.023], in a comparison chosen after seeing the results.</li>
+<li><strong>It makes no highlighter.</strong> A commit&#x27;s top 10% of lines by discovery hold 13.1% of the lines later blamed, against 12.5% by token count and 10% at random.</li>
+</ul>
+<p>Files sit between. In 1,955 commits, the file a fix later blamed was the more discovered at 0.636 [0.619, 0.651] with its tokens held fixed and 0.596 [0.580, 0.612] with novel pairs too, but 0.492 [0.475, 0.510] with all four cheap figures held fixed. So the finer the grain, the clearer the result: between commits, discovery&#x27;s information is shared with the cheap measures; between files, it overlaps them; between lines, in-sample, it holds some of its own.</p>
+<h2>Slips in parallel lines</h2>
+<p>In the paper, one defect atom in a symmetric molecule raises its assembly far more than its size. In code, that is a run of three or more lines of the same shape with one token not updated after a paste. The cheap rule flags a row that, left out, would make two columns vary together: the slipped row, and usually the row it was copied from. The assembly score breaks the tie by the joins a one-token repair saves.</p>
+<div class="table"><table>
+<thead><tr><th>Planted slips ranked first</th><th class="num">Slips</th><th class="num">Assembly</th><th class="num">Near-miss rule</th><th class="num">Random</th></tr></thead>
+<tbody>
+<tr><td>flask, requests, rich, black</td><td class="num">578</td><td class="num">66.5%</td><td class="num">50.3%</td><td class="num">26.0%</td></tr>
+<tr><td>click, werkzeug, httpx, attrs, textual, pre-registered</td><td class="num">920</td><td class="num">65.1%</td><td class="num">50.1%</td><td class="num">26.1%</td></tr>
+</tbody>
+</table></div>
+<p>The tie-break held on each of the five new repos, but it is a simulation.</p>
+<p>Real slips are rare: about one in 6,100 one-token edits in the first four histories. In fifteen histories, three edited rows earned a mark, and all three were slips: rich <a href="https://github.com/Textualize/rich/commit/5ed34b1954"><code>5ed34b1</code></a>, textual <a href="https://github.com/Textualize/textual/commit/08661f952b"><code>08661f9</code></a>, and werkzeug <a href="https://github.com/pallets/werkzeug/commit/c3f867ef21"><code>c3f867e</code></a>, where <code>url_quote(query, …)</code> became <code>url_quote(fragment, …)</code>. At least seven slips got no mark, such as alembic <a href="https://github.com/sqlalchemy/alembic/commit/4b9229b0f8"><code>4b9229b</code></a>, where <code>&#x27;minute&#x27;: create_date.month</code> became <code>create_date.minute</code>: making a string agree with a name builds nothing shared. Rows marked at today&#x27;s tips, read by hand and not blind, were all correct code.</p>
+<h2>What else did not work</h2>
+<ul>
+<li><strong>Shared construction.</strong> Functions built from the same pieces do change together, and a fix to one is followed by a fix to the other, but rare shared token pairs find it as well or better.</li>
+<li><strong>Namesakes.</strong> A function built unlike others of its name is not fixed more often: +0.06 [−0.03, +0.15].</li>
+<li><strong>Agent-written commits.</strong> In black, 28 of 254 commits since October 2025 carry an AI agent&#x27;s trailer. They are as new against the repo as anyone&#x27;s, but more repetitive within themselves, which zlib sees. That is one repo, and mostly different authors.</li>
+<li><strong>Repeated code.</strong> The survey&#x27;s repeated runs of 30 or more tokens are exact clone detection, and need no assembly index.</li>
+</ul>
+<h2>What it means</h2>
+<ol>
+<li><strong>Assembly earns its place on change.</strong> Every snapshot test came out negative or matched by a cheap measure, but for a modest edge in judged lists once names are collapsed. Every clear positive measures what a change adds against what the repo had, or what one edit costs.</li>
+<li><strong>Where it beats its stand-in:</strong> planted slips, by 15 to 16 points; the lines of one commit, in-sample; commits, as a correlation beyond novel pairs. <strong>Where it doesn&#x27;t:</strong> snapshot rankings, co-change, survival, agent-written commits, and every model scored on repos it was not fitted to.</li>
+<li><strong>Discovery is a description, not a risk score.</strong> With size alone, it does what the cheap measures do together for commits, and a little better for lines. It is the best single summary of how much of a change is new against the repo: a reason to show it, not to expect it to find what they miss.</li>
+<li><strong>The slip score is a precise lint that almost never fires.</strong></li>
+</ol>
+<h2>How it was tested</h2>
+<ul>
+<li><strong>Explored, then held out.</strong> Snapshot results come from <a href="../pyrite.html">pyrite</a>, <a href="../requests.html">requests</a>, <a href="../flask.html">flask</a>, <a href="../rich.html">rich</a>, <a href="../black.html">black</a> and django. History tests were shaped on flask <code>49943b5</code>, requests <code>3c7baaa</code>, rich <code>3a109cc</code> and black <code>b4f1fca</code>. Predictions were written and committed before click <code>8abb77a</code>, werkzeug <code>0f43c6e</code>, httpx <code>b5addb6</code>, attrs <code>9d9f94a</code> and textual <code>5e5b7ef</code> were read, and again before jinja <code>5ef7011</code>, starlette <code>271c277</code>, marshmallow <code>a38b7f6</code>, alembic <code>1bcba93</code>, arrow <code>2224255</code> and typer <code>7350016</code>. A third round, committed before it ran, put the line result in held-out models.</li>
+<li><strong>Figures.</strong> Partial Spearman correlations with log size removed, pooled within repo, with bootstrap intervals; per-commit AUCs with intervals from resampling commits.</li>
+<li><strong>Known flaws.</strong> SZZ blames nothing for a fix that only adds lines, and blames a later refactor for a line it rewrote; black&#x27;s reformatting commits are left in. flask and requests label almost none of their bugs, so their fixes come from commit subjects. Sixteen pooled figures were computed for the first commit test alone, so one clearing zero by chance would not surprise. The slip score sees only one-line rows of equal shape. Python only.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so they can be checked another way. The other lenses are in <a href="what-libraries-delete.html">Most of what a library deletes is still in use</a>, <a href="life-on-a-call-graph.html">Life on a call graph</a> and <a href="three-starter-lenses.html">Three starter lenses</a>.</li>
+</ul>
+</article>
+<footer>
+<p>Code and names quoted here belong to the repos they come from, under their own licences.
+technosig itself is not open source.</p>
+</footer>
+</main>
+<script id="note" type="application/json">{"title": "What assembly theory finds in code", "summary": "On one snapshot of a repo, a unit's assembly index says little that a compressor or a count of rare token pairs doesn't already say. On change it does better: what a commit adds that the repo didn't already have points to the commits and lines later fixes blame, on repos held out for the test, though a model built from cheap measures knows as much."}</script>
+</body>
+</html>

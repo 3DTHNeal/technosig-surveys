@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten long-lived repos, year by year: no drift to uniform code &middot; technosig</title>
+<meta name="description" content="Ten Python repos that have lived for twenty years or more were read one year at a time, to see whether the years since AI assistants became common show code growing more uniform, and what other changes of technology left a dated mark. Code did not grow more alike in any of the three ways tested, contributions grew by about a line, and the clearest breaks in the record follow platforms, such as HTTPS in 2018, rather than vulnerabilities.">
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+main { max-width: 760px; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
+article > p:first-of-type { color: var(--dim); }
+.deeper { margin: 0 0 22px; padding: 10px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 3px solid var(--glow); border-radius: 6px;
+  font-size: 14px; }
+.deeper span { color: var(--dim); }
+
+.prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
+  margin: 36px 0 12px; }
+.prose h3 { font-size: 15px; margin: 24px 0 10px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 0 0 6px; }
+.prose strong { color: #e8f5e9; }
+.prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; }
+.prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+.prose pre code { padding: 0; }
+.prose .table { overflow-x: auto; margin: 0 0 18px; }
+.prose table { border-collapse: collapse; font-size: 13px; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0;
+  text-align: left; vertical-align: top; }
+.prose th { color: var(--dim); font-weight: normal; }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body>
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="theseus" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="theseus" aria-label="The theseus lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>The ship of Theseus</b><span>What changed in a long-lived repo, year by year, and when?</span></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/theseus.html" aria-current="page">Ten repos, year by year</a><a class="tsnav-page" href="../notes/theseus-in-depth.html">In depth</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<main>
+<article class="prose">
+<h1>Ten long-lived repos, year by year: no drift to uniform code</h1>
+<p>Ten Python repos that have lived for twenty years or more were read one year at a time, to see whether the years since AI assistants became common show code growing more uniform, and what other changes of technology left a dated mark. Code did not grow more alike in any of the three ways tested, contributions grew by about a line, and the clearest breaks in the record follow platforms, such as HTTPS in 2018, rather than vulnerabilities.</p>
+<p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="theseus-in-depth.html">The theseus lens in depth</a></p>
+<h2 id="the-lens">The lens</h2>
+<p>Plutarch&#x27;s ship of Theseus was kept in Athens, and as its timbers rotted each was replaced, until the philosophers argued whether it was still the same ship. A repo that has lived twenty years is that ship: every plank replaced, by different hands, with different tools. Read year by year, a change in how the planks are cut can be dated.</p>
+<p>The question was put this way: at some point in recent years AI became the norm in writing code. Does the transition show, as a drift toward more uniform implementations, or toward uniform flavours, such as larger contributions? And outside that window, do other drifts line up with large changes in technology or with vulnerabilities: HTTPS everywhere, OAuth, the end of the thumb drive?</p>
+<h2 id="what-was-read">What was read</h2>
+<p>Every commit without merges that changed Python, in each of ten repos, up to the tip of 2026-12-08:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Tip</th><th>Years</th><th>Commits</th><th class="num">Touches measured</th></tr></thead>
+<tbody>
+<tr><td>python/cpython</td><td><code>4f2ab51</code></td><td>1990-2026</td><td>59,756</td><td class="num">9,311</td></tr>
+<tr><td>sympy/sympy</td><td><code>d59109b</code></td><td>2000-2026</td><td>45,640</td><td class="num">13,085</td></tr>
+<tr><td>matplotlib/matplotlib</td><td><code>b643e70</code></td><td>2003-2026</td><td>29,632</td><td class="num">5,822</td></tr>
+<tr><td>pandas-dev/pandas</td><td><code>6249ca7</code></td><td>2009-2026</td><td>30,383</td><td class="num">12,982</td></tr>
+<tr><td>django/django</td><td><code>772fe0a</code></td><td>2005-2026</td><td>23,385</td><td class="num">7,021</td></tr>
+<tr><td>numpy/numpy</td><td><code>560d551</code></td><td>2001-2026</td><td>18,481</td><td class="num">2,252</td></tr>
+<tr><td>scipy/scipy</td><td><code>23fcc82</code></td><td>2001-2026</td><td>24,960</td><td class="num">5,167</td></tr>
+<tr><td>scikit-learn/scikit-learn</td><td><code>0fd88d8</code></td><td>2010-2026</td><td>23,771</td><td class="num">5,192</td></tr>
+<tr><td>pytest-dev/pytest</td><td><code>26a3e48</code></td><td>2007-2026</td><td>8,652</td><td class="num">2,541</td></tr>
+<tr><td>pypa/pip</td><td><code>0d0a297</code></td><td>2008-2026</td><td>8,971</td><td class="num">2,500</td></tr>
+</tbody>
+</table></div>
+<p>Each year gives:</p>
+<ul>
+<li><strong>People</strong>: commits, authors, the effective number of authors, the busiest author&#x27;s share, and the share of commits whose message names an AI agent in a co-author line.</li>
+<li><strong>Method</strong>: how much more authors who share a file differ in how they add code than chance gives, as in <a href="kinnebrook.html">Kinnebrook</a>.</li>
+<li><strong>Shape</strong>: for each function added, its length, branching, comments and docstring, and how far these spread among the year&#x27;s new functions.</li>
+<li><strong>Size</strong>: the code lines an author&#x27;s week of work on a file grows by (a <em>visit</em>).</li>
+<li><strong>Repetition</strong>: how well added code compresses, at equal size.</li>
+<li><strong>Subjects</strong>: the share of commit subjects about security, TLS, Python 3, typing and formatting.</li>
+</ul>
+<p>At each year&#x27;s end, the code as it stood is read for HTTP and HTTPS links, OAuth, certificate checks turned off, weak and strong hashes, unsafe loads, Python 2 idioms, new syntax and the like, and the files for the tools in use: CI services, formatters and linters, Dependabot, a security policy, files written for AI agents, and contributing guides that mention AI. Before 2013 a large share of these repos&#x27; Python was Python 2, which gives no figures from its syntax, so the early years are thin.</p>
+<h2 id="the-hypotheses">The hypotheses</h2>
+<p>Written down before the ten were read. The AI era is 2023 to 2026, the first full years after ChatGPT and Copilot&#x27;s general release. For each repo, a series&#x27; baseline is a straight line fitted to 2013-2022, and its <em>departure</em> is the mean over 2023-2026 of what is left after the line, in units of the baseline&#x27;s own scatter. Departures are pooled as a mean over the ten, with an interval from resampling repos.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Prediction</th><th>Pooled departure</th><th></th></tr></thead>
+<tbody>
+<tr><td><strong>T1</strong>, primary</td><td>The shapes of new functions grow more alike</td><td>−0.16 [−0.94, +0.62]</td><td><strong>Fails</strong></td></tr>
+<tr><td><strong>T2</strong></td><td>Authors who share a file grow more alike in method</td><td>−0.01 [−0.85, +0.87]</td><td><strong>Fails</strong></td></tr>
+<tr><td><strong>T3</strong></td><td>Contributions grow larger: a visit adds more code lines</td><td><strong>+0.91 [+0.18, +1.70]</strong></td><td><strong>Passes</strong></td></tr>
+<tr><td><strong>T4</strong></td><td>Added code repeats itself more</td><td>+0.03 [−0.53, +0.68]</td><td><strong>Fails</strong></td></tr>
+<tr><td><strong>T5</strong></td><td>The break is the AI era&#x27;s: larger than every placebo break from 2013 to 2019</td><td>T3&#x27;s +0.91 against placebos from −0.29 to +0.35</td><td><strong>Passes</strong>, for T3</td></tr>
+</tbody>
+</table></div>
+<p>The rival, named in advance, was the formatters: black from 2018 and ruff from 2022 make code more uniform with no AI in the loop. Departures taken at each repo&#x27;s first year with black or ruff give +0.61 [−0.09, +1.30] for T3, and none that clears zero for the others.</p>
+<h2 id="no-drift-toward-uniform-code">No drift toward uniform code</h2>
+<p>New functions vary in length, branching, comments and docstrings as much as each repo&#x27;s trend says they should. The authors of a file differ in method as much as before. Added code compresses no better. On each of the three, the repos split both ways, and django, with no commits naming an agent, moved the most, against the prediction. Formatters already make the text of code uniform. These measures read its structure, and it varies as it did.</p>
+<h2 id="contributions-a-line-larger">Contributions a line larger</h2>
+<p>T3 passes as written down, and the break at 2023 is larger than any placebo break before it. The step is small. The median is of whole lines, so it moves in steps: cpython&#x27;s was 8 lines every year from 2016 to 2022 and 9 from 2023, and because its baseline barely varied, that one line counts as three of its baseline scatters.</p>
+<ul>
+<li>Without cpython the pooled departure is +0.66 [+0.03, +1.33]. Over 2023-2025 alone it is +0.71 [−0.03, +1.48].</li>
+<li>For five of the ten, the first year with black or ruff is 2023 or later, so the formatters and the AI era cannot be fully told apart.</li>
+<li>cpython&#x27;s step came two years before its first commit naming an agent.</li>
+<li>Read after the result: new functions are longer than the trend too (+1.04 [+0.09, +2.09]), and commits per year, the number of authors and the busiest author&#x27;s share all lean toward fewer, more concentrated hands, each within its scatter.</li>
+</ul>
+<h2 id="agents-where-they-are-named">Agents, where they are named</h2>
+<p>Before 2025 almost no commit in the ten names an AI agent. In 2026 they are 63% of pandas&#x27;s commits, 45% of pytest&#x27;s, 12% of cpython&#x27;s and 9% of sympy&#x27;s, 5% or less in the rest, and none in django&#x27;s or pip&#x27;s. They are concentrated: 96% of pandas&#x27;s come from one author, and 76% of cpython&#x27;s. Most use of an assistant leaves no such line, so this is a floor. The disclosed shift is a 2026 event, three years into the era the hypotheses named, so T3 belongs to the era and cannot be laid on the agents.</p>
+<p>The repos wrote about it first. Eight of the ten added text about AI-assisted contributions to a contributing guide or similar page between 2024 and 2026, and five added files written for agents to read (AGENTS.md, CLAUDE.md and the like) in 2025-2026.</p>
+<h2 id="other-changes-and-when">Other changes, and when</h2>
+<div class="table"><table>
+<thead><tr><th>What</th><th>When</th><th>In how many</th></tr></thead>
+<tbody>
+<tr><td>HTTPS links overtake HTTP ones in the code</td><td>2018, the year Chrome began marking every HTTP page not secure</td><td>seven of ten in 2018 itself; pip in 2013, cpython in 2022</td></tr>
+<tr><td>Nearly every changed file parses as Python 3</td><td>2013, seven years before Python 2&#x27;s end of life</td><td>all ten</td></tr>
+<tr><td>f-strings, then annotations</td><td>2020-2021, four years after Python 3.6</td><td>most</td></tr>
+<tr><td>Dataclasses, the walrus, <code>match</code></td><td>2023-2025, four to six years after the Python that brought each</td><td>most</td></tr>
+<tr><td>CI on Travis, then GitHub Actions</td><td>Travis from 2012-2013; Actions 2019-2021</td><td>Actions in all ten</td></tr>
+<tr><td>ruff in configuration</td><td>2023, the year after its first release</td><td>seven of ten in 2023, nine by 2026</td></tr>
+<tr><td>Dependabot; a security policy</td><td>from 2020; mostly from 2019</td><td>eight; nine</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Vulnerabilities show in what commits talk about, not in the code.</strong> Commit subjects about SSL, TLS, HTTPS or certificates peak in 2013-2014, the years of the Snowden disclosures, Heartbleed and Python&#x27;s move to verify certificates by default: 6% of pip&#x27;s commits in 2013, about 2% of cpython&#x27;s. The code shows no break: strong hashes overtook weak ones at different times in each repo, disabled certificate checks stay rare, and nothing moves at Log4Shell or the xz backdoor.</li>
+<li><strong>Security in commit subjects is django&#x27;s alone</strong>: from 0.2% in 2017 to 9.5% in 2026, against under half a percent in the other nine.</li>
+<li><strong>OAuth is not something these libraries do.</strong> It shows in pandas and pytest for some years and hardly anywhere else.</li>
+<li><strong>The thumb drive leaves no trace, as expected.</strong> Code that fetches data over the network holds steady from 2004 to 2026. These libraries never read removable media, so the null says nothing about the thumb drive&#x27;s decline.</li>
+<li><strong>Around 2013 is the other turning point</strong>: the number of authors, the effective number of authors and the share of code that parses as Python 3 break between 2011 and 2015, most often at 2013, and commits per year peaked in 2013.</li>
+</ul>
+<h2 id="what-this-says">What this says</h2>
+<ol>
+<li><strong>No drift toward uniform code.</strong> Not in the shape of new functions, not in how a file&#x27;s authors work, not in how repetitive added code is.</li>
+<li><strong>One flavour shows, weakly: larger contributions.</strong> About a line per visit, beyond the trend and every placebo year, resting partly on cpython&#x27;s one-line step and overlapping ruff&#x27;s arrival.</li>
+<li><strong>Technology leaves dated traces, and they follow platforms, not vulnerabilities.</strong> HTTPS came with the browsers, CI with GitHub Actions, linting with ruff, syntax with each Python&#x27;s end of support.</li>
+<li><strong>The agents&#x27; own effect is the next measure.</strong> With 2026&#x27;s named agent commits, six repos have enough to compare with the same authors&#x27; other work, and another year will show whether the step grows.</li>
+</ol>
+<h2 id="how-it-was-tested">How it was tested</h2>
+<ul>
+<li><strong>Committed before reading.</strong> The hypotheses, the series, the timeline of technology events and the ten repos were written down before the code read any of them, and the results were added below them without changing them.</li>
+<li><strong>Placebos and a rival.</strong> The same departure was taken at every year from 2013 to 2019 as a false break, and at each repo&#x27;s first formatter.</li>
+<li><strong>A floor, not a census, of AI use.</strong> Only commits that say so in a co-author line count as agent commits, and the rule would also count a human co-author named Claude or Devin.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and tips are listed so they can be checked another way, and <a href="theseus-in-depth.html">Theseus in depth</a> gives every rule, pattern and constant needed to rebuild them.</li>
+</ul>
+</article>
+<footer>
+<p>Code and names quoted here belong to the repos they come from, under their own licences.
+technosig itself is not open source.</p>
+</footer>
+</main>
+<script id="note" type="application/json">{"title": "Ten long-lived repos, year by year: no drift to uniform code", "summary": "Ten Python repos that have lived for twenty years or more were read one year at a time, to see whether the years since AI assistants became common show code growing more uniform, and what other changes of technology left a dated mark. Code did not grow more alike in any of the three ways tested, contributions grew by about a line, and the clearest breaks in the record follow platforms, such as HTTPS in 2018, rather than vulnerabilities."}</script>
+</body>
+</html>

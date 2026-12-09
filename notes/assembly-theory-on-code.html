@@ -21,6 +21,10 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
 main { max-width: 760px; }
 h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
 article > p:first-of-type { color: var(--dim); }
+.deeper { margin: 0 0 22px; padding: 10px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 3px solid var(--glow); border-radius: 6px;
+  font-size: 14px; }
+.deeper span { color: var(--dim); }
 
 .prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
   margin: 36px 0 12px; }
@@ -45,7 +49,8 @@ article > p:first-of-type { color: var(--dim); }
 .tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
 --tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
 --tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
---tsnav-c-sandpile:light-dark(#b4532d,#f08a5c)}
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
 [data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
 [data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
 --tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
@@ -67,6 +72,13 @@ article > p:first-of-type { color: var(--dim); }
 --tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
 --tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
 --tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
 
 .tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
 background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
@@ -92,6 +104,8 @@ padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
 .tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
 .tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
 .tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
 .tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
 background:var(--tsnav-accent);z-index:1}
 [data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
@@ -101,6 +115,13 @@ background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent
 [data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
 [data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
 border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
 .tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
 border-radius:6px}
 
@@ -137,6 +158,9 @@ text-transform:uppercase;color:var(--tsnav-accent)}
 @media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
 @media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
 
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
 @media (max-width:640px){
 .tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
@@ -150,20 +174,21 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </head>
 <body>
 <!-- technosig:nav -->
-<nav class="tsnav-bar" data-tsnav="watchmaker" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a></div></div></nav>
-<nav class="tsnav-sub" data-tsnav="watchmaker" aria-label="The watchmaker lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Simon&#x27;s two watchmakers</b><span>How much work does each part take to build from what the repo already has?</span></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/assembly-theory-on-code.html" aria-current="page">Assembly theory on code</a><a class="tsnav-page" href="../notes/how-to-read-a-survey.html">How to read a survey</a><a class="tsnav-page" href="../notes/discovery-against-production.html">Discovery against production</a><a class="tsnav-page" href="../notes/symmetry-breaking.html">Symmetry breaking</a></span><span class="tsnav-group"><span class="tsnav-kind">surveys</span><a class="tsnav-page" href="../annotated-types.html">annotated-types</a><a class="tsnav-page" href="../anyio.html">anyio</a><a class="tsnav-page" href="../attrs.html">attrs</a><a class="tsnav-page" href="../black.html">black</a><a class="tsnav-page" href="../boto3.html">boto3</a><a class="tsnav-page" href="../botocore.html">botocore</a><a class="tsnav-page" href="../click.html">click</a><a class="tsnav-page" href="../cryptography.html">cryptography</a><a class="tsnav-page" href="../dateutil.html">dateutil</a><a class="tsnav-page" href="../filelock.html">filelock</a><a class="tsnav-page" href="../flask.html">flask</a><a class="tsnav-page" href="../h11.html">h11</a><a class="tsnav-page" href="../httpcore.html">httpcore</a><a class="tsnav-page" href="../httpx.html">httpx</a><a class="tsnav-page" href="../iniconfig.html">iniconfig</a><a class="tsnav-page" href="../jinja.html">jinja</a><a class="tsnav-page" href="../jsonschema.html">jsonschema</a><a class="tsnav-page" href="../markupsafe.html">markupsafe</a><a class="tsnav-page" href="../pluggy.html">pluggy</a><a class="tsnav-page" href="../pycparser.html">pycparser</a><a class="tsnav-page" href="../pyjwt.html">pyjwt</a><a class="tsnav-page" href="../pyrite.html">pyrite</a><a class="tsnav-page" href="../pytest.html">pytest</a><a class="tsnav-page" href="../python-certifi.html">python-certifi</a><a class="tsnav-page" href="../python-dotenv.html">python-dotenv</a><a class="tsnav-page" href="../python-pathspec.html">python-pathspec</a><a class="tsnav-page" href="../pyyaml.html">pyyaml</a><a class="tsnav-page" href="../referencing.html">referencing</a><a class="tsnav-page" href="../requests.html">requests</a><a class="tsnav-page" href="../rich.html">rich</a><a class="tsnav-page" href="../s3transfer.html">s3transfer</a><a class="tsnav-page" href="../six.html">six</a><a class="tsnav-page" href="../starlette.html">starlette</a><a class="tsnav-page" href="../typing-inspection.html">typing-inspection</a><a class="tsnav-page" href="../typing_extensions.html">typing_extensions</a><a class="tsnav-page" href="../urllib3.html">urllib3</a><a class="tsnav-page" href="../uvicorn.html">uvicorn</a></span></div></nav>
+<nav class="tsnav-bar" data-tsnav="watchmaker" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="watchmaker" aria-label="The watchmaker lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Simon&#x27;s two watchmakers</b><span>How much work does each part take to build from what the repo already has?</span></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/assembly-theory-on-code.html" aria-current="page">Assembly theory on code</a><a class="tsnav-page" href="../notes/how-to-read-a-survey.html">How to read a survey</a><a class="tsnav-page" href="../notes/discovery-against-production.html">Discovery against production</a><a class="tsnav-page" href="../notes/symmetry-breaking.html">Symmetry breaking</a><a class="tsnav-page" href="../notes/watchmaker-in-depth.html">The measure in depth</a><a class="tsnav-page" href="../notes/watchmaker-history-in-depth.html">The tests in depth</a></span><span class="tsnav-group"><span class="tsnav-kind">surveys</span><a class="tsnav-page" href="../annotated-types.html">annotated-types</a><a class="tsnav-page" href="../anyio.html">anyio</a><a class="tsnav-page" href="../attrs.html">attrs</a><a class="tsnav-page" href="../black.html">black</a><a class="tsnav-page" href="../boto3.html">boto3</a><a class="tsnav-page" href="../botocore.html">botocore</a><a class="tsnav-page" href="../click.html">click</a><a class="tsnav-page" href="../cryptography.html">cryptography</a><a class="tsnav-page" href="../dateutil.html">dateutil</a><a class="tsnav-page" href="../filelock.html">filelock</a><a class="tsnav-page" href="../flask.html">flask</a><a class="tsnav-page" href="../h11.html">h11</a><a class="tsnav-page" href="../httpcore.html">httpcore</a><a class="tsnav-page" href="../httpx.html">httpx</a><a class="tsnav-page" href="../iniconfig.html">iniconfig</a><a class="tsnav-page" href="../jinja.html">jinja</a><a class="tsnav-page" href="../jsonschema.html">jsonschema</a><a class="tsnav-page" href="../markupsafe.html">markupsafe</a><a class="tsnav-page" href="../pluggy.html">pluggy</a><a class="tsnav-page" href="../pycparser.html">pycparser</a><a class="tsnav-page" href="../pyjwt.html">pyjwt</a><a class="tsnav-page" href="../pyrite.html">pyrite</a><a class="tsnav-page" href="../pytest.html">pytest</a><a class="tsnav-page" href="../python-certifi.html">python-certifi</a><a class="tsnav-page" href="../python-dotenv.html">python-dotenv</a><a class="tsnav-page" href="../python-pathspec.html">python-pathspec</a><a class="tsnav-page" href="../pyyaml.html">pyyaml</a><a class="tsnav-page" href="../referencing.html">referencing</a><a class="tsnav-page" href="../requests.html">requests</a><a class="tsnav-page" href="../rich.html">rich</a><a class="tsnav-page" href="../s3transfer.html">s3transfer</a><a class="tsnav-page" href="../six.html">six</a><a class="tsnav-page" href="../starlette.html">starlette</a><a class="tsnav-page" href="../typing-inspection.html">typing-inspection</a><a class="tsnav-page" href="../typing_extensions.html">typing_extensions</a><a class="tsnav-page" href="../urllib3.html">urllib3</a><a class="tsnav-page" href="../uvicorn.html">uvicorn</a></span></div></nav>
 <script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
 <!-- /technosig:nav -->
 <main>
 <article class="prose">
 <h1>What assembly theory finds in code</h1>
 <p>On one snapshot of a repo, a unit&#x27;s assembly index says little that a compressor or a count of rare token pairs doesn&#x27;t already say. On change it does better: what a commit adds that the repo didn&#x27;t already have points to the commits and lines later fixes blame, on repos held out for the test, though a model built from cheap measures knows as much.</p>
-<h2>The measure</h2>
+<p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="watchmaker-in-depth.html">The measure in depth</a> &middot; <a href="watchmaker-history-in-depth.html">The tests in depth</a></p>
+<h2 id="the-measure">The measure</h2>
 <p>technosig&#x27;s first lens, watchmaker, is named for Herbert Simon&#x27;s two watchmakers, who build the same watch part by part or from sub-assemblies. Its measure is the assembly index, which <a href="https://doi.org/10.1073/pnas.2619198123">a 2026 paper in PNAS</a> proposes as a sign of life.</p>
 <p>A unit, a function or the code of a file outside its functions, is read as Python tokens, every string literal one token and every number another; a second reading also collapses every name to one token. Its index is the fewest joins that build those tokens when anything built once can be reused for free. That is the smallest-grammar problem, which is NP-hard, so the index is bracketed: by a grammar compressor, Re-Pair, from above and a Lempel-Ziv parse from below. Size explains 73% to 89% of it on six repos, against 11% to 44% of cyclomatic complexity, so a unit is only compared with units of about its size in the same repo. Built together, the repo&#x27;s units split each shared piece among its users, and a unit&#x27;s part is its share.</p>
 <p>For change, the lens borrows a split from Sharma et al. (<em>Nature</em>, 2023): discovery, objects built for the first time, against production, copies of what exists. A commit&#x27;s discovery counts the phrases of a Lempel-Ziv parse of the tokens it adds against the repo just before it, each at least one join the repo could not supply. A line&#x27;s discovery is its tokens&#x27; part of those phrases.</p>
 <p>Each result faces a cheap stand-in: zlib for a unit alone; for a unit against its repo, a count of its rare token pairs; for a commit, its novel pairs, the token pairs the repo never had, and Kamei et al.&#x27;s just-in-time measures (2013): lines added and deleted, files touched, and how the change spreads across them.</p>
-<h2>The scorecard</h2>
+<h2 id="the-scorecard">The scorecard</h2>
 <div class="table"><table>
 <thead><tr><th>Signal</th><th>Size</th><th>Replicated?</th><th>Beats its cheap stand-in?</th></tr></thead>
 <tbody>
@@ -181,14 +206,14 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </tbody>
 </table></div>
 <p>The first two rows are rank correlations between two measures, and signed figures are rank correlations with an outcome; both have size removed. The other decimals are AUCs, where 0.5 is chance. Brackets are 95% intervals.</p>
-<h2>On a snapshot, the measure is mostly compression</h2>
+<h2 id="on-a-snapshot-the-measure-is-mostly-compression">On a snapshot, the measure is mostly compression</h2>
 <ul>
 <li><strong>Its ranks are a compressor&#x27;s and a pair count&#x27;s.</strong> Once size is out, a unit&#x27;s index ranks like its zlib size at 0.88 to 0.95, and its share like a count of its rare token pairs, at 0.75 to 0.83. Critics of assembly theory call it compression; on a token string it is, by definition. With names collapsed, the link to the pair count falls to 0.42 to 0.51.</li>
 <li><strong>Judged, its lists do little better than cheap ones.</strong> Judged blind by an AI model (Claude), not a maintainer, units costlier than their size predicts were worth a look 13 and 12 times in 60, against 10 and 7 for a pair count&#x27;s, and 19 with names collapsed. Large units cheap to build were large but simple 39 times in 60, against 52 of 58 for zlib&#x27;s (<a href="how-to-read-a-survey.html">how to read a survey</a>).</li>
 <li><strong>The ranking does not predict trouble.</strong> Through the later history of flask, requests, rich and black, a function&#x27;s rank correlates with later fixes at +0.04 [−0.03, +0.11] once size is out, against +0.29 [+0.22, +0.36] for size.</li>
 <li><strong>Its top is neither beyond chance nor stable.</strong> On pyrite, against copies shuffled to keep which token follows which, none of the costliest units holds at a 20% false-discovery rate. Another near-minimal grammar keeps only 7 to 12 of the top 15.</li>
 </ul>
-<h2>Commits</h2>
+<h2 id="commits">Commits</h2>
 <p>Every first-parent commit that changed Python was read, from 2016 to a year before each tip, leaving out commits of more than 20,000 tokens or 50 files. A commit counts as inducing a fix when a later fix, found by its subject or a GitHub bug label, changed a line that <code>git blame</code> credits to it: the SZZ method of Śliwerski, Zimmermann and Zeller (2005).</p>
 <div class="table"><table>
 <thead><tr><th>Discovery&#x27;s correlation with being blamed</th><th class="num">Four explored</th><th class="num">Five held out</th><th class="num">Six held out</th><th class="num">All fifteen</th></tr></thead>
@@ -206,7 +231,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>It is small and uneven.</strong> With all seven held fixed, about +0.03 is left, carried by the larger histories. flask, requests and click show nothing, and click goes the other way with everything held fixed.</li>
 <li><strong>In a model, it adds nothing.</strong> Scored on each of the first nine repos after fitting on the other eight, a logistic model with size and the seven cheap measures reaches an AUC of 0.758, and discovery adds +0.0010 [−0.0004, +0.0024]: the pre-registered prediction failed. Added to size and Kamei&#x27;s four, it gains +0.007 [+0.003, +0.010], as much as the other three together. Size alone reaches 0.743.</li>
 </ul>
-<h2>Within a commit</h2>
+<h2 id="within-a-commit">Within a commit</h2>
 <p>Comparing the lines of one commit cancels who wrote it, when and why. The per-commit AUC is the chance that a line a later fix blamed outranks an unblamed line of the same commit, averaged over commits. Cheap figures are held fixed by ranking within the commit and regressing them out.</p>
 <div class="table"><table>
 <thead><tr><th>Per-commit AUC of line discovery</th><th class="num">First nine repos, 1,892 commits</th><th class="num">Six new repos, 588 commits</th></tr></thead>
@@ -224,7 +249,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>It makes no highlighter.</strong> A commit&#x27;s top 10% of lines by discovery hold 13.1% of the lines later blamed, against 12.5% by token count and 10% at random.</li>
 </ul>
 <p>Files sit between. In 1,955 commits, the file a fix later blamed was the more discovered at 0.636 [0.619, 0.651] with its tokens held fixed and 0.596 [0.580, 0.612] with novel pairs too, but 0.492 [0.475, 0.510] with all four cheap figures held fixed. So the finer the grain, the clearer the result: between commits, discovery&#x27;s information is shared with the cheap measures; between files, it overlaps them; between lines, in-sample, it holds some of its own.</p>
-<h2>Slips in parallel lines</h2>
+<h2 id="slips-in-parallel-lines">Slips in parallel lines</h2>
 <p>In the paper, one defect atom in a symmetric molecule raises its assembly far more than its size. In code, that is a run of three or more lines of the same shape with one token not updated after a paste. The cheap rule flags a row that, left out, would make two columns vary together: the slipped row, and usually the row it was copied from. The assembly score breaks the tie by the joins a one-token repair saves.</p>
 <div class="table"><table>
 <thead><tr><th>Planted slips ranked first</th><th class="num">Slips</th><th class="num">Assembly</th><th class="num">Near-miss rule</th><th class="num">Random</th></tr></thead>
@@ -235,26 +260,26 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </table></div>
 <p>The tie-break held on each of the five new repos, but it is a simulation.</p>
 <p>Real slips are rare: about one in 6,100 one-token edits in the first four histories. In fifteen histories, three edited rows earned a mark, and all three were slips: rich <a href="https://github.com/Textualize/rich/commit/5ed34b1954"><code>5ed34b1</code></a>, textual <a href="https://github.com/Textualize/textual/commit/08661f952b"><code>08661f9</code></a>, and werkzeug <a href="https://github.com/pallets/werkzeug/commit/c3f867ef21"><code>c3f867e</code></a>, where <code>url_quote(query, …)</code> became <code>url_quote(fragment, …)</code>. At least seven slips got no mark, such as alembic <a href="https://github.com/sqlalchemy/alembic/commit/4b9229b0f8"><code>4b9229b</code></a>, where <code>&#x27;minute&#x27;: create_date.month</code> became <code>create_date.minute</code>: making a string agree with a name builds nothing shared. Rows marked at today&#x27;s tips, read by hand and not blind, were all correct code.</p>
-<h2>What else did not work</h2>
+<h2 id="what-else-did-not-work">What else did not work</h2>
 <ul>
 <li><strong>Shared construction.</strong> Functions built from the same pieces do change together, and a fix to one is followed by a fix to the other, but rare shared token pairs find it as well or better.</li>
 <li><strong>Namesakes.</strong> A function built unlike others of its name is not fixed more often: +0.06 [−0.03, +0.15].</li>
 <li><strong>Agent-written commits.</strong> In black, 28 of 254 commits since October 2025 carry an AI agent&#x27;s trailer. They are as new against the repo as anyone&#x27;s, but more repetitive within themselves, which zlib sees. That is one repo, and mostly different authors.</li>
 <li><strong>Repeated code.</strong> The survey&#x27;s repeated runs of 30 or more tokens are exact clone detection, and need no assembly index.</li>
 </ul>
-<h2>What it means</h2>
+<h2 id="what-it-means">What it means</h2>
 <ol>
 <li><strong>Assembly earns its place on change.</strong> Every snapshot test came out negative or matched by a cheap measure, but for a modest edge in judged lists once names are collapsed. Every clear positive measures what a change adds against what the repo had, or what one edit costs.</li>
 <li><strong>Where it beats its stand-in:</strong> planted slips, by 15 to 16 points; the lines of one commit, in-sample; commits, as a correlation beyond novel pairs. <strong>Where it doesn&#x27;t:</strong> snapshot rankings, co-change, survival, agent-written commits, and every model scored on repos it was not fitted to.</li>
 <li><strong>Discovery is a description, not a risk score.</strong> With size alone, it does what the cheap measures do together for commits, and a little better for lines. It is the best single summary of how much of a change is new against the repo: a reason to show it, not to expect it to find what they miss.</li>
 <li><strong>The slip score is a precise lint that almost never fires.</strong></li>
 </ol>
-<h2>How it was tested</h2>
+<h2 id="how-it-was-tested">How it was tested</h2>
 <ul>
 <li><strong>Explored, then held out.</strong> Snapshot results come from <a href="../pyrite.html">pyrite</a>, <a href="../requests.html">requests</a>, <a href="../flask.html">flask</a>, <a href="../rich.html">rich</a>, <a href="../black.html">black</a> and django. History tests were shaped on flask <code>49943b5</code>, requests <code>3c7baaa</code>, rich <code>3a109cc</code> and black <code>b4f1fca</code>. Predictions were written and committed before click <code>8abb77a</code>, werkzeug <code>0f43c6e</code>, httpx <code>b5addb6</code>, attrs <code>9d9f94a</code> and textual <code>5e5b7ef</code> were read, and again before jinja <code>5ef7011</code>, starlette <code>271c277</code>, marshmallow <code>a38b7f6</code>, alembic <code>1bcba93</code>, arrow <code>2224255</code> and typer <code>7350016</code>. A third round, committed before it ran, put the line result in held-out models.</li>
 <li><strong>Figures.</strong> Partial Spearman correlations with log size removed, pooled within repo, with bootstrap intervals; per-commit AUCs with intervals from resampling commits.</li>
 <li><strong>Known flaws.</strong> SZZ blames nothing for a fix that only adds lines, and blames a later refactor for a line it rewrote; black&#x27;s reformatting commits are left in. flask and requests label almost none of their bugs, so their fixes come from commit subjects. Sixteen pooled figures were computed for the first commit test alone, so one clearing zero by chance would not surprise. The slip score sees only one-line rows of equal shape. Python only.</li>
-<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so they can be checked another way. The other lenses are in <a href="what-libraries-delete.html">Most of what a library deletes is still in use</a>, <a href="life-on-a-call-graph.html">Life on a call graph</a> and <a href="three-starter-lenses.html">Three starter lenses</a>.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so they can be checked another way, and <a href="watchmaker-in-depth.html">the measure in depth</a> and <a href="watchmaker-history-in-depth.html">its tests in depth</a> give every rule, constant and seed needed to rebuild them. The other lenses are in <a href="what-libraries-delete.html">Most of what a library deletes is still in use</a>, <a href="life-on-a-call-graph.html">Life on a call graph</a> and <a href="three-starter-lenses.html">Three starter lenses</a>.</li>
 </ul>
 </article>
 <footer>

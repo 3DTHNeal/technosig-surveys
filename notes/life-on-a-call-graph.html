@@ -21,6 +21,10 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
 main { max-width: 760px; }
 h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
 article > p:first-of-type { color: var(--dim); }
+.deeper { margin: 0 0 22px; padding: 10px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 3px solid var(--glow); border-radius: 6px;
+  font-size: 14px; }
+.deeper span { color: var(--dim); }
 
 .prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
   margin: 36px 0 12px; }
@@ -45,7 +49,8 @@ article > p:first-of-type { color: var(--dim); }
 .tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
 --tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
 --tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
---tsnav-c-sandpile:light-dark(#b4532d,#f08a5c)}
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
 [data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
 [data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
 --tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
@@ -67,6 +72,13 @@ article > p:first-of-type { color: var(--dim); }
 --tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
 --tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
 --tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
 
 .tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
 background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
@@ -92,6 +104,8 @@ padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
 .tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
 .tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
 .tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
 .tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
 background:var(--tsnav-accent);z-index:1}
 [data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
@@ -101,6 +115,13 @@ background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent
 [data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
 [data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
 border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
 .tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
 border-radius:6px}
 
@@ -137,6 +158,9 @@ text-transform:uppercase;color:var(--tsnav-accent)}
 @media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
 @media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
 
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
 @media (max-width:640px){
 .tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
@@ -150,19 +174,20 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </head>
 <body>
 <!-- technosig:nav -->
-<nav class="tsnav-bar" data-tsnav="life" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a></div></div></nav>
-<nav class="tsnav-sub" data-tsnav="life" aria-label="The life lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Conway&#x27;s Game of Life</b><span>How far does a seed spread along a repo&#x27;s calls?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/life.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/life-on-a-call-graph.html" aria-current="page">Life on a call graph</a></span></div></nav>
+<nav class="tsnav-bar" data-tsnav="life" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="life" aria-label="The life lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Conway&#x27;s Game of Life</b><span>How far does a seed spread along a repo&#x27;s calls?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/life.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/life-on-a-call-graph.html" aria-current="page">Life on a call graph</a><a class="tsnav-page" href="../notes/life-in-depth.html">In depth</a></span></div></nav>
 <script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
 <!-- /technosig:nav -->
 <main>
 <article class="prose">
 <h1>Life on a call graph: code holds spread in, and the spread predicts nothing</h1>
 <p>Run along the calls of 11 public Python libraries, a rule modelled on Conway&#x27;s Game of Life almost always spreads less far in real code than in copies rewired to keep its degrees, files, communities or clustering, most likely because its chains of calls run longer. But where a probe spreads says nothing about later change that cheap graph figures or a three-step random walk don&#x27;t, and the one lead that survived failed on five repos it had not seen.</p>
+<p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="life-in-depth.html">The life lens in depth</a></p>
 <p><a href="../explainers/life.html">An illustrated explainer</a> runs the probe in two petri dishes, one holding click&#x27;s call graph and one a copy rewired to keep every function&#x27;s number of calls, from any function you seed.</p>
-<h2>Why Life</h2>
+<h2 id="why-life">Why Life</h2>
 <p>In Conway&#x27;s <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Game of Life</a>, some small seeds run for a long time and cover much of the board, and others die at once. Is a repo like that? Seed a function, let a Life-like rule spread along calls, and see whether some places reach much more of the repo than others. If they do, does that reach matter later, to what changes together or what gets fixed?</p>
 <p>technosig tests every lens against the cheapest measure that might do as well, against the repo&#x27;s later history, and on repos it has not seen. As a way to predict change, Life failed. Along the way it found one robust fact about how code is built.</p>
-<h2>The method</h2>
+<h2 id="the-method">The method</h2>
 <ul>
 <li><strong>The space.</strong> A node for each function or method, and an edge where one calls another by a name defined at most three times in the repo. Tests, docs and examples are left out, and the largest connected piece is kept: 102 to 619 functions at the tips of the six repos read first.</li>
 <li><strong>Why not a grid.</strong> Laid on a grid by a spectral embedding and run under Life&#x27;s own <code>B3/S23</code>, the ranking of starting places changes with the layout: a 30° rotation keeps only 0.56 to 0.74 of it (Spearman). On the graph, two functions with the same neighbours behave alike: 0 disagreements in 2,268 checks.</li>
@@ -170,9 +195,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>Seeds and reach.</strong> A seed is a function alone (<em>dot</em>), with its busiest neighbour (<em>pair</em>), its neighbours without it (<em>ring</em>), or it and its neighbours (<em>ball</em>). Its <em>reach</em> is the share of the graph ever alive.</li>
 <li><strong>Cheap figures.</strong> A function&#x27;s lines (logged), its degree, the functions within two steps, its mean distance to every other, and its neighbours&#x27; mean degree.</li>
 </ul>
-<h2>What the graph shows</h2>
-<p>At the tips of requests, flask, click, attrs, rich and black, a <em>ball</em> seed reaches less of the real repo than of three rewirings with the same degrees in 17 of 18 cells (six repos, three rules). On click and attrs it reaches a third to a half as far. Real code contains spread: call it containment. Reach is also more than the cheap figures: with all five held fixed, 14% to 70% of its rank variance is left. And it is close to a yes or no: under the first rule, a seed in black that catches reaches 62% of the graph every time.</p>
-<h2>What history says</h2>
+<h2 id="what-the-graph-shows">What the graph shows</h2>
+<p>At the tips of requests, flask, click, attrs, rich and black, a <em>ball</em> seed reaches less of the real repo than of three rewirings with the same degrees in 17 of 18 cells (six repos, three rules). On click and attrs it reaches a third to a half as far. Real code contains spread: call it containment. Reach is also more than the cheap figures: with a function&#x27;s degree, the functions within two steps of it, its mean distance to the rest and its neighbours&#x27; mean degree all held fixed, 14% to 70% of its rank variance is left. And it is close to a yes or no: under the first rule, a seed in black that catches reaches 62% of the graph every time.</p>
+<h2 id="what-history-says">What history says</h2>
 <p>Each graph was rebuilt at a snapshot from around 2022-01-01, and every function&#x27;s lines were followed through each later first-parent commit to 2026. A commit touching more than a fifth of the tracked functions counts for none. Four hypotheses for a <em>ball</em> under the first rule were written down before any history was read. The first three figures are partial Spearman correlations with the five cheap figures removed, pooled over the six repos with a bootstrap 95% interval. The fourth is an odds ratio.</p>
 <div class="table"><table>
 <thead><tr><th>Hypothesis</th><th class="num">Pooled result</th><th>Verdict</th></tr></thead>
@@ -188,7 +213,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>The pair odds split by graph size.</strong> Small graphs show an effect (requests 2.63, attrs 1.41, flask 1.25) and large ones don&#x27;t (click 1.04, black 1.00, rich 0.77): in a large graph, a probe that catches lights most of it.</li>
 <li><strong>Sensitivity predicts nothing either.</strong> A later, exploratory test flips one function on a random background and runs both copies for 60 steps: the mean share that differ is its <em>damage</em>. Damage is lower in real code than in its rewirings in 18 of 18 cells, but with the cheap figures held it predicts neither breadth, touches nor fixes.</li>
 </ul>
-<h2>Seeded by change, a probe is a random walk</h2>
+<h2 id="seeded-by-change-a-probe-is-a-random-walk">Seeded by change, a probe is a random walk</h2>
 <p>A last test, explored on the same six, seeded the probe with the functions a commit touched, and asked whether the functions it lit beyond the seed are touched in the next five commits more often than the rest. Strata hold fixed the distance to the seed, sharing a file with it, and having been touched in the twenty commits before; recency alone gives odds of 1.9 to 3.9.</p>
 <div class="table"><table>
 <thead><tr><th>Probe</th><th class="num">Given distance, file and recency</th><th class="num">Also given degree and a 3-step random walk</th></tr></thead>
@@ -201,7 +226,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </table></div>
 <p>These are Mantel-Haenszel odds pooled over the six, with commits resampled within repo. Once the walk is held fixed, three of the four fall to 1: a cheap diffusion from the same seed sees what the probe saw.</p>
 <p>The quiet rule&#x27;s 1.27 was one probe in four, after controls the first run lacked, so it alone was pre-registered and tested on five repos none of this work had read: werkzeug, jinja, httpx, starlette and marshmallow, from 2022-01-01. It failed, at 1.14 [0.86, 1.55]. On those five, the seed-and-neighbours probe falls from 1.24 [1.13, 1.35] to 1.08 [0.95, 1.24] once the walk is held as well.</p>
-<h2>What containment is</h2>
+<h2 id="what-containment-is">What containment is</h2>
 <p>Containment held, so the question became what makes it. Two more nulls keep each function&#x27;s degree inside its group and across groups, the groups being files or communities found by label propagation. Communities close much of the gap: on click under the first rule, a <em>ball</em> reaches 0.228 of the real graph, against 0.30 to 0.38 with communities kept and 0.44 to 0.47 with degrees alone. Two others keep the degrees at both ends of every edge, or keep the triangle count within 2%, so clustering stays as it was. All five ran on eleven repos, the six and the five held out, at their tips. A cell counts when a <em>ball</em> reaches less of the real repo than of all three rewirings of a kind:</p>
 <div class="table"><table>
 <thead><tr><th>Null keeps</th><th class="num">Real below all rewirings</th><th class="num">On the five held out</th></tr></thead>
@@ -232,13 +257,13 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </tbody>
 </table></div>
 <p>The longest null is the community one in all eleven, and it also comes closest on containment. Chains of calls run longer than degrees, modules, communities or clustering need. A probe under a fraction rule has to keep a share of each next function&#x27;s neighbours alive to move on, and a longer graph gives it more chances to fail. That is the likeliest reading of containment, not a proven one: a null that keeps mean distance would test it, but swapping edges under that constraint is too slow in pure Python at this size.</p>
-<h2>What it means</h2>
+<h2 id="what-it-means">What it means</h2>
 <ol>
 <li><strong>Containment is real, and more than modularity.</strong> It shows in probe reach, in damage and against every null, and long chains of calls are the likeliest cause.</li>
 <li><strong>Where a probe goes says nothing about the future.</strong> What reach adds to the cheap figures behaves like noise as far as history can tell, and seeded by a change, a probe knows nothing a three-step random walk doesn&#x27;t. The survey&#x27;s own ranking fared the same against later fixes (<a href="how-to-read-a-survey.html">How to read a survey</a>).</li>
 <li><strong>Two tests remain:</strong> the null that keeps mean distance, and a rule chosen per graph size so that a probe on a large graph doesn&#x27;t flood, which would need fresh repos.</li>
 </ol>
-<h2>How it was tested</h2>
+<h2 id="how-it-was-tested">How it was tested</h2>
 <div class="table"><table>
 <thead><tr><th>Repo</th><th>Snapshot</th><th>Followed to</th><th class="num">Commits</th><th class="num">Functions</th><th class="num">Touched</th><th class="num">Fixed</th></tr></thead>
 <tbody>
@@ -254,7 +279,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <ul>
 <li><strong>Pre-registered, with a caveat.</strong> The four history hypotheses were written into the script before any history was read, but not committed first, so the order rests on that note. The change-seeded lead was pre-registered alone, and tested once.</li>
 <li><strong>Known flaws.</strong> Calls are matched by name, and fixes by commit subject. The rules were chosen on rewirings of three repos. Rich&#x27;s snapshot is two months late, because a partial clone could not be deepened past <code>aa4546a</code>.</li>
-<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so the figures can be checked another way.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so the figures can be checked another way, and <a href="life-in-depth.html">Life in depth</a> gives every rule, constant and seed needed to rebuild them.</li>
 </ul>
 </article>
 <footer>

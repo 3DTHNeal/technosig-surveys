@@ -21,6 +21,10 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
 main { max-width: 760px; }
 h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
 article > p:first-of-type { color: var(--dim); }
+.deeper { margin: 0 0 22px; padding: 10px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 3px solid var(--glow); border-radius: 6px;
+  font-size: 14px; }
+.deeper span { color: var(--dim); }
 
 .prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
   margin: 36px 0 12px; }
@@ -45,7 +49,8 @@ article > p:first-of-type { color: var(--dim); }
 .tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
 --tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
 --tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
---tsnav-c-sandpile:light-dark(#b4532d,#f08a5c)}
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
 [data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
 [data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
 --tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
@@ -67,6 +72,13 @@ article > p:first-of-type { color: var(--dim); }
 --tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
 --tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
 --tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
 
 .tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
 background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
@@ -92,6 +104,8 @@ padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
 .tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
 .tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
 .tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
 .tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
 background:var(--tsnav-accent);z-index:1}
 [data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
@@ -101,6 +115,13 @@ background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent
 [data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
 [data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
 border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
 .tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
 border-radius:6px}
 
@@ -137,6 +158,9 @@ text-transform:uppercase;color:var(--tsnav-accent)}
 @media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
 @media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
 
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
 @media (max-width:640px){
 .tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
@@ -150,16 +174,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </head>
 <body>
 <!-- technosig:nav -->
-<nav class="tsnav-bar" data-tsnav="demon" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a></div></div></nav>
-<nav class="tsnav-sub" data-tsnav="demon" aria-label="The demon lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Maxwell&#x27;s demon</b><span>Are the functions sorted into the right files?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/demon.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/three-starter-lenses.html" aria-current="page">Three starter lenses</a></span></div></nav>
+<nav class="tsnav-bar" data-tsnav="demon" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="demon" aria-label="The demon lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Maxwell&#x27;s demon</b><span>Are the functions sorted into the right files?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/demon.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/three-starter-lenses.html" aria-current="page">Three starter lenses</a><a class="tsnav-page" href="../notes/demon-in-depth.html">In depth</a></span></div></nav>
 <script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
 <!-- /technosig:nav -->
 <main>
 <article class="prose">
 <h1>Three starter lenses, and too little simplification to test them</h1>
 <p>Three thought experiments, Chesterton&#x27;s fence, Maxwell&#x27;s demon and Bak&#x27;s sandpile, became ways of reading six Python libraries, and all four hypotheses they gave, written down before the libraries&#x27; later history was read, failed. The clearest result was about the test itself: between snapshots about five years apart, these libraries removed and moved too little code to judge a lens by.</p>
+<p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="demon-in-depth.html">The demon lens in depth</a> &middot; <a href="sandpile-in-depth.html">The sandpile lens in depth</a></p>
 <p>Two of them have an illustrated explainer: <a href="../explainers/demon.html">the demon at a door between two of black&#x27;s files</a>, and <a href="../explainers/sandpile.html">a live sandpile beside black&#x27;s history</a>.</p>
-<h2>Three lenses</h2>
+<h2 id="three-lenses">Three lenses</h2>
 <p>Earlier tests of technosig&#x27;s readings asked whether a function was later fixed or touched. Fence and demon ask instead whether code was later simplified, and each finding is an edit: fence says which parameter to drop, demon which function to move and where. Each lens named a cheap rival alongside its hypothesis.</p>
 <div class="table"><table>
 <thead><tr><th>Lens</th><th>Thought experiment</th><th>What it finds</th></tr></thead>
@@ -170,7 +195,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </tbody>
 </table></div>
 <p>Each library was read at a snapshot from around the start of 2022 and compared with its tip in late 2026.</p>
-<h2>Fence: the parameter nobody passes</h2>
+<h2 id="fence-the-parameter-nobody-passes">Fence: the parameter nobody passes</h2>
 <p>A parameter with a default that no caller passes may be a fence whose reason has gone. Fence judges one only where every call to its function can be read, its name defined once in the repo&#x27;s code, which left 166 functions. Each of their defaulted parameters is one of:</p>
 <ul>
 <li><strong>never</strong>: no call passes it, in code or tests.</li>
@@ -182,13 +207,13 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <p><strong>It fails:</strong> 0 of 52 against 11 of 225. With no removal on one side, the Mantel-Haenszel odds are 0 and the interval says nothing: eleven removals can show only that <code>never</code> parameters are not removed more often.</p>
 <p>A parameter nobody in the repo passes is mostly public surface. Of the 55 <code>never</code> parameters at the snapshots, 50 are in public functions, 37 of them in rich, such as <code>Table.add_column(min_width=...)</code>. Their callers are the library&#x27;s users.</p>
 <p>One lead came after the fact. Ten of the eleven removals are in black, and five of those were <code>same</code>: 5 of 14, against 5 of 27 for <code>varied</code>. One repo and ten events make a lead, not a result.</p>
-<h2>Demon: functions filed away from their ties</h2>
+<h2 id="demon-functions-filed-away-from-their-ties">Demon: functions filed away from their ties</h2>
 <p>A function&#x27;s ties are the functions it calls or is called by. One with at least two is <strong>pulled</strong> when at least two of its ties go to one other file and more go there than stay home. The cheap rival, <strong>leaving</strong>, has at least half its ties outside its file.</p>
 <p>Files do sort functions, loosely. The map equation (Rosvall and Bergstrom, 2008) counts the bits needed to describe a random walk over the ties, and by it the files beat a single group in all six libraries, while the same files with their functions dealt at random do worse than no grouping. But the files save only 13% to 44% of what communities fitted to the ties by label propagation save, which is a ceiling rather than a target.</p>
 <p><strong>Hypothesis:</strong> a pulled function is in a different file by the tip more often than the other judged functions.</p>
 <p><strong>It fails:</strong> 5 of 160 against 9 of 589, for odds of 5.56 [0.00, 15.12], an interval that includes 1. The rival gives 1.40 [0.18, 13.64], and pulled with the rival held fixed 8.71 [0.00, 52.00]. Ten of the fourteen moves were flask&#x27;s one split of <code>app.py</code> and <code>blueprints.py</code> into <code>sansio/</code>, and of the five pulled functions that moved, one went to the file that pulled it.</p>
 <p>The strongest pulls are helpers that live with their subject and are used from one place. black&#x27;s <code>is_lpar_token</code>, <code>is_rpar_token</code> and <code>wrap_in_parentheses</code> sit in <code>nodes.py</code>, and each is tied to 9 to 11 functions in <code>linegen.py</code>. A count of ties cannot tell them from a function in the wrong file.</p>
-<h2>Sandpile: does change come in avalanches?</h2>
+<h2 id="sandpile-does-change-come-in-avalanches">Sandpile: does change come in avalanches?</h2>
 <p>A touch of a function has a follow-up when the same function is touched again within the next 10 commits, and a run of such touches is an avalanche. Touches also cluster for dull reasons, so follow-ups are set against two nulls: the commits in any order, and the commits shuffled only inside blocks of 50, which keeps a function&#x27;s busy season. Each p is the share of 200 draws with as many follow-ups or more.</p>
 <div class="table"><table>
 <thead><tr><th>Repo</th><th class="num">Follow-ups per touch</th><th class="num">Any order</th><th class="num">Blocks of 50</th></tr></thead>
@@ -207,11 +232,43 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>Excess predicts touches in the second half:</strong> +0.097 [−0.027, +0.201] over six libraries. <strong>It fails.</strong></li>
 <li><strong>Excess predicts touches by fixing commits in the second half:</strong> −0.011 [−0.127, +0.091] over four libraries. <strong>It fails.</strong></li>
 </ul>
-<p>Churn alone gives +0.286 [+0.167, +0.391]. How often a function was touched carries over. Whether those touches came in runs adds nothing to it.</p>
-<h2>Simplification was too rare to test against</h2>
+<p>Churn alone gives +0.286 [+0.167, +0.391]. How often a function was touched carries over. Whether those touches came in runs adds nothing reliable to it: rerun with other seeds for the shuffles and the bootstrap, the first test passes or fails by about a hundredth, at about a third of churn&#x27;s size, and the second stays at nothing.</p>
+<h2 id="simplification-was-too-rare-to-test-against">Simplification was too rare to test against</h2>
 <p>In about five years, the six libraries removed 11 of the 296 parameters found at the tips and moved 14 of the 749 judged functions found there, ten of the removals in black and ten of the moves in flask. A lens whose finding is an edit can only be tested where such edits happen, and a few years of a settled library see almost none.</p>
 <p>So the next experiment counted simplifying edits in every commit of each library&#x27;s history: <a href="what-libraries-delete.html">Most of what a library deletes is still in use</a>. Against that count, fence held for functions: on libraries it had not seen, a function nothing calls was four or five times likelier to be deleted than one in use, though such functions are a fifth or less of what goes. For parameters, black&#x27;s lead failed, and seventeen histories still gave too few dropped parameters to test the one nobody passes.</p>
-<h2>How it was tested</h2>
+<h2 id="again-on-ten-large-repos-in-three-eras">Again, on ten large repos in three eras</h2>
+<p>The same three scripts, unchanged, were later run on ten long-lived, busy repos: cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip. Each was read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year era (E1, E2 and E3, the last ending at the tips in December 2026). The design was written down before the runs. There, the outcome is no longer the bottleneck: 400 defaulted parameters removed where the six libraries had 11, and 2,795 functions moved where they had 14.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Hypothesis</th><th>The six libraries</th><th>E1, 2014-2018</th><th>E2, 2018-2022</th><th>E3, 2022-2026</th></tr></thead>
+<tbody>
+<tr><td>Fence</td><td>A <code>never</code> parameter is removed more often than one code passes</td><td>0 of 52 against 11 of 225, <strong>fails</strong></td><td>23 of 723 against 61 of 2,785: <strong>2.04 [1.06, 3.83], passes</strong></td><td>1.72 [0.94, 2.97], fails</td><td>2.14 [0.88, 3.80], fails</td></tr>
+<tr><td>Demon</td><td>A pulled function moves to another file more often</td><td><strong>fails</strong></td><td>0.90 [0.62, 1.32], fails</td><td>0.53 [0.37, 0.75], <strong>reversed</strong></td><td>1.00 [0.58, 1.64], fails</td></tr>
+<tr><td>Sandpile</td><td>Excess follow-ups predict later touches</td><td><strong>fails</strong></td><td>+0.015 [−0.007, +0.039], fails</td><td>+0.022 [+0.004, +0.043], <strong>passes</strong></td><td>−0.045 [−0.068, −0.023], <strong>reversed</strong></td></tr>
+<tr><td>Sandpile</td><td>... and later touches by fixing commits</td><td><strong>fails</strong></td><td>−0.007, fails</td><td>−0.001, fails</td><td>+0.010, fails</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The fence finds its effect where the removals are.</strong> In every era a default nobody passes is removed about twice as often as one code passes, with the repo, public or private, and the number of calls held fixed. The interval clears 1 in one era of three. pip&#x27;s vendored packages were read as its own code; without pip the odds are 2.01, 2.02 and 2.27, and it is E2&#x27;s interval that clears 1. The effect is steady, and which era passes is not.</li>
+<li><strong>black&#x27;s lead, <code>same</code> against <code>varied</code>, shows nothing here</strong>: 2% against 2%, 6% against 4%, and 2% against 2%.</li>
+<li><strong>On big repos, the moves are reorganizations.</strong> scipy moved 45% of the functions judged in E2, when its public modules became private ones, pandas 19% in E2, and numpy 17% in E3, when numpy 2.0 moved its core. Whole folders move together, whatever their ties, and moving one function to the file that uses it, the edit the demon is about, is lost among them.</li>
+<li><strong>Sandpile&#x27;s runs predict nothing that churn does not, in any era.</strong> Churn alone gives +0.20, +0.22 and +0.17. The excess changes sign from era to era, and one reversal in three eras is not a trend.</li>
+</ul>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>End of E1</th><th>End of E2</th><th>Tip, end of E3</th></tr></thead>
+<tbody>
+<tr><td>python/cpython</td><td><code>32bc11c33</code></td><td><code>0563be23a</code></td><td><code>4f2ab51</code></td></tr>
+<tr><td>django/django</td><td><code>4d9f51f2b</code></td><td><code>0ff46591a</code></td><td><code>772fe0a</code></td></tr>
+<tr><td>numpy/numpy</td><td><code>dc608ba2a</code></td><td><code>8ff45c5bb</code></td><td><code>560d551</code></td></tr>
+<tr><td>scipy/scipy</td><td><code>517fb5588</code></td><td><code>276f9e0e2</code></td><td><code>23fcc82</code></td></tr>
+<tr><td>sympy/sympy</td><td><code>bdb001b09</code></td><td><code>5ba43252e</code></td><td><code>d59109b</code></td></tr>
+<tr><td>matplotlib/matplotlib</td><td><code>898fbaafa</code></td><td><code>116ace573</code></td><td><code>b643e70</code></td></tr>
+<tr><td>pandas-dev/pandas</td><td><code>b45eb265d</code></td><td><code>e5fb655a7</code></td><td><code>6249ca7</code></td></tr>
+<tr><td>scikit-learn/scikit-learn</td><td><code>ccf0d9286</code></td><td><code>04f329872</code></td><td><code>0fd88d8</code></td></tr>
+<tr><td>pytest-dev/pytest</td><td><code>d8e00c983</code></td><td><code>314e62330</code></td><td><code>26a3e48</code></td></tr>
+<tr><td>pypa/pip</td><td><code>eee2f6057</code></td><td><code>5f3f592c4</code></td><td><code>0d0a297</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="how-it-was-tested">How it was tested</h2>
 <p>The six libraries had been read by every earlier technosig experiment, so these runs are exploratory, though each hypothesis was written into its script before the history was read. werkzeug, jinja, httpx, starlette and marshmallow were deliberately left unread, kept for a test committed before it runs. The census and fence&#x27;s committed tests later used them.</p>
 <div class="table"><table>
 <thead><tr><th>Repo</th><th>Snapshot</th><th>Tip</th></tr></thead>
@@ -228,7 +285,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>Removed meant gone by the tip</strong>, so a renamed parameter counted. The later census found parameters more often swapped for another, as in a rename, than dropped.</li>
 <li><strong>Demon was corrected between runs.</strong> Four moves in its first run were requests moving its package into <code>src/</code>, which git&#x27;s rename detection missed. That run gave 6 of 160 against 12 of 588, odds of 3.79 [0.54, 13.22]. The hypothesis fails both ways.</li>
 <li><strong>Demon left out ninety judged functions</strong> not found at the tip, and counts <code>benchmarks/</code> as code, which puts rich&#x27;s <code>Color.downgrade</code> next to its benchmark.</li>
-<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so the counts can be checked another way.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so the counts can be checked another way, and each lens has a page in depth with every rule, constant and seed needed to rebuild them: <a href="fence-in-depth.html">fence</a>, <a href="demon-in-depth.html">demon</a> and <a href="sandpile-in-depth.html">sandpile</a>.</li>
 </ul>
 </article>
 <footer>

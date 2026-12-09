@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en" data-lens="demon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demon in depth: are a library&#x27;s functions filed beside their ties? &middot; technosig</title>
+<meta name="description" content="The demon lens treats a library&#x27;s files as Maxwell&#x27;s chambers and its functions as molecules: it ties each function to the functions it calls or is called by, names those with more ties in another file than at home, and prices how well the files sort the ties with the map equation. This page gives every rule, constant and seed needed to rebuild it, works a six-function example by hand, and shows where the analogy fails: files sort functions by more than their calls, and in about five years six libraries moved 14 of 749 judged functions, ten of them in one restructuring.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&amp;family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>
+:root{--c-watchmaker:light-dark(#2f8a38,#7dff8a);--c-fence:light-dark(#3f7a2c,#7cc163);
+--c-life:light-dark(#5a2a90,#bf9bff);--c-demon:#f2da78;--c-sandpile:light-dark(#b4532d,#f08a5c);
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--head:var(--mono);--body:var(--sans);--code:var(--mono);--head-w:700;--head-x:normal;--radius:8px;color-scheme:light dark}
+:root{--bg:light-dark(#fafdf8,#0b0f0c);--panel:light-dark(#eef4ec,#111812);
+--ink:light-dark(#0b190f,#dde9de);--ink2:light-dark(#364c3c,#93ad96);--line:light-dark(#cfdbcb,#1f2b21);
+--accent:var(--c-watchmaker);--link:light-dark(#22702a,#7dff8a);--strong:light-dark(#03100a,#f0fbf0);--head-w:700}
+:root[data-lens=fence]{--bg:light-dark(#ffffff,#0e120e);--panel:light-dark(#f3f6ef,#151b14);
+--ink:light-dark(#1f1c17,#eee9de);--ink2:light-dark(#4a453c,#c4bdae);--line:light-dark(#e6e1d6,#263024);
+--accent:var(--c-fence);--link:light-dark(#336423,#8fd174);--strong:light-dark(#000,#fff);
+--head:"Libre Caslon Display",Georgia,serif;--body:"Libre Franklin",system-ui,sans-serif;--head-w:400;--radius:3px}
+:root[data-lens=life]{--bg:light-dark(#ffffff,#110e17);--panel:light-dark(#f7f4fa,#18141f);
+--ink:light-dark(#1b1622,#f0ebf7);--ink2:light-dark(#4b4356,#bdb3cb);--line:light-dark(#e7e2ed,#2b2538);
+--accent:var(--c-life);--link:light-dark(#5a2a90,#cdb1ff);--strong:light-dark(#000,#fff);
+--head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;
+--code:"IBM Plex Mono",var(--mono);--head-w:600}
+:root[data-lens=demon]{color-scheme:dark;--bg:#1e2326;--panel:#272d30;--ink:#efeee7;--ink2:#cfcec6;--line:#3a4144;
+--accent:#f2da78;--link:#8fc3f0;--strong:#fffdf2;--head:Alegreya,Georgia,serif;
+--body:"Alegreya Sans",system-ui,sans-serif;--head-w:700;--radius:6px}
+:root[data-lens=sandpile]{--bg:light-dark(#efdfba,#16110c);--panel:light-dark(#f6ead0,#1e1711);
+--ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--line:light-dark(#d9c49a,#33281d);
+--accent:var(--c-sandpile);--link:light-dark(#8a3a1a,#f4a27a);--strong:light-dark(#170f09,#fff6e4);
+--head:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--head-w:800;--head-x:118%}
+*{box-sizing:border-box}
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 16px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body.dp{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+.dp a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;
+text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent)}
+.dp a:hover{text-decoration-color:currentColor}
+.dp a:focus-visible,.dp button:focus-visible,.dp summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.dp-grid{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (min-width:1100px){.dp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:56px}
+.dp-headin,.dp-footin{grid-column:2}}
+
+.dp-progress{position:fixed;left:0;right:0;top:var(--tsnav-h,0px);height:3px;z-index:31;pointer-events:none}
+.dp-progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+.dp-head{padding:clamp(36px,6vw,72px) 0 clamp(24px,3vw,36px);border-bottom:1px solid var(--line);
+background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.dp-headin{max-width:820px}
+.dp-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px;font:600 12px/1.2 var(--mono);
+letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dp-kicker svg{display:block;width:15px;height:15px;color:var(--accent)}
+.dp-dot{opacity:.6}
+.dp h1{margin:0 0 18px;font:var(--head-w) clamp(30px,4.6vw,50px)/1.08 var(--head);font-stretch:var(--head-x);
+letter-spacing:-.01em;color:var(--strong);text-wrap:balance}
+:root[data-lens=watchmaker] .dp h1{letter-spacing:-.03em;color:var(--accent)}
+.dp-summary{margin:0 0 20px;font-size:clamp(17px,1.9vw,19.5px);line-height:1.6;color:var(--ink2);max-width:68ch}
+.dp-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;font:13px/1.3 var(--mono);color:var(--ink2)}
+.dp-facts span+span::before{content:"";display:inline-block;width:4px;height:4px;margin:0 12px 2px -10px;border-radius:50%;
+background:var(--line)}
+.dp-jump{display:flex;flex-wrap:wrap;gap:8px}
+.dp .dp-jump a{display:inline-flex;align-items:center;min-height:36px;padding:5px 14px;border:1px solid var(--line);
+border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1.2 var(--mono);text-decoration:none;
+transition:border-color .15s,background .15s}
+.dp .dp-jump a:hover{border-color:var(--accent)}
+.dp .dp-jump a::before{content:"\2193";margin-right:8px;color:var(--accent)}
+.dp .dp-jump a.dp-out::before{content:"\2197"}
+
+.dp-layout{align-items:start;padding-top:8px}
+.dp-toc{font:14px/1.35 var(--body);z-index:20}
+.dp-toc summary{list-style:none;cursor:pointer}
+.dp-toc summary::-webkit-details-marker{display:none}
+.dp-toc-label{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-toc ol{list-style:none;margin:0;padding:0}
+.dp-toc-list{margin-top:12px}
+.dp-toc-list>li{margin:0;border-left:2px solid var(--line)}
+.dp .dp-toc a{display:block;padding:5px 0 5px 12px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink2);
+text-decoration:none}
+.dp .dp-toc a:hover{color:var(--ink)}
+.dp .dp-toc-list>li>a{display:flex;gap:9px;color:var(--ink)}
+.dp-n{flex:none;font:500 11.5px/1.9 var(--mono);color:var(--ink2);min-width:2ch}
+.dp .dp-toc-list ol a{padding-left:42px;font-size:13px}
+.dp .dp-toc a[aria-current]{color:var(--strong);border-left-color:var(--accent);
+background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+.dp .dp-toc li.dp-open>a .dp-n{color:var(--accent)}
+.dp-js .dp-toc-list>li:not(.dp-open)>ol{display:none}
+.dp-toc-now{display:none}
+@media (min-width:1100px){
+.dp-toc{position:sticky;top:calc(var(--tsnav-h,0px) + 28px);max-height:calc(100vh - var(--tsnav-h,0px) - 48px);
+overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:36px;padding-bottom:16px}
+.dp-toc summary{pointer-events:none}}
+@media (max-width:1099px){
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 64px)}
+.dp-toc{position:sticky;top:var(--tsnav-h,0px);margin:0 calc(-1 * clamp(16px,4vw,40px));
+padding:0 clamp(16px,4vw,40px);background:color-mix(in srgb,var(--bg) 92%,transparent);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dp-toc summary{display:flex;align-items:center;gap:12px;min-height:48px}
+.dp-toc summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border:solid var(--ink2);
+border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.dp-toc details[open] summary::after{transform:rotate(225deg)}
+.dp-toc-now{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font:600 14px/1.2 var(--body);color:var(--ink)}
+.dp-toc-list{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px 0 14px}}
+
+.dp-body{min-width:0;max-width:820px;padding:12px 0 24px;counter-reset:dp-sec}
+.dp-body>p,.dp-body>ul,.dp-body>ol{max-width:70ch}
+.dp-body p{margin:0 0 18px}
+.dp-body h2,.dp-body h3{position:relative;color:var(--strong);font-family:var(--head);font-weight:var(--head-w);
+font-stretch:var(--head-x);text-wrap:balance}
+.dp-body h2{margin:64px 0 18px;padding-top:26px;border-top:1px solid var(--line);font-size:clamp(25px,3vw,32px);
+line-height:1.15;counter-increment:dp-sec}
+.dp-body h2::before{content:counter(dp-sec,decimal-leading-zero);display:block;margin-bottom:8px;
+font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.dp-body h3{margin:40px 0 12px;font-size:clamp(19px,2vw,21.5px);line-height:1.25}
+:root[data-lens=watchmaker] .dp-body h2,:root[data-lens=watchmaker] .dp-body h3{letter-spacing:-.02em}
+:root[data-lens=fence] .dp-body h3{font-family:var(--body);font-weight:700}
+.dp .dp-anchor{position:absolute;left:-1.1em;width:1em;color:var(--ink2);text-decoration:none;opacity:0;
+font-family:var(--mono);font-weight:400;transition:opacity .15s}
+.dp-body h2 .dp-anchor{bottom:0}
+.dp-body h2:hover .dp-anchor,.dp-body h3:hover .dp-anchor,.dp .dp-anchor:focus-visible{opacity:1}
+@media (max-width:700px){.dp .dp-anchor{position:static;opacity:.45;margin-left:.35em}}
+.dp-body ul,.dp-body ol{margin:0 0 18px;padding-left:24px}
+.dp-body li{margin:0 0 8px}
+.dp-body li::marker{color:var(--ink2)}
+.dp-body strong{color:var(--strong);font-weight:700}
+.dp-body code{font:.88em/1.4 var(--code);background:var(--panel);border:1px solid var(--line);border-radius:4px;
+padding:.05em .3em;overflow-wrap:anywhere}
+.dp-body pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--code);tab-size:4;
+scrollbar-width:thin}
+.dp-body pre code{font:inherit;background:none;border:0;padding:0;overflow-wrap:normal}
+.dp-body>pre,.dp-code{margin:0 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.dp-code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 14px;
+border-bottom:1px solid var(--line);font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink2)}
+.dp-code-bar button{min-height:30px;padding:4px 12px;border:1px solid transparent;border-radius:6px;background:none;
+color:var(--ink2);font:inherit;letter-spacing:.06em;cursor:pointer}
+.dp-code-bar button:hover{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.dp-body .table{margin:0 0 24px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+scrollbar-width:thin}
+.dp-body table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14.5px;line-height:1.45}
+.dp-body th,.dp-body td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dp-body tr:last-child td{border-bottom:0}
+.dp-body th{background:var(--panel);color:var(--ink2);font:600 12px/1.3 var(--mono);letter-spacing:.04em;
+white-space:nowrap}
+.dp-body tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.dp-body td code{white-space:nowrap}
+.dp-body .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.dp-foot{margin-top:40px;padding:40px 0 56px;border-top:1px solid var(--line);background:var(--panel)}
+.dp-foot h2{margin:0 0 16px;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0 0 22px}
+.dp .dp-other{--c:var(--accent);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);
+border-top:3px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;
+transition:transform .15s,border-color .15s}
+.dp .dp-other:hover{transform:translateY(-2px);border-color:var(--c)}
+.dp-other[data-lens=watchmaker]{--c:var(--c-watchmaker)}.dp-other[data-lens=fence]{--c:var(--c-fence)}
+.dp-other[data-lens=life]{--c:var(--c-life)}.dp-other[data-lens=demon]{--c:var(--c-demon)}
+.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}
+.dp-other-name{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--mono);letter-spacing:.1em;
+text-transform:uppercase;color:var(--c)}
+.dp-other-name svg{display:block;width:12px;height:12px;flex:none}
+.dp-other-title{font:600 17px/1.25 var(--body);color:var(--strong)}
+.dp-other-q{font-size:14px;line-height:1.45;color:var(--ink2)}
+.dp-compare{margin:0 0 22px;font:600 15px/1.4 var(--mono)}
+.dp .dp-compare a{text-decoration:none}
+.dp-small{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:72ch}
+@media (prefers-reduced-motion:reduce){.dp *{transition:none!important}}
+@media print{.dp-progress,.dp-toc,.dp-jump,.dp-code-bar button,.dp-anchor{display:none!important}
+.dp-grid{display:block}.dp-head{background:none}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body class="dp">
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="demon" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="demon" aria-label="The demon lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Maxwell&#x27;s demon</b><span>Are the functions sorted into the right files?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/demon.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/three-starter-lenses.html">Three starter lenses</a><a class="tsnav-page" href="../notes/demon-in-depth.html" aria-current="page">In depth</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<div class="dp-progress" aria-hidden="true"><i></i></div>
+<header class="dp-head">
+<div class="dp-grid"><div class="dp-headin">
+<p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg><span>Maxwell&#x27;s demon</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
+<h1>Demon in depth: are a library&#x27;s functions filed beside their ties?</h1>
+<p class="dp-summary">The demon lens treats a library&#x27;s files as Maxwell&#x27;s chambers and its functions as molecules: it ties each function to the functions it calls or is called by, names those with more ties in another file than at home, and prices how well the files sort the ties with the map equation. This page gives every rule, constant and seed needed to rebuild it, works a six-function example by hand, and shows where the analogy fails: files sort functions by more than their calls, and in about five years six libraries moved 14 of 749 judged functions, ten of them in one restructuring.</p>
+<p class="dp-facts"><span>38 min read</span><span>10 sections</span><span>15 code blocks</span><span>12 tables</span></p>
+<nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-the-theory-breaks-down">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../explainers/demon.html">The explainer</a><a class="dp-out" href="../methods/index.html#demon">Methods compared</a></nav>
+</div></div>
+</header>
+<div class="dp-grid dp-layout">
+<nav class="dp-toc" aria-label="Contents">
+<details class="dp-toc-box" open>
+<summary><span class="dp-toc-label">Contents</span><span class="dp-toc-now"></span></summary>
+<ol class="dp-toc-list">
+<li><a href="#the-thought-experiment"><span class="dp-n">01</span>The thought experiment</a></li>
+<li><a href="#from-the-thought-experiment-to-code"><span class="dp-n">02</span>From the thought experiment to code</a></li>
+<li><a href="#what-is-read"><span class="dp-n">03</span>What is read</a>
+<ol><li><a href="#six-libraries-two-commits-each">Six libraries, two commits each</a></li><li><a href="#which-files-are-code">Which files are code</a></li><li><a href="#functions">Functions</a></li><li><a href="#calls">Calls</a></li><li><a href="#resolving-a-call">Resolving a call</a></li><li><a href="#ties">Ties</a></li></ol></li>
+<li><a href="#pulled-leaving-and-judged"><span class="dp-n">04</span>Pulled, leaving and judged</a></li>
+<li><a href="#the-map-equation"><span class="dp-n">05</span>The map equation</a>
+<ol><li><a href="#the-walk">The walk</a></li><li><a href="#what-it-costs-to-describe">What it costs to describe</a></li><li><a href="#four-groupings">Four groupings</a></li><li><a href="#label-propagation-as-used-here">Label propagation, as used here</a></li><li><a href="#what-files-save-means">What &quot;files save&quot; means</a></li><li><a href="#results">Results</a></li></ol></li>
+<li><a href="#a-worked-example"><span class="dp-n">06</span>A worked example</a>
+<ol><li><a href="#two-files-and-six-functions">Two files and six functions</a></li><li><a href="#its-calls-and-ties">Its calls and ties</a></li><li><a href="#the-map-equation-by-hand">The map equation by hand</a></li></ol></li>
+<li><a href="#the-test-against-history"><span class="dp-n">07</span>The test against history</a>
+<ol><li><a href="#finding-each-function-at-the-tip">Finding each function at the tip</a></li><li><a href="#moved-and-moved-where-the-demon-said">Moved, and moved where the demon said</a></li><li><a href="#the-hypothesis-its-rival-and-the-strata">The hypothesis, its rival and the strata</a></li><li><a href="#mantel-haenszel-odds">Mantel-Haenszel odds</a></li><li><a href="#the-interval">The interval</a></li><li><a href="#results-2">Results</a></li><li><a href="#the-fourteen-moves">The fourteen moves</a></li><li><a href="#the-correction-for-requests">The correction for requests</a></li><li><a href="#on-ten-large-repos">On ten large repos</a></li></ol></li>
+<li><a href="#where-the-theory-breaks-down"><span class="dp-n">08</span>Where the theory breaks down</a>
+<ol><li><a href="#one-property-against-several">One property against several</a></li><li><a href="#the-demon-sees-a-fifth-of-the-calls">The demon sees a fifth of the calls</a></li><li><a href="#moving-one-molecule-moves-the-others-pulls">Moving one molecule moves the others&#x27; pulls</a></li><li><a href="#moves-are-rare-lumpy-and-made-for-other-reasons">Moves are rare, lumpy and made for other reasons</a></li><li><a href="#which-kind-of-failure-each-is">Which kind of failure each is</a></li></ol></li>
+<li><a href="#reproducing-it"><span class="dp-n">09</span>Reproducing it</a>
+<ol><li><a href="#what-can-differ-in-a-rebuild">What can differ in a rebuild</a></li></ol></li>
+<li><a href="#known-flaws-and-open-questions"><span class="dp-n">10</span>Known flaws and open questions</a></li>
+</ol>
+</details>
+</nav>
+<article class="prose dp-body">
+<p>The short version is in <a href="three-starter-lenses.html">Three starter lenses</a>, and <a href="../explainers/demon.html">the illustrated explainer</a> puts the demon at the door between two of black&#x27;s files.</p>
+<h2 id="the-thought-experiment">The thought experiment</h2>
+<p>In a letter to Peter Guthrie Tait in December 1867, and then in his textbook <em>Theory of Heat</em> (1871), James Clerk Maxwell imagined a vessel of gas divided by a wall into two parts, A and B, with a small hole in the wall. A being who can see every molecule opens and shuts the hole so that only the faster molecules pass from A to B, and only the slower ones from B to A. Without doing any work it makes B hotter and A colder, which the second law of thermodynamics forbids. William Thomson called the being a demon in 1874. The paradox was settled by counting the demon&#x27;s knowledge: Leó Szilárd (1929) tied each measurement to a cost in entropy, and Rolf Landauer (1961) and Charles Bennett (1982) put the unavoidable cost in erasing the demon&#x27;s memory. <a href="https://en.wikipedia.org/wiki/Maxwell%27s_demon">Wikipedia&#x27;s article</a> follows the history.</p>
+<p>The lens borrows three things from it:</p>
+<ul>
+<li><strong>A sorter reads one visible property of each particle</strong> and puts the particle on the side that property says it belongs to.</li>
+<li><strong>Sorting lowers an entropy</strong>, and the drop can be measured.</li>
+<li><strong>A particle on the wrong side is one the demon would move.</strong> The finding is an action, not a score.</li>
+</ul>
+<p>For code, the particles are functions and the chambers are files. The visible property is where a function&#x27;s ties go: the files of the functions it calls or is called by. If a library is well sorted, most of a function&#x27;s ties stay in its own file. The entropy is the number of bits per step needed to describe a random walk along the ties when the files are used as a map. The demon&#x27;s action is a refactoring: move this function to that file.</p>
+<p>That gives two claims. The first can be checked on one commit: the files sort the ties, so describing the walk costs fewer bits with them than without them. The second needs history: a function filed away from its ties is more likely than others to be moved later, by maintainers acting as the demon.</p>
+<h2 id="from-the-thought-experiment-to-code">From the thought experiment to code</h2>
+<div class="table"><table>
+<thead><tr><th>In Maxwell&#x27;s vessel</th><th>In a library</th></tr></thead>
+<tbody>
+<tr><td>The two parts of the vessel</td><td>The library&#x27;s files, as many as it has</td></tr>
+<tr><td>A molecule</td><td>A function or method defined in the library&#x27;s code</td></tr>
+<tr><td>The speed the demon sees</td><td>Where the function&#x27;s ties go: the files of the functions it calls or is called by</td></tr>
+<tr><td>A molecule on the wrong side</td><td>A <em>pulled</em> function: at least two ties to one other file, and more there than at home</td></tr>
+<tr><td>The demon opening the hole</td><td>Moving the function to the file that pulls it hardest</td></tr>
+<tr><td>The entropy sorting lowers</td><td>Bits per step to describe a random walk over the ties, with each file as a module (the map equation)</td></tr>
+<tr><td>Evidence that the demon acted</td><td>The function is in a different file at a later commit</td></tr>
+</tbody>
+</table></div>
+<h2 id="what-is-read">What is read</h2>
+<h3 id="six-libraries-two-commits-each">Six libraries, two commits each</h3>
+<p>Each library is read at a <em>snapshot</em> near the start of 2022 and at a <em>tip</em> in late 2026. The snapshot is the last commit on the tip&#x27;s first-parent line committed before 2022-01-01, except for rich, whose snapshot was named directly. All six had been read by earlier technosig experiments, so the run is exploratory. Five other libraries, pallets/werkzeug, pallets/jinja, encode/httpx, encode/starlette and marshmallow-code/marshmallow, were kept unread by this lens, for a test committed before it runs; the census of every commit and fence&#x27;s committed tests later read them.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Snapshot</th><th>Date</th><th>Tip</th><th>Date</th></tr></thead>
+<tbody>
+<tr><td>psf/requests</td><td><code>17e6e27</code></td><td>2021-12-29</td><td><code>3c7baaa</code></td><td>2026-10-26</td></tr>
+<tr><td>pallets/flask</td><td><code>660994e</code></td><td>2021-12-22</td><td><code>49943b5</code></td><td>2026-10-30</td></tr>
+<tr><td>pallets/click</td><td><code>051d57c</code></td><td>2021-12-26</td><td><code>08b803c</code></td><td>2026-11-16</td></tr>
+<tr><td>python-attrs/attrs</td><td><code>c162c78</code></td><td>2022-01-01</td><td><code>2a1fb86</code></td><td>2026-11-14</td></tr>
+<tr><td>Textualize/rich</td><td><code>aa4546a</code></td><td>2022-02-28</td><td><code>3a109cc</code></td><td>2026-11-07</td></tr>
+<tr><td>psf/black</td><td><code>4f5268a</code></td><td>2021-12-30</td><td><code>c0e143e</code></td><td>2026-11-17</td></tr>
+</tbody>
+</table></div>
+<p>The full hashes are under Reproducing it. Only the two commits&#x27; trees are read, straight from git&#x27;s object store. Nothing is checked out, and no commit between the two is read, except in so far as git&#x27;s rename detection compares the two trees.</p>
+<h3 id="which-files-are-code">Which files are code</h3>
+<p>Every file in the commit&#x27;s tree whose path ends in <code>.py</code> is read. Its bytes are decoded as UTF-8, and a file that is not valid UTF-8 is skipped. Line endings <code>\r\n</code> and a lone <code>\r</code> become <code>\n</code>. The text is parsed with Python&#x27;s own parser, the <code>ast</code> module, with syntax warnings silenced, and a file the parser rejects is skipped whole.</p>
+<p>A file is a <strong>test file</strong> when any folder on its path is named <code>tests</code>, <code>test</code>, <code>testing</code>, <code>docs</code> or <code>examples</code>, or when its own name starts with <code>test_</code> or is <code>conftest.py</code>. Every other file is <strong>code</strong>, and that includes <code>setup.py</code> and folders such as <code>scripts</code>, <code>tools</code>, <code>gallery</code> and <code>benchmarks</code>. A file named <code>foo_test.py</code> outside such a folder is code.</p>
+<p>Test files define nothing, and the calls in them belong to no function. So tests add no ties at all, and a function called only from its tests has none.</p>
+<h3 id="functions">Functions</h3>
+<p>Every <code>def</code> and <code>async def</code> in a code file is a function, at any depth: module-level functions, methods, functions nested in functions, and methods of classes nested in either. A class is not a function, and nor is a lambda. Each function has three names:</p>
+<ul>
+<li>its <strong>path</strong>, the file&#x27;s path from the top of the repo, such as <code>src/flask/app.py</code>;</li>
+<li>its <strong>qualified name</strong>, the names of the classes and functions enclosing it and its own name, joined by dots, such as <code>Blueprint.record_once</code> or <code>make_pass_decorator.decorator.new_func</code>;</li>
+<li>its <strong>short name</strong>, the name after <code>def</code>.</li>
+</ul>
+<p>At the snapshots the code holds 235 functions in requests, in 15 files, 354 in flask (18 files), 499 in click (16), 207 in attrs (13), 767 in rich (68) and 494 in black (38), counting only files that define at least one function.</p>
+<h3 id="calls">Calls</h3>
+<p>Every call expression in a code file is read. Its <strong>name</strong> is the last identifier of what is called: <code>f(x)</code> is a call to <code>f</code>, and <code>obj.f(x)</code> and <code>a.b.f(x)</code> are <em>attribute calls</em> to <code>f</code>. A call whose callee is neither a name nor an attribute, such as <code>handlers[key](x)</code> or <code>make()(x)</code>, has no name and is never resolved, though any calls inside it, like <code>make()</code>, are read in their own right.</p>
+<p>A call is <strong>made from</strong> the innermost function whose <code>def</code> contains it. Python&#x27;s parser puts a function&#x27;s decorators and the default values of its parameters inside its <code>def</code>, so in <code>@deco(1)</code> above <code>def f(x=make()):</code> both <code>deco(1)</code> and <code>make()</code> count as calls made from <code>f</code>. Calls inside a lambda, a comprehension, or the body of a class defined inside a function are made from that function. A call at module level, in a class body outside any method, or anywhere in a test file is made from no function and is dropped.</p>
+<h3 id="resolving-a-call">Resolving a call</h3>
+<p>Calls are resolved by name alone, and only when the name settles it.</p>
+<ol>
+<li>Find the code&#x27;s <strong>unique names</strong>: the short names that exactly one function in the code defines, leaving out any name that begins with two underscores. So <code>__init__</code>, <code>__call__</code> and name-mangled <code>__private</code> names never resolve, and nor does a name that two classes both define as a method.</li>
+<li>A plain call <code>f(...)</code> is left unresolved when <code>f</code> is a Python builtin, any name in <code>dir(builtins)</code>, such as <code>len</code>, <code>open</code>, <code>format</code> or <code>print</code>.</li>
+<li>An attribute call <code>x.f(...)</code> is left unresolved when <code>f</code> is the name of any attribute of <code>str</code>, <code>bytes</code>, <code>list</code>, <code>dict</code>, <code>set</code>, <code>frozenset</code>, <code>tuple</code>, <code>int</code>, <code>float</code>, <code>pathlib.Path</code>, <code>io.TextIOWrapper</code>, <code>re.Pattern</code> or <code>re.Match</code>. That catches <code>get</code>, <code>update</code>, <code>join</code>, <code>append</code>, <code>read</code>, <code>split</code> and the like, which are far more likely to be calls on a built-in object than on the repo&#x27;s own function of that name. The receiver <code>x</code> is never looked at.</li>
+<li>Otherwise the call resolves to the one function whose short name it is, if that name is unique, and to nothing if it is not.</li>
+</ol>
+<p>The two stop lists are built with <code>dir()</code> on the running Python. On Python 3.14 they hold 160 builtin names and 331 attribute names, 239 of them without double underscores.</p>
+<p><code>self.f()</code> resolves like any other attribute call, so a method is found from inside its own class when its name is unique. A class is never a target: <code>Session()</code> calls a class, which is not a function here, and <code>Session.__init__</code> is never unique, so constructing an object ties nothing. A function imported from another library is never a target either, since only the repo&#x27;s own code supplies unique names.</p>
+<p>This is how much of what the code calls the demon gets to see, over the calls made from inside functions at the snapshots:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Calls</th><th class="num">Resolved</th><th class="num">Builtin</th><th class="num">Method of a built-in type</th><th class="num">No function of that name</th><th class="num">Name defined twice or more</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">925</td><td class="num">178 (19%)</td><td class="num">228 (25%)</td><td class="num">284 (31%)</td><td class="num">208 (22%)</td><td class="num">27 (3%)</td></tr>
+<tr><td>flask</td><td class="num">1,050</td><td class="num">221 (21%)</td><td class="num">248 (24%)</td><td class="num">256 (24%)</td><td class="num">280 (27%)</td><td class="num">42 (4%)</td></tr>
+<tr><td>click</td><td class="num">1,707</td><td class="num">351 (21%)</td><td class="num">349 (20%)</td><td class="num">504 (30%)</td><td class="num">357 (21%)</td><td class="num">146 (9%)</td></tr>
+<tr><td>attrs</td><td class="num">665</td><td class="num">148 (22%)</td><td class="num">189 (28%)</td><td class="num">171 (26%)</td><td class="num">118 (18%)</td><td class="num">38 (6%)</td></tr>
+<tr><td>rich</td><td class="num">2,956</td><td class="num">659 (22%)</td><td class="num">675 (23%)</td><td class="num">464 (16%)</td><td class="num">822 (28%)</td><td class="num">332 (11%)</td></tr>
+<tr><td>black</td><td class="num">2,510</td><td class="num">735 (29%)</td><td class="num">625 (25%)</td><td class="num">577 (23%)</td><td class="num">482 (19%)</td><td class="num">90 (4%)</td></tr>
+</tbody>
+</table></div>
+<p>A handful more, 0 to 4 per repo, are calls to double-underscore names the code defines. &quot;No function of that name&quot; is mostly classes and other libraries. The tests make another 1,537 to 3,949 calls per repo, which are read and then dropped.</p>
+<h3 id="ties">Ties</h3>
+<p>A <strong>tie</strong> joins two different functions when either makes a resolved call to the other. Ties are undirected and unweighted: a function that calls another ten times, or two functions that call each other, make one tie. A call from a function to itself makes none. A function&#x27;s ties are the set of functions it is tied to, and its <em>degree</em> is their number.</p>
+<pre data-lang="python"><code>def build_ties(functions, calls, unique, builtin_names, type_attributes):
+    ties = {f: set() for f in functions}
+    for call in calls:
+        if call.made_from is None:  # module level, class body, or a test file
+            continue
+        stop = type_attributes if call.is_attribute else builtin_names
+        if call.name in stop or call.name not in unique:
+            continue
+        target = unique[call.name]  # the one function with that short name
+        if target != call.made_from:
+            ties[call.made_from].add(target)
+            ties[target].add(call.made_from)
+    return ties</code></pre>
+<h2 id="pulled-leaving-and-judged">Pulled, leaving and judged</h2>
+<p>For a function f, with the set T(f) of functions tied to it:</p>
+<pre><code>n(f)         the number of ties, |T(f)|
+home(f)      how many of them are in f&#x27;s own file
+away_F(f)    how many are in file F, for each other file F
+pull(f)      the largest away_F(f), or 0 when every tie is at home
+toward(f)    the file with that largest count; among files with equal counts,
+             the one whose path sorts last as a string</code></pre>
+<ul>
+<li><strong>Judged</strong>: n(f) ≥ 2. Only judged functions are labelled, and only they are tested.</li>
+<li><strong>Pulled</strong>: pull(f) ≥ 2 and pull(f) &gt; home(f). The demon would move f to toward(f).</li>
+<li><strong>Leaving</strong>, the cheap rival: 2 × (n(f) − home(f)) ≥ n(f). At least half the ties leave the file, wherever they go.</li>
+</ul>
+<p>Every pulled function is also leaving. Since pull ≤ n − home and pull &gt; home, n − home &gt; home, so more than half the ties leave. The rival therefore contains the demon&#x27;s list, and what the demon adds is a destination and the demand that the leaving ties gather in one file. The tie-break for <code>toward</code> matters only for where a function would go, never for whether it is pulled.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Functions</th><th class="num">Ties</th><th class="num">Tied functions</th><th class="num">Files they are in</th><th class="num">Judged</th><th class="num">Pulled</th><th class="num">Leaving</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">235</td><td class="num">156</td><td class="num">141</td><td class="num">12</td><td class="num">68</td><td class="num">12</td><td class="num">38</td></tr>
+<tr><td>flask</td><td class="num">354</td><td class="num">187</td><td class="num">187</td><td class="num">16</td><td class="num">93</td><td class="num">10</td><td class="num">41</td></tr>
+<tr><td>click</td><td class="num">499</td><td class="num">288</td><td class="num">263</td><td class="num">16</td><td class="num">143</td><td class="num">20</td><td class="num">61</td></tr>
+<tr><td>attrs</td><td class="num">207</td><td class="num">106</td><td class="num">98</td><td class="num">9</td><td class="num">55</td><td class="num">3</td><td class="num">11</td></tr>
+<tr><td>rich</td><td class="num">767</td><td class="num">500</td><td class="num">392</td><td class="num">57</td><td class="num">204</td><td class="num">62</td><td class="num">143</td></tr>
+<tr><td>black</td><td class="num">494</td><td class="num">578</td><td class="num">380</td><td class="num">34</td><td class="num">276</td><td class="num">61</td><td class="num">140</td></tr>
+<tr><td>All</td><td class="num">2,556</td><td class="num">1,815</td><td class="num">1,461</td><td class="num">144</td><td class="num">839</td><td class="num">168</td><td class="num">434</td></tr>
+</tbody>
+</table></div>
+<p>A <em>tied function</em> has at least one tie. These counts are at the snapshots.</p>
+<h2 id="the-map-equation">The map equation</h2>
+<h3 id="the-walk">The walk</h3>
+<p>Picture a walker on the tie graph who, at each step, moves along one of the current function&#x27;s ties, chosen uniformly. The graph is undirected and unweighted, there is no teleportation, and functions with no tie take no part. The walker&#x27;s long-run rate of visits to a function α is its share of the ends of ties, written down directly rather than found by iterating:</p>
+<pre><code>p_α = d_α / 2m</code></pre>
+<p>where d_α is α&#x27;s degree and m the number of ties, so that 2m is the sum of the degrees. The tie graph falls into many separate pieces, so this walk has more than one stationary distribution. The degree-proportional one is used, which is the walk started at a tie end chosen at random.</p>
+<h3 id="what-it-costs-to-describe">What it costs to describe</h3>
+<p>Rosvall and Bergstrom&#x27;s map equation (<a href="https://doi.org/10.1073/pnas.0706851105">PNAS, 2008</a>) asks how many bits per step it takes to write down where the walker goes, with a two-level code: one codebook for each module, for steps inside it, and an index codebook, used only when the walker leaves one module and enters another. If the modules hold the walk well, the index codebook is rarely needed and each module&#x27;s codebook is short. For a partition M of the tied functions into modules i:</p>
+<pre><code>q_i  = (ties with exactly one end in module i) / 2m    the rate the walker leaves i, and enters it
+q    = Σ_i q_i                                          the rate it uses the index codebook
+P_i  = Σ_{α in i} p_α                                   the share of its time spent in i
+
+L(M) = q·log2(q) − 2·Σ_i q_i·log2(q_i) − Σ_α p_α·log2(p_α) + Σ_i (q_i + P_i)·log2(q_i + P_i)</code></pre>
+<p>with 0·log2(0) taken as 0. The same sum, read as codebooks:</p>
+<pre><code>L(M) = q·H(Q) + Σ_i (q_i + P_i)·H(P_i&#x27;)</code></pre>
+<p>where H(Q) is the entropy of the entry rates q_i / q, and H(P_i&#x27;) is the entropy of module i&#x27;s codebook: its exit, used at rate q_i, and each of its functions at rate p_α, all divided by q_i + P_i so that they sum to 1. Expanding the second form gives the first.</p>
+<p>With every function in one module, q = 0 and L is the entropy of the visit rates, −Σ p_α log2 p_α. A partition costs less than that only if the walk stays inside its modules long enough to pay for the index codebook.</p>
+<pre data-lang="python"><code>from math import log2
+
+
+def plogp(x):
+    return x * log2(x) if x &gt; 0 else 0.0
+
+
+def map_equation(ties, module):
+    &quot;&quot;&quot;ties: function -&gt; set of tied functions; module: function -&gt; module label.&quot;&quot;&quot;
+    two_m = sum(len(t) for t in ties.values())
+    exits, rate, nodes = {}, {}, 0.0
+    for f, near in ties.items():
+        if not near:
+            continue  # untied functions take no part
+        i = module[f]
+        rate[i] = rate.get(i, 0.0) + len(near) / two_m
+        exits[i] = exits.get(i, 0.0) + sum(module[g] != i for g in near) / two_m
+        nodes += plogp(len(near) / two_m)
+    q = sum(exits.values())
+    return (
+        plogp(q)
+        - 2 * sum(plogp(e) for e in exits.values())
+        - nodes
+        + sum(plogp(exits[i] + rate[i]) for i in rate)
+    )</code></pre>
+<h3 id="four-groupings">Four groupings</h3>
+<p>The cost is computed for four partitions of each library&#x27;s tied functions at its snapshot:</p>
+<ol>
+<li><strong>One group</strong>: every tied function in one module.</li>
+<li><strong>Files</strong>: each tied function in its own file&#x27;s module.</li>
+<li><strong>Files, dealt at random</strong>: list the file of each tied function in definition order, shuffle the list uniformly, and give the k-th function the k-th file in the shuffled list. Each file keeps its number of tied functions and the functions are dealt among them. This is done 20 times, and the figure is the mean of the 20 costs.</li>
+<li><strong>Communities</strong>: label propagation on the tie graph, below.</li>
+</ol>
+<h3 id="label-propagation-as-used-here">Label propagation, as used here</h3>
+<ol>
+<li>Number the tied functions 0, 1, 2 and so on in definition order: files in the order their paths sort as strings, and within a file in the order the parser meets each <code>def</code>, an enclosing function before those nested in it. Each function starts with its own number as its label.</li>
+<li>Each round, shuffle the order of the functions uniformly and visit them in that order, changing labels in place, so that a later visit in the same round sees the change.</li>
+<li>At function v, count the labels of its neighbours, each neighbour once, not counting v itself. If v&#x27;s own label has the top count, v keeps it, even when another label has the same count. Otherwise v takes the smallest label among those with the top count.</li>
+<li>Stop after a round in which no label changed, or after 100 rounds.</li>
+</ol>
+<pre data-lang="python"><code>from collections import Counter
+
+
+def label_propagation(neighbours, rng, rounds=100):
+    &quot;&quot;&quot;neighbours: for each function, numbered in definition order, the numbers of its ties.&quot;&quot;&quot;
+    label = list(range(len(neighbours)))
+    order = list(range(len(neighbours)))
+    for _ in range(rounds):
+        rng.shuffle(order)
+        changed = False
+        for v in order:
+            count = Counter(label[u] for u in neighbours[v])
+            top = max(count.values())
+            if count[label[v]] == top:
+                continue
+            label[v] = min(l for l, c in count.items() if c == top)
+            changed = True
+        if not changed:
+            break
+    return label</code></pre>
+<p>This differs from Raghavan, Albert and Kumara&#x27;s original (<a href="https://doi.org/10.1103/PhysRevE.76.036106">Physical Review E, 2007</a>), which breaks ties between equally common labels at random. Here a tie goes to the function&#x27;s current label if it is among them and to the smallest number if not, so the visiting order is the only randomness. Label propagation does not minimise the map equation. It is a quick, standard way to find groups from the ties alone, and here it stands for what the ties would choose if nothing else mattered.</p>
+<p><strong>The seed.</strong> One generator, Python&#x27;s <code>random.Random(20261118)</code> (a Mersenne Twister), serves the whole of this step, in this order: requests&#x27; twenty deals, then requests&#x27; label propagation, then flask&#x27;s deals and label propagation, then click, attrs, rich and black the same way. A rebuild in another language, or with the repos in another order, draws different numbers. How much that moves the figures is under Reproducing it.</p>
+<h3 id="what-files-save-means">What &quot;files save&quot; means</h3>
+<pre><code>files save = (L_one − L_files) / (L_one − L_communities)</code></pre>
+<p>It is a ratio of savings, not of costs: the bits per step the files save over one group, as a share of the bits the communities save over one group.</p>
+<h3 id="results">Results</h3>
+<p>Bits per step at the snapshots:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Tied functions</th><th class="num">One group</th><th class="num">Files, dealt at random</th><th class="num">Files</th><th class="num">Communities</th><th class="num">Files save</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">141</td><td class="num">6.78</td><td class="num">8.20</td><td class="num">6.30</td><td class="num">4.22</td><td class="num">18%</td></tr>
+<tr><td>flask</td><td class="num">187</td><td class="num">7.18</td><td class="num">8.75</td><td class="num">6.03</td><td class="num">3.85</td><td class="num">34%</td></tr>
+<tr><td>click</td><td class="num">263</td><td class="num">7.69</td><td class="num">9.24</td><td class="num">6.72</td><td class="num">4.50</td><td class="num">31%</td></tr>
+<tr><td>attrs</td><td class="num">98</td><td class="num">6.27</td><td class="num">7.21</td><td class="num">5.86</td><td class="num">3.72</td><td class="num">16%</td></tr>
+<tr><td>rich</td><td class="num">392</td><td class="num">8.12</td><td class="num">9.89</td><td class="num">7.73</td><td class="num">5.18</td><td class="num">13%</td></tr>
+<tr><td>black</td><td class="num">380</td><td class="num">8.20</td><td class="num">9.93</td><td class="num">6.94</td><td class="num">5.33</td><td class="num">44%</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The files do sort the walk.</strong> In all six they cost less than one group, by 0.39 bits per step (rich) to 1.26 (black), which is 5% (rich) to 16% (flask) of the one-group cost.</li>
+<li><strong>A random deal is worse than no grouping.</strong> Dealt at random, the same files cost 0.94 to 1.77 bits more than one group: modules that don&#x27;t hold the walk only add the index codebook&#x27;s cost.</li>
+<li><strong>The ties would choose far more, smaller groups.</strong> Label propagation finds 39, 53, 78, 23, 90 and 81 communities, most of them of two or three functions, where the tied functions sit in 12, 16, 16, 9, 57 and 34 files. The files save 13% to 44% of what those communities save. The communities are fitted to the ties and the files serve other purposes too, so this is a reference, not a target.</li>
+</ul>
+<h2 id="a-worked-example">A worked example</h2>
+<h3 id="two-files-and-six-functions">Two files and six functions</h3>
+<p>A toy shop: a cart, its prices, and one test.</p>
+<pre data-lang="python"><code># shop/cart.py
+from shop.price import discount, tax
+
+
+def add(items, item):
+    items.append(item)
+    return items
+
+
+def total(items):
+    net = sum(items)
+    return net - discount(net) + tax(net)
+
+
+def checkout(items, item):
+    return total(add(items, item))</code></pre>
+<pre data-lang="python"><code># shop/price.py
+RATE = 0.2
+
+
+def rounded(amount):
+    return round(amount, 2)
+
+
+def tax(amount):
+    return rounded(amount * RATE)
+
+
+def discount(amount):
+    return rounded(amount * 0.05) if amount &gt; 100 else 0.0</code></pre>
+<pre data-lang="python"><code># tests/test_cart.py
+from shop.cart import checkout
+
+
+def test_checkout():
+    assert checkout([10.0], 5.0) == 18.0</code></pre>
+<h3 id="its-calls-and-ties">Its calls and ties</h3>
+<p>All six short names are defined once, so all six are unique. The test file defines nothing.</p>
+<div class="table"><table>
+<thead><tr><th>Call</th><th>Made from</th><th>Resolves to</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code>items.append(item)</code></td><td><code>add</code></td><td>nothing</td><td><code>append</code> is a method of <code>list</code></td></tr>
+<tr><td><code>sum(items)</code></td><td><code>total</code></td><td>nothing</td><td><code>sum</code> is a builtin</td></tr>
+<tr><td><code>discount(net)</code></td><td><code>total</code></td><td><code>discount</code></td><td>a unique name</td></tr>
+<tr><td><code>tax(net)</code></td><td><code>total</code></td><td><code>tax</code></td><td>a unique name</td></tr>
+<tr><td><code>add(items, item)</code></td><td><code>checkout</code></td><td><code>add</code></td><td>a unique name</td></tr>
+<tr><td><code>total(...)</code></td><td><code>checkout</code></td><td><code>total</code></td><td>a unique name</td></tr>
+<tr><td><code>round(amount, 2)</code></td><td><code>rounded</code></td><td>nothing</td><td><code>round</code> is a builtin</td></tr>
+<tr><td><code>rounded(...)</code></td><td><code>tax</code></td><td><code>rounded</code></td><td>a unique name</td></tr>
+<tr><td><code>rounded(...)</code></td><td><code>discount</code></td><td><code>rounded</code></td><td>a unique name</td></tr>
+<tr><td><code>checkout(...)</code></td><td>no function</td><td>dropped</td><td>made in a test file</td></tr>
+</tbody>
+</table></div>
+<p>That leaves six ties: add–checkout, checkout–total, total–tax, total–discount, tax–rounded and discount–rounded.</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th>File</th><th class="num">Ties</th><th class="num">Home</th><th>Pull, toward</th><th>Judged</th><th>Pulled</th><th>Leaving</th></tr></thead>
+<tbody>
+<tr><td><code>add</code></td><td>cart</td><td class="num">1</td><td class="num">1</td><td>0</td><td>no</td><td>–</td><td>–</td></tr>
+<tr><td><code>total</code></td><td>cart</td><td class="num">3</td><td class="num">1</td><td>2, <code>price.py</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>checkout</code></td><td>cart</td><td class="num">2</td><td class="num">2</td><td>0</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td><code>rounded</code></td><td>price</td><td class="num">2</td><td class="num">2</td><td>0</td><td>yes</td><td>no</td><td>no</td></tr>
+<tr><td><code>tax</code></td><td>price</td><td class="num">2</td><td class="num">1</td><td>1, <code>cart.py</code></td><td>yes</td><td>no</td><td>yes</td></tr>
+<tr><td><code>discount</code></td><td>price</td><td class="num">2</td><td class="num">1</td><td>1, <code>cart.py</code></td><td>yes</td><td>no</td><td>yes</td></tr>
+</tbody>
+</table></div>
+<p>The demon would move <code>total</code> to <code>price.py</code>. The rival flags <code>total</code>, <code>tax</code> and <code>discount</code>: half of <code>tax</code>&#x27;s two ties cross the door, which is enough to be leaving but not enough to be pulled.</p>
+<h3 id="the-map-equation-by-hand">The map equation by hand</h3>
+<pre><code>degrees   add 1, total 3, checkout 2, rounded 2, tax 2, discount 2       2m = 12
+p         1/12,  3/12,    2/12,       2/12,      2/12,  2/12
+
+One group
+  L = −Σ p·log2(p) = (1/12)·log2(12) + (3/12)·log2(4) + 4·(2/12)·log2(6)
+    = 0.29875 + 0.50000 + 1.72331                                = 2.52206 bits per step
+
+The files: cart = {add, total, checkout}, price = {rounded, tax, discount}
+  ties crossing: total–tax, total–discount
+  q_cart = 2/12, q_price = 2/12, q = 4/12
+  index codebook   q·H(1/2, 1/2) = (4/12)·1                            = 0.33333
+  cart codebook    used at 8/12: exit 2/12, add 1/12, total 3/12, checkout 2/12
+                   H(2/8, 1/8, 3/8, 2/8) = 1.90564, × 8/12              = 1.27043
+  price codebook   used at 8/12: exit and three functions at 2/12 each
+                   H(1/4, 1/4, 1/4, 1/4) = 2, × 8/12                    = 1.33333
+  L = 0.33333 + 1.27043 + 1.33333                                 = 2.93709 bits per step
+
+  The same from the first form:
+  q·log2(q) = −0.52832;  −2·Σ q_i·log2(q_i) = +1.72331;  −Σ p·log2(p) = +2.52206
+  Σ (q_i + P_i)·log2(q_i + P_i) = 2·(8/12)·log2(8/12) = −0.77995
+  L = −0.52832 + 1.72331 + 2.52206 − 0.77995                      = 2.93710
+
+After the demon&#x27;s move: cart = {add, checkout}, price = {total, rounded, tax, discount}
+  ties crossing: checkout–total
+  q_cart = 1/12, q_price = 1/12, q = 2/12
+  index codebook   (2/12)·1                                            = 0.16667
+  cart codebook    used at 4/12: exit 1/12, add 1/12, checkout 2/12
+                   H(1/4, 1/4, 1/2) = 1.5, × 4/12                       = 0.50000
+  price codebook   used at 10/12: exit 1/12, total 3/12, three at 2/12
+                   H(0.1, 0.3, 0.2, 0.2, 0.2) = 2.24644, × 10/12        = 1.87203
+  L = 0.16667 + 0.50000 + 1.87203                                 = 2.53870 bits per step</code></pre>
+<p>(The last digit of the files&#x27; cost differs between the two forms only by rounding.)</p>
+<p>So in this toy the files cost more than no grouping at all, and the demon&#x27;s move wins back nearly all of the difference. Trying all 203 ways to split the six functions, one group is the cheapest, at 2.52206, and the demon&#x27;s move is next, at 2.53870: six functions are too few for a second level of code to pay for its index. In the libraries, with 98 to 392 tied functions, the files do pay.</p>
+<p>Label propagation, run on this graph from <code>random.Random(20261118)</code>, finds exactly the demon&#x27;s partition, {add, checkout} and {total, rounded, tax, discount}. Run from seeds 1 to 5 instead, it found two other partitions, costing 3.00 and 3.06 bits: on a graph this small the answer depends on the visiting order. Dealing the six functions back into two files of three, 20 times from the same seed, averages 3.54 bits, worse than one group, as in the libraries.</p>
+<p>Run on these three files, the lens&#x27;s own code gives the same ties, the same labels, and costs of 2.52206, 2.93709 and 2.53870 bits per step.</p>
+<h2 id="the-test-against-history">The test against history</h2>
+<h3 id="finding-each-function-at-the-tip">Finding each function at the tip</h3>
+<ol>
+<li><strong>Renamed files.</strong> Ask git for the files renamed between the snapshot and the tip, <code>git diff --name-status -M &lt;snapshot&gt; &lt;tip&gt;</code>, with git&#x27;s default rename detection (a pair counts when the files are at least 50% alike). Every line marked <code>R</code> whose old path ends in <code>.py</code> maps the old path to the new.</li>
+<li><strong>Re-rooted files.</strong> For each <code>.py</code> path at the snapshot that is gone at the tip, look among the paths that are new at the tip for those that end with <code>/</code> followed by the old path, or that the old path ends with, after a <code>/</code>. If exactly one matches, it is the same file. This catches a package moved into <code>src/</code>, which git&#x27;s rename detection often misses after years of edits. Where git and this rule both name a file, git&#x27;s answer is used. Test files take part in both steps, though only code is judged.</li>
+<li><strong>Matching.</strong> For each judged function at the snapshot, look at the tip for a function with the same qualified name in the file its old file became (by steps 1 and 2, or the same path). Failing that, if the function&#x27;s short name was unique at the snapshot, take the one function with that short name at the tip, if it is unique there too. Failing both, the function was <strong>not found</strong> and is left out of the test.</li>
+</ol>
+<p>Ninety judged functions were not found: 0 in requests, 14 in flask, 14 in click, 11 in attrs, 1 in rich and 50 in black. A function that was deleted, renamed, or whose name stopped being unique falls here.</p>
+<h3 id="moved-and-moved-where-the-demon-said">Moved, and moved where the demon said</h3>
+<p>A found function has <strong>moved</strong> when its file at the tip is not the file its old file became. A whole file renamed or re-rooted is not a move, so requests moving its package into <code>src/</code> moves nothing. A function that left its file for another, new or old, has moved. A pulled function that moved is a <strong>hit</strong> when its new file is the file it was pulled toward (after renaming).</p>
+<h3 id="the-hypothesis-its-rival-and-the-strata">The hypothesis, its rival and the strata</h3>
+<p>These were written into the lens&#x27;s script on 2026-11-19, before it was run on any history. They were not committed separately first, so the order rests on that note.</p>
+<ul>
+<li><strong>D.</strong> A pulled function is in a different file by the tip more often than the other judged functions. It passes if the pooled Mantel-Haenszel odds ratio is above 1 with a 95% interval that excludes 1, in strata of repo and number of ties: 2 to 3, 4 to 7, and 8 or more. Moves come in batches when a file is split, so the interval resamples whole files within each repo.</li>
+<li><strong>The cheap rival, named in advance</strong>: leaving, which needs no notion of where the ties go. The demon has to hold with leaving added to the strata, or it says nothing the rival does not.</li>
+</ul>
+<p>That gives three odds ratios, each over the 749 judged functions found at the tip:</p>
+<div class="table"><table>
+<thead><tr><th>Figure</th><th>Flagged</th><th>Compared with</th><th>Strata</th></tr></thead>
+<tbody>
+<tr><td>D, pulled</td><td>pulled</td><td>the other judged functions</td><td>repo × ties band (18 strata)</td></tr>
+<tr><td>The rival</td><td>leaving</td><td>the other judged functions</td><td>repo × ties band</td></tr>
+<tr><td>Pulled, leaving held fixed</td><td>pulled</td><td>the other judged functions</td><td>repo × ties band × leaving or not</td></tr>
+</tbody>
+</table></div>
+<p>Because every pulled function is leaving, the third compares pulled functions only with leaving functions that are not pulled. The strata of functions that are not leaving hold no pulled function, and add nothing to either sum.</p>
+<h3 id="mantel-haenszel-odds">Mantel-Haenszel odds</h3>
+<p>In each stratum k the judged functions fall into a two-by-two table:</p>
+<pre><code>                 moved    stayed
+flagged          a_k      b_k
+not flagged      c_k      d_k          n_k = a_k + b_k + c_k + d_k
+
+OR_MH = Σ_k (a_k·d_k / n_k)  /  Σ_k (b_k·c_k / n_k)</code></pre>
+<p>This is the Mantel-Haenszel pooled odds ratio (<a href="https://en.wikipedia.org/wiki/Cochran%E2%80%93Mantel%E2%80%93Haenszel_statistics">Mantel and Haenszel, 1959</a>): a weighted mean of the strata&#x27;s odds ratios that stays finite when a stratum has an empty cell. There is no continuity correction. A stratum with n_k = 0 is skipped, a stratum where nothing moved or nothing is flagged adds zero to both sums, and the ratio is undefined when the bottom sum is zero.</p>
+<p>For D, twelve of the eighteen strata have no move at all, and flask&#x27;s stratum of 8 or more ties has one move and no pulled function, so those thirteen add nothing. The other five give the whole figure:</p>
+<div class="table"><table>
+<thead><tr><th>Stratum</th><th class="num">Pulled, moved</th><th class="num">Pulled, stayed</th><th class="num">Others, moved</th><th class="num">Others, stayed</th><th class="num">a·d/n</th><th class="num">b·c/n</th></tr></thead>
+<tbody>
+<tr><td>flask, 2 to 3 ties</td><td class="num">3</td><td class="num">3</td><td class="num">5</td><td class="num">53</td><td class="num">2.484</td><td class="num">0.234</td></tr>
+<tr><td>flask, 4 to 7 ties</td><td class="num">0</td><td class="num">2</td><td class="num">1</td><td class="num">9</td><td class="num">0</td><td class="num">0.167</td></tr>
+<tr><td>click, 2 to 3 ties</td><td class="num">1</td><td class="num">12</td><td class="num">1</td><td class="num">81</td><td class="num">0.853</td><td class="num">0.126</td></tr>
+<tr><td>black, 2 to 3 ties</td><td class="num">0</td><td class="num">27</td><td class="num">1</td><td class="num">107</td><td class="num">0</td><td class="num">0.200</td></tr>
+<tr><td>black, 4 to 7 ties</td><td class="num">1</td><td class="num">19</td><td class="num">0</td><td class="num">48</td><td class="num">0.706</td><td class="num">0</td></tr>
+<tr><td>Sum</td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num">4.043</td><td class="num">0.727</td></tr>
+</tbody>
+</table></div>
+<p>OR = 4.043 / 0.727 = 5.56. One stratum, flask&#x27;s functions with two or three ties, carries 61% of the top sum.</p>
+<p>With leaving held fixed, the flask functions that moved without leaving their file drop into strata with no pulled function, and three strata are left, given as pulled and moved, pulled and stayed, others moved, others stayed: flask with 2 to 3 ties and leaving, 3, 3, 1 and 24; click with 2 to 3 ties and leaving, 1, 12, 1 and 27; and black with 4 to 7 ties and leaving, 1, 19, 0 and 14. The top sum is 72/31 + 27/41 + 14/34 = 3.393, the bottom 3/31 + 12/41 = 0.390, and the ratio 8.71.</p>
+<h3 id="the-interval">The interval</h3>
+<p>The 95% interval is a percentile bootstrap that resamples files. The files are those at the snapshot holding at least one judged function that was found at the tip: 8 in requests, 13 in flask, 14 in click, 7 in attrs, 51 in rich and 25 in black.</p>
+<ol>
+<li>For each repo separately, draw as many files as it has, uniformly and with replacement. A file drawn twice counts twice.</li>
+<li>Add up the drawn files&#x27; tables, stratum by stratum, and compute the odds ratio.</li>
+<li>Repeat 500 times. Drop the rounds whose bottom sum is zero.</li>
+<li>Sort the n values left. The interval runs from the value at position ⌊0.025 × n⌋ to the one at ⌊0.975 × n⌋ − 1, counting from 0.</li>
+</ol>
+<pre data-lang="python"><code>def interval(files_by_repo, odds_ratio, rng, rounds=500):
+    &quot;&quot;&quot;files_by_repo: for each repo, a list with one stratified table per file.&quot;&quot;&quot;
+    values = []
+    for _ in range(rounds):
+        drawn = []
+        for files in files_by_repo:
+            drawn += [files[int(rng.random() * len(files))] for _ in files]
+        value = odds_ratio(drawn)  # NaN when the bottom sum is zero
+        if value == value:
+            values.append(value)
+    values.sort()
+    n = len(values)
+    return values[int(0.025 * n)], values[int(0.975 * n) - 1]</code></pre>
+<p>The generator is a second <code>random.Random(20261118)</code>, used for the three figures in the order of the table above, 500 rounds each. For D, 492 rounds were usable (positions 12 and 478), and in 21 of them no pulled function moved, which is why the interval starts at 0.00. For the rival, 472 rounds were usable, 4 of them zero; for pulled with leaving held fixed, 440, 17 of them zero.</p>
+<h3 id="results-2">Results</h3>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Judged</th><th class="num">Pulled</th><th class="num">Pulled, moved</th><th class="num">Others, moved</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">68</td><td class="num">12</td><td class="num">0 of 12</td><td class="num">0 of 56</td></tr>
+<tr><td>flask</td><td class="num">93</td><td class="num">10</td><td class="num">3 of 8</td><td class="num">7 of 71</td></tr>
+<tr><td>click</td><td class="num">143</td><td class="num">20</td><td class="num">1 of 19</td><td class="num">1 of 110</td></tr>
+<tr><td>attrs</td><td class="num">55</td><td class="num">3</td><td class="num">0 of 2</td><td class="num">0 of 42</td></tr>
+<tr><td>rich</td><td class="num">204</td><td class="num">62</td><td class="num">0 of 62</td><td class="num">0 of 141</td></tr>
+<tr><td>black</td><td class="num">276</td><td class="num">61</td><td class="num">1 of 57</td><td class="num">1 of 169</td></tr>
+<tr><td>All</td><td class="num">839</td><td class="num">168</td><td class="num">5 of 160</td><td class="num">9 of 589</td></tr>
+</tbody>
+</table></div>
+<div class="table"><table>
+<thead><tr><th>Hypothesis</th><th class="num">Odds of moving</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>D: pulled against the other judged functions</td><td class="num">5.56 [0.00, 15.12]</td><td><strong>Fails</strong>: the interval includes 1</td></tr>
+<tr><td>The rival: leaving</td><td class="num">1.40 [0.18, 13.64]</td><td>Says nothing</td></tr>
+<tr><td>Pulled, leaving held fixed</td><td class="num">8.71 [0.00, 52.00]</td><td>Says nothing</td></tr>
+</tbody>
+</table></div>
+<p>Of the five pulled functions that moved, one went to the file that pulled it. At the tips, the same rules find 13, 10, 18, 14, 74 and 77 pulled functions.</p>
+<h3 id="the-fourteen-moves">The fourteen moves</h3>
+<p>Paths are within <code>src/flask/</code>, <code>src/click/</code> and <code>src/black/</code>. Ties, home and pull are at the snapshot.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Function</th><th>From</th><th>To</th><th class="num">Ties</th><th class="num">Home</th><th>Pull, toward</th><th>Pulled</th></tr></thead>
+<tbody>
+<tr><td>flask</td><td><code>Flask.make_config</code></td><td><code>app.py</code></td><td><code>sansio/app.py</code></td><td class="num">3</td><td class="num">1</td><td>2, <code>helpers.py</code></td><td>yes</td></tr>
+<tr><td>flask</td><td><code>Flask.iter_blueprints</code></td><td><code>app.py</code></td><td><code>sansio/app.py</code></td><td class="num">2</td><td class="num">0</td><td>2, <code>templating.py</code></td><td>yes</td></tr>
+<tr><td>flask</td><td><code>Flask.inject_url_defaults</code></td><td><code>app.py</code></td><td><code>sansio/app.py</code></td><td class="num">2</td><td class="num">0</td><td>2, <code>helpers.py</code></td><td>yes</td></tr>
+<tr><td>flask</td><td><code>Flask.auto_find_instance_path</code></td><td><code>app.py</code></td><td><code>sansio/app.py</code></td><td class="num">2</td><td class="num">1</td><td>1, <code>scaffold.py</code></td><td>no, leaving</td></tr>
+<tr><td>flask</td><td><code>Flask._find_error_handler</code></td><td><code>app.py</code></td><td><code>sansio/app.py</code></td><td class="num">4</td><td class="num">3</td><td>1, <code>scaffold.py</code></td><td>no</td></tr>
+<tr><td>flask</td><td><code>Blueprint.record</code></td><td><code>blueprints.py</code></td><td><code>sansio/blueprints.py</code></td><td class="num">2</td><td class="num">2</td><td>0</td><td>no</td></tr>
+<tr><td>flask</td><td><code>Blueprint.record_once</code></td><td><code>blueprints.py</code></td><td><code>sansio/blueprints.py</code></td><td class="num">12</td><td class="num">12</td><td>0</td><td>no</td></tr>
+<tr><td>flask</td><td><code>Blueprint.add_app_template_filter</code></td><td><code>blueprints.py</code></td><td><code>sansio/blueprints.py</code></td><td class="num">2</td><td class="num">2</td><td>0</td><td>no</td></tr>
+<tr><td>flask</td><td><code>Blueprint.add_app_template_test</code></td><td><code>blueprints.py</code></td><td><code>sansio/blueprints.py</code></td><td class="num">2</td><td class="num">2</td><td>0</td><td>no</td></tr>
+<tr><td>flask</td><td><code>Blueprint.add_app_template_global</code></td><td><code>blueprints.py</code></td><td><code>sansio/blueprints.py</code></td><td class="num">2</td><td class="num">2</td><td>0</td><td>no</td></tr>
+<tr><td>click</td><td><code>split_arg_string</code></td><td><code>parser.py</code></td><td><code>shell_completion.py</code></td><td class="num">3</td><td class="num">0</td><td>3, <code>shell_completion.py</code></td><td>yes, and a hit</td></tr>
+<tr><td>click</td><td><code>Command.get_help_option.show_help</code></td><td><code>core.py</code></td><td><code>decorators.py</code></td><td class="num">2</td><td class="num">1</td><td>1, <code>utils.py</code></td><td>no, leaving</td></tr>
+<tr><td>black</td><td><code>schedule_formatting</code></td><td><code>__init__.py</code></td><td><code>concurrency.py</code></td><td class="num">6</td><td class="num">1</td><td>3, <code>cache.py</code></td><td>yes</td></tr>
+<tr><td>black</td><td><code>reformat_many</code></td><td><code>__init__.py</code></td><td><code>concurrency.py</code></td><td class="num">3</td><td class="num">2</td><td>1, <code>concurrency.py</code></td><td>no</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Ten are one event.</strong> On 2023-06-10 flask moved <code>app.py</code>, <code>blueprints.py</code> and <code>scaffold.py</code> into a new <code>sansio/</code> folder (<a href="https://github.com/pallets/flask/commit/a64588f87a2bd7ba557814ec039e3b2af2ce842d">a64588f</a>), and the next day split its application and blueprint classes into sans-I/O and I/O parts, with the I/O parts back in <code>app.py</code> and <code>blueprints.py</code> (<a href="https://github.com/pallets/flask/commit/0ec7f713d679ceed2c605e62ac5d38d579f29fa0">0ec7f71</a>). Comparing the snapshot with the tip, git sees <code>scaffold.py</code> renamed, so none of its functions moved, and sees <code>app.py</code> and <code>blueprints.py</code> kept, so every function that ended up in <code>sansio/</code> moved.</li>
+<li><strong>The one hit</strong> is click&#x27;s <code>split_arg_string</code>, tied to three functions in <code>shell_completion.py</code> and none in <code>parser.py</code>. It went to <code>shell_completion.py</code> in the commit that deprecated click&#x27;s option parser (<a href="https://github.com/pallets/click/commit/3630addf538ff4d1d5bc75438c8d84378105d03d">3630add</a>, 2023-08-20).</li>
+<li><strong>black&#x27;s two</strong> went together, in a commit that made black import its parallel formatting code lazily (<a href="https://github.com/psf/black/commit/e269f44b25737360e0dc65379f889dfa931dc68a">e269f44</a>, 2022-08-03). <code>schedule_formatting</code> was pulled toward <code>cache.py</code> and went to <code>concurrency.py</code>. <code>reformat_many</code> was not pulled, but went to the one other file it was tied to.</li>
+</ul>
+<h3 id="the-correction-for-requests">The correction for requests</h3>
+<p>The first run gave 6 of 160 against 12 of 588, and odds of 3.79 [0.54, 13.22]. Four of its moves were requests&#x27; functions <code>_basic_auth_str</code>, <code>HTTPDigestAuth.build_digest_header</code>, <code>HTTPDigestAuth.handle_401</code> and <code>default_hooks</code>, whose files had gone from <code>requests/</code> to <code>src/requests/</code> (<a href="https://github.com/psf/requests/commit/d63e94f552ebf77ccf45d97e5863ac46500fa2c7">d63e94f</a>, 2023-08-13). Comparing trees nearly five years apart, with edits on both sides of the move, git paired 9 of the 18 package files with their new paths and missed the other 9, among them <code>auth.py</code> and <code>hooks.py</code>. The re-root rule was added after that run. It also pairs attrs&#x27; <code>conftest.py</code> with <code>tests/conftest.py</code>, a test file. The hypothesis fails both ways. Recomputed without the rule, the rival gives 1.58 [0.44, 9.51] and pulled with leaving held fixed 3.99 [0.31, 31.83].</p>
+<h3 id="on-ten-large-repos">On ten large repos</h3>
+<p>The same reading, unchanged, was run on ten long-lived, busy repos (cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip), each read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year era, the last ending at the tips in December 2026, with the design written down before the runs. Moves stop being rare: 2,795 judged functions moved. The hypothesis still fails. A pulled function moves to another file with odds of 0.90 [0.62, 1.32] in 2014-2018, 0.53 [0.37, 0.75] in 2018-2022, the opposite of the prediction, and 1.00 [0.58, 1.64] in 2022-2026. Of the 113 pulled functions that moved in the first era, none went to the file that pulled it.</p>
+<p>The moves are reorganizations. scipy moved 45% of the functions judged in 2018-2022, when its public modules became private ones, pandas 19% in the same years, and numpy 17% in 2022-2026, when numpy 2.0 moved its core. A whole folder moves together, whatever its functions&#x27; ties, and a pulled function, tied to code elsewhere, may simply be less often in the folder that moves: in 2018-2022, 41% of scipy&#x27;s pulled functions moved against 45% of the rest, and 8% of pandas&#x27;s against 19%. A test of the demon would first have to set these sweeps apart, as the census sets apart commits that touch many files. <a href="three-starter-lenses.html">Three starter lenses</a> has the tables.</p>
+<h2 id="where-the-theory-breaks-down">Where the theory breaks down</h2>
+<h3 id="one-property-against-several">One property against several</h3>
+<p>Maxwell&#x27;s demon reads one property, speed, and a molecule has no other reason to be on either side. A library&#x27;s files sort functions by several things at once, and calls are only one of them. Others are what a function is about, which layer it belongs to, and what the library has promised its users. Each of these produces pulled functions that are where their authors meant them to be.</p>
+<p><strong>Subject.</strong> The strongest pulls at black&#x27;s tip, ranked by pull less home ties, are <code>is_lpar_token</code> and <code>is_rpar_token</code>, each with 11 ties to <code>linegen.py</code> and none at home, and <code>wrap_in_parentheses</code>, with 9 and none. All three are in <code>nodes.py</code>, which gathers small functions about syntax-tree nodes, most of them predicates named <code>is_…</code>. <code>linegen.py</code> turns nodes into lines and asks those questions. The helpers are filed by what they are about, beside the other node predicates, and their callers are elsewhere by design. A count of ties cannot tell this from a misfiled function. Between these two files alone, 13 functions in <code>nodes.py</code> are pulled toward <code>linegen.py</code> and 9 in <code>linegen.py</code> toward <code>nodes.py</code>.</p>
+<p><strong>Layering.</strong> Ties have no direction: being called counts the same as calling. So a helper in a lower layer is pulled up toward its main user. At requests&#x27; tip, <code>to_native_string</code> in <code>_internal_utils.py</code> has 3 ties to <code>models.py</code> and none at home. Moving it would put an internal utility in one of the modules that uses it.</p>
+<p><strong>The public surface.</strong> At click&#x27;s tip, <code>echo</code>, in <code>utils.py</code>, has 6 ties to <code>termui.py</code> and none at home. <code>echo</code> is part of click&#x27;s public interface, and its users call it from outside the repo, where the demon cannot see them. At rich&#x27;s tip, <code>Color.downgrade</code> is pulled toward <code>benchmarks/benchmarks.py</code>, with 7 ties there and none at home: the benchmarks count as code, and seven benchmark functions call it.</p>
+<h3 id="the-demon-sees-a-fifth-of-the-calls">The demon sees a fifth of the calls</h3>
+<p>The demon&#x27;s sight is the resolver&#x27;s. Only 19% to 29% of the calls made inside functions resolve to a function. The rest go to builtins (20% to 28%), to methods of built-in types (16% to 31%), to names no function in the code defines (18% to 28%), or to names defined more than once (3% to 11%). The last group is where object-oriented code does its work. A method that several classes define, such as <code>convert</code> on each of click&#x27;s parameter types, is never a target, so polymorphic code looks less tied than it is and its ties never pull. The visible property is not speed, measured on every molecule, but a sample of the calls tilted toward plain functions with distinctive names.</p>
+<h3 id="moving-one-molecule-moves-the-others-pulls">Moving one molecule moves the others&#x27; pulls</h3>
+<p>A molecule&#x27;s speed does not depend on where the other molecules are. A function&#x27;s pull does: moving a function changes the home and away counts of every function tied to it. The two-way pulls between black&#x27;s <code>nodes.py</code> and <code>linegen.py</code> show the problem. Applied to every pulled function at once, the demon&#x27;s rule would send functions through the door in both directions, and the pulls would then have to be counted again. Sorting a graph into files is a partitioning problem, which the map equation scores as a whole and the pulled rule takes one function at a time.</p>
+<h3 id="moves-are-rare-lumpy-and-made-for-other-reasons">Moves are rare, lumpy and made for other reasons</h3>
+<p>Molecules cross whenever the demon opens the hole. A library moves functions rarely, and a move has costs the demon&#x27;s door does not: import paths that users rely on, history that is harder to follow, and review. In about five years the six libraries moved 14 of the 749 judged functions found at their tips, and those fourteen came from four separate changes. Ten were flask&#x27;s sans-I/O split, two were one black commit, and click accounts for the last two.</p>
+<p>The restructurings also sorted by things the ties cannot see. Flask&#x27;s split asked whether code does I/O. It moved <code>Blueprint.record_once</code>, all 12 of whose ties were at home, and it left <code>_find_error_handler</code> worse sorted by the demon&#x27;s count than it found it: at the snapshot 3 of its 4 ties were in its own file, and at the tip it sits in <code>sansio/app.py</code>, pulled back toward <code>app.py</code> with 3 ties there and none at home.</p>
+<p>In Maxwell&#x27;s story the demon&#x27;s sorting turned out to have a price, paid in information. In a library the price of a move is paid in compatibility and attention, and it is paid in lumps, when a restructuring is worth doing for other reasons. A list of single moves has little to predict between those lumps.</p>
+<h3 id="which-kind-of-failure-each-is">Which kind of failure each is</h3>
+<ul>
+<li><strong>Something real that predicts nothing.</strong> The files do sort the ties. In all six libraries they beat one group, and a random deal of the same files does worse than no grouping. The pulled list is a real property of the code. It did not predict which functions moved.</li>
+<li><strong>A confounded measurement.</strong> A pull cannot tell a misfiled function from a helper filed with its subject, a lower layer&#x27;s utility, a public function whose callers are outside, or a function the benchmarks call. And the demon sees a fifth of the calls.</li>
+<li><strong>Too few events to test.</strong> Fourteen moves, ten from one change and five of them pulled. The interval for the demon&#x27;s odds runs from 0 to 15, and no result was possible either way.</li>
+</ul>
+<h2 id="reproducing-it">Reproducing it</h2>
+<p>Rerun on 2026-12-08 with Python 3.14 and git 2.55, the lens reproduces every figure on this page to the digit. A rebuild should reach the following.</p>
+<ol>
+<li><strong>Get the commits.</strong> Clone the six repos. Only these twelve trees are read, and no checkout is needed:</li>
+</ol>
+<pre><code>psf/requests         17e6e27a93131b7295165408e69b4cadb098b0d7   3c7baaa05ab4aa49cc819ce3a819d260de19c157
+pallets/flask        660994efc761efdfd49ca442b73f6712dc77b6cf   49943b5a94413a530761350f04e896f76e8d620e
+pallets/click        051d57cef4ce59212dc1175ad4550743bf47d840   08b803cf32ceb2ae6a772c62d5da42757a897d44
+python-attrs/attrs   c162c783dceffa2aec15acb945d23b7e0b730a0b   2a1fb86d44816afcc60e86d57956ce3604820326
+Textualize/rich      aa4546ac465c36a057c0f77c0c8856497475b3ed   3a109ccdffe5b2d0e30684a304fbd388e99ce57b
+psf/black            4f5268af4f0939fbc0d5ec4fd3d113b40a4c92e9   c0e143e75443afd3be50c3b63ed2ee2fd108f509</code></pre>
+<ol start="2">
+<li><strong>Read the functions.</strong> List the <code>.py</code> files at each commit, decode, sort into code and tests, and parse. At the snapshots: 235, 354, 499, 207, 767 and 494 functions in code, in the order requests, flask, click, attrs, rich, black.</li>
+<li><strong>Resolve the calls and build the ties.</strong> Resolved calls from inside functions: 178, 221, 351, 148, 659 and 735, of which 4, 18, 0, 3, 10 and 21 are a function calling itself. Ties: 156, 187, 288, 106, 500 and 578, among 141, 187, 263, 98, 392 and 380 tied functions.</li>
+<li><strong>Label the judged functions.</strong> Judged 68, 93, 143, 55, 204 and 276; pulled 12, 10, 20, 3, 62 and 61; leaving 38, 41, 61, 11, 143 and 140. No function is pulled without leaving.</li>
+<li><strong>The two exact costs.</strong> One group: 6.776, 7.180, 7.688, 6.274, 8.119 and 8.203 bits per step. Files: 6.305, 6.031, 6.716, 5.861, 7.731 and 6.940. Neither uses a random number.</li>
+<li><strong>The two random costs.</strong> With the seed and order above: dealt at random 8.20, 8.75, 9.24, 7.21, 9.89 and 9.93; communities 4.22, 3.85, 4.50, 3.72, 5.18 and 5.33; files save 18%, 34%, 31%, 16%, 13% and 44%. Under nine other seeds (1 to 9), each repo&#x27;s deals stayed within 0.07 bits of one another, its communities within a third of a bit (flask 3.80 to 4.13, attrs 3.51 to 3.80), and the files&#x27; share ranged over 18 to 19%, 34 to 38%, 29 to 31%, 15 to 17%, 13% and 41 to 44%. The explainer&#x27;s own recomputation, with seed 20261208 and a fresh generator for each repo, gives 13% to 45%.</li>
+<li><strong>Match the functions at the tip.</strong> Git reports 9, 1, 0, 1, 0 and 71 renamed <code>.py</code> files, and the re-root rule adds 9 in requests and 1 in attrs. Not found: 0, 14, 14, 11, 1 and 50.</li>
+<li><strong>Count the moves.</strong> Fourteen, as in the table above, five of them pulled, one a hit.</li>
+<li><strong>The odds.</strong> 5.56, 1.40 and 8.71. Once the counts match these are exact, since Mantel-Haenszel has no randomness.</li>
+<li><strong>The intervals.</strong> [0.00, 15.12], [0.18, 13.64] and [0.00, 52.00] with the seed above. Under seeds 1 to 9 the demon&#x27;s ran from 0.00 every time to between 12.84 and 21.38; the rival&#x27;s from 0.10 to 0.21 at the bottom and 12.18 to 17.01 at the top; and the held-fixed one from 0.00 or 0.33 to between 47.89 and 53.10.</li>
+</ol>
+<h3 id="what-can-differ-in-a-rebuild">What can differ in a rebuild</h3>
+<ul>
+<li><strong>Git&#x27;s rename detection.</strong> It decides which files are the same at both ends, and requests shows how much that matters: without the re-root rule, its move into <code>src/</code> adds four moves and turns 5.56 [0.00, 15.12] into 3.79 [0.54, 13.22]. A different git version, a different similarity threshold or a different rename limit could pair other files. With git 2.55&#x27;s defaults, no rename limit was hit in these six.</li>
+<li><strong>The Python version.</strong> The parser decides which files are skipped, and the two stop lists come from <code>dir()</code> on the running Python, so a different version can resolve a few calls differently. The effect on these figures has not been measured.</li>
+<li><strong>The random numbers.</strong> The deals, the communities and the bootstrap all draw from Python&#x27;s generator in a fixed order. Another generator, or the same one in another order, moves them by about the amounts in steps 6 and 10. The point odds and the two exact costs do not move.</li>
+</ul>
+<h2 id="known-flaws-and-open-questions">Known flaws and open questions</h2>
+<ul>
+<li><strong>Exploratory, on repos already read.</strong> The six libraries had been read by every earlier technosig experiment. The hypothesis was written before the history was read, but not committed first.</li>
+<li><strong>The outcome is too rare.</strong> Fourteen moves, ten of them from one change, cannot decide anything. The demon&#x27;s interval starts at 0.00 because in 21 of 492 resampled rounds no pulled function moved.</li>
+<li><strong>Moving is not moving where the demon said.</strong> The test counts a move to any file. Only one of the five pulled functions that moved went where the demon pointed.</li>
+<li><strong>Functions not found are left out.</strong> Ninety judged functions, fifty of them in black, could not be found at the tip, whether deleted, renamed or no longer matchable by name, and do not count. The census of every commit that followed found deletion far commoner than moving: 4,007 deleted functions against 1,198 moved in eleven histories (<a href="what-libraries-delete.html">Most of what a library deletes is still in use</a>).</li>
+<li><strong>The matching can be fooled.</strong> The fallback by unique name will pair two different functions that happen to share a name, one gone and one new.</li>
+<li><strong>The ties are thin.</strong> Unweighted, undirected, blind to tests and module-level code, and resolved by name, so a fifth of the calls made inside functions become ties and polymorphic methods never do. A call in a decorator or a parameter&#x27;s default value counts as made from the function being defined.</li>
+<li><strong>What counts as code.</strong> Folders such as <code>benchmarks</code>, <code>scripts</code> and <code>gallery</code> are code, which puts rich&#x27;s <code>Color.downgrade</code> next to its benchmark at the tip.</li>
+<li><strong>Communities are not the best partition.</strong> Label propagation does not minimise the map equation, and the best partition costs no more than the communities found. So the files&#x27; share of the best possible saving is no larger than 13% to 44%, and it moves by a few points with the seed.</li>
+<li><strong>Files are not the unit a move comes in.</strong> The interval resamples files within a repo, but flask&#x27;s one change moved functions out of two files at once, so the resampling treats two halves of one decision as independent.</li>
+<li><strong>Open: the demon against the census&#x27;s moves.</strong> The census lists 1,198 moves with the file each went to, 597 of them in werkzeug, against fourteen here. A test committed before it runs, on those moves, could at least be answered. Before it means anything, the demon needs a way to tell a helper filed with its subject from a function in the wrong file.</li>
+</ul>
+</article>
+</div>
+<footer class="dp-foot"><div class="dp-grid"><div class="dp-footin">
+<h2>The other pages in depth</h2>
+<div class="dp-others">
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the measure in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-history-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the tests in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="fence" href="fence-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</span><span class="dp-other-title">Chesterton&#x27;s fence</span><span class="dp-other-q">Was what a library deleted still in use?</span></a>
+<a class="dp-other" data-lens="life" href="life-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</span><span class="dp-other-title">Conway&#x27;s Game of Life</span><span class="dp-other-q">How far does a seed spread along a repo&#x27;s calls?</span></a>
+<a class="dp-other" data-lens="sandpile" href="sandpile-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</span><span class="dp-other-title">Bak&#x27;s sandpile</span><span class="dp-other-q">Does a change settle, or set off more?</span></a>
+<a class="dp-other" data-lens="kinnebrook" href="kinnebrook-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</span><span class="dp-other-title">Maskelyne&#x27;s assistant Kinnebrook</span><span class="dp-other-q">Does an author have a steady way of adding code?</span></a>
+<a class="dp-other" data-lens="theseus" href="theseus-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="dp-other-title">The ship of Theseus</span><span class="dp-other-q">What changed in a long-lived repo, year by year, and when?</span></a>
+</div>
+<p class="dp-compare"><a href="../methods/index.html">Every lens&rsquo;s method, side by side &rarr;</a></p>
+<p class="dp-small">Code and names quoted here belong to the repos they come from, under their
+own licences. technosig itself is not open source; this page is written so that its results can be
+rebuilt without it.</p>
+</div></div></footer>
+<script id="note" type="application/json">{"title": "Demon in depth: are a library's functions filed beside their ties?", "summary": "The demon lens treats a library's files as Maxwell's chambers and its functions as molecules: it ties each function to the functions it calls or is called by, names those with more ties in another file than at home, and prices how well the files sort the ties with the map equation. This page gives every rule, constant and seed needed to rebuild it, works a six-function example by hand, and shows where the analogy fails: files sort functions by more than their calls, and in about five years six libraries moved 14 of 749 judged functions, ten of them in one restructuring."}</script>
+<script>(()=>{
+const d=document,body=d.querySelector(".dp-body"),toc=d.querySelector(".dp-toc"),box=d.querySelector(".dp-toc-box");
+if(!body||!toc||!box)return;
+d.documentElement.classList.add("dp-js");
+const now=d.querySelector(".dp-toc-now"),bar=d.querySelector(".dp-progress i"),wide=matchMedia("(min-width:1100px)");
+const fit=()=>{box.open=wide.matches};fit();wide.addEventListener("change",fit);
+box.addEventListener("click",e=>{if(e.target.closest("a")&&!wide.matches)box.open=false});
+for(const pre of body.querySelectorAll("pre")){
+const wrap=d.createElement("div"),strip=d.createElement("div"),kind=d.createElement("span"),copy=d.createElement("button");
+wrap.className="dp-code";strip.className="dp-code-bar";kind.textContent=pre.dataset.lang||"text";
+copy.type="button";copy.textContent="Copy";copy.setAttribute("aria-label","Copy this code");
+copy.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(pre.innerText);copy.textContent="Copied"}
+catch(_){const r=d.createRange(),s=getSelection();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);
+copy.textContent="Selected"}
+setTimeout(()=>{copy.textContent="Copy"},1600)});
+strip.append(kind,copy);pre.before(wrap);wrap.append(strip,pre)}
+const heads=[...body.querySelectorAll("h2[id],h3[id]")];
+for(const h of heads){const a=d.createElement("a");a.className="dp-anchor";a.href="#"+h.id;a.textContent="#";
+a.setAttribute("aria-label","Link to this section");h.append(a)}
+const links=new Map();
+for(const a of toc.querySelectorAll("a[href^='#']"))links.set(decodeURIComponent(a.getAttribute("href").slice(1)),a);
+let shown,queued=false;
+const spot=()=>{queued=false;
+const line=(parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--tsnav-h"))||0)+(wide.matches?96:120);
+let at=null;for(const h of heads){if(h.getBoundingClientRect().top<line)at=h;else break}
+const r=body.getBoundingClientRect(),span=r.height-innerHeight;
+if(bar)bar.style.transform="scaleX("+Math.min(1,Math.max(0,span>0?-r.top/span:1))+")";
+if(at===shown)return;shown=at;
+for(const a of links.values())a.removeAttribute("aria-current");
+for(const li of toc.querySelectorAll("li.dp-open"))li.classList.remove("dp-open");
+const a=at&&links.get(at.id);
+if(!a){if(now)now.textContent="";return}
+a.setAttribute("aria-current","location");
+const top=a.closest(".dp-toc-list>li");if(top)top.classList.add("dp-open");
+const main=top&&top.querySelector(":scope>a");
+if(now&&main)now.textContent=[...main.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("");
+if(wide.matches){const t=toc.getBoundingClientRect(),q=a.getBoundingClientRect();
+if(q.top<t.top+40||q.bottom>t.bottom-40)toc.scrollTop+=q.top-t.top-t.height/3}};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(spot)}};
+addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);spot()})();</script>
+</body>
+</html>

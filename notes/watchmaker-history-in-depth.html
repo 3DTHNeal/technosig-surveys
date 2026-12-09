@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en" data-lens="watchmaker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The watchmaker in depth: testing discovery against history &middot; technosig</title>
+<meta name="description" content="Every test of the watchmaker against what code did later, in enough detail to rebuild it: the discovery of a commit and of a line against the repo before it, the SZZ links from fixes back to the lines they blame, the slip score for parallel lines, and each statistic with its interval and held-out design. Discovery is real at every grain from commits down to lines, and a one-token repair picks out a slipped row, but neither adds anything to a held-out model of cheap measures, and real slips are too rare to count.">
+<style>
+:root{--c-watchmaker:light-dark(#2f8a38,#7dff8a);--c-fence:light-dark(#3f7a2c,#7cc163);
+--c-life:light-dark(#5a2a90,#bf9bff);--c-demon:#f2da78;--c-sandpile:light-dark(#b4532d,#f08a5c);
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--head:var(--mono);--body:var(--sans);--code:var(--mono);--head-w:700;--head-x:normal;--radius:8px;color-scheme:light dark}
+:root{--bg:light-dark(#fafdf8,#0b0f0c);--panel:light-dark(#eef4ec,#111812);
+--ink:light-dark(#0b190f,#dde9de);--ink2:light-dark(#364c3c,#93ad96);--line:light-dark(#cfdbcb,#1f2b21);
+--accent:var(--c-watchmaker);--link:light-dark(#22702a,#7dff8a);--strong:light-dark(#03100a,#f0fbf0);--head-w:700}
+:root[data-lens=fence]{--bg:light-dark(#ffffff,#0e120e);--panel:light-dark(#f3f6ef,#151b14);
+--ink:light-dark(#1f1c17,#eee9de);--ink2:light-dark(#4a453c,#c4bdae);--line:light-dark(#e6e1d6,#263024);
+--accent:var(--c-fence);--link:light-dark(#336423,#8fd174);--strong:light-dark(#000,#fff);
+--head:"Libre Caslon Display",Georgia,serif;--body:"Libre Franklin",system-ui,sans-serif;--head-w:400;--radius:3px}
+:root[data-lens=life]{--bg:light-dark(#ffffff,#110e17);--panel:light-dark(#f7f4fa,#18141f);
+--ink:light-dark(#1b1622,#f0ebf7);--ink2:light-dark(#4b4356,#bdb3cb);--line:light-dark(#e7e2ed,#2b2538);
+--accent:var(--c-life);--link:light-dark(#5a2a90,#cdb1ff);--strong:light-dark(#000,#fff);
+--head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;
+--code:"IBM Plex Mono",var(--mono);--head-w:600}
+:root[data-lens=demon]{color-scheme:dark;--bg:#1e2326;--panel:#272d30;--ink:#efeee7;--ink2:#cfcec6;--line:#3a4144;
+--accent:#f2da78;--link:#8fc3f0;--strong:#fffdf2;--head:Alegreya,Georgia,serif;
+--body:"Alegreya Sans",system-ui,sans-serif;--head-w:700;--radius:6px}
+:root[data-lens=sandpile]{--bg:light-dark(#efdfba,#16110c);--panel:light-dark(#f6ead0,#1e1711);
+--ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--line:light-dark(#d9c49a,#33281d);
+--accent:var(--c-sandpile);--link:light-dark(#8a3a1a,#f4a27a);--strong:light-dark(#170f09,#fff6e4);
+--head:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--head-w:800;--head-x:118%}
+*{box-sizing:border-box}
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 16px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body.dp{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+.dp a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;
+text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent)}
+.dp a:hover{text-decoration-color:currentColor}
+.dp a:focus-visible,.dp button:focus-visible,.dp summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.dp-grid{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (min-width:1100px){.dp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:56px}
+.dp-headin,.dp-footin{grid-column:2}}
+
+.dp-progress{position:fixed;left:0;right:0;top:var(--tsnav-h,0px);height:3px;z-index:31;pointer-events:none}
+.dp-progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+.dp-head{padding:clamp(36px,6vw,72px) 0 clamp(24px,3vw,36px);border-bottom:1px solid var(--line);
+background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.dp-headin{max-width:820px}
+.dp-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px;font:600 12px/1.2 var(--mono);
+letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dp-kicker svg{display:block;width:15px;height:15px;color:var(--accent)}
+.dp-dot{opacity:.6}
+.dp h1{margin:0 0 18px;font:var(--head-w) clamp(30px,4.6vw,50px)/1.08 var(--head);font-stretch:var(--head-x);
+letter-spacing:-.01em;color:var(--strong);text-wrap:balance}
+:root[data-lens=watchmaker] .dp h1{letter-spacing:-.03em;color:var(--accent)}
+.dp-summary{margin:0 0 20px;font-size:clamp(17px,1.9vw,19.5px);line-height:1.6;color:var(--ink2);max-width:68ch}
+.dp-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;font:13px/1.3 var(--mono);color:var(--ink2)}
+.dp-facts span+span::before{content:"";display:inline-block;width:4px;height:4px;margin:0 12px 2px -10px;border-radius:50%;
+background:var(--line)}
+.dp-jump{display:flex;flex-wrap:wrap;gap:8px}
+.dp .dp-jump a{display:inline-flex;align-items:center;min-height:36px;padding:5px 14px;border:1px solid var(--line);
+border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1.2 var(--mono);text-decoration:none;
+transition:border-color .15s,background .15s}
+.dp .dp-jump a:hover{border-color:var(--accent)}
+.dp .dp-jump a::before{content:"\2193";margin-right:8px;color:var(--accent)}
+.dp .dp-jump a.dp-out::before{content:"\2197"}
+
+.dp-layout{align-items:start;padding-top:8px}
+.dp-toc{font:14px/1.35 var(--body);z-index:20}
+.dp-toc summary{list-style:none;cursor:pointer}
+.dp-toc summary::-webkit-details-marker{display:none}
+.dp-toc-label{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-toc ol{list-style:none;margin:0;padding:0}
+.dp-toc-list{margin-top:12px}
+.dp-toc-list>li{margin:0;border-left:2px solid var(--line)}
+.dp .dp-toc a{display:block;padding:5px 0 5px 12px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink2);
+text-decoration:none}
+.dp .dp-toc a:hover{color:var(--ink)}
+.dp .dp-toc-list>li>a{display:flex;gap:9px;color:var(--ink)}
+.dp-n{flex:none;font:500 11.5px/1.9 var(--mono);color:var(--ink2);min-width:2ch}
+.dp .dp-toc-list ol a{padding-left:42px;font-size:13px}
+.dp .dp-toc a[aria-current]{color:var(--strong);border-left-color:var(--accent);
+background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+.dp .dp-toc li.dp-open>a .dp-n{color:var(--accent)}
+.dp-js .dp-toc-list>li:not(.dp-open)>ol{display:none}
+.dp-toc-now{display:none}
+@media (min-width:1100px){
+.dp-toc{position:sticky;top:calc(var(--tsnav-h,0px) + 28px);max-height:calc(100vh - var(--tsnav-h,0px) - 48px);
+overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:36px;padding-bottom:16px}
+.dp-toc summary{pointer-events:none}}
+@media (max-width:1099px){
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 64px)}
+.dp-toc{position:sticky;top:var(--tsnav-h,0px);margin:0 calc(-1 * clamp(16px,4vw,40px));
+padding:0 clamp(16px,4vw,40px);background:color-mix(in srgb,var(--bg) 92%,transparent);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dp-toc summary{display:flex;align-items:center;gap:12px;min-height:48px}
+.dp-toc summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border:solid var(--ink2);
+border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.dp-toc details[open] summary::after{transform:rotate(225deg)}
+.dp-toc-now{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font:600 14px/1.2 var(--body);color:var(--ink)}
+.dp-toc-list{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px 0 14px}}
+
+.dp-body{min-width:0;max-width:820px;padding:12px 0 24px;counter-reset:dp-sec}
+.dp-body>p,.dp-body>ul,.dp-body>ol{max-width:70ch}
+.dp-body p{margin:0 0 18px}
+.dp-body h2,.dp-body h3{position:relative;color:var(--strong);font-family:var(--head);font-weight:var(--head-w);
+font-stretch:var(--head-x);text-wrap:balance}
+.dp-body h2{margin:64px 0 18px;padding-top:26px;border-top:1px solid var(--line);font-size:clamp(25px,3vw,32px);
+line-height:1.15;counter-increment:dp-sec}
+.dp-body h2::before{content:counter(dp-sec,decimal-leading-zero);display:block;margin-bottom:8px;
+font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.dp-body h3{margin:40px 0 12px;font-size:clamp(19px,2vw,21.5px);line-height:1.25}
+:root[data-lens=watchmaker] .dp-body h2,:root[data-lens=watchmaker] .dp-body h3{letter-spacing:-.02em}
+:root[data-lens=fence] .dp-body h3{font-family:var(--body);font-weight:700}
+.dp .dp-anchor{position:absolute;left:-1.1em;width:1em;color:var(--ink2);text-decoration:none;opacity:0;
+font-family:var(--mono);font-weight:400;transition:opacity .15s}
+.dp-body h2 .dp-anchor{bottom:0}
+.dp-body h2:hover .dp-anchor,.dp-body h3:hover .dp-anchor,.dp .dp-anchor:focus-visible{opacity:1}
+@media (max-width:700px){.dp .dp-anchor{position:static;opacity:.45;margin-left:.35em}}
+.dp-body ul,.dp-body ol{margin:0 0 18px;padding-left:24px}
+.dp-body li{margin:0 0 8px}
+.dp-body li::marker{color:var(--ink2)}
+.dp-body strong{color:var(--strong);font-weight:700}
+.dp-body code{font:.88em/1.4 var(--code);background:var(--panel);border:1px solid var(--line);border-radius:4px;
+padding:.05em .3em;overflow-wrap:anywhere}
+.dp-body pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--code);tab-size:4;
+scrollbar-width:thin}
+.dp-body pre code{font:inherit;background:none;border:0;padding:0;overflow-wrap:normal}
+.dp-body>pre,.dp-code{margin:0 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.dp-code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 14px;
+border-bottom:1px solid var(--line);font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink2)}
+.dp-code-bar button{min-height:30px;padding:4px 12px;border:1px solid transparent;border-radius:6px;background:none;
+color:var(--ink2);font:inherit;letter-spacing:.06em;cursor:pointer}
+.dp-code-bar button:hover{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.dp-body .table{margin:0 0 24px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+scrollbar-width:thin}
+.dp-body table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14.5px;line-height:1.45}
+.dp-body th,.dp-body td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dp-body tr:last-child td{border-bottom:0}
+.dp-body th{background:var(--panel);color:var(--ink2);font:600 12px/1.3 var(--mono);letter-spacing:.04em;
+white-space:nowrap}
+.dp-body tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.dp-body td code{white-space:nowrap}
+.dp-body .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.dp-foot{margin-top:40px;padding:40px 0 56px;border-top:1px solid var(--line);background:var(--panel)}
+.dp-foot h2{margin:0 0 16px;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0 0 22px}
+.dp .dp-other{--c:var(--accent);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);
+border-top:3px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;
+transition:transform .15s,border-color .15s}
+.dp .dp-other:hover{transform:translateY(-2px);border-color:var(--c)}
+.dp-other[data-lens=watchmaker]{--c:var(--c-watchmaker)}.dp-other[data-lens=fence]{--c:var(--c-fence)}
+.dp-other[data-lens=life]{--c:var(--c-life)}.dp-other[data-lens=demon]{--c:var(--c-demon)}
+.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}
+.dp-other-name{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--mono);letter-spacing:.1em;
+text-transform:uppercase;color:var(--c)}
+.dp-other-name svg{display:block;width:12px;height:12px;flex:none}
+.dp-other-title{font:600 17px/1.25 var(--body);color:var(--strong)}
+.dp-other-q{font-size:14px;line-height:1.45;color:var(--ink2)}
+.dp-compare{margin:0 0 22px;font:600 15px/1.4 var(--mono)}
+.dp .dp-compare a{text-decoration:none}
+.dp-small{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:72ch}
+@media (prefers-reduced-motion:reduce){.dp *{transition:none!important}}
+@media print{.dp-progress,.dp-toc,.dp-jump,.dp-code-bar button,.dp-anchor{display:none!important}
+.dp-grid{display:block}.dp-head{background:none}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body class="dp">
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="watchmaker" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="watchmaker" aria-label="The watchmaker lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Simon&#x27;s two watchmakers</b><span>How much work does each part take to build from what the repo already has?</span></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/assembly-theory-on-code.html">Assembly theory on code</a><a class="tsnav-page" href="../notes/how-to-read-a-survey.html">How to read a survey</a><a class="tsnav-page" href="../notes/discovery-against-production.html">Discovery against production</a><a class="tsnav-page" href="../notes/symmetry-breaking.html">Symmetry breaking</a><a class="tsnav-page" href="../notes/watchmaker-in-depth.html">The measure in depth</a><a class="tsnav-page" href="../notes/watchmaker-history-in-depth.html" aria-current="page">The tests in depth</a></span><span class="tsnav-group"><span class="tsnav-kind">surveys</span><a class="tsnav-page" href="../annotated-types.html">annotated-types</a><a class="tsnav-page" href="../anyio.html">anyio</a><a class="tsnav-page" href="../attrs.html">attrs</a><a class="tsnav-page" href="../black.html">black</a><a class="tsnav-page" href="../boto3.html">boto3</a><a class="tsnav-page" href="../botocore.html">botocore</a><a class="tsnav-page" href="../click.html">click</a><a class="tsnav-page" href="../cryptography.html">cryptography</a><a class="tsnav-page" href="../dateutil.html">dateutil</a><a class="tsnav-page" href="../filelock.html">filelock</a><a class="tsnav-page" href="../flask.html">flask</a><a class="tsnav-page" href="../h11.html">h11</a><a class="tsnav-page" href="../httpcore.html">httpcore</a><a class="tsnav-page" href="../httpx.html">httpx</a><a class="tsnav-page" href="../iniconfig.html">iniconfig</a><a class="tsnav-page" href="../jinja.html">jinja</a><a class="tsnav-page" href="../jsonschema.html">jsonschema</a><a class="tsnav-page" href="../markupsafe.html">markupsafe</a><a class="tsnav-page" href="../pluggy.html">pluggy</a><a class="tsnav-page" href="../pycparser.html">pycparser</a><a class="tsnav-page" href="../pyjwt.html">pyjwt</a><a class="tsnav-page" href="../pyrite.html">pyrite</a><a class="tsnav-page" href="../pytest.html">pytest</a><a class="tsnav-page" href="../python-certifi.html">python-certifi</a><a class="tsnav-page" href="../python-dotenv.html">python-dotenv</a><a class="tsnav-page" href="../python-pathspec.html">python-pathspec</a><a class="tsnav-page" href="../pyyaml.html">pyyaml</a><a class="tsnav-page" href="../referencing.html">referencing</a><a class="tsnav-page" href="../requests.html">requests</a><a class="tsnav-page" href="../rich.html">rich</a><a class="tsnav-page" href="../s3transfer.html">s3transfer</a><a class="tsnav-page" href="../six.html">six</a><a class="tsnav-page" href="../starlette.html">starlette</a><a class="tsnav-page" href="../typing-inspection.html">typing-inspection</a><a class="tsnav-page" href="../typing_extensions.html">typing_extensions</a><a class="tsnav-page" href="../urllib3.html">urllib3</a><a class="tsnav-page" href="../uvicorn.html">uvicorn</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<div class="dp-progress" aria-hidden="true"><i></i></div>
+<header class="dp-head">
+<div class="dp-grid"><div class="dp-headin">
+<p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Simon&#x27;s two watchmakers</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
+<h1>The watchmaker in depth: testing discovery against history</h1>
+<p class="dp-summary">Every test of the watchmaker against what code did later, in enough detail to rebuild it: the discovery of a commit and of a line against the repo before it, the SZZ links from fixes back to the lines they blame, the slip score for parallel lines, and each statistic with its interval and held-out design. Discovery is real at every grain from commits down to lines, and a one-token repair picks out a slipped row, but neither adds anything to a held-out model of cheap measures, and real slips are too rare to count.</p>
+<p class="dp-facts"><span>53 min read</span><span>11 sections</span><span>8 code blocks</span><span>22 tables</span></p>
+<nav class="dp-jump" aria-label="Jump to"><a href="#worked-example-one-commit">Worked example</a><a href="#where-the-theory-breaks-down-in-operation">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../methods/index.html#watchmaker">Methods compared</a></nav>
+</div></div>
+</header>
+<div class="dp-grid dp-layout">
+<nav class="dp-toc" aria-label="Contents">
+<details class="dp-toc-box" open>
+<summary><span class="dp-toc-label">Contents</span><span class="dp-toc-now"></span></summary>
+<ol class="dp-toc-list">
+<li><a href="#the-thought-experiments"><span class="dp-n">01</span>The thought experiments</a></li>
+<li><a href="#the-measure-in-brief"><span class="dp-n">02</span>The measure, in brief</a></li>
+<li><a href="#what-is-read"><span class="dp-n">03</span>What is read</a></li>
+<li><a href="#finding-fixes-and-the-commits-they-blame"><span class="dp-n">04</span>Finding fixes and the commits they blame</a></li>
+<li><a href="#discovery-of-a-change-step-by-step"><span class="dp-n">05</span>Discovery of a change, step by step</a></li>
+<li><a href="#worked-example-one-commit"><span class="dp-n">06</span>Worked example: one commit</a></li>
+<li><a href="#the-statistics"><span class="dp-n">07</span>The statistics</a>
+<ol><li><a href="#between-commits-partial-spearman">Between commits: partial Spearman</a></li><li><a href="#within-a-commit-the-per-commit-auc">Within a commit: the per-commit AUC</a></li><li><a href="#held-out-models">Held-out models</a></li><li><a href="#the-first-test-s-statistics">The first test&#x27;s statistics</a></li></ol></li>
+<li><a href="#the-tests-and-the-results"><span class="dp-n">08</span>The tests and the results</a>
+<ol><li><a href="#the-first-test-does-dev-predict-later-fixes">The first test: does dev predict later fixes?</a></li><li><a href="#discovery-between-commits-h4-then-r1-and-r6e">Discovery between commits (H4, then R1 and R6e)</a></li><li><a href="#commit-discovery-in-a-held-out-model-r5">Commit discovery in a held-out model (R5)</a></li><li><a href="#discovery-within-a-commit-r2-r6">Discovery within a commit (R2, R6)</a></li><li><a href="#files-within-a-commit-r7">Files within a commit (R7)</a></li><li><a href="#line-discovery-in-a-held-out-model-r9">Line discovery in a held-out model (R9)</a></li><li><a href="#symmetry-breaking-a-slipped-token-in-parallel-lines-h1-r3-r8">Symmetry breaking: a slipped token in parallel lines (H1, R3, R8)</a></li><li><a href="#worked-example-a-slipped-run">Worked example: a slipped run</a></li><li><a href="#the-other-tests-in-brief">The other tests, in brief</a></li></ol></li>
+<li><a href="#where-the-theory-breaks-down-in-operation"><span class="dp-n">09</span>Where the theory breaks down in operation</a>
+<ol><li><a href="#real-but-it-predicts-nothing-a-cheap-measure-doesn-t">Real, but it predicts nothing a cheap measure doesn&#x27;t</a></li><li><a href="#size-first-and-last">Size, first and last</a></li><li><a href="#the-measurement-itself-is-confounded">The measurement itself is confounded</a></li><li><a href="#too-few-events-to-test">Too few events to test</a></li></ol></li>
+<li><a href="#reproducing-it"><span class="dp-n">10</span>Reproducing it</a></li>
+<li><a href="#known-flaws-and-open-questions"><span class="dp-n">11</span>Known flaws and open questions</a></li>
+</ol>
+</details>
+</nav>
+<article class="prose dp-body">
+<p>The measure itself, on one snapshot, is in <a href="watchmaker-in-depth.html">The watchmaker in depth: the assembly index of code</a>. The short versions of what follows are <a href="assembly-theory-on-code.html">What assembly theory finds in code</a>, <a href="discovery-against-production.html">Discovery against production</a> and <a href="symmetry-breaking.html">Symmetry breaking</a>.</p>
+<h2 id="the-thought-experiments">The thought experiments</h2>
+<p>Herbert Simon&#x27;s parable (&quot;The Architecture of Complexity&quot;, <em>Proceedings of the American Philosophical Society</em>, 1962) has two watchmakers, Hora and Tempus, each building watches of a thousand parts. Tempus puts each watch together in one go, and an interruption scatters all of it. Hora builds stable sub-assemblies of about ten parts, puts ten of those together, and so on, so an interruption costs him one sub-assembly at most. Complex things that last are built from parts that were already built.</p>
+<p>Assembly theory makes that countable. An object&#x27;s assembly index is the fewest joins that build it from its basic parts, where a join puts two things already built together and anything built once can be reused for free. Two claims from it are tested here against what code did later.</p>
+<ul>
+<li><strong>Discovery against production.</strong> Sharma et al. (<a href="https://doi.org/10.1038/s41586-023-06600-9"><em>Nature</em> 622, 2023</a>) split what an evolving system makes into <em>discovery</em>, objects built for the first time, and <em>production</em>, more copies of objects it already has. A repo evolves one commit at a time, so a commit can be read the same way: part of what it adds copies code the repo already holds, and the rest is built new. The claim the lens borrows is that the new part is where trouble is, since the copied part has already been built, run and fixed once.</li>
+<li><strong>Symmetry breaking.</strong> In <a href="https://doi.org/10.1073/pnas.2619198123">a 2026 paper in PNAS</a>, one defect atom in a symmetric molecule raises its assembly index far more than its size: coronene goes from 6 to 10. Code has symmetric runs too, lines of the same shape one under another, and its defect is the token not updated after a paste. The claim borrowed is that the joins a one-token repair would save point at the slipped row.</li>
+</ul>
+<p>Three more claims from the same literature were tried and failed or were matched by a cheap measure; they are summarised near the end. A first test came before all of these, and asked the plainest question: are the functions the snapshot survey flags the ones that get fixed later?</p>
+<h2 id="the-measure-in-brief">The measure, in brief</h2>
+<p>The companion page has the full account. What this page needs is this:</p>
+<ul>
+<li><strong>Tokens.</strong> Code is read with Python&#x27;s own tokenizer. Comments and blank-line tokens are dropped. A logical line end is the token <code>&lt;line&gt;</code>, an indent <code>&lt;in&gt;</code> and a dedent <code>&lt;out&gt;</code>. Three spellings, called alphabets, are used: <em>raw</em> keeps every token as written; <em>mixed</em> keeps names as written but writes every string literal as <code>&lt;text&gt;</code> and every number as <code>&lt;number&gt;</code>; <em>shape</em> also writes every name as one token.</li>
+<li><strong>Joins.</strong> Building a token sequence by joins, reusing anything built, is the smallest-grammar problem, which is NP-hard, so the index is bracketed. From above, Re-Pair: replace the most frequent adjacent pair by a new symbol (one join, reused wherever the pair occurs; ties go to the numerically least pair), repeat until no pair occurs twice, then join what is left end to end. From below, a Lempel-Ziv parse: cut the sequence into phrases, each the longest piece found whole earlier in it, or one token if none is. Rytter (2003) showed that a construction with <code>r</code> joins gives a parse of at most <code>r + 1</code> such phrases, and the greedy parse is the shortest, so <code>phrases − 1 ≤ index</code>.</li>
+<li><strong>A unit&#x27;s <code>dev</code>.</strong> Used only in the first test. A unit is a function or the code of a file outside its functions. For a measure <code>m</code> (the survey&#x27;s per-unit share of the joint construction, or zlib size, or a count of rare token pairs, or cyclomatic complexity), fit <code>log m = a + b log tokens</code> robustly over the unit&#x27;s cohort, take each unit&#x27;s gap from the fit, and score the gap against the gaps of a window of up to 200 units nearest it in size: (gap − their median) / (1.4826 × their median absolute deviation), the unit itself left out. So <code>dev</code> is how far a unit sits from what its size predicts.</li>
+</ul>
+<h2 id="what-is-read">What is read</h2>
+<p>Fifteen public Python libraries, each a full clone read only through git&#x27;s objects: nothing is checked out.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Tip</th><th>Tip date</th><th>Role in the design</th></tr></thead>
+<tbody>
+<tr><td>pallets/flask</td><td><code>49943b5</code></td><td>2026-10-30</td><td>explored</td></tr>
+<tr><td>psf/requests</td><td><code>3c7baaa</code></td><td>2026-10-26</td><td>explored</td></tr>
+<tr><td>Textualize/rich</td><td><code>3a109cc</code></td><td>2026-11-07</td><td>explored</td></tr>
+<tr><td>psf/black</td><td><code>b4f1fca</code></td><td>2026-11-04</td><td>explored</td></tr>
+<tr><td>pallets/click</td><td><code>8abb77a</code></td><td>2026-11-06</td><td>held out, round one</td></tr>
+<tr><td>pallets/werkzeug</td><td><code>0f43c6e</code></td><td>2026-11-09</td><td>held out, round one</td></tr>
+<tr><td>encode/httpx</td><td><code>b5addb6</code></td><td>2026-02-23</td><td>held out, round one</td></tr>
+<tr><td>python-attrs/attrs</td><td><code>9d9f94a</code></td><td>2026-11-02</td><td>held out, round one</td></tr>
+<tr><td>Textualize/textual</td><td><code>5e5b7ef</code></td><td>2026-10-09</td><td>held out, round one</td></tr>
+<tr><td>pallets/jinja</td><td><code>5ef7011</code></td><td>2025-06-14</td><td>held out, round two</td></tr>
+<tr><td>encode/starlette</td><td><code>271c277</code></td><td>2026-11-06</td><td>held out, round two</td></tr>
+<tr><td>marshmallow-code/marshmallow</td><td><code>a38b7f6</code></td><td>2026-11-04</td><td>held out, round two</td></tr>
+<tr><td>sqlalchemy/alembic</td><td><code>1bcba93</code></td><td>2026-10-27</td><td>held out, round two</td></tr>
+<tr><td>arrow-py/arrow</td><td><code>2224255</code></td><td>2026-04-30</td><td>held out, round two</td></tr>
+<tr><td>fastapi/typer</td><td><code>7350016</code></td><td>2026-11-11</td><td>held out, round two</td></tr>
+</tbody>
+</table></div>
+<p>The tip dates are the committer dates of those commits, in UTC. The four explored repos were chosen before any test was designed, and every method below was shaped on them. The other eleven were read only after the predictions for them were committed, in two rounds.</p>
+<p><strong>The history.</strong> The commit studies and the first test walk the first-parent line of the default branch, oldest first, as <code>git log --reverse --first-parent --diff-merges=first-parent -M -U0 -p -- &#x27;*.py&#x27;</code> prints it. So a merge is read as its diff against its first parent, a pull request merged into main counts as one change, rename detection is on at git&#x27;s default similarity, diffs have no context lines, and only <code>.py</code> files are seen: a commit that changes no Python is not in the history at all.</p>
+<p><strong>The window.</strong> The commit studies start at the last first-parent commit before 1 January 2016 by committer date, or at the repo&#x27;s first commit if it began later. That start commit is not measured: its Python files are the repo as the first measured commit finds it. A commit is <em>measured</em> when all of these hold:</p>
+<ul>
+<li>it adds at least 10 tokens;</li>
+<li>it adds at most 20,000 tokens and changes at most 50 Python files, which leaves out reformats and vendored code;</li>
+<li>its committer date is at least 365 days before the tip&#x27;s, so that later fixes have had a year to arrive.</li>
+</ul>
+<p>A commit that fails these is still read: it changes the repo that later commits are measured against, and it can still be blamed by a fix or be one.</p>
+<p><strong>Which files.</strong> The commit studies read every <code>.py</code> file, tests, docs and examples included. The first test and the snapshot-based tests use only functions whose role is code; the role rules are in the companion page.</p>
+<h2 id="finding-fixes-and-the-commits-they-blame">Finding fixes and the commits they blame</h2>
+<p><strong>A fix by its subject.</strong> The commit&#x27;s subject line, not its body, matches this, ignoring case:</p>
+<pre><code>\b(fix|fixes|fixed|fixing|bug|bugs|regression|crash|broken)\b</code></pre>
+<p><strong>A fix by its labels.</strong> The commit&#x27;s whole message, and the messages of every commit a merge brings in, are searched for references to an issue or pull request of the same GitHub repo: <code>#123</code> not preceded by a letter, digit, underscore, <code>/</code> or <code>#</code>, or a full <code>github.com/OWNER/NAME/issues/123</code> or <code>/pull/123</code> link. Each number is looked up in GitHub&#x27;s GraphQL API, 40 numbers to a query, reading up to 30 labels per issue or pull request and, for a pull request, up to 10 issues it closes with their labels. A commit is a fix when any label it reaches, its own or a closed issue&#x27;s, matches <code>\b(bug|crash|regression)\b</code> ignoring case and does not contain &quot;not a bug&quot;. The answers are kept in a cache, so a rerun asks GitHub nothing; a label added or removed since then would move a rerun&#x27;s figures.</p>
+<p>How far labels reach, over the commits that change Python in the first test&#x27;s windows:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Commits</th><th class="num">Refer to an issue or PR</th><th class="num">Of those, any label</th><th class="num">Bug label</th><th class="num">Fixes by subject</th><th class="num">Both</th></tr></thead>
+<tbody>
+<tr><td>flask</td><td class="num">248</td><td class="num">200</td><td class="num">72</td><td class="num">2</td><td class="num">21</td><td class="num">0</td></tr>
+<tr><td>requests</td><td class="num">155</td><td class="num">117</td><td class="num">2</td><td class="num">1</td><td class="num">32</td><td class="num">0</td></tr>
+<tr><td>rich</td><td class="num">511</td><td class="num">442</td><td class="num">144</td><td class="num">24</td><td class="num">115</td><td class="num">13</td></tr>
+<tr><td>black</td><td class="num">701</td><td class="num">693</td><td class="num">501</td><td class="num">219</td><td class="num">226</td><td class="num">106</td></tr>
+</tbody>
+</table></div>
+<p>flask&#x27;s labels name areas (docs, typing, cli) and requests labels almost nothing it merged, so on those two the subject rule does nearly all the work. black labels thoroughly. Read by hand, black&#x27;s commits found only by label are fixes whose subjects don&#x27;t say so (&quot;Treat walruses like other binary operators in subscripts&quot;); those found only by subject are mostly fixes too, plus some that are not (&quot;Fix lint in test_ipynb&quot;).</p>
+<p><strong>From a fix back to the commits it blames (SZZ).</strong> The commit studies use the method of Śliwerski, Zimmermann and Zeller (&quot;When do changes induce fixes?&quot;, MSR 2005). For each fix commit <code>F</code> and each Python file its diff changes on the old side:</p>
+<ol>
+<li>Take the old-side ranges the diff removes or replaces: each hunk header <code>@@ -a,b +c,d @@</code> with <code>b &gt; 0</code> gives lines <code>a</code> to <code>a + b − 1</code> of the old file. A hunk that only inserts lines (<code>b = 0</code>) gives nothing.</li>
+<li>Run <code>git blame --line-porcelain -w -L a,+b ... F^ -- OLD_PATH</code>, one <code>-L</code> per range, at the fix&#x27;s first parent. <code>-w</code> ignores whitespace, so a re-indented line keeps its author. If the tip holds a <code>.git-blame-ignore-revs</code> file, it is passed with <code>--ignore-revs-file</code>. No <code>-M</code> or <code>-C</code> is given, so a line moved within or between files is blamed on the commit that moved it.</li>
+<li>Each line blame names a commit <code>B</code>. If <code>B</code> is on the first-parent line, it is credited. If <code>B</code> came in on a branch, it is credited to the first-parent merge that brought it in: for each merge <code>M</code> with first parent <code>P</code>, every commit in <code>git rev-list P..M</code> is mapped to <code>M</code>. A commit outside the window, or <code>F</code> itself, is not credited.</li>
+<li>A credited commit <em>induced a fix</em>.</li>
+</ol>
+<p>Only lines a fix deleted or changed can be blamed, so a fix that only adds lines, such as a missing check, blames nothing. A commit counts as inducing a fix if any later fix blames any of its lines, however long after; the window&#x27;s year is only the least time a measured commit has had.</p>
+<p><strong>Lines.</strong> The line studies also keep which line was blamed. For a first-parent commit, blame gives the line&#x27;s number in that commit&#x27;s version of the file, and the line is matched by file and number. For a branch commit credited to a merge, the numbers belong to the branch&#x27;s version, so the line is matched by its text with all whitespace removed, in the same file; if the blamed file is not one the merge added lines to (the branch had another name for it), the text is matched in any file of the merge.</p>
+<h2 id="discovery-of-a-change-step-by-step">Discovery of a change, step by step</h2>
+<p><strong>The pool.</strong> The repo just before a commit is its <em>pool</em>: every Python file of the start commit, kept current commit by commit. When a commit changes a file, the old version leaves the pool and the new one, read whole from the commit, joins it; a deleted file leaves; a renamed file leaves under its old name and joins under its new one. A file that is not UTF-8 is left out; one that the tokenizer rejects joins as empty. Commits that are not measured update the pool all the same.</p>
+<p><strong>Tokens.</strong> Each file is tokenized whole, so that strings spanning lines read correctly, in the <em>mixed</em> spelling with three details that differ from the snapshot reader in the companion page: docstrings are kept, as <code>&lt;text&gt;</code> like any string; the pieces inside an f-string are <code>&lt;text&gt;</code> while its opening and closing quotes are kept as written (on Python 3.12 or newer, where the tokenizer splits f-strings); and each token is filed under the line it starts on, so a dedent belongs to the line of the statement after it. A commit&#x27;s <em>added tokens</em> are the tokens of each changed file, as the commit leaves it, that sit on lines its diff adds. Its <em>size</em> is their count.</p>
+<p><strong>The encoding.</strong> Every distinct token string gets a number the first time it is seen anywhere in the history, written as 3 bytes. The pool is its files&#x27; encodings joined by a separator, a number no token has; the added tokens are each file&#x27;s part joined by the same separator. Copies are looked for as byte strings, but only at token boundaries.</p>
+<p><strong>The parse.</strong> Discovery is the number of phrases in a greedy parse of the added tokens, where a phrase may copy anything in the pool or anything earlier in the added tokens:</p>
+<pre><code>def phrase_starts(added, pool):
+    starts, i = [], 0
+    while i &lt; len(added):
+        starts.append(i)
+        if not occurs(added, pool, i, 1):
+            i += 1                  # a token found nowhere: a phrase of its own
+            continue
+        good, bad = 1, 2            # double while the piece is still found ...
+        while i + bad &lt;= len(added) and occurs(added, pool, i, bad):
+            good, bad = bad, 2 * bad
+        bad = min(bad, len(added) - i + 1)
+        while bad - good &gt; 1:       # ... then halve the gap
+            mid = (good + bad) // 2
+            good, bad = (mid, bad) if occurs(added, pool, i, mid) else (good, mid)
+        i += good
+    return starts
+
+def occurs(added, pool, i, length):  # found whole in the pool, or wholly before i
+    piece = added[i : i + length]
+    return piece in pool or piece in added[:i]
+
+discovery = len(phrase_starts(added, pool))</code></pre>
+<p>The search finds the longest copy because being found is monotone in length: if a piece occurs, so does every prefix of it. A copy from the commit itself must end before it starts, so a phrase never overlaps itself.</p>
+<p>Why a phrase is a join: give the commit every piece the repo holds for free, and any construction of its added tokens with <code>r</code> joins can be cut, as in Rytter&#x27;s argument, into at most <code>r + 1</code> pieces, each copied from the pool or from earlier in the commit, or a single token. The greedy parse has the fewest such pieces. So each phrase is at least one join the repo could not supply, and discovery is assembly theory&#x27;s discovery for a change, with the repo as the pool.</p>
+<p><strong>A line&#x27;s share.</strong> Each added token carries <code>1 / (length of its phrase)</code> of a join, and a line&#x27;s discovery is the sum over its tokens. A line copied whole inside one long phrase scores a fraction of one; a line of tokens found nowhere scores one per token. The shares of a commit&#x27;s tokens add up to its discovery, give or take the separators&#x27; part. A file&#x27;s discovery, for the file study, is the sum over its added lines.</p>
+<p><strong>The cheap stand-ins.</strong> Each result is set against cheaper figures computed from the same added tokens:</p>
+<div class="table"><table>
+<thead><tr><th>Figure</th><th>Per commit</th><th>Per line</th></tr></thead>
+<tbody>
+<tr><td>size</td><td>added tokens</td><td>tokens on the line</td></tr>
+<tr><td>alone</td><td>phrases of the same parse with an empty pool</td><td>the line&#x27;s share of that parse</td></tr>
+<tr><td>zlib</td><td>bytes of the added tokens&#x27; 3-byte encoding under zlib at level 9</td><td></td></tr>
+<tr><td>novel pairs</td><td>distinct adjacent token pairs, within one file&#x27;s part, that no pool file contains</td><td>adjacent pairs starting on the line that no pool file contains, each occurrence counted</td></tr>
+<tr><td>novel tokens</td><td></td><td>tokens on the line found nowhere in the pool</td></tr>
+<tr><td>lines added</td><td>added lines in Python files, blank ones included</td><td></td></tr>
+<tr><td>lines deleted</td><td>removed lines in Python files</td><td></td></tr>
+<tr><td>files</td><td>Python files in the diff</td><td></td></tr>
+<tr><td>entropy</td><td><code>−Σ p log2 p</code> with <code>p</code> each file&#x27;s share of added plus deleted lines</td><td></td></tr>
+</tbody>
+</table></div>
+<p><em>Alone</em> measures how repetitive the change is within itself, with no repo behind it; the gap between it and discovery is what the repo explains. Novel pairs are the cheap version of discovery, as a count of rare token pairs is the cheap version of the snapshot measure. The last four are the just-in-time measures of Kamei et al. (&quot;A large-scale empirical study of just-in-time quality assurance&quot;, <em>IEEE Transactions on Software Engineering</em> 39, 2013), with entropy left unnormalised.</p>
+<p><strong>The memory map.</strong> One description, not a test, reads the same parse the other way: what a commit copies, and from where. Each file&#x27;s added part is parsed greedily against the pool alone. A copied phrase of 8 tokens or more is a piece remembered, and its tokens are credited to every pool file it is found in, split equally; a piece found in more than 20 files is common stock and credited to none (at most 0.1% of added tokens). A folder is a path&#x27;s first two directory levels.</p>
+<h2 id="worked-example-one-commit">Worked example: one commit</h2>
+<p>A repo of one file, <code>geometry.py</code>, starts with this commit on 1 June 2019:</p>
+<pre><code>def area(width, height):
+    if width &lt; 0 or height &lt; 0:
+        raise ValueError(&quot;negative size&quot;)
+    return width * height</code></pre>
+<p>On 1 March 2020 a commit &quot;Add volume&quot; appends two blank lines and:</p>
+<pre><code>def volume(width, height, depth):
+    if width &lt; 0 or height &lt; 0:
+        raise ValueError(&quot;negative size&quot;)
+    return area(width, height) / depth</code></pre>
+<p>On 1 June 2021 &quot;Fix volume: multiply by depth&quot; changes <code>/</code> to <code>*</code>, and on 1 January 2022 a last commit adds <code>UNIT = 1</code>. The study starts at 1 December 2019, so the first commit is the pool and &quot;Add volume&quot; is the one commit measured.</p>
+<p>The pool, in the mixed spelling, is the 34 tokens <code>def area ( width , height ) : &lt;line&gt; &lt;in&gt; if width &lt; &lt;number&gt; or height &lt; &lt;number&gt; : &lt;line&gt; &lt;in&gt; raise ValueError ( &lt;text&gt; ) &lt;line&gt; &lt;out&gt; return width * height &lt;line&gt; &lt;out&gt;</code>. The commit adds 41 tokens on lines 7 to 10 (the blank lines 5 and 6 have none), beginning with the dedent that closes <code>area</code>. The parse against the pool cuts them into 11 phrases:</p>
+<div class="table"><table>
+<thead><tr><th>Phrase</th><th class="num">Tokens</th><th>Found</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;out&gt;</code></td><td class="num">1</td><td>in the pool</td></tr>
+<tr><td><code>def</code></td><td class="num">1</td><td>in the pool</td></tr>
+<tr><td><code>volume</code></td><td class="num">1</td><td>nowhere: a new token</td></tr>
+<tr><td><code>( width , height</code></td><td class="num">4</td><td>in the pool, in <code>area</code>&#x27;s signature</td></tr>
+<tr><td><code>,</code></td><td class="num">1</td><td>in the pool</td></tr>
+<tr><td><code>depth</code></td><td class="num">1</td><td>nowhere</td></tr>
+<tr><td><code>) : &lt;line&gt; &lt;in&gt; if … &lt;line&gt; &lt;out&gt; return</code></td><td class="num">23</td><td>in the pool: the end of the signature, the whole guard, the start of the return</td></tr>
+<tr><td><code>area ( width , height )</code></td><td class="num">6</td><td>in the pool</td></tr>
+<tr><td><code>/</code></td><td class="num">1</td><td>nowhere</td></tr>
+<tr><td><code>depth</code></td><td class="num">1</td><td>earlier in the commit, in its signature</td></tr>
+<tr><td><code>&lt;line&gt;</code></td><td class="num">1</td><td>in the pool</td></tr>
+</tbody>
+</table></div>
+<p>So the commit&#x27;s discovery is 11. The same parse with no pool needs 35 phrases, since the commit repeats little of itself. Its other figures: 10 novel pairs, zlib 68 bytes, 6 lines added (blank ones included), none deleted, 1 file, entropy 0. Each line&#x27;s share is the sum of its tokens&#x27; <code>1 / (phrase length)</code>:</p>
+<div class="table"><table>
+<thead><tr><th>Line</th><th>Code</th><th class="num">Tokens</th><th class="num">Discovery</th><th class="num">Alone</th><th class="num">Novel pairs</th><th class="num">Novel tokens</th></tr></thead>
+<tbody>
+<tr><td>7</td><td><code>def volume(width, height, depth):</code></td><td class="num">12</td><td class="num">6.130</td><td class="num">12.000</td><td class="num">6</td><td class="num">2</td></tr>
+<tr><td>8</td><td><code>if width &lt; 0 or height &lt; 0:</code></td><td class="num">11</td><td class="num">0.478</td><td class="num">8.667</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>9</td><td><code>raise ValueError(&quot;negative size&quot;)</code></td><td class="num">7</td><td class="num">0.304</td><td class="num">6.333</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>10</td><td><code>return area(width, height) / depth</code></td><td class="num">11</td><td class="num">4.087</td><td class="num">8.000</td><td class="num">4</td><td class="num">2</td></tr>
+</tbody>
+</table></div>
+<p>Line 7 has six phrases of its own (<code>&lt;out&gt;</code>, <code>def</code>, <code>volume</code>, the four-token copy at a quarter each, <code>,</code> and <code>depth</code>) and 3 of the 23 tokens of the long copy: <code>6 + 3/23 = 6.130</code>. Lines 8 and 9 sit wholly inside the long copy: <code>11/23</code> and <code>7/23</code>. Line 10 has <code>2/23</code> of the long copy, the six-token copy at a sixth each, and three phrases of one: <code>4 + 2/23 = 4.087</code>. The four add up to 11.</p>
+<p>The fix&#x27;s subject matches the fix rule. Its diff replaces old line 10, so blame runs on line 10 at the fix&#x27;s parent, names &quot;Add volume&quot;, and the commit induced a fix, with line 10 blamed and lines 7 to 9 not.</p>
+<p>Within this commit, the per-commit AUC of discovery compares the blamed line with each unblamed one: 4.087 beats 0.478 and 0.304 and loses to 6.130, so it is 2/3. By tokens it is 1.5/3, the tie with line 8 counting half. To hold tokens fixed, each figure becomes its rank within the commit, scaled to run from −0.5 to 0.5:</p>
+<pre><code>tokens     line 7: +0.5   line 8:  0     line 9: −0.5   line 10:  0
+discovery  line 7: +0.5   line 8: −1/6   line 9: −0.5   line 10: +1/6
+fit: β = Σ(t × d) / Σ(t × t) = 0.5 / 0.5 = 1
+discovery less β × tokens:  0,  −1/6,  0,  +1/6</code></pre>
+<p>The blamed line now beats all three, so the AUC with tokens held fixed is 1. In the study the fit is made over every line of every commit in a repo, not over one commit&#x27;s four lines. All of these figures are what the study&#x27;s own code printed for this repo.</p>
+<h2 id="the-statistics">The statistics</h2>
+<h3 id="between-commits-partial-spearman">Between commits: partial Spearman</h3>
+<p>For the commits of one repo, each figure is turned into ranks, ties averaged. Size is held fixed by regressing it out of both sides:</p>
+<pre><code>s = ranks(log size)          y = ranks(induced)          x = ranks(measure)
+C = [s, ranks(control_1), …, ranks(control_k)]
+e_x = x less its least-squares fit on C, with an intercept
+e_y = y less its least-squares fit on C, with an intercept
+partial ρ = Pearson(e_x, e_y)
+size alone = Pearson(s, y), a plain Spearman</code></pre>
+<p>The outcome is 0 or 1, so its ranks take two values. The log does nothing once ranks are taken; it matters only in the models below. A figure written &quot;X with C held fixed&quot; has <code>C</code> in the controls along with size.</p>
+<p><strong>Pooling.</strong> A pooled figure is the repos&#x27; figures averaged with weights by measured commits, <code>Σ n_r ρ_r / Σ n_r</code>. Because each repo&#x27;s ranks and residuals are its own, no repo&#x27;s size or fix rate leaks into another&#x27;s.</p>
+<p><strong>Intervals.</strong> A percentile bootstrap. Within each repo, commits are drawn with replacement, as many as it has; every figure is recomputed on the draw, ranks and fits included; the pooled figure of a round is the weighted mean of that round&#x27;s repo figures. One random stream, seeded with 4, makes all the draws, repo by repo in the order given, and every figure of a repo uses the same draws. A round whose draw has no induced commit, or no other, gives no figure and is dropped. With <code>B</code> rounds sorted, the interval runs from the value at position <code>⌊0.025 (B − 1)⌋</code> to the one at <code>round(0.975 (B − 1))</code>, counting from 0. <code>B</code> is 1,000 for the main tables and 200 for the tables with controls beyond size.</p>
+<h3 id="within-a-commit-the-per-commit-auc">Within a commit: the per-commit AUC</h3>
+<p>Only commits that later fixes blamed, and that also added at least one line no fix blamed, enter. For commit <code>c</code>, with blamed lines <code>P_c</code> and the rest <code>N_c</code>:</p>
+<pre><code>AUC_c = Σ over i in P_c, j in N_c of [ 1 if s_i &gt; s_j, ½ if s_i = s_j, else 0 ] / (|P_c| × |N_c|)
+per-commit AUC = the mean of AUC_c over commits, each commit weighted equally
+per-pair AUC   = Σ_c (pairs won in c) / Σ_c |P_c| × |N_c|</code></pre>
+<p>Chance is 0.5. Comparing lines of one commit cancels everything that differs between commits: author, date, area of the code, review.</p>
+<p><strong>Holding figures fixed.</strong> Each line figure is ranked within its commit, ties averaged, and scaled to <code>rank / (n_c − 1) − 0.5</code>, so each commit&#x27;s ranks are centred on zero. Over all of one repo&#x27;s lines, the target&#x27;s ranks are regressed on the controls&#x27; ranks by least squares with no intercept, and the per-commit AUC is taken of what is left. The fit is in-sample: made and scored on the same lines.</p>
+<p><strong>Intervals.</strong> Commits are drawn with replacement within each repo, as many as it has, 1,000 rounds from one stream seeded with 7; the fitted controls are not refitted. Both the per-commit and the per-pair figure are recomputed on each draw, and the interval runs from position 25 to position 974 of the sorted rounds.</p>
+<p><strong>The highlighter.</strong> For a reviewer, the question is what share of a commit&#x27;s later-blamed lines sits in its top 10% by a figure. Per commit, <code>k = max(1, round(0.1 × lines))</code> (Python&#x27;s rounding, halves to even); lines tied at the cut share the remaining places evenly. The pooled share is the blamed lines found over all blamed lines. At random it is 10%.</p>
+<h3 id="held-out-models">Held-out models</h3>
+<p><strong>Commits.</strong> A logistic regression is fitted to every repo but one and scores the commits of the one left out. Every feature enters as <code>log(1 + x)</code> with negative values set to 0, standardised with the training repos&#x27; mean and standard deviation (dividing by <code>n</code>; a constant feature gets a scale of 1). Size, <code>log(1 + added tokens)</code>, is in every model. The fit is Newton&#x27;s method from zero weights, at most 25 steps, stopping when no weight moves by <code>1e-8</code>, with a ridge penalty of <code>0.001 × n_train</code> on every weight but the intercept. The models:</p>
+<div class="table"><table>
+<thead><tr><th>Model</th><th>Features beside size</th></tr></thead>
+<tbody>
+<tr><td>Size alone</td><td>none</td></tr>
+<tr><td>Kamei</td><td>lines added, lines deleted, files, entropy</td></tr>
+<tr><td>Kamei and discovery</td><td>the same and discovery</td></tr>
+<tr><td>Base</td><td>Kamei&#x27;s four, novel pairs, alone, zlib</td></tr>
+<tr><td>Base and discovery</td><td>the same and discovery</td></tr>
+</tbody>
+</table></div>
+<p>Each held-out repo gives an AUC, the Mann-Whitney statistic with ties averaged, and an effort-aware recall: commits are read in order of predicted risk divided by <code>max(lines added, 1)</code>, each costing that many lines, and the recall is the share of the repo&#x27;s fix-inducing commits read before the cost passes 20% of the repo&#x27;s total (the commit that would cross the line is not read). Pooled figures weight each repo by its commits. For a difference between two models, each round draws the held-out repo&#x27;s commits with replacement, the same draw for both models, and takes the weighted sum of the repos&#x27; differences: 1,000 rounds, seed 5, positions 25 to 974.</p>
+<p><strong>Lines.</strong> The lines of each commit with both kinds are described by their within-commit ranks, as above, and the outcome is <code>blamed − (the commit&#x27;s share of blamed lines)</code>. A linear model with no intercept is fitted by least squares to fourteen repos and scores the lines of the fifteenth. A linear score ranks lines as a logistic one would to first order, and least squares lets every fold be fitted from sums: the fold&#x27;s moments are the whole&#x27;s less the held-out repo&#x27;s. Each held-out commit gives an AUC and a top-10% share as above. A difference between models is the mean over every held-out commit, with intervals from a paired bootstrap of commits within each repo: 1,000 rounds, seed 9, positions 25 to 974.</p>
+<h3 id="the-first-test-s-statistics">The first test&#x27;s statistics</h3>
+<p>The first test, on functions rather than commits, uses the same partial Spearman with the function&#x27;s number of later fixing commits as the outcome and its log size as the one control, and the same weighted pooling. Its bootstrap draws functions with replacement, 1,000 rounds, from a stream seeded per repo with the text <code>4:OWNER/NAME</code>. A repo with fewer than 5 fixed functions under a fix definition gets no figures for it and stays out of that pool.</p>
+<p>Its last table takes the top 5% of functions by the survey&#x27;s own <code>dev</code>, <code>max(⌊n/20⌋, 1)</code> per repo, and compares how many were fixed with what size predicts: each chosen function&#x27;s chance is the fixed share of the 20 other functions nearest it in tokens, and the count of fixed functions, if each were fixed independently at its chance, follows a Poisson binomial distribution, computed exactly. The range given is its central 95%: the lowest count below which at most 2.5% of the chance lies, to the highest above which at most 2.5% lies.</p>
+<h2 id="the-tests-and-the-results">The tests and the results</h2>
+<p>The tests ran over two days, 11 and 12 November 2026. The first day&#x27;s tests were shaped on the four explored repos and are exploratory. On the second day every prediction was written down and committed before the data it concerned was read, in three rounds, and the order is given with each.</p>
+<h3 id="the-first-test-does-dev-predict-later-fixes">The first test: does <code>dev</code> predict later fixes?</h3>
+<p><strong>Design.</strong> Each of the four explored repos is surveyed at the last first-parent commit before a cut-off, read from git&#x27;s objects:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Cut-off</th><th>Snapshot</th><th class="num">Commits that change Python, to the tip</th><th class="num">Code functions</th></tr></thead>
+<tbody>
+<tr><td>flask</td><td>2021-01-01</td><td><code>d42eac9</code></td><td class="num">248</td><td class="num">123</td></tr>
+<tr><td>requests</td><td>2021-01-01</td><td><code>c2b307d</code> (2020-12-16)</td><td class="num">155</td><td class="num">100</td></tr>
+<tr><td>rich</td><td>2021-01-01</td><td><code>70d40da</code> (2020-12-31)</td><td class="num">511</td><td class="num">273</td></tr>
+<tr><td>black</td><td>2022-01-01</td><td><code>4f5268a</code> (2021-12-30)</td><td class="num">701</td><td class="num">276</td></tr>
+</tbody>
+</table></div>
+<p>The functions are those of role code with 60 tokens or more. Each one&#x27;s line range is moved forward through every later first-parent commit&#x27;s diff:</p>
+<ol>
+<li>A commit <em>touches</em> a function when one of its hunks overlaps the function&#x27;s current range: a hunk that changes old lines <code>a</code> to <code>a + b − 1</code> overlaps when <code>a ≤ end</code> and <code>start ≤ a + b − 1</code>; a hunk that only inserts after old line <code>a</code> touches when <code>start ≤ a &lt; end</code>.</li>
+<li>The range then moves: a line after a hunk shifts by that hunk&#x27;s added less removed lines; a line inside a changed block moves to the block&#x27;s new start (for the range&#x27;s start) or end (for its end).</li>
+<li>A file renamed (by git&#x27;s <code>-M</code>) carries its functions to the new path. A deleted file touches all its functions and ends them.</li>
+<li>A commit that touches more than a fifth of the tracked functions is a <em>sweep</em>, a reformat or a type-hint pass, and counts for none of them. There were 2 or 3 per repo.</li>
+</ol>
+<p>The outcome is each function&#x27;s number of fixing commits among those that touched it. A function moved to another file is lost (black still traces 245 of 276), and an edit beside a function but outside its lines does not count. No SZZ here: a fix counts against the function it touches.</p>
+<p><strong>Results, fixes by subject, mixed alphabet.</strong> Partial Spearman with log size removed:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Functions</th><th class="num">Fixed</th><th class="num">Size alone</th><th class="num"><code>share</code> dev</th><th class="num">zlib dev</th><th class="num">Rare pairs dev</th><th class="num">Cyclomatic dev</th></tr></thead>
+<tbody>
+<tr><td>flask</td><td class="num">123</td><td class="num">22</td><td class="num">+0.19 [−0.00, +0.37]</td><td class="num">+0.04 [−0.14, +0.22]</td><td class="num">+0.00 [−0.17, +0.17]</td><td class="num">−0.00 [−0.19, +0.21]</td><td class="num">−0.11 [−0.28, +0.07]</td></tr>
+<tr><td>requests</td><td class="num">100</td><td class="num">17</td><td class="num">+0.37 [+0.20, +0.53]</td><td class="num">+0.14 [−0.04, +0.31]</td><td class="num">+0.10 [−0.08, +0.28]</td><td class="num">+0.06 [−0.13, +0.26]</td><td class="num">+0.09 [−0.07, +0.23]</td></tr>
+<tr><td>rich</td><td class="num">273</td><td class="num">82</td><td class="num">+0.25 [+0.12, +0.36]</td><td class="num">+0.04 [−0.09, +0.16]</td><td class="num">+0.16 [+0.04, +0.27]</td><td class="num">+0.09 [−0.03, +0.21]</td><td class="num">+0.03 [−0.08, +0.14]</td></tr>
+<tr><td>black</td><td class="num">276</td><td class="num">105</td><td class="num">+0.35 [+0.23, +0.46]</td><td class="num">+0.00 [−0.11, +0.12]</td><td class="num">+0.11 [−0.01, +0.23]</td><td class="num">+0.01 [−0.09, +0.12]</td><td class="num">+0.21 [+0.10, +0.32]</td></tr>
+<tr><td><strong>Pooled</strong></td><td class="num">772</td><td class="num">226</td><td class="num"><strong>+0.29 [+0.22, +0.36]</strong></td><td class="num"><strong>+0.04 [−0.03, +0.11]</strong></td><td class="num">+0.11 [+0.04, +0.17]</td><td class="num">+0.04 [−0.03, +0.11]</td><td class="num">+0.08 [+0.01, +0.14]</td></tr>
+</tbody>
+</table></div>
+<p>Under the shape alphabet the pooled <code>share</code> figure is −0.01 [−0.08, +0.06]. With fixes by label, on rich and black only, it is +0.09 [+0.01, +0.18] under mixed, one of six pooled <code>share</code> figures and the only one to clear zero, with rare pairs at +0.11 and zlib at +0.15 on the same fixes. The top 5% by <code>dev</code>, 37 functions, had 6 fixed where size predicts 9.6, with size alone giving 5 to 15 95% of the time.</p>
+<p><strong>Reading.</strong> Size predicts fixes in every repo; <code>dev</code> adds nothing measurable beyond it under either alphabet, and per-unit zlib, which needs no grammar, does a little better. This is why every later test measures change rather than a snapshot.</p>
+<h3 id="discovery-between-commits-h4-then-r1-and-r6e">Discovery between commits (H4, then R1 and R6e)</h3>
+<p><strong>H4, exploratory, on the four.</strong> Partial Spearman of each figure with induced-a-fix, size removed; fixes by subject or label:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Commits</th><th class="num">Induced a fix</th><th class="num">Size alone</th><th class="num">Discovery</th><th class="num">Alone</th><th class="num">zlib</th><th class="num">Novel pairs</th><th class="num">Lines added</th><th class="num">Lines deleted</th><th class="num">Files</th><th class="num">Entropy</th></tr></thead>
+<tbody>
+<tr><td>flask</td><td class="num">328</td><td class="num">60</td><td class="num">+0.25</td><td class="num">+0.06 [−0.03, +0.15]</td><td class="num">+0.02</td><td class="num">+0.02</td><td class="num">+0.03</td><td class="num">+0.18</td><td class="num">+0.06</td><td class="num">+0.06</td><td class="num">+0.04</td></tr>
+<tr><td>requests</td><td class="num">264</td><td class="num">59</td><td class="num">+0.33</td><td class="num">+0.06 [−0.06, +0.17]</td><td class="num">+0.03</td><td class="num">+0.00</td><td class="num">+0.05</td><td class="num">+0.27</td><td class="num">+0.10</td><td class="num">+0.06</td><td class="num">+0.06</td></tr>
+<tr><td>rich</td><td class="num">858</td><td class="num">370</td><td class="num">+0.46</td><td class="num">+0.19 [+0.13, +0.26]</td><td class="num">+0.13</td><td class="num">+0.12</td><td class="num">+0.16</td><td class="num">+0.09</td><td class="num">+0.15</td><td class="num">+0.18</td><td class="num">+0.16</td></tr>
+<tr><td>black</td><td class="num">947</td><td class="num">477</td><td class="num">+0.39</td><td class="num">+0.13 [+0.07, +0.20]</td><td class="num">+0.13</td><td class="num">+0.10</td><td class="num">+0.11</td><td class="num">+0.06</td><td class="num">+0.11</td><td class="num">+0.06</td><td class="num">+0.08</td></tr>
+<tr><td><strong>Pooled</strong></td><td class="num">2,397</td><td class="num">966</td><td class="num">+0.39 [+0.35, +0.42]</td><td class="num"><strong>+0.14 [+0.10, +0.17]</strong></td><td class="num">+0.10 [+0.06, +0.14]</td><td class="num">+0.09 [+0.04, +0.13]</td><td class="num">+0.11 [+0.07, +0.15]</td><td class="num">+0.11 [+0.06, +0.16]</td><td class="num">+0.12 [+0.07, +0.15]</td><td class="num">+0.10 [+0.06, +0.14]</td><td class="num">+0.10 [+0.06, +0.14]</td></tr>
+</tbody>
+</table></div>
+<p>Lines added keeps an effect of its own because size counts tokens, not lines. The <em>seven cheap measures</em> are alone, zlib, novel pairs and Kamei&#x27;s four. Then discovery with more held fixed, and two figures the other way round, pooled from 200 rounds:</p>
+<div class="table"><table>
+<thead><tr><th>Held fixed, with size</th><th class="num">flask</th><th class="num">requests</th><th class="num">rich</th><th class="num">black</th><th class="num">Pooled</th></tr></thead>
+<tbody>
+<tr><td>Alone</td><td class="num">+0.05</td><td class="num">+0.05</td><td class="num">+0.15</td><td class="num">+0.09</td><td class="num">+0.10 [+0.07, +0.14]</td></tr>
+<tr><td>Novel pairs</td><td class="num">+0.05</td><td class="num">+0.03</td><td class="num">+0.11</td><td class="num">+0.08</td><td class="num">+0.08 [+0.04, +0.12]</td></tr>
+<tr><td>Kamei&#x27;s four</td><td class="num">+0.04</td><td class="num">+0.03</td><td class="num">+0.16</td><td class="num">+0.13</td><td class="num">+0.12 [+0.08, +0.15]</td></tr>
+<tr><td>All seven cheap measures</td><td class="num">+0.01</td><td class="num">−0.00</td><td class="num">+0.06</td><td class="num">+0.06</td><td class="num">+0.04 [+0.00, +0.08]</td></tr>
+<tr><td>Novel pairs, discovery held fixed</td><td class="num">−0.02</td><td class="num">+0.01</td><td class="num">+0.02</td><td class="num">+0.00</td><td class="num">+0.01 [−0.03, +0.05]</td></tr>
+<tr><td>Lines deleted, discovery held fixed</td><td class="num">+0.07</td><td class="num">+0.10</td><td class="num">+0.15</td><td class="num">+0.12</td><td class="num">+0.12 [+0.08, +0.16]</td></tr>
+</tbody>
+</table></div>
+<p>Sixteen pooled figures were computed for H4, so one clearing zero by chance would not surprise.</p>
+<p><strong>R1, committed before the five were read.</strong> Run unchanged on click, werkzeug, httpx, attrs and textual. Predictions: R1a (primary), discovery with size and novel pairs held fixed, pooled over the five, has an interval above zero; R1b, the same with Kamei&#x27;s four; R1c, novel pairs given discovery is smaller than R1a; R1d, discovery with all seven held fixed is above zero, written down as expected to be weak.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Commits</th><th class="num">Induced a fix</th><th class="num">Size alone</th><th class="num">Discovery</th><th class="num">Novel pairs</th><th class="num">Lines deleted</th></tr></thead>
+<tbody>
+<tr><td>click</td><td class="num">315</td><td class="num">62</td><td class="num">+0.32</td><td class="num">+0.01 [−0.11, +0.12]</td><td class="num">+0.05</td><td class="num">+0.07</td></tr>
+<tr><td>werkzeug</td><td class="num">563</td><td class="num">108</td><td class="num">+0.26</td><td class="num">+0.14 [+0.07, +0.21]</td><td class="num">+0.13</td><td class="num">−0.07</td></tr>
+<tr><td>httpx</td><td class="num">718</td><td class="num">192</td><td class="num">+0.39</td><td class="num">+0.10 [+0.02, +0.17]</td><td class="num">+0.10</td><td class="num">+0.03</td></tr>
+<tr><td>attrs</td><td class="num">389</td><td class="num">124</td><td class="num">+0.39</td><td class="num">+0.09 [−0.02, +0.18]</td><td class="num">+0.13</td><td class="num">+0.07</td></tr>
+<tr><td>textual</td><td class="num">1,493</td><td class="num">659</td><td class="num">+0.48</td><td class="num">+0.14 [+0.09, +0.19]</td><td class="num">+0.10</td><td class="num">+0.16</td></tr>
+<tr><td><strong>Pooled, five</strong></td><td class="num">3,478</td><td class="num">1,145</td><td class="num">+0.40 [+0.37, +0.43]</td><td class="num"><strong>+0.11 [+0.08, +0.15]</strong></td><td class="num">+0.10 [+0.07, +0.13]</td><td class="num">+0.08 [+0.04, +0.11]</td></tr>
+</tbody>
+</table></div>
+<div class="table"><table>
+<thead><tr><th>Held fixed, with size</th><th class="num">click</th><th class="num">werkzeug</th><th class="num">httpx</th><th class="num">attrs</th><th class="num">textual</th><th class="num">Pooled, five</th></tr></thead>
+<tbody>
+<tr><td>Alone</td><td class="num">−0.04</td><td class="num">+0.11</td><td class="num">+0.05</td><td class="num">+0.06</td><td class="num">+0.12</td><td class="num">+0.08 [+0.05, +0.11]</td></tr>
+<tr><td>Novel pairs (R1a)</td><td class="num">−0.04</td><td class="num">+0.06</td><td class="num">+0.03</td><td class="num">−0.04</td><td class="num">+0.10</td><td class="num">+0.05 [+0.02, +0.09]</td></tr>
+<tr><td>Kamei&#x27;s four (R1b)</td><td class="num">−0.06</td><td class="num">+0.12</td><td class="num">+0.09</td><td class="num">+0.08</td><td class="num">+0.10</td><td class="num">+0.08 [+0.04, +0.12]</td></tr>
+<tr><td>All seven (R1d)</td><td class="num">−0.12</td><td class="num">+0.06</td><td class="num">+0.01</td><td class="num">−0.02</td><td class="num">+0.04</td><td class="num">+0.02 [−0.01, +0.05]</td></tr>
+<tr><td>Novel pairs, discovery held fixed</td><td class="num">+0.07</td><td class="num">+0.04</td><td class="num">+0.04</td><td class="num">+0.11</td><td class="num">−0.01</td><td class="num">+0.03 [−0.01, +0.06]</td></tr>
+</tbody>
+</table></div>
+<p>R1a and R1b held; R1c held as a point (+0.03 against +0.05) with overlapping intervals; R1d failed, as expected. Running the first four again in the same run reproduced their counts exactly.</p>
+<p><strong>R6e, committed before the six were read.</strong> On jinja, starlette, marshmallow, alembic, arrow and typer, 2,196 measured commits (the fifteen&#x27;s 8,071 less the nine&#x27;s 5,875): +0.17 [+0.14, +0.21] with size removed; +0.07 [+0.02, +0.11] with novel pairs held fixed, as predicted; +0.14 [+0.10, +0.18] with Kamei&#x27;s four; +0.04 [−0.01, +0.08] with all seven.</p>
+<div class="table"><table>
+<thead><tr><th>All fifteen, 8,071 commits</th><th class="num">Discovery&#x27;s partial correlation with being blamed</th></tr></thead>
+<tbody>
+<tr><td>Size removed</td><td class="num">+0.14 [+0.12, +0.16]</td></tr>
+<tr><td>Novel pairs also held fixed</td><td class="num">+0.06</td></tr>
+<tr><td>Kamei&#x27;s four also held fixed</td><td class="num">+0.11</td></tr>
+<tr><td>All seven also held fixed</td><td class="num">+0.03 [+0.01, +0.05]</td></tr>
+</tbody>
+</table></div>
+<h3 id="commit-discovery-in-a-held-out-model-r5">Commit discovery in a held-out model (R5)</h3>
+<p>Committed with round two, before it ran, on round one&#x27;s nine repos: R5a (primary), the pooled held-out AUC gain from adding discovery to the base model is above zero; R5b, it is above zero on at least six of nine; R5c, effort-aware recall rises. The expected gain was written down as under 0.01.</p>
+<div class="table"><table>
+<thead><tr><th>Model</th><th class="num">Pooled held-out AUC</th><th class="num">Recall at 20% of lines</th></tr></thead>
+<tbody>
+<tr><td>Size alone</td><td class="num">0.743</td><td class="num">0.534</td></tr>
+<tr><td>Kamei and size</td><td class="num">0.751</td><td class="num">0.542</td></tr>
+<tr><td>Kamei, size and discovery</td><td class="num">0.758</td><td class="num">0.538</td></tr>
+<tr><td>Base</td><td class="num">0.758</td><td class="num">0.541</td></tr>
+<tr><td>Base and discovery</td><td class="num">0.759</td><td class="num">0.541</td></tr>
+</tbody>
+</table></div>
+<p>R5a failed: +0.0010 [−0.0004, +0.0024]. R5b held, just, on six of nine. R5c failed: −0.0002 [−0.0060, +0.0058]. Added to Kamei&#x27;s model alone, discovery gains +0.007 [+0.003, +0.010], higher on seven of nine: as much as novel pairs, alone and zlib gain together.</p>
+<h3 id="discovery-within-a-commit-r2-r6">Discovery within a commit (R2, R6)</h3>
+<p><strong>R2, committed before the five were read.</strong> On all nine, each commit&#x27;s blamed lines against its unblamed lines. The primary as first written was the per-pair AUC of discovery with tokens held fixed above 0.5 (R2a), with novel pairs also held fixed (R2b) and with alone also held fixed (R2c). After a trial run on requests alone, and before the other eight were read, the per-commit AUC was added as a check: on requests, one commit of thousands of lines moved the per-pair figure by 0.2.</p>
+<div class="table"><table>
+<thead><tr><th>Per-commit AUC</th><th class="num">flask</th><th class="num">requests</th><th class="num">rich</th><th class="num">black</th><th class="num">click</th><th class="num">werkzeug</th><th class="num">httpx</th><th class="num">attrs</th><th class="num">textual</th><th class="num">Per commit, pooled</th><th class="num">Per pair, pooled</th></tr></thead>
+<tbody>
+<tr><td>Commits</td><td class="num">50</td><td class="num">44</td><td class="num">346</td><td class="num">441</td><td class="num">51</td><td class="num">94</td><td class="num">167</td><td class="num">101</td><td class="num">598</td><td class="num">1,892</td><td class="num"></td></tr>
+<tr><td>Tokens</td><td class="num">0.55</td><td class="num">0.58</td><td class="num">0.56</td><td class="num">0.57</td><td class="num">0.62</td><td class="num">0.55</td><td class="num">0.56</td><td class="num">0.59</td><td class="num">0.56</td><td class="num">0.567 [0.557, 0.578]</td><td class="num">0.504</td></tr>
+<tr><td>Discovery</td><td class="num">0.58</td><td class="num">0.63</td><td class="num">0.58</td><td class="num">0.59</td><td class="num">0.64</td><td class="num">0.62</td><td class="num">0.59</td><td class="num">0.60</td><td class="num">0.61</td><td class="num">0.595 [0.584, 0.607]</td><td class="num">0.470</td></tr>
+<tr><td>Novel pairs</td><td class="num">0.55</td><td class="num">0.57</td><td class="num">0.53</td><td class="num">0.53</td><td class="num">0.58</td><td class="num">0.57</td><td class="num">0.50</td><td class="num">0.56</td><td class="num">0.53</td><td class="num">0.534 [0.524, 0.543]</td><td class="num">0.518</td></tr>
+<tr><td>Discovery given tokens (R2a)</td><td class="num">0.58</td><td class="num">0.63</td><td class="num">0.55</td><td class="num">0.56</td><td class="num">0.61</td><td class="num">0.60</td><td class="num">0.57</td><td class="num">0.57</td><td class="num">0.59</td><td class="num">0.574 [0.562, 0.585]</td><td class="num">0.471 [0.387, 0.548]</td></tr>
+<tr><td>… and novel pairs (R2b)</td><td class="num">0.56</td><td class="num">0.61</td><td class="num">0.55</td><td class="num">0.56</td><td class="num">0.61</td><td class="num">0.60</td><td class="num">0.58</td><td class="num">0.56</td><td class="num">0.60</td><td class="num">0.576 [0.565, 0.587]</td><td class="num">0.464 [0.382, 0.546]</td></tr>
+<tr><td>… and alone (R2c)</td><td class="num">0.54</td><td class="num">0.54</td><td class="num">0.53</td><td class="num">0.52</td><td class="num">0.58</td><td class="num">0.60</td><td class="num">0.55</td><td class="num">0.54</td><td class="num">0.55</td><td class="num">0.544 [0.534, 0.555]</td><td class="num">0.422 [0.350, 0.546]</td></tr>
+<tr><td>Alone given tokens, discovery</td><td class="num">0.57</td><td class="num">0.59</td><td class="num">0.52</td><td class="num">0.54</td><td class="num">0.50</td><td class="num">0.52</td><td class="num">0.53</td><td class="num">0.56</td><td class="num">0.52</td><td class="num">0.529 [0.518, 0.540]</td><td class="num">0.506</td></tr>
+</tbody>
+</table></div>
+<p>The pre-registered per-pair figures all failed. There are 9,546,820 blamed-unblamed pairs, and the five largest commits, each adding 1,300 to 3,700 lines with hundreds of them blamed, hold 60% of them; the largest alone holds 27%. The median commit adds 42 lines, 3 of them later blamed. Per commit, every figure is above 0.5, and in every repo. Novel pairs with tokens and discovery held fixed give 0.484: nothing once discovery is known.</p>
+<p><strong>R6, committed before the six were read.</strong> The per-commit figure became the primary (R6a), with novel pairs (R6b) and alone (R6c) also held fixed, and R6d asked the per-pair figure again without commits of 100 or more blamed lines.</p>
+<div class="table"><table>
+<thead><tr><th>Six new repos</th><th class="num">jinja</th><th class="num">starlette</th><th class="num">marshmallow</th><th class="num">alembic</th><th class="num">arrow</th><th class="num">typer</th><th class="num">Per commit, pooled</th><th class="num">Per pair, pooled</th></tr></thead>
+<tbody>
+<tr><td>Commits</td><td class="num">31</td><td class="num">164</td><td class="num">79</td><td class="num">211</td><td class="num">62</td><td class="num">41</td><td class="num">588</td><td class="num"></td></tr>
+<tr><td>Discovery given tokens (R6a)</td><td class="num">0.55</td><td class="num">0.57</td><td class="num">0.59</td><td class="num">0.60</td><td class="num">0.59</td><td class="num">0.65</td><td class="num">0.589 [0.570, 0.610]</td><td class="num">0.539 [0.499, 0.591]</td></tr>
+<tr><td>… and novel pairs (R6b)</td><td class="num">0.57</td><td class="num">0.57</td><td class="num">0.57</td><td class="num">0.59</td><td class="num">0.57</td><td class="num">0.63</td><td class="num">0.583 [0.564, 0.601]</td><td class="num">0.519 [0.481, 0.563]</td></tr>
+<tr><td>… and alone (R6c)</td><td class="num">0.50</td><td class="num">0.54</td><td class="num">0.54</td><td class="num">0.55</td><td class="num">0.53</td><td class="num">0.63</td><td class="num">0.549 [0.530, 0.568]</td><td class="num">0.541 [0.499, 0.581]</td></tr>
+<tr><td>… and all four cheap figures</td><td class="num">0.53</td><td class="num">0.53</td><td class="num">0.53</td><td class="num">0.55</td><td class="num">0.53</td><td class="num">0.59</td><td class="num">0.539 [0.520, 0.559]</td><td class="num">0.509 [0.477, 0.545]</td></tr>
+<tr><td>Novel pairs given tokens, discovery</td><td class="num">0.46</td><td class="num">0.51</td><td class="num">0.49</td><td class="num">0.49</td><td class="num">0.49</td><td class="num">0.56</td><td class="num">0.498 [0.477, 0.519]</td><td class="num">0.540</td></tr>
+</tbody>
+</table></div>
+<p>R6a to R6c held, above 0.5 in all six. R6d failed: 0.535 [0.486, 0.588], having taken out only four commits. Over all fifteen the same filter gives 0.557 [0.532, 0.582], but that pooling was not pre-registered. Over all fifteen repos, 2,480 commits and 272,687 lines, discovery given tokens is 0.577 [0.568, 0.587], and 0.544 [0.535, 0.553] with all four cheap line figures held fixed. The top 10% of each commit&#x27;s lines by discovery hold 13.1% of the later-blamed lines, against 12.5% by tokens and 10% at random.</p>
+<h3 id="files-within-a-commit-r7">Files within a commit (R7)</h3>
+<p>Committed with round two. Within each commit that adds Python lines to two or more files, at least one holding a blamed line and one not, a file&#x27;s figures are its lines&#x27; sums, and it is blamed when any of its lines is. Fifteen repos, 1,955 commits:</p>
+<div class="table"><table>
+<thead><tr><th>File figure</th><th class="num">Alone</th><th class="num">Tokens held fixed</th><th class="num">Tokens and novel pairs held fixed</th><th class="num">All four cheap figures held fixed</th></tr></thead>
+<tbody>
+<tr><td>Tokens</td><td class="num">0.667 [0.652, 0.684]</td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+<tr><td>Discovery</td><td class="num">0.685 [0.669, 0.701]</td><td class="num">0.636 [0.619, 0.651]</td><td class="num">0.596 [0.580, 0.612]</td><td class="num">0.492 [0.475, 0.510]</td></tr>
+<tr><td>Novel pairs</td><td class="num">0.657</td><td class="num">0.580 given discovery</td><td class="num"></td><td class="num"></td></tr>
+<tr><td>Alone</td><td class="num">0.696</td><td class="num">0.622 given discovery</td><td class="num"></td><td class="num"></td></tr>
+</tbody>
+</table></div>
+<p>Both predictions (R7a, R7b) held. But at this grain everything overlaps: novel pairs and alone each keep something beyond discovery, and with all four held fixed discovery keeps nothing.</p>
+<h3 id="line-discovery-in-a-held-out-model-r9">Line discovery in a held-out model (R9)</h3>
+<p>Committed after round two&#x27;s results, before it ran, from round two&#x27;s saved line figures. R9a (primary): the held-out per-commit AUC gain from adding discovery to the four cheap figures (tokens, novel pairs, novel tokens, alone) has an interval above zero; R9b, it is above zero on at least ten of fifteen repos; R9c, the top-10% share rises.</p>
+<div class="table"><table>
+<thead><tr><th>Model</th><th class="num">Held-out per-commit AUC</th><th class="num">Blamed lines in the top 10%</th></tr></thead>
+<tbody>
+<tr><td>Tokens</td><td class="num">0.569</td><td class="num">12.5%</td></tr>
+<tr><td>Tokens and discovery</td><td class="num">0.598</td><td class="num">13.2%</td></tr>
+<tr><td>The four cheap figures</td><td class="num">0.582</td><td class="num">13.1%</td></tr>
+<tr><td>The four and discovery</td><td class="num">0.586</td><td class="num">12.5%</td></tr>
+</tbody>
+</table></div>
+<p>All three failed: +0.0043 [−0.0007, +0.0091], higher on eight of fifteen, and −0.0067 [−0.0172, +0.0005] in the top 10%. Two comparisons beyond the pre-registered one: tokens and discovery against tokens, +0.028 [+0.018, +0.037], higher on all fifteen; and, chosen after seeing the table, tokens and discovery against the four cheap figures, +0.016 [+0.008, +0.023], higher on eleven of fifteen, with +0.1 points [−0.9, +0.9] in the top 10%. Fitted on everything, the cheap model leans on novel pairs with a negative weight on novel tokens, a mix that transfers less well than discovery&#x27;s one figure.</p>
+<h3 id="symmetry-breaking-a-slipped-token-in-parallel-lines-h1-r3-r8">Symmetry breaking: a slipped token in parallel lines (H1, R3, R8)</h3>
+<p><strong>Families.</strong> Each unit is read with the <em>raw</em> alphabet, since a slip is often a number and mixed writes every number alike. Its tokens are grouped into rows by source line, leaving out a function&#x27;s signature (its decorators and the <code>def</code> line through its colon), layout tokens, comments and docstrings. A <em>family</em> is a run of three or more rows in which:</p>
+<ul>
+<li>every row has at least 4 tokens;</li>
+<li>each row starts no more than 2 lines below the one before, so one blank or comment line may sit between;</li>
+<li>every row has the same <em>skeleton</em>: its tokens with every name and every literal written as one wildcard. A name is an identifier that is not a keyword (so <code>True</code> and <code>None</code> stay); a literal is a token starting with a digit or a full stop, or with up to two of the letters r, b, u, f, t (either case) and then a quote. The full stop rule makes the attribute dot a wildcard too; it seldom matters, since rows must also be the same length.</li>
+</ul>
+<p>The family&#x27;s <em>columns</em> are the positions where its rows differ. A column&#x27;s <em>partition</em> labels each row by which earlier row holds the same token: <code>(a, b, b)</code> is <code>(0, 1, 1)</code>. Two columns <em>co-vary</em> when their partitions are equal.</p>
+<p><strong>Breaks.</strong> For each row <code>r</code> and each ordered pair of columns <code>(p, q)</code> that do not co-vary over all rows but would with row <code>r</code> left out, a one-token repair of column <code>p</code> at row <code>r</code> is sought:</p>
+<ol>
+<li>If another row holds, in column <code>q</code>, the token <code>q</code> has at row <code>r</code>, the repair gives <code>p</code> at row <code>r</code> the token <code>p</code> has in the first such row: the row is made to agree with the row it seems to have been pasted from.</li>
+<li>Otherwise the repair is a fresh token found nowhere, unless <code>p</code>&#x27;s token at row <code>r</code> is already unique within <code>p</code>, in which case there is nothing to repair in <code>p</code> and the pair is passed over.</li>
+</ol>
+<p>Each <code>(r, p, q)</code> with a repair is a <em>break</em>. The near-miss score of a row is its number of breaks: the cheap rule, which knows only that leaving the row out would make two columns vary together.</p>
+<p><strong>The assembly score.</strong> A break&#x27;s saving is the joint Re-Pair joins of the family&#x27;s columns, each read down the rows as one sequence, less the same after the repair. It can be zero or negative. A row&#x27;s assembly score is its best saving over its breaks, or −1 if it has none. A row <em>earns a mark</em> when it saves at least 1.</p>
+<p><strong>Planted slips (H1, then R3).</strong> At each repo&#x27;s tip, every unit whose role is neither generated nor data is read. <em>Clean</em> families have no break and at least two columns that co-vary with three or more distinct tokens each. They are shuffled, and slips are made in order until 400 are made in the repo or the families run out: in each, choose at random among every row after the first and every column that co-varies with another where the row&#x27;s token differs from the row above&#x27;s, and copy the row above&#x27;s token into it, as an unfinished paste would. The family&#x27;s columns and breaks are then recomputed, and each score ranks the changed row among its rows. One random stream seeded with 4 serves the shuffles and choices of all repos, in the order given.</p>
+<p>A row&#x27;s place is scored with ties broken at random, in expectation: with <code>a</code> rows scoring higher and <code>t</code> rows tied with it (itself included), it is ranked first with chance <code>1/t</code> when <code>a = 0</code>, and 0 otherwise, and its expected reciprocal rank is <code>(1/t) Σ_{k=1..t} 1/(a + k)</code>. The baselines are the near-miss score; <em>nearest line</em>, minus the fewest positions in which the row differs from any other row; <em>last line</em>, 1 for the last row and 0 for the rest, the guess from Beller et al. (&quot;The last line effect explained&quot;, <em>Empirical Software Engineering</em> 22, 2017), who found such slips cluster in the last line of a pasted run; and random, every row tied.</p>
+<h3 id="worked-example-a-slipped-run">Worked example: a slipped run</h3>
+<pre><code>x = a[0] + b[0]
+y = a[1] + b[1]
+z = a[2] + b[1]
+w = a[3] + b[3]</code></pre>
+<p>Read raw, each row is 11 tokens, <code>x = a [ 0 ] + b [ 0 ]</code>, all with the same skeleton. The columns are positions 0, 4 and 9: the names <code>x y z w</code>, the first index <code>0 1 2 3</code> and the second <code>0 1 1 3</code>. Their partitions are <code>(0,1,2,3)</code>, <code>(0,1,2,3)</code> and <code>(0,1,2,3)</code> broken to <code>(0,1,1,2)</code>, so the second index co-varies with neither of the others.</p>
+<p>Leaving out the second row (the <code>y</code> row) or the third (the <code>z</code> row) makes all three columns co-vary; leaving out the first or last does not. So the near-miss rule gives the second and third rows 4 breaks each (the ordered pairs of the second index with each of the other two, both ways) and the others none: a tie it cannot break.</p>
+<p>Joint Re-Pair over the three columns as written, with the tokens numbered in order of first appearance, finds one pair that occurs twice, <code>0 1</code>, at the start of both index columns: 1 fragment, then 3 + 2 + 2 joins for the leftovers, 8 joins in all. The breaks and their repairs:</p>
+<div class="table"><table>
+<thead><tr><th>Row</th><th>Break</th><th>Repair</th><th class="num">Joins after</th><th class="num">Saving</th></tr></thead>
+<tbody>
+<tr><td><code>y</code></td><td>names, against the second index</td><td>names: <code>y</code> to <code>z</code></td><td class="num">8</td><td class="num">0</td></tr>
+<tr><td><code>y</code></td><td>first index, against the second</td><td>first index: <code>1</code> to <code>2</code></td><td class="num">9</td><td class="num">−1</td></tr>
+<tr><td><code>y</code></td><td>second index, against either other</td><td>second index: <code>1</code> to a fresh token</td><td class="num">9</td><td class="num">−1</td></tr>
+<tr><td><code>z</code></td><td>names, against the second index</td><td>names: <code>z</code> to <code>y</code></td><td class="num">8</td><td class="num">0</td></tr>
+<tr><td><code>z</code></td><td>first index, against the second</td><td>first index: <code>2</code> to <code>1</code></td><td class="num">6</td><td class="num">2</td></tr>
+<tr><td><code>z</code></td><td>second index, against either other</td><td>second index: <code>1</code> to a fresh token</td><td class="num">8</td><td class="num">0</td></tr>
+</tbody>
+</table></div>
+<p>Repairing the <code>z</code> row&#x27;s first index to <code>1</code> makes both index columns read <code>0 1 1 3</code>: Re-Pair builds <code>0 1</code>, then <code>1 3</code>, then the two together, used twice, and the names column&#x27;s 3 joins make 6. So the assembly score is 2 for the <code>z</code> row, 0 for the <code>y</code> row and −1 for the others, and it ranks the slipped row first. The near-miss rule and nearest line each rank it first with chance ½, the last-line guess never, random with chance ¼. Without the slip, with <code>b[2]</code> in the third row, the family has no break and builds in 6 joins.</p>
+<p>The repair that wins here is not the true fix. The true fix, the second index back to <code>2</code>, would also save 2, but the candidate rule never tries it: no other row holds <code>2</code> in the first index, so the second index can only be given a fresh token, which saves nothing. The score finds the row by a repair that makes it agree with the row above, whichever column that changes.</p>
+<p><strong>H1 on the four, exploratory, 578 slips:</strong></p>
+<div class="table"><table>
+<thead><tr><th>Score</th><th class="num">Slipped row ranked first</th><th class="num">Mean reciprocal rank</th></tr></thead>
+<tbody>
+<tr><td>Assembly saved by a repair</td><td class="num">66.5%</td><td class="num">0.83</td></tr>
+<tr><td>Near-miss rule</td><td class="num">50.3%</td><td class="num">0.75</td></tr>
+<tr><td>Nearest line</td><td class="num">49.4%</td><td class="num">0.74</td></tr>
+<tr><td>Last line</td><td class="num">33.4%</td><td class="num">0.56</td></tr>
+<tr><td>Random</td><td class="num">26.0%</td><td class="num">0.52</td></tr>
+</tbody>
+</table></div>
+<p><strong>R3, committed before it ran</strong>, on the five at their tips: assembly ranks the slipped row first more often than the near-miss rule, pooled (R3a) and on at least four of five (R3b). Both held:</p>
+<div class="table"><table>
+<thead><tr><th></th><th class="num">click</th><th class="num">werkzeug</th><th class="num">httpx</th><th class="num">attrs</th><th class="num">textual</th><th class="num">Pooled</th></tr></thead>
+<tbody>
+<tr><td>Slips made</td><td class="num">79</td><td class="num">206</td><td class="num">164</td><td class="num">71</td><td class="num">400</td><td class="num">920</td></tr>
+<tr><td>Assembly first</td><td class="num">68.8%</td><td class="num">65.2%</td><td class="num">73.5%</td><td class="num">71.8%</td><td class="num">61.5%</td><td class="num">65.1%</td></tr>
+<tr><td>Near misses first</td><td class="num">50.4%</td><td class="num">49.8%</td><td class="num">49.9%</td><td class="num">50.0%</td><td class="num">50.1%</td><td class="num">50.1%</td></tr>
+<tr><td>Last line first</td><td class="num">31.6%</td><td class="num">39.8%</td><td class="num">37.8%</td><td class="num">42.3%</td><td class="num">35.0%</td><td class="num">35.3%</td></tr>
+<tr><td>Random</td><td class="num">26.5%</td><td class="num">26.8%</td><td class="num">23.8%</td><td class="num">27.0%</td><td class="num">26.2%</td><td class="num">26.1%</td></tr>
+</tbody>
+</table></div>
+<p><strong>Real slips.</strong> Every first-parent commit to the tip is read again, with <code>git log --first-parent --diff-merges=first-parent -U0 -p HEAD -- &#x27;*.py&#x27;</code> and no rename detection, for <em>one-token line edits</em>: a hunk that replaces exactly one line with one line, where both lines tokenize alone in the raw spelling (layout and comments left out), have the same number of tokens, and differ in exactly one. The old file is read at the commit&#x27;s first parent; if the old line is a row of a family there, with the same tokens, the row is scored in its family. No role filter is applied here. The edits were then read by hand: in the first four histories all 172 in a family; in the six of round two, the 26 the study printed (those with a mark or a fixing subject), shuffled and with their scores hidden.</p>
+<div class="table"><table>
+<thead><tr><th>Histories</th><th class="num">One-token line edits</th><th class="num">In a family</th></tr></thead>
+<tbody>
+<tr><td>flask, requests, rich, black</td><td class="num">6,107</td><td class="num">172</td></tr>
+<tr><td>click, werkzeug, httpx, attrs, textual</td><td class="num">12,078</td><td class="num">287</td></tr>
+<tr><td>jinja, starlette, marshmallow, alembic, arrow, typer</td><td class="num">10,309</td><td class="num">314</td></tr>
+</tbody>
+</table></div>
+<p>In the first four, the edited row was flagged by the near-miss rule 5.2% of the time, against 6.1% of family rows overall, and assembly ranked it first 19.4% of the time against 18.9% at random: most edits in a family are data, version numbers, renames and imports, not slips. Over all fifteen, three edited rows earned a mark and all three were slips:</p>
+<ul>
+<li>rich <a href="https://github.com/Textualize/rich/commit/5ed34b1954"><code>5ed34b1</code></a> (&quot;pager fix&quot;, October 2020, merged in <code>b49faf2</code>): <code>self.caption_style = title_style</code> became <code>caption_style</code>. Saves 2.</li>
+<li>textual <a href="https://github.com/Textualize/textual/commit/08661f952b"><code>08661f9</code></a> (April 2026, merged in <code>5fdea0d</code>): <code>dim = text_style.italic</code> became <code>text_style.dim</code>. Saves 2.</li>
+<li>werkzeug <a href="https://github.com/pallets/werkzeug/commit/c3f867ef21"><code>c3f867e</code></a> (2013): <code>fragment = url_quote(query, …)</code> became <code>url_quote(fragment, …)</code>. Saves 1.</li>
+</ul>
+<p>At least seven real slips earned no mark, among them attrs <code>4cfd52d</code> (<code>maybe_cls = maybe_cls</code> became <code>cls</code>), two of textual&#x27;s theme rows (<code>button-color-foreground</code> became <code>background</code>), a key binding labelled &quot;Scroll Up&quot; for the left key, box-drawing characters, and alembic <a href="https://github.com/sqlalchemy/alembic/commit/4b9229b0f8"><code>4b9229b</code></a>, where <code>&#x27;minute&#x27;: create_date.month</code> became <code>create_date.minute</code>. R8, on the six, was descriptive: of the 26 judged blind, one was a slip (alembic&#x27;s), and it scored 0. At the tips of the first four, 7 of 5,095 family rows earn a mark (flask 2 of 617, requests 1 of 319, rich 1 of 2,441, black 3 of 1,718); read by hand, not blind, all seven are correct code.</p>
+<p>The rich slip, read at its parent with the study&#x27;s code, is a family of 17 rows <code>self . X = Y</code> in <code>Table.__init__</code>, with two columns, the attribute and the value. Both are all distinct but for <code>title_style</code>, which the value column holds twice. The near-miss rule flags the <code>title_style</code> row and the <code>caption_style</code> row below it, 2 breaks each. The repairs tried: on the <code>caption_style</code> row, renaming the attribute to <code>title_style</code> saves 2, and a fresh value saves 0; on the <code>title_style</code> row, both repairs cost 1. So the score marks the right row by a repair that duplicates the row above, not by the maintainer&#x27;s fix of the value.</p>
+<h3 id="the-other-tests-in-brief">The other tests, in brief</h3>
+<p>The first three ran on the four explored repos at the first test&#x27;s snapshots, were exploratory, and were never held out.</p>
+<ul>
+<li><strong>Co-change (H2).</strong> Every pair of code functions of 30 tokens or more, 217,465 pairs; the later commits split into halves by count; the outcome is that some second-half commit touches both. Predictors: the sum of <code>1/k</code> over the joint grammar&#x27;s fragments both use, <code>k</code> being a fragment&#x27;s users, fragments with more than 64 users left out; the same split over adjacent token pairs (&quot;rare pairs&quot;); the same over names; same file; a call between them; co-change in the first half. AUCs pooled by co-changing pairs: assembly 0.648, rare pairs 0.690, names 0.675, same file 0.712. Among <em>hidden</em> pairs (different files, no call, no first-half co-change): assembly 0.581, rare pairs 0.602; assembly within bands of rare pairs 0.511, rare pairs within bands of assembly 0.553. For fix propagation, a first-half fix touching one of a pair and not the other, the top 540 cases by each measure: assembly 127 later fixed against 80.8 expected from partner size (1.57 times), rare pairs 140 against 83.4 (1.68), names 1.63, same file 1.35. No intervals: pairs are not independent draws.</li>
+<li><strong>Survival (H3).</strong> Code functions of 60 tokens or more, 772, of which 104 have no function of the same qualified name anywhere at the tip. Partial Spearman with log size removed, pooled: <code>share</code> dev +0.03 [−0.05, +0.10]; joins borrowed from the pool, as a <code>dev</code>, −0.03 [−0.11, +0.04]; zlib dev −0.07 [−0.14, −0.01]; size alone −0.09 [−0.15, −0.02]. Renames count as deaths.</li>
+<li><strong>Homologues (H7).</strong> Code functions of 30 tokens or more whose short name (the part after the last dot) is shared by a group of 2 to 30 such functions spread over more than one file or class: 339 functions, 69 fixed later by subject or label. <em>Oddness</em> is the share of a function&#x27;s own joins in fragments no homologue uses. Partial Spearman with log size and log group size both removed: oddness +0.06 [−0.03, +0.15], its pair version +0.09 [−0.00, +0.18], size alone +0.39 [+0.29, +0.47]. Shared names mostly mean shared protocols (<code>get</code>, <code>parse</code>, <code>__eq__</code>), not shared construction.</li>
+<li><strong>Agent-written commits (R4).</strong> Committed before it ran, as exploratory. black&#x27;s 254 commits that change Python from 2025-10-01 to its tip, measured as above but with no year held back and no blame; 28 carry a co-author trailer naming an AI agent, from 14 authors, of whom two also made commits without one. Each measure&#x27;s ranks are regressed on the ranks of log size, and the AUC of what is left separates the groups, with intervals from resampling each group within itself (1,000 rounds, seed 11). Discovery 0.50 [0.39, 0.61]; novel pairs 0.47 [0.37, 0.58]; zlib 0.35 [0.25, 0.46]; alone 0.36 [0.26, 0.46]; lines added 0.67 [0.57, 0.76]; lines deleted 0.27 [0.18, 0.37]. Both predictions failed: the agent&#x27;s commits are as new against the repo as anyone&#x27;s, and more repetitive within themselves.</li>
+<li><strong>The memory map (H8).</strong> A description. Copied in pieces of 8 tokens or more: flask 46.7% of 108,831 added tokens (20.8% from the same file, 19.0% the same folder, 6.9% other folders); requests 46.7% of 87,623 (37.3%, 4.3%, 5.1%); rich 45.8% of 379,900 (30.6%, 12.7%, 2.4%); black 38.9% of 399,571 (23.3%, 8.5%, 7.1%). The largest flows between folders are reorganisations, such as black&#x27;s single file split into <code>src/black</code>.</li>
+</ul>
+<h2 id="where-the-theory-breaks-down-in-operation">Where the theory breaks down in operation</h2>
+<p>The failures come in three kinds, and they need telling apart.</p>
+<h3 id="real-but-it-predicts-nothing-a-cheap-measure-doesn-t">Real, but it predicts nothing a cheap measure doesn&#x27;t</h3>
+<ul>
+<li><strong>Commits.</strong> Discovery&#x27;s partial correlation with being blamed replicated twice on repos it had never seen. But with all seven cheap measures held fixed only +0.03 is left, and in a held-out model it adds +0.001 of AUC to them. Added to size and Kamei&#x27;s four, it does what novel pairs, alone and zlib do together: each adds +0.007 of AUC to that model. Whatever it knows about a commit, they know between them.</li>
+<li><strong>Lines.</strong> In-sample, discovery keeps 0.544 beyond every cheap line figure over the fifteen, and with tokens held fixed it is above 0.5 in each repo. Held out, that residual is not recovered: +0.004, not reliably. What carries over is that discovery is the best <em>single</em> line figure: with tokens, it beats the four cheap figures together. It is a summary, not a new source of information.</li>
+<li><strong>No highlighter.</strong> Even where the AUC is real, the gain is spread across the ranking: the best line model puts 13.2% of the later-blamed lines in each commit&#x27;s top 10%, against 12.5% for tokens and 10% at random. A reviewer would see no change.</li>
+<li><strong>The snapshot.</strong> The survey&#x27;s own <code>dev</code> for a function adds +0.04 [−0.03, +0.11] to size in predicting fixes, and per-unit zlib, which needs no grammar, shows more.</li>
+</ul>
+<h3 id="size-first-and-last">Size, first and last</h3>
+<p>Size is the strongest figure in every test. A commit&#x27;s added tokens alone correlate with being blamed at +0.39 to +0.40; in a held-out model size alone reaches an AUC of 0.743, and the best model 0.759. A function&#x27;s size gives +0.29 where its <code>dev</code> gives +0.04. Within a commit, longer lines are blamed more (0.567 for tokens alone), which is why every line figure is reported with tokens held fixed. A measure of structure in code is, first of all, a measure of how much code.</p>
+<h3 id="the-measurement-itself-is-confounded">The measurement itself is confounded</h3>
+<ul>
+<li><strong>SZZ blames whole rewrites.</strong> A commit whose lines a later rewrite replaced wholesale gets hundreds of lines blamed at once. Five such commits hold 60% of all blamed-unblamed pairs, which is why every per-pair figure failed and the per-commit figure, which weights commits equally, is the one to read. Leaving out commits of 100 or more blamed lines narrows the gap (0.557 over fifteen, not pre-registered) without closing it.</li>
+<li><strong>SZZ misses and misplaces.</strong> A fix that only adds lines blames nothing. A refactor that rewrote a line takes the blame for the bug the line carried. Only requests ships a list of commits for blame to ignore; black&#x27;s reformatting commits are left in. And &quot;induced a fix&quot; is common: 966 of 2,397 commits on the four, 40%, because any later fix that changes any of a commit&#x27;s lines counts.</li>
+<li><strong>What counts as a fix.</strong> flask and requests label almost none of their bugs, so their fixes come from subjects, which also catch &quot;Fix lint in test_ipynb&quot;. Where both exist, on black, the two definitions agree on 106 commits of the 339 either finds.</li>
+<li><strong>Logic against punctuation.</strong> Fixes fall on lines of logic, not on <code>else:</code> and <code>)</code>, and both discovery and the parse with no repo see that. With discovery held fixed, alone still keeps 0.529. The part only the repo explains is the 0.544.</li>
+<li><strong>Separators and file count.</strong> The added tokens of a commit that adds to <code>k</code> files hold <code>k − 1</code> separators, and the same separator sits between the pool&#x27;s files. A separator that cannot be copied along with its neighbours is a phrase of its own, so discovery can carry up to <code>k − 1</code> phrases from the number of files rather than from the code. A phrase can even run across a separator, when the end of one added part and the start of the next match the end and start of neighbouring files in the pool. Files is one of Kamei&#x27;s four, so the figures with Kamei&#x27;s four held fixed control for it; those with only size or novel pairs held fixed do not. How much this moved them was not measured.</li>
+<li><strong>Uneven repos.</strong> The larger histories carry the commit result: rich, black, textual and werkzeug. flask, requests and click show nothing, and click goes the other way, −0.12 with everything held fixed. A pooled figure weighted by commits leans on the large histories.</li>
+<li><strong>The slip score finds the row, not the fix.</strong> Its candidate repairs copy a token from the row its partner column says it was pasted from, or put in a fresh token. The true repair can be neither, as in both worked examples: the score marks the row because making it a duplicate of its neighbour saves joins. And a slip where a string should agree with a name, alembic&#x27;s <code>&#x27;minute&#x27;</code> against <code>minute</code>, builds nothing shared, so it scores 0.</li>
+</ul>
+<h3 id="too-few-events-to-test">Too few events to test</h3>
+<ul>
+<li><strong>Real slips.</strong> One in about 6,100 one-token edits in the first four histories; three marked rows in fifteen histories, all slips, and at least seven slips missed. Precision on rows nobody later edited is not measured, and the seven rows marked at today&#x27;s tips were all correct code: a run can be meant to break its pattern.</li>
+<li><strong>Agent commits.</strong> 28 commits by mostly different people in one repo. The groups differ in who wrote them and what for.</li>
+<li><strong>The small histories.</strong> flask&#x27;s 60 and requests&#x27; 59 fix-inducing commits, and flask&#x27;s 7 fixed homologues, carry wide intervals; a repo with fewer than 5 fixed functions under a definition was dropped from that pool.</li>
+<li><strong>Many figures.</strong> Two alphabets, three fix definitions and four measures made 24 pooled <code>dev</code> figures in the first test; H4 computed 16 pooled figures. One in twenty clearing zero by chance is expected, which is why only the pre-registered rounds count as tests.</li>
+</ul>
+<h2 id="reproducing-it">Reproducing it</h2>
+<ol>
+<li><strong>Clone</strong> the fifteen repos with full history (not shallow) and note their tips as above. Read everything through git&#x27;s objects; nothing needs a checkout.</li>
+<li><strong>Tokenize</strong> with Python 3.12 or newer, whose tokenizer splits f-strings into parts. An older tokenizer reads an f-string as one string token, which changes every count on f-string-heavy code.</li>
+<li><strong>Labels.</strong> Build the label lookup for every <code>#N</code> and issue or pull request link in the windows&#x27; messages, and keep it: labels change. Without it, black loses a third of its fixes (113 of 339 in the first test&#x27;s window). For the first test the label table above is what you should see.</li>
+<li><strong>The first test.</strong> Survey each of the four at its snapshot, track its code functions of 60 tokens or more. You should get 123, 100, 273 and 276 functions; 22, 17, 82 and 105 fixed by subject; 2 or 3 sweeps per repo; pooled <code>share</code> dev +0.04 and size alone +0.29.</li>
+<li><strong>Commit discovery</strong> from 2016-01-01 with fixes by subject or label: measured commits 328, 264, 858 and 947 for flask, requests, rich and black, of which 60, 59, 370 and 477 induced a fix; then 315, 563, 718, 389 and 1,493 for click, werkzeug, httpx, attrs and textual, with 62, 108, 192, 124 and 659. The point figures do not depend on any random draw; the intervals match only with the same seeds, the same rounds and the same repo order.</li>
+<li><strong>Lines.</strong> Keep each measured commit&#x27;s line figures and blamed lines. Commits with blamed and unblamed lines: 1,892 on the nine, 588 on the six (2,480 and 272,687 lines on all fifteen). Per-commit AUC with tokens held fixed: 0.574 on the nine, 0.589 on the six.</li>
+<li><strong>Models.</strong> From the kept figures, the leave-one-repo-out logistic models on the nine (size alone 0.743, base and discovery 0.759) and the least-squares line models on the fifteen (tokens 0.569, tokens and discovery 0.598).</li>
+<li><strong>Slips.</strong> Plant slips at each tip, seed 4, at most 400 per repo, the repos in the order flask, requests, rich, black and then click, werkzeug, httpx, attrs, textual: 578 and 920 slips, with assembly first 66.5% and 65.1%. Read every first-parent edit for one-token changes: 6,107, 12,078 and 10,309 edits, of which 172, 287 and 314 are in a family.</li>
+</ol>
+<p>What can differ in a re-implementation:</p>
+<ul>
+<li><strong>git.</strong> Rename detection (<code>-M</code>, 50% similarity by default) decides whether a moved file adds lines; the diff algorithm decides hunk boundaries, and so which lines count as added and which old lines a fix changed; blame without <code>-M</code> or <code>-C</code> gives moved lines to the mover. A pure rename with no change to its contents prints no <code>---</code> and <code>+++</code> lines in this log format, so the study&#x27;s pool keeps such a file under its old name, and when it is next changed adds the new version beside the stale copy. None of these effects was measured.</li>
+<li><strong>Ties in Re-Pair.</strong> The slip score&#x27;s joins depend on taking the most frequent pair with the least key, tokens numbered by first appearance down the columns in order. Another tie rule can move a saving by a join.</li>
+<li><strong>Date cut-offs.</strong> Windows are set by committer dates, which a rebase rewrites.</li>
+</ul>
+<h2 id="known-flaws-and-open-questions">Known flaws and open questions</h2>
+<ul>
+<li><strong>Python only</strong>, and libraries only: no applications, no other languages.</li>
+<li><strong>SZZ&#x27;s faults are inherited</strong>, as above. A better linker, one that skips refactors and reformats, would change the outcome every commit and line figure rests on.</li>
+<li><strong>The per-commit line AUC began as a check</strong> added after a trial run, and became the primary only in the second round. It then held on six new repos, but it has been tested as a primary once.</li>
+<li><strong>The in-sample line controls are fitted per repo</strong> over that repo&#x27;s lines, and scored on the same lines; the held-out test (R9) is the honest version, and it found nothing reliable beyond the cheap figures.</li>
+<li><strong>The planted slip is one kind of slip</strong>, a token copied from the row above. Slips across multi-line statements, or in rows of unequal length, are not seen at all.</li>
+<li><strong>Open: a commit score built from its lines.</strong> Commit discovery is a sum. If what matters is the most discovered lines, a commit&#x27;s top line figures might carry into a commit model where the sum did not. Untested.</li>
+<li><strong>Open: strings against names.</strong> Comparing a string&#x27;s text with a name&#x27;s spelling when testing whether two columns co-vary would catch alembic&#x27;s slip; it needs many more histories than fifteen to measure precision.</li>
+<li><strong>Open: discovery as a description.</strong> As one figure for a change, how much of what it adds is new against the repo and how much is copied, with the copied pieces traced to their files, discovery is the best single summary found here. That is a reason to show it, not to expect it to find what the cheap measures miss.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source. The repos, commits, constants and seeds are given here so that the results can be checked by rebuilding them.</li>
+</ul>
+</article>
+</div>
+<footer class="dp-foot"><div class="dp-grid"><div class="dp-footin">
+<h2>The other pages in depth</h2>
+<div class="dp-others">
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the measure in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="fence" href="fence-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</span><span class="dp-other-title">Chesterton&#x27;s fence</span><span class="dp-other-q">Was what a library deleted still in use?</span></a>
+<a class="dp-other" data-lens="life" href="life-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</span><span class="dp-other-title">Conway&#x27;s Game of Life</span><span class="dp-other-q">How far does a seed spread along a repo&#x27;s calls?</span></a>
+<a class="dp-other" data-lens="demon" href="demon-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</span><span class="dp-other-title">Maxwell&#x27;s demon</span><span class="dp-other-q">Are the functions sorted into the right files?</span></a>
+<a class="dp-other" data-lens="sandpile" href="sandpile-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</span><span class="dp-other-title">Bak&#x27;s sandpile</span><span class="dp-other-q">Does a change settle, or set off more?</span></a>
+<a class="dp-other" data-lens="kinnebrook" href="kinnebrook-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</span><span class="dp-other-title">Maskelyne&#x27;s assistant Kinnebrook</span><span class="dp-other-q">Does an author have a steady way of adding code?</span></a>
+<a class="dp-other" data-lens="theseus" href="theseus-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="dp-other-title">The ship of Theseus</span><span class="dp-other-q">What changed in a long-lived repo, year by year, and when?</span></a>
+</div>
+<p class="dp-compare"><a href="../methods/index.html">Every lens&rsquo;s method, side by side &rarr;</a></p>
+<p class="dp-small">Code and names quoted here belong to the repos they come from, under their
+own licences. technosig itself is not open source; this page is written so that its results can be
+rebuilt without it.</p>
+</div></div></footer>
+<script id="note" type="application/json">{"title": "The watchmaker in depth: testing discovery against history", "summary": "Every test of the watchmaker against what code did later, in enough detail to rebuild it: the discovery of a commit and of a line against the repo before it, the SZZ links from fixes back to the lines they blame, the slip score for parallel lines, and each statistic with its interval and held-out design. Discovery is real at every grain from commits down to lines, and a one-token repair picks out a slipped row, but neither adds anything to a held-out model of cheap measures, and real slips are too rare to count."}</script>
+<script>(()=>{
+const d=document,body=d.querySelector(".dp-body"),toc=d.querySelector(".dp-toc"),box=d.querySelector(".dp-toc-box");
+if(!body||!toc||!box)return;
+d.documentElement.classList.add("dp-js");
+const now=d.querySelector(".dp-toc-now"),bar=d.querySelector(".dp-progress i"),wide=matchMedia("(min-width:1100px)");
+const fit=()=>{box.open=wide.matches};fit();wide.addEventListener("change",fit);
+box.addEventListener("click",e=>{if(e.target.closest("a")&&!wide.matches)box.open=false});
+for(const pre of body.querySelectorAll("pre")){
+const wrap=d.createElement("div"),strip=d.createElement("div"),kind=d.createElement("span"),copy=d.createElement("button");
+wrap.className="dp-code";strip.className="dp-code-bar";kind.textContent=pre.dataset.lang||"text";
+copy.type="button";copy.textContent="Copy";copy.setAttribute("aria-label","Copy this code");
+copy.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(pre.innerText);copy.textContent="Copied"}
+catch(_){const r=d.createRange(),s=getSelection();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);
+copy.textContent="Selected"}
+setTimeout(()=>{copy.textContent="Copy"},1600)});
+strip.append(kind,copy);pre.before(wrap);wrap.append(strip,pre)}
+const heads=[...body.querySelectorAll("h2[id],h3[id]")];
+for(const h of heads){const a=d.createElement("a");a.className="dp-anchor";a.href="#"+h.id;a.textContent="#";
+a.setAttribute("aria-label","Link to this section");h.append(a)}
+const links=new Map();
+for(const a of toc.querySelectorAll("a[href^='#']"))links.set(decodeURIComponent(a.getAttribute("href").slice(1)),a);
+let shown,queued=false;
+const spot=()=>{queued=false;
+const line=(parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--tsnav-h"))||0)+(wide.matches?96:120);
+let at=null;for(const h of heads){if(h.getBoundingClientRect().top<line)at=h;else break}
+const r=body.getBoundingClientRect(),span=r.height-innerHeight;
+if(bar)bar.style.transform="scaleX("+Math.min(1,Math.max(0,span>0?-r.top/span:1))+")";
+if(at===shown)return;shown=at;
+for(const a of links.values())a.removeAttribute("aria-current");
+for(const li of toc.querySelectorAll("li.dp-open"))li.classList.remove("dp-open");
+const a=at&&links.get(at.id);
+if(!a){if(now)now.textContent="";return}
+a.setAttribute("aria-current","location");
+const top=a.closest(".dp-toc-list>li");if(top)top.classList.add("dp-open");
+const main=top&&top.querySelector(":scope>a");
+if(now&&main)now.textContent=[...main.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("");
+if(wide.matches){const t=toc.getBoundingClientRect(),q=a.getBoundingClientRect();
+if(q.top<t.top+40||q.bottom>t.bottom-40)toc.scrollTop+=q.top-t.top-t.height/3}};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(spot)}};
+addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);spot()})();</script>
+</body>
+</html>

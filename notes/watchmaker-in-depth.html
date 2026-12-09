@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en" data-lens="watchmaker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The watchmaker in depth: the assembly index of code &middot; technosig</title>
+<meta name="description" content="A survey reads one snapshot of a Python repo as strings of tokens, builds them all with one grammar, charges each function its share of the joins, and compares it only with units of its own size; this page gives every rule, constant and tie-break needed to rebuild that. On a snapshot the measure ranks like a compressor and a count of rare token pairs, its top is no more extreme than shuffled copies of the repo produce, and a third of that top moves with the grammar chosen.">
+<style>
+:root{--c-watchmaker:light-dark(#2f8a38,#7dff8a);--c-fence:light-dark(#3f7a2c,#7cc163);
+--c-life:light-dark(#5a2a90,#bf9bff);--c-demon:#f2da78;--c-sandpile:light-dark(#b4532d,#f08a5c);
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--head:var(--mono);--body:var(--sans);--code:var(--mono);--head-w:700;--head-x:normal;--radius:8px;color-scheme:light dark}
+:root{--bg:light-dark(#fafdf8,#0b0f0c);--panel:light-dark(#eef4ec,#111812);
+--ink:light-dark(#0b190f,#dde9de);--ink2:light-dark(#364c3c,#93ad96);--line:light-dark(#cfdbcb,#1f2b21);
+--accent:var(--c-watchmaker);--link:light-dark(#22702a,#7dff8a);--strong:light-dark(#03100a,#f0fbf0);--head-w:700}
+:root[data-lens=fence]{--bg:light-dark(#ffffff,#0e120e);--panel:light-dark(#f3f6ef,#151b14);
+--ink:light-dark(#1f1c17,#eee9de);--ink2:light-dark(#4a453c,#c4bdae);--line:light-dark(#e6e1d6,#263024);
+--accent:var(--c-fence);--link:light-dark(#336423,#8fd174);--strong:light-dark(#000,#fff);
+--head:"Libre Caslon Display",Georgia,serif;--body:"Libre Franklin",system-ui,sans-serif;--head-w:400;--radius:3px}
+:root[data-lens=life]{--bg:light-dark(#ffffff,#110e17);--panel:light-dark(#f7f4fa,#18141f);
+--ink:light-dark(#1b1622,#f0ebf7);--ink2:light-dark(#4b4356,#bdb3cb);--line:light-dark(#e7e2ed,#2b2538);
+--accent:var(--c-life);--link:light-dark(#5a2a90,#cdb1ff);--strong:light-dark(#000,#fff);
+--head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;
+--code:"IBM Plex Mono",var(--mono);--head-w:600}
+:root[data-lens=demon]{color-scheme:dark;--bg:#1e2326;--panel:#272d30;--ink:#efeee7;--ink2:#cfcec6;--line:#3a4144;
+--accent:#f2da78;--link:#8fc3f0;--strong:#fffdf2;--head:Alegreya,Georgia,serif;
+--body:"Alegreya Sans",system-ui,sans-serif;--head-w:700;--radius:6px}
+:root[data-lens=sandpile]{--bg:light-dark(#efdfba,#16110c);--panel:light-dark(#f6ead0,#1e1711);
+--ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--line:light-dark(#d9c49a,#33281d);
+--accent:var(--c-sandpile);--link:light-dark(#8a3a1a,#f4a27a);--strong:light-dark(#170f09,#fff6e4);
+--head:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--head-w:800;--head-x:118%}
+*{box-sizing:border-box}
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 16px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body.dp{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+.dp a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;
+text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent)}
+.dp a:hover{text-decoration-color:currentColor}
+.dp a:focus-visible,.dp button:focus-visible,.dp summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.dp-grid{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (min-width:1100px){.dp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:56px}
+.dp-headin,.dp-footin{grid-column:2}}
+
+.dp-progress{position:fixed;left:0;right:0;top:var(--tsnav-h,0px);height:3px;z-index:31;pointer-events:none}
+.dp-progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+.dp-head{padding:clamp(36px,6vw,72px) 0 clamp(24px,3vw,36px);border-bottom:1px solid var(--line);
+background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.dp-headin{max-width:820px}
+.dp-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px;font:600 12px/1.2 var(--mono);
+letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dp-kicker svg{display:block;width:15px;height:15px;color:var(--accent)}
+.dp-dot{opacity:.6}
+.dp h1{margin:0 0 18px;font:var(--head-w) clamp(30px,4.6vw,50px)/1.08 var(--head);font-stretch:var(--head-x);
+letter-spacing:-.01em;color:var(--strong);text-wrap:balance}
+:root[data-lens=watchmaker] .dp h1{letter-spacing:-.03em;color:var(--accent)}
+.dp-summary{margin:0 0 20px;font-size:clamp(17px,1.9vw,19.5px);line-height:1.6;color:var(--ink2);max-width:68ch}
+.dp-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;font:13px/1.3 var(--mono);color:var(--ink2)}
+.dp-facts span+span::before{content:"";display:inline-block;width:4px;height:4px;margin:0 12px 2px -10px;border-radius:50%;
+background:var(--line)}
+.dp-jump{display:flex;flex-wrap:wrap;gap:8px}
+.dp .dp-jump a{display:inline-flex;align-items:center;min-height:36px;padding:5px 14px;border:1px solid var(--line);
+border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1.2 var(--mono);text-decoration:none;
+transition:border-color .15s,background .15s}
+.dp .dp-jump a:hover{border-color:var(--accent)}
+.dp .dp-jump a::before{content:"\2193";margin-right:8px;color:var(--accent)}
+.dp .dp-jump a.dp-out::before{content:"\2197"}
+
+.dp-layout{align-items:start;padding-top:8px}
+.dp-toc{font:14px/1.35 var(--body);z-index:20}
+.dp-toc summary{list-style:none;cursor:pointer}
+.dp-toc summary::-webkit-details-marker{display:none}
+.dp-toc-label{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-toc ol{list-style:none;margin:0;padding:0}
+.dp-toc-list{margin-top:12px}
+.dp-toc-list>li{margin:0;border-left:2px solid var(--line)}
+.dp .dp-toc a{display:block;padding:5px 0 5px 12px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink2);
+text-decoration:none}
+.dp .dp-toc a:hover{color:var(--ink)}
+.dp .dp-toc-list>li>a{display:flex;gap:9px;color:var(--ink)}
+.dp-n{flex:none;font:500 11.5px/1.9 var(--mono);color:var(--ink2);min-width:2ch}
+.dp .dp-toc-list ol a{padding-left:42px;font-size:13px}
+.dp .dp-toc a[aria-current]{color:var(--strong);border-left-color:var(--accent);
+background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+.dp .dp-toc li.dp-open>a .dp-n{color:var(--accent)}
+.dp-js .dp-toc-list>li:not(.dp-open)>ol{display:none}
+.dp-toc-now{display:none}
+@media (min-width:1100px){
+.dp-toc{position:sticky;top:calc(var(--tsnav-h,0px) + 28px);max-height:calc(100vh - var(--tsnav-h,0px) - 48px);
+overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:36px;padding-bottom:16px}
+.dp-toc summary{pointer-events:none}}
+@media (max-width:1099px){
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 64px)}
+.dp-toc{position:sticky;top:var(--tsnav-h,0px);margin:0 calc(-1 * clamp(16px,4vw,40px));
+padding:0 clamp(16px,4vw,40px);background:color-mix(in srgb,var(--bg) 92%,transparent);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dp-toc summary{display:flex;align-items:center;gap:12px;min-height:48px}
+.dp-toc summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border:solid var(--ink2);
+border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.dp-toc details[open] summary::after{transform:rotate(225deg)}
+.dp-toc-now{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font:600 14px/1.2 var(--body);color:var(--ink)}
+.dp-toc-list{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px 0 14px}}
+
+.dp-body{min-width:0;max-width:820px;padding:12px 0 24px;counter-reset:dp-sec}
+.dp-body>p,.dp-body>ul,.dp-body>ol{max-width:70ch}
+.dp-body p{margin:0 0 18px}
+.dp-body h2,.dp-body h3{position:relative;color:var(--strong);font-family:var(--head);font-weight:var(--head-w);
+font-stretch:var(--head-x);text-wrap:balance}
+.dp-body h2{margin:64px 0 18px;padding-top:26px;border-top:1px solid var(--line);font-size:clamp(25px,3vw,32px);
+line-height:1.15;counter-increment:dp-sec}
+.dp-body h2::before{content:counter(dp-sec,decimal-leading-zero);display:block;margin-bottom:8px;
+font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.dp-body h3{margin:40px 0 12px;font-size:clamp(19px,2vw,21.5px);line-height:1.25}
+:root[data-lens=watchmaker] .dp-body h2,:root[data-lens=watchmaker] .dp-body h3{letter-spacing:-.02em}
+:root[data-lens=fence] .dp-body h3{font-family:var(--body);font-weight:700}
+.dp .dp-anchor{position:absolute;left:-1.1em;width:1em;color:var(--ink2);text-decoration:none;opacity:0;
+font-family:var(--mono);font-weight:400;transition:opacity .15s}
+.dp-body h2 .dp-anchor{bottom:0}
+.dp-body h2:hover .dp-anchor,.dp-body h3:hover .dp-anchor,.dp .dp-anchor:focus-visible{opacity:1}
+@media (max-width:700px){.dp .dp-anchor{position:static;opacity:.45;margin-left:.35em}}
+.dp-body ul,.dp-body ol{margin:0 0 18px;padding-left:24px}
+.dp-body li{margin:0 0 8px}
+.dp-body li::marker{color:var(--ink2)}
+.dp-body strong{color:var(--strong);font-weight:700}
+.dp-body code{font:.88em/1.4 var(--code);background:var(--panel);border:1px solid var(--line);border-radius:4px;
+padding:.05em .3em;overflow-wrap:anywhere}
+.dp-body pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--code);tab-size:4;
+scrollbar-width:thin}
+.dp-body pre code{font:inherit;background:none;border:0;padding:0;overflow-wrap:normal}
+.dp-body>pre,.dp-code{margin:0 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.dp-code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 14px;
+border-bottom:1px solid var(--line);font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink2)}
+.dp-code-bar button{min-height:30px;padding:4px 12px;border:1px solid transparent;border-radius:6px;background:none;
+color:var(--ink2);font:inherit;letter-spacing:.06em;cursor:pointer}
+.dp-code-bar button:hover{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.dp-body .table{margin:0 0 24px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+scrollbar-width:thin}
+.dp-body table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14.5px;line-height:1.45}
+.dp-body th,.dp-body td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dp-body tr:last-child td{border-bottom:0}
+.dp-body th{background:var(--panel);color:var(--ink2);font:600 12px/1.3 var(--mono);letter-spacing:.04em;
+white-space:nowrap}
+.dp-body tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.dp-body td code{white-space:nowrap}
+.dp-body .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.dp-foot{margin-top:40px;padding:40px 0 56px;border-top:1px solid var(--line);background:var(--panel)}
+.dp-foot h2{margin:0 0 16px;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0 0 22px}
+.dp .dp-other{--c:var(--accent);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);
+border-top:3px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;
+transition:transform .15s,border-color .15s}
+.dp .dp-other:hover{transform:translateY(-2px);border-color:var(--c)}
+.dp-other[data-lens=watchmaker]{--c:var(--c-watchmaker)}.dp-other[data-lens=fence]{--c:var(--c-fence)}
+.dp-other[data-lens=life]{--c:var(--c-life)}.dp-other[data-lens=demon]{--c:var(--c-demon)}
+.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}
+.dp-other-name{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--mono);letter-spacing:.1em;
+text-transform:uppercase;color:var(--c)}
+.dp-other-name svg{display:block;width:12px;height:12px;flex:none}
+.dp-other-title{font:600 17px/1.25 var(--body);color:var(--strong)}
+.dp-other-q{font-size:14px;line-height:1.45;color:var(--ink2)}
+.dp-compare{margin:0 0 22px;font:600 15px/1.4 var(--mono)}
+.dp .dp-compare a{text-decoration:none}
+.dp-small{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:72ch}
+@media (prefers-reduced-motion:reduce){.dp *{transition:none!important}}
+@media print{.dp-progress,.dp-toc,.dp-jump,.dp-code-bar button,.dp-anchor{display:none!important}
+.dp-grid{display:block}.dp-head{background:none}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body class="dp">
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="watchmaker" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="watchmaker" aria-label="The watchmaker lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Simon&#x27;s two watchmakers</b><span>How much work does each part take to build from what the repo already has?</span></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/assembly-theory-on-code.html">Assembly theory on code</a><a class="tsnav-page" href="../notes/how-to-read-a-survey.html">How to read a survey</a><a class="tsnav-page" href="../notes/discovery-against-production.html">Discovery against production</a><a class="tsnav-page" href="../notes/symmetry-breaking.html">Symmetry breaking</a><a class="tsnav-page" href="../notes/watchmaker-in-depth.html" aria-current="page">The measure in depth</a><a class="tsnav-page" href="../notes/watchmaker-history-in-depth.html">The tests in depth</a></span><span class="tsnav-group"><span class="tsnav-kind">surveys</span><a class="tsnav-page" href="../annotated-types.html">annotated-types</a><a class="tsnav-page" href="../anyio.html">anyio</a><a class="tsnav-page" href="../attrs.html">attrs</a><a class="tsnav-page" href="../black.html">black</a><a class="tsnav-page" href="../boto3.html">boto3</a><a class="tsnav-page" href="../botocore.html">botocore</a><a class="tsnav-page" href="../click.html">click</a><a class="tsnav-page" href="../cryptography.html">cryptography</a><a class="tsnav-page" href="../dateutil.html">dateutil</a><a class="tsnav-page" href="../filelock.html">filelock</a><a class="tsnav-page" href="../flask.html">flask</a><a class="tsnav-page" href="../h11.html">h11</a><a class="tsnav-page" href="../httpcore.html">httpcore</a><a class="tsnav-page" href="../httpx.html">httpx</a><a class="tsnav-page" href="../iniconfig.html">iniconfig</a><a class="tsnav-page" href="../jinja.html">jinja</a><a class="tsnav-page" href="../jsonschema.html">jsonschema</a><a class="tsnav-page" href="../markupsafe.html">markupsafe</a><a class="tsnav-page" href="../pluggy.html">pluggy</a><a class="tsnav-page" href="../pycparser.html">pycparser</a><a class="tsnav-page" href="../pyjwt.html">pyjwt</a><a class="tsnav-page" href="../pyrite.html">pyrite</a><a class="tsnav-page" href="../pytest.html">pytest</a><a class="tsnav-page" href="../python-certifi.html">python-certifi</a><a class="tsnav-page" href="../python-dotenv.html">python-dotenv</a><a class="tsnav-page" href="../python-pathspec.html">python-pathspec</a><a class="tsnav-page" href="../pyyaml.html">pyyaml</a><a class="tsnav-page" href="../referencing.html">referencing</a><a class="tsnav-page" href="../requests.html">requests</a><a class="tsnav-page" href="../rich.html">rich</a><a class="tsnav-page" href="../s3transfer.html">s3transfer</a><a class="tsnav-page" href="../six.html">six</a><a class="tsnav-page" href="../starlette.html">starlette</a><a class="tsnav-page" href="../typing-inspection.html">typing-inspection</a><a class="tsnav-page" href="../typing_extensions.html">typing_extensions</a><a class="tsnav-page" href="../urllib3.html">urllib3</a><a class="tsnav-page" href="../uvicorn.html">uvicorn</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<div class="dp-progress" aria-hidden="true"><i></i></div>
+<header class="dp-head">
+<div class="dp-grid"><div class="dp-headin">
+<p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Simon&#x27;s two watchmakers</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
+<h1>The watchmaker in depth: the assembly index of code</h1>
+<p class="dp-summary">A survey reads one snapshot of a Python repo as strings of tokens, builds them all with one grammar, charges each function its share of the joins, and compares it only with units of its own size; this page gives every rule, constant and tie-break needed to rebuild that. On a snapshot the measure ranks like a compressor and a count of rare token pairs, its top is no more extreme than shuffled copies of the repo produce, and a third of that top moves with the grammar chosen.</p>
+<p class="dp-facts"><span>48 min read</span><span>9 sections</span><span>9 code blocks</span><span>16 tables</span></p>
+<nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-it-breaks-down-on-a-snapshot">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../methods/index.html#watchmaker">Methods compared</a></nav>
+</div></div>
+</header>
+<div class="dp-grid dp-layout">
+<nav class="dp-toc" aria-label="Contents">
+<details class="dp-toc-box" open>
+<summary><span class="dp-toc-label">Contents</span><span class="dp-toc-now"></span></summary>
+<ol class="dp-toc-list">
+<li><a href="#the-thought-experiment"><span class="dp-n">01</span>The thought experiment</a>
+<ol><li><a href="#hora-and-tempus">Hora and Tempus</a></li><li><a href="#assembly-theory">Assembly theory</a></li><li><a href="#the-claim-the-lens-borrows">The claim the lens borrows</a></li></ol></li>
+<li><a href="#from-the-thought-experiment-to-code"><span class="dp-n">02</span>From the thought experiment to code</a></li>
+<li><a href="#what-is-read"><span class="dp-n">03</span>What is read</a>
+<ol><li><a href="#files">Files</a></li><li><a href="#units">Units</a></li><li><a href="#tokens">Tokens</a></li><li><a href="#token-ids">Token ids</a></li><li><a href="#roles">Roles</a></li></ol></li>
+<li><a href="#the-computation-step-by-step"><span class="dp-n">04</span>The computation, step by step</a>
+<ol><li><a href="#1-one-grammar-for-the-whole-repo">1. One grammar for the whole repo</a></li><li><a href="#2-a-unit-s-charges">2. A unit&#x27;s charges</a></li><li><a href="#3-each-unit-alone">3. Each unit alone</a></li><li><a href="#4-the-same-repo-with-names-collapsed">4. The same repo with names collapsed</a></li><li><a href="#5-the-size-trend">5. The size trend</a></li><li><a href="#6-cohorts-windows-and-dev">6. Cohorts, windows and dev</a></li><li><a href="#7-the-lists">7. The lists</a></li><li><a href="#8-what-the-report-says-about-the-repo">8. What the report says about the repo</a></li><li><a href="#9-who-borrows-from-whom">9. Who borrows from whom</a></li><li><a href="#10-how-many-lone-knots-chance-would-give">10. How many lone knots chance would give</a></li><li><a href="#11-against-other-repos-and-what-is-already-known">11. Against other repos, and what is already known</a></li><li><a href="#the-constants">The constants</a></li></ol></li>
+<li><a href="#a-worked-example"><span class="dp-n">05</span>A worked example</a>
+<ol><li><a href="#a-grammar-over-three-units">A grammar over three units</a></li><li><a href="#each-unit-alone">Each unit alone</a></li><li><a href="#dev-in-a-window">dev in a window</a></li><li><a href="#a-shuffle">A shuffle</a></li><li><a href="#p-and-q">p and q</a></li></ol></li>
+<li><a href="#what-it-gives-on-real-repos"><span class="dp-n">06</span>What it gives on real repos</a></li>
+<li><a href="#where-it-breaks-down-on-a-snapshot"><span class="dp-n">07</span>Where it breaks down on a snapshot</a>
+<ol><li><a href="#one-unit-s-index-is-compression">One unit&#x27;s index is compression</a></li><li><a href="#assembly-is-the-more-size-bound-measure">Assembly is the more size-bound measure</a></li><li><a href="#the-upper-tail-is-capped">The upper tail is capped</a></li><li><a href="#share-is-mostly-a-count-of-what-no-other-unit-says">share is mostly a count of what no other unit says</a></li><li><a href="#names-not-structure">Names, not structure</a></li><li><a href="#a-third-of-the-top-is-the-grammar-s">A third of the top is the grammar&#x27;s</a></li><li><a href="#the-window-is-a-choice">The window is a choice</a></li><li><a href="#the-top-is-no-more-extreme-than-chance">The top is no more extreme than chance</a></li><li><a href="#judged-blind-the-lists-do-little-better-than-cheap-ones">Judged blind, the lists do little better than cheap ones</a></li><li><a href="#repeated-signals-are-a-clone-detector">Repeated signals are a clone detector</a></li><li><a href="#prediction">Prediction</a></li></ol></li>
+<li><a href="#reproducing-it"><span class="dp-n">08</span>Reproducing it</a></li>
+<li><a href="#known-flaws-and-open-questions"><span class="dp-n">09</span>Known flaws and open questions</a></li>
+</ol>
+</details>
+</nav>
+<article class="prose dp-body">
+<p>The plain accounts are <a href="assembly-theory-on-code.html">What assembly theory finds in code</a> and <a href="how-to-read-a-survey.html">How to read a survey</a>. This page covers the measure on one snapshot. Its tests against a repo&#x27;s history, commit by commit and line by line, are in <a href="watchmaker-history-in-depth.html">a companion page</a>.</p>
+<h2 id="the-thought-experiment">The thought experiment</h2>
+<h3 id="hora-and-tempus">Hora and Tempus</h3>
+<p>In &quot;The Architecture of Complexity&quot; (<em>Proceedings of the American Philosophical Society</em> 106(6), 1962, <a href="https://www.jstor.org/stable/985254">JSTOR 985254</a>), Herbert Simon tells of two watchmakers, Hora and Tempus, whose watches have about a thousand parts each. Tempus puts a watch together one part at a time, and when he is interrupted to answer the telephone, the unfinished watch falls to pieces and he starts again. Hora builds sub-assemblies of about ten parts, puts ten of those together into a larger one, and ten of those make a watch. An interruption costs him one small sub-assembly. Hora prospers; Tempus loses his business.</p>
+<p>Simon&#x27;s claim is that complex things which arise by steps, in a world of interruptions, are built from stable intermediate parts: they are hierarchies. Some arithmetic, not Simon&#x27;s own figures, shows the size of the effect. With one chance in a hundred of an interruption at each part, ten parts in a row go through 90% of the time (<code>0.99^10</code>), and a thousand only about 4 times in 100,000 (<code>0.99^1000</code>).</p>
+<p>Both men make the same number of joins: a watch of 1,000 parts takes 999 however the parts are grouped. Hora&#x27;s way adds the sub-assembly as a thing in its own right, made once and then handled whole.</p>
+<h3 id="assembly-theory">Assembly theory</h3>
+<p>Assembly theory, from Lee Cronin, Sara Walker and their colleagues, counts the joins once a sub-assembly can be reused. An object&#x27;s <em>assembly index</em> is the fewest joins that build it from its basic parts, where a join puts two things already built side by side, and anything built once can be used again at no cost. A chain of 1,024 identical beads takes 10 joins by doubling, not 1,023. <a href="https://doi.org/10.1038/s41467-021-23258-x">Marshall et al. (2021)</a> proposed a molecule&#x27;s index, counted over its bonds, as a sign of life: a molecule with a high index found in many copies, a high <em>copy number</em>, is unlikely to have formed without something selecting it. <a href="https://doi.org/10.1038/s41586-023-06600-9">Sharma et al. (2023)</a> made an ensemble measure of it,</p>
+<pre><code>A = Σ over distinct objects i of  e^(a_i) × (n_i − 1) / N_T</code></pre>
+<p>with <code>a_i</code> an object&#x27;s index, <code>n_i</code> its copy number and <code>N_T</code> the objects in all, and split what a system makes into discovery and production, which the companion page takes up.</p>
+<p>The lens took its start from a 2026 paper in PNAS, &quot;Molecular assembly as a universal biosignature measurable by mass spectrometry&quot; (<a href="https://doi.org/10.1073/pnas.2619198123">doi</a>). Three of its arguments carry over to code:</p>
+<ol>
+<li><strong>Other complexity scores mostly measure size.</strong> Its Bertz and Böttcher scores grow in step with the number of bonds or faster. The assembly index grows more slowly, and what matters is where an object sits between the fewest and the most joins possible for its size.</li>
+<li><strong>Compare at equal size.</strong> It separates natural products from other chemicals by comparing molecules with the same number of bonds.</li>
+<li><strong>Abundance matters.</strong> A complex molecule is a signature only when it is found in many copies.</li>
+</ol>
+<h3 id="the-claim-the-lens-borrows">The claim the lens borrows</h3>
+<p>A repo is a workshop that builds many units from the same stock of parts. Read through Simon and assembly theory:</p>
+<ul>
+<li>A unit that takes more joins than other units of its size, and borrows little of what the rest of the repo already built, is made the way Tempus works, from scratch. It is the essential core of something or a tangle. Either way it is a place to look for complexity that could be reduced. The survey calls it a <strong>lone knot</strong>.</li>
+<li>A unit that takes far fewer joins than its size predicts is made of pieces built once and repeated, so a line or branch count overrates it. It is a <strong>quiet giant</strong>, the code counterpart of a large periodic molecule that scores low.</li>
+<li>A fragment built in several places and never given a name is a sub-assembly the workshop makes again and again: duplication. It is a <strong>repeated signal</strong>, and its copies are its copy number.</li>
+</ul>
+<p>The survey departs from the paper in two ways. A find is not good news: in chemistry a high index in many copies means life, while a lone knot may be the one hard thing its repo exists to do, so the survey ranks and does not judge. And the ensemble measure is not used: weighting by <code>e^(a_i)</code> would let the single largest fragment dominate every list, so repeated signals are ranked by the joins that had to be repeated.</p>
+<h2 id="from-the-thought-experiment-to-code">From the thought experiment to code</h2>
+<div class="table"><table>
+<thead><tr><th>Simon, or assembly theory</th><th>In a survey</th></tr></thead>
+<tbody>
+<tr><td>A part, or a bond</td><td>A Python token</td></tr>
+<tr><td>A watch, or a molecule</td><td>A unit: a function or method, or the code of a file outside its functions</td></tr>
+<tr><td>A join</td><td>A grammar rule that puts two symbols side by side</td></tr>
+<tr><td>Reuse at no cost</td><td>A rule used again anywhere in the repo</td></tr>
+<tr><td>The assembly index</td><td>The fewest joins that build a unit&#x27;s tokens, bracketed from above by Re-Pair and from below by a Lempel-Ziv parse</td></tr>
+<tr><td>The fewest and most joins for a size</td><td><code>⌈log2 N⌉</code> and <code>N − 1</code> for N tokens</td></tr>
+<tr><td>The assembly of a mixture</td><td>One grammar built for every unit of the repo together</td></tr>
+<tr><td>A sub-assembly</td><td>A rule, called a fragment</td></tr>
+<tr><td>Copy number</td><td>The places a fragment of 30 or more tokens sits outside any larger fragment</td></tr>
+<tr><td>Comparing at equal size</td><td>Each unit against the units of its role, kind and size in the same repo</td></tr>
+</tbody>
+</table></div>
+<p>On a string of tokens the assembly index is exactly the smallest-grammar problem. A join that builds <code>XY</code> from two pieces already built is a rule <code>Z → X Y</code>, and reuse is free because a rule may be referred to any number of times. So the fewest joins that build a string is the size, in binary rules, of the smallest grammar that generates that string and nothing else. Charikar et al. (&quot;The smallest grammar problem&quot;, <em>IEEE Transactions on Information Theory</em> 51(7), 2005) showed the problem NP-hard. The survey therefore never knows a unit&#x27;s index; it brackets it.</p>
+<h2 id="what-is-read">What is read</h2>
+<h3 id="files">Files</h3>
+<ul>
+<li><strong>Which files.</strong> The Python files git tracks in the checkout, in sorted order of path. Outside git, every <code>.py</code> file below the root, except in folders named <code>.git</code>, <code>.venv</code>, <code>venv</code>, <code>node_modules</code>, <code>__pycache__</code>, <code>build</code> or <code>dist</code>.</li>
+<li><strong>How.</strong> Each file is read as UTF-8, parsed with Python&#x27;s own <code>ast</code> and cut into tokens with its own <code>tokenize</code>. A file that fails to decode, parse or tokenize is skipped and listed as unreadable. Syntax warnings, such as <code>&quot;\d&quot;</code> in a plain string, are silenced. The runs behind this page used Python 3.14.</li>
+<li><strong>Nothing is left out by path at this stage.</strong> Tests, docs, fixtures and generated code are all read and all built. A role, given later, decides only what the lists show and whom a unit is compared with.</li>
+</ul>
+<h3 id="units">Units</h3>
+<ul>
+<li><strong>A function unit</strong> is every <code>def</code> or <code>async def</code> that is not inside another function: a module-level function, a method, a method of a nested class. A method is named <code>Class.method</code>, and a method of a nested class <code>Outer.Inner.method</code>. It runs from its first decorator, or its <code>def</code> line if it has none, to the last line of its body.</li>
+<li><strong>What a function holds.</strong> Everything inside it: nested functions, lambdas, classes defined in it.</li>
+<li><strong>The module unit</strong> of a file holds every token no function unit holds: imports, constants, <code>class</code> lines and class bodies outside their methods, <code>if __name__ == &quot;__main__&quot;:</code> blocks. A class is never a unit of its own.</li>
+<li><strong>A unit with no tokens is dropped,</strong> such as the module unit of a file that holds only a docstring and functions.</li>
+<li><strong>Which unit a token goes to.</strong> A token belongs to the function whose first line is the latest at or before the token&#x27;s line, if the token&#x27;s line is within that function&#x27;s last line; otherwise to the module unit. A dedent token is placed on the line where the token before it ended, since it closes the block before it. Two consequences follow. The indent that opens a class body sits on its first method&#x27;s line, so it goes to the first method. The dedents that close a class go to its last method.</li>
+<li><strong>Per function,</strong> the reader also counts cyclomatic complexity: one, plus one for each <code>if</code>, <code>for</code>, <code>async for</code>, <code>while</code>, <code>except</code> clause, conditional expression and <code>match</code> case, plus one less than the number of operands of each <code>and</code> or <code>or</code> chain, plus one for each comprehension and one for each of its <code>if</code> clauses. It counts over the whole function, nested functions included.</li>
+</ul>
+<h3 id="tokens">Tokens</h3>
+<ul>
+<li><strong>Dropped:</strong> comments, the line breaks Python does not count as statement ends (blank lines, breaks inside brackets), the encoding and end markers, and docstrings. A docstring is a string that is the first statement of a module, class or function, nested ones included. The statement end right after a docstring goes with it.</li>
+<li><strong>Kept as markers:</strong> each statement end is <code>&lt;line&gt;</code>, each indent <code>&lt;in&gt;</code>, each dedent <code>&lt;out&gt;</code>.</li>
+<li><strong>Everything else</strong> is a token, spelt by the alphabet chosen.</li>
+</ul>
+<div class="table"><table>
+<thead><tr><th>Alphabet</th><th>Names and keywords</th><th>Strings</th><th>Numbers</th><th>f-strings</th></tr></thead>
+<tbody>
+<tr><td>raw</td><td>as written</td><td>as written</td><td>as written</td><td>each part as written</td></tr>
+<tr><td>mixed, the default</td><td>as written</td><td>each one <code>&lt;text&gt;</code></td><td>each one <code>&lt;number&gt;</code></td><td><code>&lt;text-open&gt;</code>, <code>&lt;text&gt;</code> for each run of text, the expressions&#x27; own tokens, <code>&lt;text-close&gt;</code></td></tr>
+<tr><td>shape</td><td>every name <code>&lt;name&gt;</code>; keywords stay</td><td><code>&lt;text&gt;</code></td><td><code>&lt;number&gt;</code></td><td>as in mixed</td></tr>
+</tbody>
+</table></div>
+<p>A name, for <code>shape</code>, is any identifier that is not a keyword, so the soft keywords <code>match</code>, <code>case</code>, <code>type</code> and <code>_</code> are names. Every figure on this page is under <code>mixed</code> unless it says otherwise.</p>
+<p>Take this file, <code>store/core.py</code>:</p>
+<pre><code>&quot;&quot;&quot;A tiny store.&quot;&quot;&quot;
+
+class Store:
+    def get(self, key):
+        &quot;&quot;&quot;Return one value.&quot;&quot;&quot;
+        return self.data[key]
+
+    def put(self, key, value):
+        self.data[key] = value  # keep it
+
+LIMIT = f&quot;at most {10} items&quot;</code></pre>
+<p>It gives three units. Under <code>mixed</code>:</p>
+<pre><code>Store.get  (20 tokens)  &lt;in&gt; def get ( self , key ) : &lt;line&gt; &lt;in&gt; return self . data [ key ] &lt;line&gt; &lt;out&gt;
+Store.put  (23 tokens)  def put ( self , key , value ) : &lt;line&gt; &lt;in&gt; self . data [ key ] = value &lt;line&gt; &lt;out&gt; &lt;out&gt;
+&lt;module&gt;   (14 tokens)  class Store : &lt;line&gt; LIMIT = &lt;text-open&gt; &lt;text&gt; { &lt;number&gt; } &lt;text&gt; &lt;text-close&gt; &lt;line&gt;</code></pre>
+<p>Under <code>shape</code> the first becomes <code>&lt;in&gt; def &lt;name&gt; ( &lt;name&gt; , &lt;name&gt; ) : &lt;line&gt; &lt;in&gt; return &lt;name&gt; . &lt;name&gt; [ &lt;name&gt; ] &lt;line&gt; &lt;out&gt;</code>. The class body&#x27;s indent went to <code>Store.get</code>, and both closing dedents to <code>Store.put</code>. The docstrings, the comment and the blank lines are gone. Python before 3.12 reads an f-string as one string token, so there the last line would be <code>LIMIT = &lt;text&gt; &lt;line&gt;</code>, six tokens shorter.</p>
+<h3 id="token-ids">Token ids</h3>
+<p>Each distinct token, as the alphabet spells it, gets a whole number, in order of first appearance. The units are read in a fixed order: files in sorted order of path, and within a file its function units in order of first line, then its module unit. The ids matter in one place only: Re-Pair breaks ties by them.</p>
+<h3 id="roles">Roles</h3>
+<p>Each unit gets one role, from the first rule that applies:</p>
+<ol>
+<li><strong>generated:</strong> the file&#x27;s first 10 lines match, ignoring case, &quot;generated by&quot;, &quot;auto-generated&quot; or &quot;autogenerated&quot;, &quot;@generated&quot;, &quot;code generated&quot;, &quot;do not edit&quot; or &quot;do not modify&quot;; or its lower-cased path is a Django migration (<code>migrations/</code> then four digits and an underscore), an Alembic revision (<code>alembic/versions/</code> or <code>migrations/versions/</code>), or a protobuf or gRPC stub (<code>_pb2.py</code>, <code>_pb2_grpc.py</code>).</li>
+<li><strong>data:</strong> a literal table. At least 40 tokens, of which at most 8% are names and keywords and at least 25% are strings, numbers and f-string text. Real code is about a third names.</li>
+<li><strong>fixture:</strong> under a tests folder, with one of <code>fixtures</code>, <code>fixture</code>, <code>data</code>, <code>cases</code>, <code>testdata</code>, <code>test_data</code> or <code>samples</code> among the folders below it; or with <code>fixtures</code>, <code>testdata</code> or <code>test_data</code> anywhere in its path.</li>
+<li><strong>test:</strong> under a tests folder, or in a file named <code>test_*.py</code>, <code>*_test.py</code>, <code>*_tests.py</code>, <code>conftest.py</code> or <code>tests.py</code>.</li>
+<li><strong>docs:</strong> with <code>doc</code>, <code>docs</code>, <code>documentation</code>, <code>example</code>, <code>examples</code>, <code>benchmark</code>, <code>benchmarks</code>, <code>bench</code>, <code>profiling</code>, <code>tutorial</code>, <code>demo</code> or <code>demos</code> among its folders.</li>
+<li><strong>code:</strong> everything else.</li>
+</ol>
+<p>A tests folder is one named <code>test</code>, <code>tests</code>, <code>testing</code>, <code>unittests</code> or <code>test_suite</code>, and it counts only when a file named like a test sits somewhere below it. Libraries ship test helpers for their users, such as Django&#x27;s <code>django/test/</code>, and those are code. If no file in the repo is named like a test, every folder with a tests name counts. Folder names are compared in lower case.</p>
+<p>The lists show code and tests. Every unit, whatever its role, is still built into the one grammar: sharing with a fixture is still sharing.</p>
+<h2 id="the-computation-step-by-step">The computation, step by step</h2>
+<h3 id="1-one-grammar-for-the-whole-repo">1. One grammar for the whole repo</h3>
+<p>The survey builds every unit at once with Re-Pair (Larsson and Moffat, &quot;Off-line dictionary-based compression&quot;, <em>Proceedings of the IEEE</em> 88(11), 2000). In words:</p>
+<ol>
+<li>Count every adjacent pair of symbols within each unit, at every position. A pair never spans two units. A run of three equal symbols holds the pair twice.</li>
+<li>Take the pair with the highest count, if that count is 2 or more. Ties go to the pair whose <code>(left id, right id)</code> is least. A new symbol&#x27;s id is the number of tokens in the vocabulary plus the number of rules made before it, so every new symbol sorts after every older one.</li>
+<li>If the pair&#x27;s two symbols are the same and it has fewer than two copies that do not overlap, as in <code>a a a</code>, drop it for good and go back to step 2.</li>
+<li>Otherwise make a rule for it, a fragment, and replace its copies in each unit from left to right, skipping a copy that overlaps one just replaced.</li>
+<li>Repeat until no pair occurs twice. What is left of each unit is its <em>residue</em>.</li>
+</ol>
+<p>The joins of the construction are one for each fragment, then the joins that put each residue together end to end:</p>
+<pre><code>J = (number of fragments) + Σ over units i of max(r_i − 1, 0)        r_i = length of unit i&#x27;s residue</code></pre>
+<p>A fragment&#x27;s <em>users</em> are the units in which it was replaced when it was made. That includes places later swallowed by a larger fragment, so it is the same as the units whose derivation uses the fragment.</p>
+<p>This sketch, in plain Python, builds the same grammar as the survey. It was checked against the survey&#x27;s code on 3,000 random cases and on 125 units of requests, 10,611 tokens and 1,063 rules:</p>
+<pre data-lang="python"><code>from collections import Counter
+
+
+def build(units, alphabet):
+    &quot;&quot;&quot;Re-Pair over every unit at once: the rules, and what is left of each unit.&quot;&quot;&quot;
+    seqs = [list(u) for u in units]
+    rules = []  # (left, right, users); rule r is symbol alphabet + r
+    dropped = set()  # pairs like (a, a) with no two copies apart
+    while True:
+        count = Counter()
+        for s in seqs:
+            for i in range(len(s) - 1):
+                count[s[i], s[i + 1]] += 1
+        live = [(n, p) for p, n in count.items() if n &gt;= 2 and p not in dropped]
+        if not live:
+            return rules, seqs
+        most = max(n for n, _ in live)
+        pair = min(p for n, p in live if n == most)
+        if pair[0] == pair[1] and copies_apart(seqs, pair) &lt; 2:
+            dropped.add(pair)
+            continue
+        new, users = alphabet + len(rules), set()
+        for u, s in enumerate(seqs):
+            out, i = [], 0
+            while i &lt; len(s):
+                if i + 1 &lt; len(s) and (s[i], s[i + 1]) == pair:
+                    out.append(new)
+                    users.add(u)
+                    i += 2
+                else:
+                    out.append(s[i])
+                    i += 1
+            seqs[u] = out
+        rules.append((pair[0], pair[1], users))
+
+
+def copies_apart(seqs, pair):
+    total = 0
+    for s in seqs:
+        i = 0
+        while i &lt; len(s) - 1:
+            if (s[i], s[i + 1]) == pair:
+                total += 1
+                i += 2
+            else:
+                i += 1
+    return total</code></pre>
+<p>Recounting every pair each round is slow. The survey keeps a count per pair and a queue of pairs bucketed by count, as Larsson and Moffat do, and surveys a repo of 300,000 tokens in about 15 seconds. Only a new symbol forms new pairs, and every other count only falls, so the order of the rules is the same either way.</p>
+<h3 id="2-a-unit-s-charges">2. A unit&#x27;s charges</h3>
+<p>Fix this grammar. For a set S of units, let <code>c(S)</code> be their own leftover joins plus one join for every fragment any of them uses. Each fragment is then a small game that costs 1 when any of its users is present. Three charges follow for each unit i, where <code>k(F)</code> is the number of users of fragment F:</p>
+<pre><code>leftover(i) = max(r_i − 1, 0)
+share(i)    = leftover(i) + Σ over F used by i of 1 / k(F)
+own(i)      = leftover(i) + (number of F used by i)                      = c({i})
+unique(i)   = leftover(i) + (number of F whose only user is i)           = c(all) − c(all but i)
+borrowed(i) = 1 − share(i) / own(i)                                      (0 when own is 0)</code></pre>
+<ul>
+<li><strong>share</strong> is the unit&#x27;s Shapley value in that game: each fragment is split equally among its users, and the shares add up to J. The framing is exact but thin. The game is a sum of one-fragment games, so its Shapley value is just an equal split, of a game defined by one heuristic grammar.</li>
+<li><strong>own</strong> is what the grammar charges the unit with nobody to split with. <strong>unique</strong> is what leaving it out would save.</li>
+<li><code>unique ≤ share ≤ own</code> always, so <strong>borrowed</strong> runs from 0 to 1: the part of the unit&#x27;s construction that the rest of the repo supplies.</li>
+</ul>
+<p>For the repo as a whole the survey reports J, the sum of every unit&#x27;s <code>alone</code> (step 3), and <code>1 − J / Σ alone</code>, the part of the units&#x27; separate construction that sharing saves.</p>
+<h3 id="3-each-unit-alone">3. Each unit alone</h3>
+<p>Four figures look at one unit with no repo behind it.</p>
+<ul>
+<li><strong>alone:</strong> the joins when Re-Pair builds the unit by itself, with the same ids, so the same tie-breaks. It is an upper bound on the unit&#x27;s assembly index.</li>
+<li><strong>lower:</strong> a lower bound, the larger of two arguments. Each join at most doubles the longest piece, so at least <code>⌈log2 N⌉</code> joins (0 for N ≤ 1). And from Rytter (&quot;Application of Lempel-Ziv factorization to the approximation of grammar-based compression&quot;, <em>Theoretical Computer Science</em> 302, 2003): take any construction with r joins as a tree, and cut it at every piece already built further left. That leaves <code>r + 1</code> leaves, each a single token or a copy of something earlier, which is a parse of the kind the greedy Lempel-Ziv parse makes shortest. So <code>z ≤ r + 1</code>, where z is the number of phrases in the greedy parse without self-reference: each phrase is the longest prefix of what is left that occurs whole before the phrase starts, or one token if none does. Hence <code>lower = max(⌈log2 N⌉, z − 1)</code>. The survey finds the parse in linear time with a suffix automaton; any correct parse gives the same z. A survey shows the possible range <code>⌈log2 N⌉</code> to <code>N − 1</code> beside the bracket <code>lower</code> to <code>alone</code>.</li>
+<li><strong>zlib:</strong> the unit&#x27;s token ids, each written as three bytes little-endian, joined and compressed by zlib at level 9; the length in bytes. It is the cheap stand-in for <code>alone</code>.</li>
+<li><strong>rare:</strong> how many distinct adjacent token pairs of the unit occur in no other unit. It sees the repo but has no grammar, so it is the cheap stand-in for <code>share</code>.</li>
+</ul>
+<h3 id="4-the-same-repo-with-names-collapsed">4. The same repo with names collapsed</h3>
+<p>Every token of the vocabulary that is an identifier and not a keyword is mapped to one token, which gives the <code>shape</code> alphabet from what was read. The survey builds the whole repo again in that alphabet, takes each unit&#x27;s share, and puts the shares through steps 5 and 6 with the same cohorts and windows. Each ranked unit gets a <strong>structure</strong> figure, its <code>dev</code> with names collapsed, and a structure percentile. A lone knot whose structure percentile is below 0.90 is marked as standing out <em>for its names</em>: above its size trend, but not in the top tenth of its size once names are gone. Under <code>shape</code> itself nothing collapses, and no unit is marked.</p>
+<h3 id="5-the-size-trend">5. The size trend</h3>
+<p>Nearly every measure of code grows with size, so each is compared with a power law in size, fitted on logs so that outliers cannot pull it. For points <code>(x, y) = (ln tokens, ln value)</code>, keeping only tokens above 1 and values above 0:</p>
+<ol>
+<li>With fewer than 3 points there is no trend. If every x is the same (spread below <code>1e-12</code>) there is none either.</li>
+<li><strong>Start</strong> from Siegel&#x27;s repeated median. Sort the points; if there are more than 400, take 400 of them, the one at place <code>⌊k × n / 400⌋</code> for k from 0 to 399. For each sampled point, take the median of its slopes to every other sampled point whose x differs by more than <code>1e-12</code>; the slope <code>b0</code> is the median of those medians. The intercept <code>a0</code> is the median over every point, not only the sample, of <code>y − b0 × x</code>.</li>
+<li><strong>Scale:</strong> <code>s = 1.4826 × median of abs(y − a0 − b0 × x)</code> over every point, then held fixed. If <code>s ≤ 1e-12</code>, most points tie on one value, and the fit is ordinary least squares instead.</li>
+<li><strong>Refit</strong> with Tukey&#x27;s bisquare up to 50 times: residual <code>r = y − (a + b x)</code>, weight <code>(1 − (r / (4.685 s))²)²</code> when <code>abs(r) &lt; 4.685 s</code> and 0 otherwise, then weighted least squares. Stop when slope and intercept both move by less than <code>1e-9</code>.</li>
+<li><strong>Report</strong> the slope (the exponent), <code>R² = max(0, 1 − Σ r² / Σ (y − ȳ)²)</code> over every point, set aside or not, and the points set aside, those with weight 0.</li>
+</ol>
+<p>Holding the scale from the repeated median matters. Recomputed on every pass, a large cluster of cheap outliers widened it until nothing was set aside: with a third of the units outliers, an earlier fit gave a slope of 0.09 against a true 0.85. The survey warns when a cohort&#x27;s exponent is below 0.5, since built alone a unit&#x27;s assembly has grown with exponent 0.72 to 0.85, and its share with 0.95 to 1.25, in every repo surveyed. It also warns when more than a quarter of a cohort is set aside. Cyclomatic complexity, a small whole number with many ties, is always fitted by plain least squares.</p>
+<h3 id="6-cohorts-windows-and-dev">6. Cohorts, windows and dev</h3>
+<p>A unit is <strong>ranked</strong> when it has at least 60 tokens. Only ranked units shape a trend, sit in a window or reach a list.</p>
+<ol>
+<li><strong>Cohort.</strong> A unit&#x27;s cohort is its role and kind, such as test functions or code outside functions, if at least 30 ranked units share them. Otherwise its role, if at least 30 ranked units have it. Otherwise every ranked unit. A widened cohort&#x27;s pool is every ranked unit it covers: on requests, the 14 ranked code module units are measured against all 131 ranked code units.</li>
+<li><strong>Trend.</strong> Fit step 5&#x27;s power law of <code>share</code> against tokens over the pool. Every unit of the cohort, ranked or not, gets <code>expected = exp(a + b × ln tokens)</code> and <code>excess = share − expected</code>, in joins.</li>
+<li><strong>Gap.</strong> For every pool unit with a share above 0, <code>g = ln share − ln expected</code>.</li>
+<li><strong>Window.</strong> With m such units, the window holds <code>w = min(200, max(30, ⌊m/2⌋))</code> other units, or <code>m − 1</code> if that is fewer: the units nearest in size, centred on the unit where it can be. A window that held most of a cohort would no longer be local, so it holds at most half, unless that is fewer than 30.</li>
+<li><strong>dev</strong> is the unit&#x27;s gap less the median of the others&#x27; gaps, over 1.4826 times their median absolute deviation: a robust z-score, and 0 when that spread is below <code>1e-12</code>. The unit is left out of its own comparison.</li>
+<li><strong>Percentile</strong> is the part of the others whose gap is below its own, ties counting half.</li>
+<li><strong>Edge.</strong> Near either end of the size order the window cannot be centred. A unit is marked &quot;against smaller units only&quot; when fewer than a quarter of the others are larger, and &quot;against larger units only&quot; when fewer than a quarter are smaller.</li>
+</ol>
+<p>In plain Python, with the units of one pool sorted stably by size:</p>
+<pre data-lang="python"><code>from statistics import median
+
+
+def local_dev(gaps, width):
+    &quot;&quot;&quot;gaps: (tokens, gap) for each unit of a pool. Returns {index: (dev, percentile)}.&quot;&quot;&quot;
+    order = sorted(range(len(gaps)), key=lambda i: gaps[i][0])
+    n = len(order)
+    if n &lt; 3:
+        return {i: (0.0, 0.5) for i in range(n)}
+    w = min(max(width, 2), n - 1) + 1  # the unit and w - 1 others
+    out = {}
+    for place, i in enumerate(order):
+        start = min(max(place - w // 2, 0), n - w)
+        window = sorted(gaps[j][1] for j in order[start : start + w])
+        g = gaps[i][1]
+        window.remove(g)  # one copy of its own value
+        m = median(window)
+        s = 1.4826 * median(abs(v - m) for v in window)
+        dev = (g - m) / s if s &gt; 1e-12 else 0.0
+        below, level = sum(v &lt; g for v in window), sum(v == g for v in window)
+        out[i] = (dev, (below + level / 2) / len(window))
+    return out</code></pre>
+<p>It agrees with the survey&#x27;s own scoring on 2,000 random cases. The edge mark uses the same window: with <code>below = place − start</code> and <code>above = start + w − 1 − place</code>, it is &quot;smaller&quot; when <code>4 × above &lt; w − 1</code>, else &quot;larger&quot; when <code>4 × below &lt; w − 1</code>.</p>
+<p>Why <code>dev</code> and not <code>excess</code>: gaps spread evenly on the log scale, so a gap of z standard deviations is worth <code>E(n) × (e^(σz) − 1)</code> joins, which grows with size. In the first survey of pyrite, one standard deviation was worth 9 joins at 100 tokens, 31 at 300 and 115 at 1,000, and the top 15 by <code>excess</code> had a median of 530 tokens against 124 for every ranked unit. Small units also vary more (on pyrite the spread of the log gap fell from 0.35 at 60 to 120 tokens to 0.26 at 250 to 500), so one spread for the whole repo would over-score them. Comparing each unit with its 200 nearest neighbours fixes both, and absorbs any curve the power law missed.</p>
+<h3 id="7-the-lists">7. The lists</h3>
+<ul>
+<li><strong>Lone knots:</strong> ranked units with <code>dev &gt; 0</code>, highest first, cut to the first 15 of the listed roles.</li>
+<li><strong>Quiet giants:</strong> for each role, its largest tenth of ranked units by tokens (at least one), functions and code outside functions together, keeping those with <code>dev &lt; 0</code>; then all of them lowest <code>dev</code> first, cut to the first 15 of the listed roles.</li>
+<li><strong>Repeated signals:</strong> every fragment of at least 30 tokens with at least two <em>free</em> copies, places where it sits directly in a residue rather than inside a larger fragment. Its copies are its copy number. Its joins are the distinct fragments in its own derivation, what building it alone from the grammar takes. It ranks by <code>joins × (copies − 1)</code>, the joins repeated, ties going to the first copy&#x27;s path, line and unit name.</li>
+<li><strong>Signatures left out.</strong> A signal whose every copy lies within a function&#x27;s decorators and <code>def</code> line is a repeat the language asks for, such as <code>__exit__</code>&#x27;s parameters. Exactly: each copy is in a function unit, ends at most 3 tokens past the colon that closes the <code>def</code> line (with the layout tokens after it), and at least half of it lies from the <code>def</code> keyword on. Such signals go to the end of the ranking and off the list, and the report counts them.</li>
+</ul>
+<p>Ties in either unit list keep reading order. Every list fills to 15 whatever the repo, unless a role has fewer candidates.</p>
+<h3 id="8-what-the-report-says-about-the-repo">8. What the report says about the repo</h3>
+<ul>
+<li><strong>Growth with size:</strong> exponent and R² of step 5&#x27;s fit of <code>alone</code>, <code>share</code> and cyclomatic complexity, all three over the same units: the ranked functions of the listed roles.</li>
+<li><strong>The bracket:</strong> the median and worst of <code>alone / lower − 1</code> over every unit with a lower bound above 0, and how many units have <code>alone = lower</code>, so their index is known exactly.</li>
+<li><strong>Against simpler measures:</strong> five Spearman rank correlations, each measure first turned into its log gap from its own power law in size (robust, except cyclomatic, fitted plainly), over the ranked functions of the listed roles. The pairs are <code>alone</code> with zlib, <code>share</code> with rare pairs (taken as <code>1 + rare</code>, so a unit with none still has a log), <code>share</code> with zlib, <code>share</code> with <code>alone</code>, and <code>share</code> with cyclomatic complexity. Ties take average ranks.</li>
+</ul>
+<h3 id="9-who-borrows-from-whom">9. Who borrows from whom</h3>
+<p>From the same grammar, with no new construction. A fragment with k users saves each of them <code>(k − 1)/k</code> of a join, which is <code>own − share</code> fragment by fragment. Split that saving equally among the other <code>k − 1</code> users and each pair of users gets <code>1/k</code>:</p>
+<pre><code>weight(i, j) = Σ over fragments F used by both i and j, with k(F) ≤ 64, of 1 / k(F)
+idioms(i)    = Σ over fragments F used by i with k(F) &gt; 64 of (k(F) − 1) / k(F)
+Σ over j of weight(i, j) + idioms(i) = own(i) − share(i)</code></pre>
+<p>A fragment with more than 64 users, such as <code>self .</code> or a common call, is an idiom and is left out of the edges: its pairs grow as k² while each gets only <code>1/k</code>. Each unit keeps its five heaviest edges, and the graph is the union of those. On pyrite, Σ k² over every fragment is 81 million, 79 million of it from the 377 fragments with more than 64 users; on 200 sampled ranked units, the five heaviest sharers agree 95% with the uncut graph. For the median ranked unit there, idioms supply 57% of what it borrows and its five heaviest sharers 11%.</p>
+<h3 id="10-how-many-lone-knots-chance-would-give">10. How many lone knots chance would give</h3>
+<p><code>dev</code> ranks; it tests nothing. An optional permutation test, off by default, asks how often a repo of the same shape, with no structure beyond which token follows which, puts a unit of the same size and cohort that far up.</p>
+<p><strong>The shuffle.</strong> Each unit&#x27;s tokens are redrawn uniformly among all sequences with the same length, first token, last token and bigram counts (how often each token follows each other). This is the Altschul-Erickson problem, solved as Kandel et al. (1996) do:</p>
+<ol>
+<li>A sequence of fewer than 3 tokens is its only arrangement and stays as it is.</li>
+<li>Make each token a vertex and each adjacent pair an edge, kept as a list of exits per vertex, one per occurrence. The sequence is an Euler path from its first token to its last; every sequence with the same bigram counts is another.</li>
+<li>Give every vertex but the last token a <em>last exit</em>. These must form a tree pointing at the last token. Draw the tree uniformly with Wilson&#x27;s algorithm: for each vertex in order of first appearance, walk from it, leaving each vertex by one of its exits chosen uniformly and overwriting any earlier choice, until the walk reaches the tree; then add the walk&#x27;s path to the tree.</li>
+<li>Shuffle each vertex&#x27;s other exits uniformly and put its last exit after them.</li>
+<li>Walk from the first token, each time leaving by the vertex&#x27;s next unused exit.</li>
+</ol>
+<p>Every tree allows the same number of exit orders, so every sequence is equally likely. The shuffle keeps the repo&#x27;s total bigram counts, so Re-Pair&#x27;s first merge is the same on the shuffled repo as on the real one, and the test is about what the longer merges find. Keeping bigrams asks more than a plain shuffle of tokens would: a plain shuffle destroys <code>self</code> before <code>.</code>, <code>(</code> before <code>)</code> and the layout around each line break, so beating it says little.</p>
+<p><strong>A round</strong> shuffles every unit, ranked or not, in reading order from one random stream seeded with 0. It builds the shuffled units together, one more grammar, and scores them exactly as the real ones: same cohorts, a trend fitted afresh, same windows. Each shuffled twin of a ranked unit with a share above 0 adds its <code>dev</code> to a pool for the real unit&#x27;s cohort and size band.</p>
+<p><strong>Size bands</strong> are doublings of the 60-token floor: band <code>max(⌊log2(tokens / 60)⌋, 0)</code>, so 60 to 119 tokens is band 0 and 120 to 239 band 1. Within each cohort, bands merge from the largest down until a merged band holds at least 100 ranked units, named by its smallest doubling. Bands left at the bottom with fewer than 100 between them join the lowest merged band, and a cohort of fewer than 100 is one band. So a pool gains at least 100 values a round.</p>
+<pre><code>p(i) = (1 + number of pooled null devs ≥ dev(i)) / (1 + number of pooled null devs)</code></pre>
+<p>Counting the observation keeps p above 0 and makes the test exact for any number of rounds (Phipson and Smyth, 2010). The p-values of every ranked unit with a share above 0, of every role, become Benjamini-Hochberg q-values: sorted ascending, the j-th of m gets <code>p × m / j</code>, each q is the least of those at or after its place, capped at 1. A list cut at <code>q ≤ 0.1</code> holds at most 10% false discoveries on average. The pools are shared, so the tests are dependent, most likely positively, which the procedure allows. Only the upper tail is tested: quiet giants get no p.</p>
+<h3 id="11-against-other-repos-and-what-is-already-known">11. Against other repos, and what is already known</h3>
+<p><code>share</code> cannot be compared across repos: a large repo supplies more. <code>alone</code> can, since it depends on the unit&#x27;s own tokens. To place a unit among another repo&#x27;s units, take that repo&#x27;s ranked units (60 tokens or more, <code>alone</code> above 0), choose the cohort as at home (role and kind, then role, each needing 30 ranked units there, then every unit), fit step 5&#x27;s power law of <code>alone</code> against tokens there, and sort that cohort by size. The window holds <code>w = min(200, max(30, ⌊m/2⌋), m)</code> of its m units, centred on where the unit&#x27;s size would fall among them (the middle of the run of equal sizes). The unit&#x27;s percentile there is the part of the window&#x27;s gaps below its own, ties counting half; a unit with no cohort that can be fitted sits at 0.5. Its place across repos is the mean of its percentiles, each repo counting once however large: Django has 50 times requests&#x27; units. A repo&#x27;s standing is where its median code function sits. The six repos shipped for this comparison, surveyed under <code>mixed</code>, are pyrite at <code>d2d5873</code>, requests at <code>3c7baaa</code>, flask at <code>49943b5</code>, rich at <code>3a109cc</code>, black at <code>b4f1fca</code> and Django at <code>9425a85</code>; sharing saves 58%, 56%, 60%, 58%, 57% and 70% of their units&#x27; separate construction.</p>
+<p>A survey can also hide what is already known. A unit&#x27;s key is its path and name, with <code>#2</code> for the second definition of the same name in a file; its fingerprint is the first 10 hex digits of the SHA-1 of its tokens joined by the character U+001F. A candidate is hidden when an earlier survey of the same alphabet has the same key with the same fingerprint, so its code has not changed. A repeated signal is hidden when the earlier survey found the same text in at least as many copies: one more copy of a known duplicate is news. The lists refill from the rankings below them.</p>
+<h3 id="the-constants">The constants</h3>
+<div class="table"><table>
+<thead><tr><th>Constant</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Smallest unit ranked</td><td>60 tokens</td></tr>
+<tr><td>Units in a window</td><td>200 others, at most half the cohort, at least 30</td></tr>
+<tr><td>Ranked units a cohort needs before it widens</td><td>30</td></tr>
+<tr><td>Shortest repeated signal</td><td>30 tokens</td></tr>
+<tr><td>Candidates in each list</td><td>15</td></tr>
+<tr><td>Signature spill into the body</td><td>3 tokens</td></tr>
+<tr><td>Fragment users before it is an idiom</td><td>more than 64</td></tr>
+<tr><td>Edges kept per unit</td><td>5</td></tr>
+<tr><td>Structure percentile below which a lone knot stands out for names</td><td>0.90</td></tr>
+<tr><td>Table: least tokens, most names, least literals</td><td>40, 8%, 25%</td></tr>
+<tr><td>Header lines read for a generated mark</td><td>10</td></tr>
+<tr><td>MAD to standard deviation</td><td>1.4826</td></tr>
+<tr><td>Bisquare tuning constant</td><td>4.685</td></tr>
+<tr><td>Repeated-median sample</td><td>400 points</td></tr>
+<tr><td>Bisquare passes, tolerance</td><td>50, <code>1e-9</code></td></tr>
+<tr><td>Exponent and set-aside warnings</td><td>below 0.5, above 25%</td></tr>
+<tr><td>zlib</td><td>level 9, 3 bytes an id</td></tr>
+<tr><td>Null: rounds, seed</td><td>none by default, 0</td></tr>
+<tr><td>Null: least units in a size band</td><td>100</td></tr>
+<tr><td>False-discovery level</td><td>0.1</td></tr>
+</tbody>
+</table></div>
+<h2 id="a-worked-example">A worked example</h2>
+<p>Every figure below comes from the survey&#x27;s own code run on these inputs, and every one that can be worked by hand was, with the same result.</p>
+<h3 id="a-grammar-over-three-units">A grammar over three units</h3>
+<p>Three units, already tokens: U1 <code>a b c a b c d</code>, U2 <code>a b c d</code>, U3 <code>e a b e</code>. The ids are a 0, b 1, c 2, d 3, e 4, so the vocabulary holds 5 and the first fragment is symbol 5.</p>
+<div class="table"><table>
+<thead><tr><th>Round</th><th>Pairs seen twice or more</th><th>Taken</th><th>Fragment</th><th>U1 after</th><th>U2 after</th><th>U3 after</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>a b</code> 4, <code>b c</code> 3, <code>c d</code> 2</td><td><code>a b</code></td><td>F0, 2 tokens</td><td>F0 c F0 c d</td><td>F0 c d</td><td>e F0 e</td></tr>
+<tr><td>2</td><td><code>F0 c</code> 3, <code>c d</code> 2</td><td><code>F0 c</code></td><td>F1, 3 tokens</td><td>F1 F1 d</td><td>F1 d</td><td>e F0 e</td></tr>
+<tr><td>3</td><td><code>F1 d</code> 2</td><td><code>F1 d</code></td><td>F2, 4 tokens</td><td>F1 F2</td><td>F2</td><td>e F0 e</td></tr>
+<tr><td>4</td><td>none</td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table></div>
+<p>F0 was replaced in all three units, so it has three users; F1 and F2 have two, U1 and U2. The residues have 2, 1 and 3 symbols, so <code>J = 3 + (1 + 0 + 2) = 6</code>.</p>
+<div class="table"><table>
+<thead><tr><th>Unit</th><th class="num">Tokens</th><th class="num">Leftover</th><th>Fragments used, with users</th><th class="num">share</th><th class="num">own</th><th class="num">unique</th><th class="num">borrowed</th><th class="num">rare</th></tr></thead>
+<tbody>
+<tr><td>U1</td><td class="num">7</td><td class="num">1</td><td>F0 (3), F1 (2), F2 (2)</td><td class="num">2.333</td><td class="num">4</td><td class="num">1</td><td class="num">42%</td><td class="num">1</td></tr>
+<tr><td>U2</td><td class="num">4</td><td class="num">0</td><td>F0 (3), F1 (2), F2 (2)</td><td class="num">1.333</td><td class="num">3</td><td class="num">0</td><td class="num">56%</td><td class="num">0</td></tr>
+<tr><td>U3</td><td class="num">4</td><td class="num">2</td><td>F0 (3)</td><td class="num">2.333</td><td class="num">3</td><td class="num">2</td><td class="num">22%</td><td class="num">2</td></tr>
+</tbody>
+</table></div>
+<p>U1&#x27;s share is <code>1 + 1/3 + 1/2 + 1/2</code>. The shares add up to 6. U2 is a piece of U1, so leaving it out would save nothing: its <code>unique</code> is 0. U3&#x27;s rare pairs are <code>e a</code> and <code>b e</code>, which no other unit has; U1&#x27;s is <code>c a</code>.</p>
+<p>The sharing graph: U1 and U2 share F0, F1 and F2, a weight of <code>1/3 + 1/2 + 1/2 = 1.333</code>; U1 and U3 share F0, 0.333; U2 and U3, 0.333. For U1 the edges add up to 1.667, which is <code>own − share = 4 − 2.333</code>.</p>
+<h3 id="each-unit-alone">Each unit alone</h3>
+<p>U1 built alone has a tie at the first round: <code>a b</code> and <code>b c</code> both occur twice. <code>(0, 1)</code> is less than <code>(1, 2)</code>, so <code>a b</code> goes first, giving <code>X c X c d</code>; then <code>X c</code> twice gives <code>Y Y d</code>; nothing repeats. Two fragments and a residue of three: <code>alone = 2 + 2 = 4</code>. Its greedy Lempel-Ziv parse is <code>a · b · c · abc · d</code>, 5 phrases, and <code>⌈log2 7⌉ = 3</code>, so <code>lower = max(3, 4) = 4</code>: the index is exactly 4.</p>
+<div class="table"><table>
+<thead><tr><th>Unit</th><th class="num">alone</th><th class="num">LZ phrases</th><th class="num">lower</th><th class="num">zlib bytes</th></tr></thead>
+<tbody>
+<tr><td>U1</td><td class="num">4</td><td class="num">5</td><td class="num">4</td><td class="num">22</td></tr>
+<tr><td>U2</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">20</td></tr>
+<tr><td>U3</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">17</td></tr>
+</tbody>
+</table></div>
+<p>Built separately the three take 10 joins; together, 6, so sharing saves 40%. On units this small zlib&#x27;s own overhead swamps the count, which is why every comparison below is between units of the same size.</p>
+<p>Two edge cases of the overlap rule. <code>a a a</code> holds the pair <code>a a</code> twice, but the two copies overlap, so no fragment is made and it takes 2 joins. <code>a a a a</code> holds two copies apart: one fragment, a residue of two, 2 joins in all.</p>
+<h3 id="dev-in-a-window">dev in a window</h3>
+<p>Seven units of one cohort, of 60 to 120 tokens, with these gaps from their trend, and a window of 4 others (so each window spans 5 units):</p>
+<div class="table"><table>
+<thead><tr><th>Unit</th><th class="num">Tokens</th><th class="num">Gap</th><th>Window&#x27;s other gaps</th><th class="num">Median</th><th class="num">Scale</th><th class="num">dev</th><th class="num">Percentile</th><th>Edge</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="num">60</td><td class="num">+0.10</td><td>−0.20, −0.10, 0.00, +0.30</td><td class="num">−0.050</td><td class="num">0.148</td><td class="num">+1.01</td><td class="num">0.75</td><td>larger</td></tr>
+<tr><td>2</td><td class="num">70</td><td class="num">−0.20</td><td>−0.10, 0.00, +0.10, +0.30</td><td class="num">+0.050</td><td class="num">0.148</td><td class="num">−1.69</td><td class="num">0.00</td><td></td></tr>
+<tr><td>3</td><td class="num">80</td><td class="num">0.00</td><td>−0.20, −0.10, +0.10, +0.30</td><td class="num">0.000</td><td class="num">0.222</td><td class="num">0.00</td><td class="num">0.50</td><td></td></tr>
+<tr><td>4</td><td class="num">90</td><td class="num">+0.30</td><td>−0.20, −0.10, 0.00, +0.05</td><td class="num">−0.050</td><td class="num">0.111</td><td class="num">+3.15</td><td class="num">1.00</td><td></td></tr>
+<tr><td>5</td><td class="num">100</td><td class="num">−0.10</td><td>0.00, +0.05, +0.30, +0.90</td><td class="num">+0.175</td><td class="num">0.222</td><td class="num">−1.24</td><td class="num">0.00</td><td></td></tr>
+<tr><td>6</td><td class="num">110</td><td class="num">+0.05</td><td>−0.10, 0.00, +0.30, +0.90</td><td class="num">+0.150</td><td class="num">0.297</td><td class="num">−0.34</td><td class="num">0.50</td><td></td></tr>
+<tr><td>7</td><td class="num">120</td><td class="num">+0.90</td><td>−0.10, 0.00, +0.05, +0.30</td><td class="num">+0.025</td><td class="num">0.111</td><td class="num">+7.87</td><td class="num">1.00</td><td>smaller</td></tr>
+</tbody>
+</table></div>
+<p>The scale is 1.4826 times the median absolute deviation of the four others. Unit 4&#x27;s others sit 0.15, 0.05, 0.05 and 0.10 from their median of −0.05; the median of those is 0.075, so the scale is 0.111 and <code>dev = (0.30 + 0.05) / 0.111 = 3.15</code>. Units 1, 2, 6 and 7 cannot be centred. Unit 7&#x27;s window holds only smaller units and unit 1&#x27;s only larger ones, so both are marked; units 2 and 6 still have one unit on their short side, a quarter of the four, which is enough.</p>
+<h3 id="a-shuffle">A shuffle</h3>
+<p><code>a b a c a d a</code> has the bigrams <code>a b</code>, <code>b a</code>, <code>a c</code>, <code>c a</code>, <code>a d</code> and <code>d a</code>, and starts and ends with <code>a</code>. Six sequences share them, one for each order of the three excursions from <code>a</code>. In 60,000 shuffles with seed 0, each came up between 9,874 and 10,121 times.</p>
+<h3 id="p-and-q">p and q</h3>
+<p>A unit with <code>dev</code> 2.0, against a pool of six null values 0.5, 1.0, 1.5, 2.0, 2.5 and 3.0: three are at or above it, so <code>p = (1 + 3) / (1 + 6) = 0.571</code>. Four p-values 0.01, 0.04, 0.03 and 0.2 give q-values 0.04, 0.053, 0.053 and 0.2: sorted, <code>0.01 × 4/1 = 0.04</code>, <code>0.03 × 4/2 = 0.06</code>, <code>0.04 × 4/3 = 0.053</code> and <code>0.2 × 4/4 = 0.2</code>, each then lowered to the least at or after it.</p>
+<h2 id="what-it-gives-on-real-repos">What it gives on real repos</h2>
+<p>These are the six repos of the comparison above, with the defaults and <code>mixed</code>, as technosig&#x27;s runs recorded them. requests and flask were rerun for this page: units, tokens, joins and fits matched.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Commit</th><th class="num">Units</th><th class="num">Tokens</th><th class="num">Seconds</th></tr></thead>
+<tbody>
+<tr><td>pyrite</td><td><code>d2d5873</code></td><td class="num">2,307</td><td class="num">314,240</td><td class="num">15</td></tr>
+<tr><td>psf/requests</td><td><code>3c7baaa</code></td><td class="num">674</td><td class="num">58,757</td><td class="num">4</td></tr>
+<tr><td>pallets/flask</td><td><code>49943b5</code></td><td class="num">937</td><td class="num">86,122</td><td class="num">5</td></tr>
+<tr><td>Textualize/rich</td><td><code>3a109cc</code></td><td class="num">1,904</td><td class="num">269,552</td><td class="num">12</td></tr>
+<tr><td>psf/black</td><td><code>b4f1fca</code></td><td class="num">3,108</td><td class="num">714,225</td><td class="num">34</td></tr>
+<tr><td>django/django</td><td><code>9425a85</code></td><td class="num">33,563</td><td class="num">3,028,876</td><td class="num">176</td></tr>
+</tbody>
+</table></div>
+<p>Django&#x27;s 176 seconds became 60 once each unit alone, and the repo with names collapsed, were built in other processes while one built the joint grammar.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>alone: exponent, size explains, set aside</th><th>Cyclomatic: exponent, size explains</th><th class="num">alone ~ zlib, size removed</th><th>Highest and lowest dev</th></tr></thead>
+<tbody>
+<tr><td>pyrite</td><td>0.83, 89%, 6</td><td>0.98, 39%</td><td class="num">0.95</td><td>+3.4, −6.6</td></tr>
+<tr><td>requests</td><td>0.83, 85%, 5</td><td>1.02, 33%</td><td class="num">0.90</td><td>+2.8, −3.7</td></tr>
+<tr><td>flask</td><td>0.74, 77%, 7</td><td>0.49, 11%</td><td class="num">0.90</td><td>+2.6, −3.6</td></tr>
+<tr><td>rich</td><td>0.86, 73%, 46</td><td>1.06, 44%</td><td class="num">0.89</td><td>+2.4, −5.4</td></tr>
+<tr><td>black</td><td>0.83, 84%, 21</td><td>1.00, 35%</td><td class="num">0.91</td><td>+2.5, −4.1</td></tr>
+<tr><td>django</td><td>0.71, 74%, 107</td><td>0.50, 12%</td><td class="num">0.95</td><td>+3.9, −7.6</td></tr>
+</tbody>
+</table></div>
+<p>The fits are over the ranked functions of code and tests, and R² counts every unit. Rerun with today&#x27;s code, <code>alone ~ zlib</code> reads 0.92 on both requests and flask; the table keeps the figures as recorded.</p>
+<p>How tight the bracket is, on pyrite at <code>8568e2c</code> over 2,177 ranked units (<code>alone / lower − 1</code>):</p>
+<div class="table"><table>
+<thead><tr><th>Tokens</th><th class="num">Units</th><th class="num">Median</th><th class="num">90th percentile</th><th class="num">Most</th></tr></thead>
+<tbody>
+<tr><td>60 to 120</td><td class="num">1,018</td><td class="num">2.7%</td><td class="num">7.5%</td><td class="num">18.4%</td></tr>
+<tr><td>120 to 250</td><td class="num">816</td><td class="num">5.3%</td><td class="num">10.5%</td><td class="num">18.8%</td></tr>
+<tr><td>250 to 500</td><td class="num">251</td><td class="num">7.6%</td><td class="num">12.6%</td><td class="num">26.9%</td></tr>
+<tr><td>500 to 1,000</td><td class="num">76</td><td class="num">9.7%</td><td class="num">14.5%</td><td class="num">32.5%</td></tr>
+<tr><td>1,000 and up</td><td class="num">14</td><td class="num">14.4%</td><td class="num">19.2%</td><td class="num">22.1%</td></tr>
+</tbody>
+</table></div>
+<p>So for one unit, Re-Pair is within a few percent of the true index. The gap grows with size (Spearman 0.55 with tokens) but not with <code>dev</code> (−0.09). On 400 random strings of up to nine letters, the lower bound equalled the exact index 376 times and was one short the other 24.</p>
+<h2 id="where-it-breaks-down-on-a-snapshot">Where it breaks down on a snapshot</h2>
+<p>The snapshot work was exploratory. No hypothesis about a snapshot was written down before the data was read: the six repos above were read, and the method was changed several times as they showed faults. The blind judgement fixed its drawing and its questions before anything was unblinded. Each failure below is one of two kinds: a measurement confounded by something cheaper, or a real measurement that predicts nothing. None comes from too few events, since a snapshot has hundreds or thousands of units.</p>
+<h3 id="one-unit-s-index-is-compression">One unit&#x27;s index is compression</h3>
+<p>This is confounded by definition. The smallest-grammar problem is grammar-based compression, and Re-Pair is a compressor. Once size is out, <code>alone</code> ranks like zlib at 0.88 to 0.95 in every repo and alphabet tried. On pyrite it ranked like zlib at 0.994 before size was removed, and like an LZ78 phrase count at 0.97. Critics of assembly theory call it compression; on a string of tokens, it is. Molecules differ: the paper joins graphs, which do not reduce to a grammar.</p>
+<h3 id="assembly-is-the-more-size-bound-measure">Assembly is the more size-bound measure</h3>
+<p>The paper&#x27;s first argument fails on code. Size explains 73% to 89% of <code>alone</code> and 11% to 44% of cyclomatic complexity, so assembly is more a measure of size than the score it was meant to improve on. What removes size is the comparison at equal size, which works on any measure. With cohorts and half-cohort windows, the rank correlation between tokens and <code>dev</code> is at most 0.08 in absolute value in every role of every repo.</p>
+<p>Getting there took three fixes. rich ships a dozen Unicode tables of about 4,000 tokens and black profiling inputs of up to 179,000, each built in about 50 joins; plain least squares on all of black&#x27;s units gave an exponent of 0.50 until the fit was made robust and tables got a role. One trend through code and tests was tilted: on requests, the pooled exponent was 1.25 against 1.04 for code and 1.08 for tests, and among its code <code>dev</code> ran against size at Spearman −0.38, until cohorts. A 200-unit window then held 72% of requests&#x27; code, until windows were capped at half a cohort.</p>
+<h3 id="the-upper-tail-is-capped">The upper tail is capped</h3>
+<p>No unit can need more than <code>N − 1</code> joins, and real code reuses something: in the first survey of pyrite the median unit needed 69% of its ceiling, and the most any needed was 95%. So <code>dev</code> has little room above the trend and plenty below it. Under <code>mixed</code> the highest <code>dev</code> in the six repos is +2.4 to +3.9 and the lowest −3.6 to −7.6, and every skew is negative. A quiet giant is a real outlier; a lone knot is the top of a squeezed tail.</p>
+<h3 id="share-is-mostly-a-count-of-what-no-other-unit-says">share is mostly a count of what no other unit says</h3>
+<p>Confounded. Put a cheap measure through the same cohorts, trend and windows and compare its <code>dev</code> with <code>share</code>&#x27;s:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">zlib</th><th class="num">Rare pairs</th><th class="num">Rare pairs, split 1/k</th><th class="num">Cyclomatic</th></tr></thead>
+<tbody>
+<tr><td>pyrite</td><td class="num">0.32</td><td class="num">0.61</td><td class="num">0.75</td><td class="num">0.17</td></tr>
+<tr><td>requests</td><td class="num">0.27</td><td class="num">0.76</td><td class="num">0.80</td><td class="num">0.13</td></tr>
+<tr><td>flask</td><td class="num">0.28</td><td class="num">0.76</td><td class="num">0.79</td><td class="num">0.20</td></tr>
+<tr><td>rich</td><td class="num">0.21</td><td class="num">0.71</td><td class="num">0.76</td><td class="num">0.18</td></tr>
+<tr><td>black</td><td class="num">0.26</td><td class="num">0.77</td><td class="num">0.83</td><td class="num">−0.05</td></tr>
+</tbody>
+</table></div>
+<p>&quot;Rare pairs, split&quot; counts each adjacent pair found in k units as <code>1/k</code> for each, <code>share</code>&#x27;s equal split applied to pairs instead of rules. About 60% of the rank variance of <code>share</code>&#x27;s <code>dev</code> is that count. The report&#x27;s own <code>share ~ zlib</code> figure had pointed the wrong way: zlib cannot see the repo, so disagreeing with it was never evidence that <code>share</code> adds anything.</p>
+<h3 id="names-not-structure">Names, not structure</h3>
+<p>Confounded. Under <code>mixed</code> a name is a token, so a unit full of names nobody else uses pays for every one itself. With names collapsed, the link to the split pair count falls to 0.42 to 0.51 (0.41 on Django), and to 0.01 to 0.16 for the plain count, which then has almost nothing left to count. The two alphabets rank alike overall, <code>dev</code> correlating at 0.66 to 0.77, yet they share only 0 to 6 of their top 15 lone knots. Of <code>mixed</code>&#x27;s top 15, the number that stand out only for names is 1 on pyrite, 5 on requests, 3 on flask, 8 on rich, 11 on black and 8 on Django. Black&#x27;s are mostly module headers of imports. A search for foreign APIs, names such as ctypes or win32 in a unit&#x27;s tokens, found one in the six repos: the rest are headers, test helpers and ordinary code that names things nobody else names.</p>
+<h3 id="a-third-of-the-top-is-the-grammar-s">A third of the top is the grammar&#x27;s</h3>
+<p>Re-Pair is one near-minimal grammar among many. Built four other ways, with the same charge (a rule of k symbols costs <code>k − 1</code> joins and is split equally among the units whose derivation uses it):</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Re-Pair</th><th class="num">Ids shuffled</th><th class="num">Sequitur</th><th class="num">Longest repeat first</th><th class="num">Lempel-Ziv</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">18,325</td><td class="num">18,324</td><td class="num">18,923</td><td class="num">19,839</td><td class="num">33,351</td></tr>
+<tr><td>flask</td><td class="num">23,262</td><td class="num">23,264</td><td class="num">24,349</td><td class="num">25,252</td><td class="num">45,865</td></tr>
+<tr><td>pyrite, <code>8568e2c</code></td><td class="num">104,904</td><td class="num">104,860</td><td class="num">108,103</td><td class="num">112,995</td><td class="num">210,076</td></tr>
+<tr><td>rich</td><td class="num">51,773</td><td class="num">51,770</td><td class="num">53,828</td><td class="num">55,738</td><td class="num">99,927</td></tr>
+</tbody>
+</table></div>
+<p>Shuffling the ids changes only Re-Pair&#x27;s tie-breaks, so it is the noise floor. Sequitur (Nevill-Manning and Witten, 1997) reads all units as one sequence with a separator between each; longest-first takes repeats longest first in passes over a suffix array, after Apostolico and Lonardi (2000); the Lempel-Ziv grammar is read off the parse that gives the lower bound. Re-Pair is smallest in every repo, by 3% or more.</p>
+<div class="table"><table>
+<thead><tr><th>Against Re-Pair</th><th>Spearman of dev</th><th>Lone knots kept of 15</th><th>Quiet giants kept of 15</th></tr></thead>
+<tbody>
+<tr><td>Ids shuffled</td><td>1.00</td><td>13 to 15</td><td>15</td></tr>
+<tr><td>Sequitur</td><td>0.96 to 0.97</td><td>9 to 12</td><td>13 to 14</td></tr>
+<tr><td>Longest first</td><td>0.94 to 0.96</td><td>7 to 11</td><td>13 to 14</td></tr>
+<tr><td>Lempel-Ziv</td><td>0.87 to 0.91</td><td>6 to 8</td><td>10 to 14</td></tr>
+</tbody>
+</table></div>
+<p>Read the quiet-giant column against its pool, which is small: requests&#x27; holds only 15 units, so there any two top 15s share all of them. Quiet giants are a property of the code: in pyrite&#x27;s pool of 113, where two random top 15s would share 2, every near-minimal grammar keeps 13. The top of the lone-knot list is partly a property of the grammar: a third of it, sometimes half, changes with the builder, though further down it holds better (about 35 of pyrite&#x27;s top 44 survive). Agreement falls as the grammar grows, which looks like error in the larger grammars rather than a second view. Reading the units in another order matters little: over five shuffles of the order on pyrite, the joint total moved by at most 6 of 83,548 joins, and 13 or 14 of the top 15 lone knots stayed.</p>
+<h3 id="the-window-is-a-choice">The window is a choice</h3>
+<p>Rescoring one grammar with other windows:</p>
+<div class="table"><table>
+<thead><tr><th class="num">Window</th><th>pyrite: lone knots and quiet giants kept, of 15</th><th>rich</th></tr></thead>
+<tbody>
+<tr><td class="num">50</td><td>8 and 14</td><td>6 and 13</td></tr>
+<tr><td class="num">100</td><td>10 and 15</td><td>12 and 13</td></tr>
+<tr><td class="num">200</td><td>15 and 15</td><td>15 and 15</td></tr>
+<tr><td class="num">400</td><td>12 and 14</td><td>13 and 15</td></tr>
+<tr><td class="num">800</td><td>11 and 14</td><td>13 and 15</td></tr>
+</tbody>
+</table></div>
+<p>No window brings size back. The lists hold from 100 up and churn at 50, and 200 sits inside the plateau. The ends are one-sided by construction: 11% of pyrite&#x27;s ranked units and 27% of rich&#x27;s carry the edge mark, including 8 of pyrite&#x27;s 15 quiet giants and 13 of rich&#x27;s.</p>
+<h3 id="the-top-is-no-more-extreme-than-chance">The top is no more extreme than chance</h3>
+<p>On pyrite at <code>8568e2c</code>, 2,177 ranked units in 8 cohort and size bands, 10 rounds of the bigram null took 12 to 18 seconds each. No lone knot held at <code>q ≤ 0.1</code>, nor at 0.2; the smallest p was 0.0015. A shuffled pyrite has more units far above their neighbours than the real one:</p>
+<div class="table"><table>
+<thead><tr><th class="num">dev at least</th><th class="num">Real pyrite</th><th class="num">Bigram shuffle, per round</th><th class="num">Plain shuffle, per round</th></tr></thead>
+<tbody>
+<tr><td class="num">1.0</td><td class="num">335</td><td class="num">357</td><td class="num">340</td></tr>
+<tr><td class="num">1.5</td><td class="num">133</td><td class="num">176</td><td class="num">159</td></tr>
+<tr><td class="num">2.0</td><td class="num">61</td><td class="num">90</td><td class="num">75</td></tr>
+<tr><td class="num">2.5</td><td class="num">13</td><td class="num">35</td><td class="num">23</td></tr>
+<tr><td class="num">3.0</td><td class="num">2</td><td class="num">9</td><td class="num">4</td></tr>
+</tbody>
+</table></div>
+<p>Each null column is 5 rounds with seed 0; the plain shuffle, which keeps only token counts, was a one-off run and also leaves nothing at <code>q ≤ 0.2</code>. The likeliest reading is that shuffled units, all near-random, sit closer together, so the same accidents of vocabulary stand further out in their spread. On requests at <code>3c7baaa</code>, a run of 10 rounds for this page gave the same answer: 5 bands, 3,670 null values, no lone knot at <code>q ≤ 0.1</code>, a smallest p of 0.009 and a smallest q of 0.82; with seed 1, 0.010 and 0.82. This is the plainest failure on a snapshot: the measurement is real, and its extremes are what chance with the same local habits produces.</p>
+<h3 id="judged-blind-the-lists-do-little-better-than-cheap-ones">Judged blind, the lists do little better than cheap ones</h3>
+<p>On pyrite, requests, rich and black, the top 15 of each list was pooled with the top 15 that a cheap measure draws through the same comparison: the split pair count for lone knots, zlib for quiet giants. The pool was shuffled with a fixed seed and shown one unit at a time as path, name and code, cut at 160 lines, with no score, rank or source. The reader was an AI model (Claude) given only the packets, not a maintainer. The questions were fixed first: for lone knots, <em>is this worth a maintainer&#x27;s look because it is hard to follow for its length</em>; for quiet giants, <em>is this large but simple, so that a line or branch count would overrate it</em>.</p>
+<div class="table"><table>
+<thead><tr><th>List</th><th class="num">Survey&#x27;s top 15s</th><th class="num">Cheap measure&#x27;s top 15s</th></tr></thead>
+<tbody>
+<tr><td>Lone knots, first round</td><td class="num">13 of 60</td><td class="num">10 of 60</td></tr>
+<tr><td>Lone knots, second round, <code>mixed</code></td><td class="num">12 of 60</td><td class="num">7 of 60</td></tr>
+<tr><td>Lone knots, second round, <code>shape</code></td><td class="num">19 of 60</td><td class="num"></td></tr>
+<tr><td>Lone knots, third round, both <code>shape</code></td><td class="num">12 of 60</td><td class="num">9 of 60</td></tr>
+<tr><td>Quiet giants</td><td class="num">39 of 60</td><td class="num">52 of 58</td></tr>
+</tbody>
+</table></div>
+<p>A fresh reader in the second round agreed with the first on 92 of the 98 units both saw: consistent, not necessarily right. With 15 units a list in four repos, only one gap is large enough to act on (p = 0.002). Quiet giants are better drawn from zlib: the survey&#x27;s own picks were large functions that borrow much from the repo and are still intricate, such as black&#x27;s <code>whitespace</code> (cyclomatic complexity 118) and requests&#x27; digest authentication. And under <code>shape</code> the survey finds parsing and escaping code a reader wants to see, such as requests&#x27; <code>unquote_header_value</code> and black&#x27;s <code>_is_valid_split_index</code>, which is why every survey now carries the structure figure. But a pair count with names collapsed is not told apart from it by count (third round, public repos only), though its picks are mostly tests. Under either alphabet the grammar has not shown by count that it earns its cost for lone knots.</p>
+<h3 id="repeated-signals-are-a-clone-detector">Repeated signals are a clone detector</h3>
+<p>A fragment of 30 tokens or more found in two places is exact token-based clone detection, and needs no assembly index. Against pylint 4.1.3&#x27;s <code>duplicate-code</code> check on pyrite, requests, flask and rich, only 2 of the 60 top-15 signals were found by pylint as shipped, because pylint never compares a file with itself and most repeats sit within one file (69% to 100% of signals). Run within files as well, pylint&#x27;s matcher shares 5, 8, 9 and 10 of each top 15. What is left is repeats of four lines or fewer and copies that differ only in a string or number, which <code>mixed</code> collapses. A few were worth a refactor, such as requests&#x27; four hash helpers inside <code>HTTPDigestAuth.build_digest_header</code>. Built per function, a fragment can never cross a function boundary, which pylint&#x27;s line-based reading can; and Re-Pair parsed 5 exact repeats of 30 tokens differently in each copy, which a suffix-based detector would not miss.</p>
+<h3 id="prediction">Prediction</h3>
+<p>A real measurement that predicts nothing. Followed through the later history of flask, requests, rich and black, a function&#x27;s <code>dev</code> correlates with later fixes at +0.04 [−0.03, +0.11] over 772 functions once size is out, against +0.29 [+0.22, +0.36] for size alone and +0.11 [+0.04, +0.17] for the same comparison over zlib. Under <code>shape</code> it is −0.01 [−0.08, +0.06]. The companion page has the method. Every snapshot list fills to 15 whatever the repo, so a reader cannot tell a tangled repo from a tidy one by its length.</p>
+<h2 id="reproducing-it">Reproducing it</h2>
+<ol>
+<li><strong>Clone</strong> psf/requests and check out <code>3c7baaa</code> (2026-10-26). It tracks 37 Python files.</li>
+<li><strong>Read</strong> them as above, under <code>mixed</code>. You should get 674 units and 58,757 tokens: by role, 279 code, 392 test, 1 docs, 1 data and 1 generated. 367 are ranked: 229 test functions, 117 code functions, 14 code module units, 4 test module units and 3 others.</li>
+<li><strong>Build</strong> the joint grammar: 18,325 joins. The units built alone take 41,845, so sharing saves 56%.</li>
+<li><strong>Bracket:</strong> the median unit&#x27;s <code>alone</code> is 2% above its lower bound, the worst 30%, and 300 of the 674 are exact.</li>
+<li><strong>Fit</strong> the growth lines over the 346 ranked functions of code and tests: <code>alone</code> exponent 0.83 with size explaining 85% and 5 set aside; <code>share</code> 1.23 and 66%; cyclomatic complexity 1.02 and 33%.</li>
+<li><strong>Baselines:</strong> <code>alone ~ zlib</code> 0.92, <code>share ~ rare</code> 0.77, <code>share ~ zlib</code> 0.21, <code>share ~ alone</code> 0.24, <code>share ~ cyclomatic</code> 0.50.</li>
+<li><strong>Cohorts:</strong> test functions (229) and code functions (117) stand alone; code module units widen to all 131 ranked code units, test module units to all 233 ranked tests, and the three others to every ranked unit. The cohort exponents of <code>share</code> are 1.024 for code functions, 1.035 for test functions, 1.037 for code, 1.086 for tests and 1.245 for every ranked unit.</li>
+<li><strong>Lists:</strong> the top lone knot is <code>TestRequests.test_time_elapsed_blank</code>, 64 tokens, at <code>dev</code> +2.8, and 5 of the top 15 are marked for names. <code>HTTPDigestAuth.build_digest_header</code>, 830 tokens, is a quiet giant at −1.4. Among the repeated signals, its hash helpers are 4 copies of 35 tokens, 32 joins each, 96 repeated. 3 signals are signatures.</li>
+<li><strong>Null,</strong> 10 rounds with seed 0: as above, nothing at <code>q ≤ 0.1</code>.</li>
+<li><strong>Flask</strong> at <code>49943b5</code> checks a second repo: 937 units, 86,122 tokens, 23,262 joins together and 58,020 apart, 60% saved, <code>alone</code> exponent 0.74 with size explaining 77%.</li>
+</ol>
+<p>The whole survey of requests, null included, took 16 seconds.</p>
+<p>What can differ in a re-implementation:</p>
+<ul>
+<li><strong>Python&#x27;s tokenizer.</strong> Before 3.12 an f-string is one token; from 3.12 it is several. Counts move wherever f-strings are common.</li>
+<li><strong>Ids and tie-breaks.</strong> Ids follow reading order, and sorted path order can differ between systems (Windows ignores case). On pyrite, other reading orders moved the joint total by at most 6 joins and swapped at most 2 of the top 15 lone knots; shuffled ids moved it by at most 44 joins and kept 13 to 15 of the top 15.</li>
+<li><strong>The shuffles.</strong> The null draws from Python&#x27;s Mersenne Twister in a fixed order of calls. Another generator draws other shuffles, so p-values near the top will differ; two seeds on requests moved the smallest p from 0.009 to 0.010.</li>
+<li><strong>Which files.</strong> git&#x27;s list of tracked files can differ from a walk of the folder, and a file that is not UTF-8 is skipped.</li>
+<li><strong>Roles.</strong> The generated role came after some of the docs&#x27; runs; it moved 12 of black&#x27;s functions out of code. Black&#x27;s role counts once differed by 9 units between two runs of the same commit, from how the files were read.</li>
+</ul>
+<h2 id="known-flaws-and-open-questions">Known flaws and open questions</h2>
+<ul>
+<li><strong>Strings, not trees.</strong> The paper&#x27;s molecules are graphs. A token string cannot tell a new name from a new shape, and <code>shape</code> is a blunt fix. Tree grammars over the syntax tree are the natural analogue and are not built.</li>
+<li><strong>share is never bracketed.</strong> The lower bound covers <code>alone</code>; nothing bounds how far the joint grammar is from the smallest. A &quot;stable&quot; mark, for a lone knot that also ranks high under Sequitur, was proposed and not built.</li>
+<li><strong>The lists always fill.</strong> Without the null test there is no way to say &quot;nothing stands out here&quot;, and with it, nothing has stood out in any repo tried.</li>
+<li><strong>The largest units have nothing larger</strong> to be compared with, and most quiet giants carry that mark.</li>
+<li><strong>Quiet giants are still drawn from <code>share</code>,</strong> though blind they are better drawn from zlib; changing it would change every page.</li>
+<li><strong>Fragments never cross a function boundary,</strong> and code outside functions is one unit per file, whatever it holds.</li>
+<li><strong>Python only.</strong> The reader is one module with a small surface, and nothing else has been tried.</li>
+<li><strong>Judged by a model.</strong> Every judgement of what is worth a look came from an AI reader, not from the people who maintain these repos.</li>
+</ul>
+</article>
+</div>
+<footer class="dp-foot"><div class="dp-grid"><div class="dp-footin">
+<h2>The other pages in depth</h2>
+<div class="dp-others">
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-history-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the tests in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="fence" href="fence-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</span><span class="dp-other-title">Chesterton&#x27;s fence</span><span class="dp-other-q">Was what a library deleted still in use?</span></a>
+<a class="dp-other" data-lens="life" href="life-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</span><span class="dp-other-title">Conway&#x27;s Game of Life</span><span class="dp-other-q">How far does a seed spread along a repo&#x27;s calls?</span></a>
+<a class="dp-other" data-lens="demon" href="demon-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</span><span class="dp-other-title">Maxwell&#x27;s demon</span><span class="dp-other-q">Are the functions sorted into the right files?</span></a>
+<a class="dp-other" data-lens="sandpile" href="sandpile-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</span><span class="dp-other-title">Bak&#x27;s sandpile</span><span class="dp-other-q">Does a change settle, or set off more?</span></a>
+<a class="dp-other" data-lens="kinnebrook" href="kinnebrook-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</span><span class="dp-other-title">Maskelyne&#x27;s assistant Kinnebrook</span><span class="dp-other-q">Does an author have a steady way of adding code?</span></a>
+<a class="dp-other" data-lens="theseus" href="theseus-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="dp-other-title">The ship of Theseus</span><span class="dp-other-q">What changed in a long-lived repo, year by year, and when?</span></a>
+</div>
+<p class="dp-compare"><a href="../methods/index.html">Every lens&rsquo;s method, side by side &rarr;</a></p>
+<p class="dp-small">Code and names quoted here belong to the repos they come from, under their
+own licences. technosig itself is not open source; this page is written so that its results can be
+rebuilt without it.</p>
+</div></div></footer>
+<script id="note" type="application/json">{"title": "The watchmaker in depth: the assembly index of code", "summary": "A survey reads one snapshot of a Python repo as strings of tokens, builds them all with one grammar, charges each function its share of the joins, and compares it only with units of its own size; this page gives every rule, constant and tie-break needed to rebuild that. On a snapshot the measure ranks like a compressor and a count of rare token pairs, its top is no more extreme than shuffled copies of the repo produce, and a third of that top moves with the grammar chosen."}</script>
+<script>(()=>{
+const d=document,body=d.querySelector(".dp-body"),toc=d.querySelector(".dp-toc"),box=d.querySelector(".dp-toc-box");
+if(!body||!toc||!box)return;
+d.documentElement.classList.add("dp-js");
+const now=d.querySelector(".dp-toc-now"),bar=d.querySelector(".dp-progress i"),wide=matchMedia("(min-width:1100px)");
+const fit=()=>{box.open=wide.matches};fit();wide.addEventListener("change",fit);
+box.addEventListener("click",e=>{if(e.target.closest("a")&&!wide.matches)box.open=false});
+for(const pre of body.querySelectorAll("pre")){
+const wrap=d.createElement("div"),strip=d.createElement("div"),kind=d.createElement("span"),copy=d.createElement("button");
+wrap.className="dp-code";strip.className="dp-code-bar";kind.textContent=pre.dataset.lang||"text";
+copy.type="button";copy.textContent="Copy";copy.setAttribute("aria-label","Copy this code");
+copy.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(pre.innerText);copy.textContent="Copied"}
+catch(_){const r=d.createRange(),s=getSelection();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);
+copy.textContent="Selected"}
+setTimeout(()=>{copy.textContent="Copy"},1600)});
+strip.append(kind,copy);pre.before(wrap);wrap.append(strip,pre)}
+const heads=[...body.querySelectorAll("h2[id],h3[id]")];
+for(const h of heads){const a=d.createElement("a");a.className="dp-anchor";a.href="#"+h.id;a.textContent="#";
+a.setAttribute("aria-label","Link to this section");h.append(a)}
+const links=new Map();
+for(const a of toc.querySelectorAll("a[href^='#']"))links.set(decodeURIComponent(a.getAttribute("href").slice(1)),a);
+let shown,queued=false;
+const spot=()=>{queued=false;
+const line=(parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--tsnav-h"))||0)+(wide.matches?96:120);
+let at=null;for(const h of heads){if(h.getBoundingClientRect().top<line)at=h;else break}
+const r=body.getBoundingClientRect(),span=r.height-innerHeight;
+if(bar)bar.style.transform="scaleX("+Math.min(1,Math.max(0,span>0?-r.top/span:1))+")";
+if(at===shown)return;shown=at;
+for(const a of links.values())a.removeAttribute("aria-current");
+for(const li of toc.querySelectorAll("li.dp-open"))li.classList.remove("dp-open");
+const a=at&&links.get(at.id);
+if(!a){if(now)now.textContent="";return}
+a.setAttribute("aria-current","location");
+const top=a.closest(".dp-toc-list>li");if(top)top.classList.add("dp-open");
+const main=top&&top.querySelector(":scope>a");
+if(now&&main)now.textContent=[...main.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("");
+if(wide.matches){const t=toc.getBoundingClientRect(),q=a.getBoundingClientRect();
+if(q.top<t.top+40||q.bottom>t.bottom-40)toc.scrollTop+=q.top-t.top-t.height/3}};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(spot)}};
+addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);spot()})();</script>
+</body>
+</html>

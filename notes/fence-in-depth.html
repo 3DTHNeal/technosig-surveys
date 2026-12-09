@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en" data-lens="fence">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fence in depth: what libraries take down, and whether anyone was using it &middot; technosig</title>
+<meta name="description" content="Chesterton&#x27;s fence, read as code, says that a function nothing calls or a parameter nobody passes has lost its reason, so it is what a library will take down. This page rebuilds the test from nothing, with every rule, constant and statistic, a worked example and the figures to check against, and shows where the idea stops fitting: it holds for the few unused functions and cannot see the many in use.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Libre+Franklin:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+<style>
+:root{--c-watchmaker:light-dark(#2f8a38,#7dff8a);--c-fence:light-dark(#3f7a2c,#7cc163);
+--c-life:light-dark(#5a2a90,#bf9bff);--c-demon:#f2da78;--c-sandpile:light-dark(#b4532d,#f08a5c);
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--head:var(--mono);--body:var(--sans);--code:var(--mono);--head-w:700;--head-x:normal;--radius:8px;color-scheme:light dark}
+:root{--bg:light-dark(#fafdf8,#0b0f0c);--panel:light-dark(#eef4ec,#111812);
+--ink:light-dark(#0b190f,#dde9de);--ink2:light-dark(#364c3c,#93ad96);--line:light-dark(#cfdbcb,#1f2b21);
+--accent:var(--c-watchmaker);--link:light-dark(#22702a,#7dff8a);--strong:light-dark(#03100a,#f0fbf0);--head-w:700}
+:root[data-lens=fence]{--bg:light-dark(#ffffff,#0e120e);--panel:light-dark(#f3f6ef,#151b14);
+--ink:light-dark(#1f1c17,#eee9de);--ink2:light-dark(#4a453c,#c4bdae);--line:light-dark(#e6e1d6,#263024);
+--accent:var(--c-fence);--link:light-dark(#336423,#8fd174);--strong:light-dark(#000,#fff);
+--head:"Libre Caslon Display",Georgia,serif;--body:"Libre Franklin",system-ui,sans-serif;--head-w:400;--radius:3px}
+:root[data-lens=life]{--bg:light-dark(#ffffff,#110e17);--panel:light-dark(#f7f4fa,#18141f);
+--ink:light-dark(#1b1622,#f0ebf7);--ink2:light-dark(#4b4356,#bdb3cb);--line:light-dark(#e7e2ed,#2b2538);
+--accent:var(--c-life);--link:light-dark(#5a2a90,#cdb1ff);--strong:light-dark(#000,#fff);
+--head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;
+--code:"IBM Plex Mono",var(--mono);--head-w:600}
+:root[data-lens=demon]{color-scheme:dark;--bg:#1e2326;--panel:#272d30;--ink:#efeee7;--ink2:#cfcec6;--line:#3a4144;
+--accent:#f2da78;--link:#8fc3f0;--strong:#fffdf2;--head:Alegreya,Georgia,serif;
+--body:"Alegreya Sans",system-ui,sans-serif;--head-w:700;--radius:6px}
+:root[data-lens=sandpile]{--bg:light-dark(#efdfba,#16110c);--panel:light-dark(#f6ead0,#1e1711);
+--ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--line:light-dark(#d9c49a,#33281d);
+--accent:var(--c-sandpile);--link:light-dark(#8a3a1a,#f4a27a);--strong:light-dark(#170f09,#fff6e4);
+--head:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--head-w:800;--head-x:118%}
+*{box-sizing:border-box}
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 16px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body.dp{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+.dp a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;
+text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent)}
+.dp a:hover{text-decoration-color:currentColor}
+.dp a:focus-visible,.dp button:focus-visible,.dp summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.dp-grid{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (min-width:1100px){.dp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:56px}
+.dp-headin,.dp-footin{grid-column:2}}
+
+.dp-progress{position:fixed;left:0;right:0;top:var(--tsnav-h,0px);height:3px;z-index:31;pointer-events:none}
+.dp-progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+.dp-head{padding:clamp(36px,6vw,72px) 0 clamp(24px,3vw,36px);border-bottom:1px solid var(--line);
+background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.dp-headin{max-width:820px}
+.dp-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px;font:600 12px/1.2 var(--mono);
+letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dp-kicker svg{display:block;width:15px;height:15px;color:var(--accent)}
+.dp-dot{opacity:.6}
+.dp h1{margin:0 0 18px;font:var(--head-w) clamp(30px,4.6vw,50px)/1.08 var(--head);font-stretch:var(--head-x);
+letter-spacing:-.01em;color:var(--strong);text-wrap:balance}
+:root[data-lens=watchmaker] .dp h1{letter-spacing:-.03em;color:var(--accent)}
+.dp-summary{margin:0 0 20px;font-size:clamp(17px,1.9vw,19.5px);line-height:1.6;color:var(--ink2);max-width:68ch}
+.dp-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;font:13px/1.3 var(--mono);color:var(--ink2)}
+.dp-facts span+span::before{content:"";display:inline-block;width:4px;height:4px;margin:0 12px 2px -10px;border-radius:50%;
+background:var(--line)}
+.dp-jump{display:flex;flex-wrap:wrap;gap:8px}
+.dp .dp-jump a{display:inline-flex;align-items:center;min-height:36px;padding:5px 14px;border:1px solid var(--line);
+border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1.2 var(--mono);text-decoration:none;
+transition:border-color .15s,background .15s}
+.dp .dp-jump a:hover{border-color:var(--accent)}
+.dp .dp-jump a::before{content:"\2193";margin-right:8px;color:var(--accent)}
+.dp .dp-jump a.dp-out::before{content:"\2197"}
+
+.dp-layout{align-items:start;padding-top:8px}
+.dp-toc{font:14px/1.35 var(--body);z-index:20}
+.dp-toc summary{list-style:none;cursor:pointer}
+.dp-toc summary::-webkit-details-marker{display:none}
+.dp-toc-label{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-toc ol{list-style:none;margin:0;padding:0}
+.dp-toc-list{margin-top:12px}
+.dp-toc-list>li{margin:0;border-left:2px solid var(--line)}
+.dp .dp-toc a{display:block;padding:5px 0 5px 12px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink2);
+text-decoration:none}
+.dp .dp-toc a:hover{color:var(--ink)}
+.dp .dp-toc-list>li>a{display:flex;gap:9px;color:var(--ink)}
+.dp-n{flex:none;font:500 11.5px/1.9 var(--mono);color:var(--ink2);min-width:2ch}
+.dp .dp-toc-list ol a{padding-left:42px;font-size:13px}
+.dp .dp-toc a[aria-current]{color:var(--strong);border-left-color:var(--accent);
+background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+.dp .dp-toc li.dp-open>a .dp-n{color:var(--accent)}
+.dp-js .dp-toc-list>li:not(.dp-open)>ol{display:none}
+.dp-toc-now{display:none}
+@media (min-width:1100px){
+.dp-toc{position:sticky;top:calc(var(--tsnav-h,0px) + 28px);max-height:calc(100vh - var(--tsnav-h,0px) - 48px);
+overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:36px;padding-bottom:16px}
+.dp-toc summary{pointer-events:none}}
+@media (max-width:1099px){
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 64px)}
+.dp-toc{position:sticky;top:var(--tsnav-h,0px);margin:0 calc(-1 * clamp(16px,4vw,40px));
+padding:0 clamp(16px,4vw,40px);background:color-mix(in srgb,var(--bg) 92%,transparent);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dp-toc summary{display:flex;align-items:center;gap:12px;min-height:48px}
+.dp-toc summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border:solid var(--ink2);
+border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.dp-toc details[open] summary::after{transform:rotate(225deg)}
+.dp-toc-now{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font:600 14px/1.2 var(--body);color:var(--ink)}
+.dp-toc-list{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px 0 14px}}
+
+.dp-body{min-width:0;max-width:820px;padding:12px 0 24px;counter-reset:dp-sec}
+.dp-body>p,.dp-body>ul,.dp-body>ol{max-width:70ch}
+.dp-body p{margin:0 0 18px}
+.dp-body h2,.dp-body h3{position:relative;color:var(--strong);font-family:var(--head);font-weight:var(--head-w);
+font-stretch:var(--head-x);text-wrap:balance}
+.dp-body h2{margin:64px 0 18px;padding-top:26px;border-top:1px solid var(--line);font-size:clamp(25px,3vw,32px);
+line-height:1.15;counter-increment:dp-sec}
+.dp-body h2::before{content:counter(dp-sec,decimal-leading-zero);display:block;margin-bottom:8px;
+font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.dp-body h3{margin:40px 0 12px;font-size:clamp(19px,2vw,21.5px);line-height:1.25}
+:root[data-lens=watchmaker] .dp-body h2,:root[data-lens=watchmaker] .dp-body h3{letter-spacing:-.02em}
+:root[data-lens=fence] .dp-body h3{font-family:var(--body);font-weight:700}
+.dp .dp-anchor{position:absolute;left:-1.1em;width:1em;color:var(--ink2);text-decoration:none;opacity:0;
+font-family:var(--mono);font-weight:400;transition:opacity .15s}
+.dp-body h2 .dp-anchor{bottom:0}
+.dp-body h2:hover .dp-anchor,.dp-body h3:hover .dp-anchor,.dp .dp-anchor:focus-visible{opacity:1}
+@media (max-width:700px){.dp .dp-anchor{position:static;opacity:.45;margin-left:.35em}}
+.dp-body ul,.dp-body ol{margin:0 0 18px;padding-left:24px}
+.dp-body li{margin:0 0 8px}
+.dp-body li::marker{color:var(--ink2)}
+.dp-body strong{color:var(--strong);font-weight:700}
+.dp-body code{font:.88em/1.4 var(--code);background:var(--panel);border:1px solid var(--line);border-radius:4px;
+padding:.05em .3em;overflow-wrap:anywhere}
+.dp-body pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--code);tab-size:4;
+scrollbar-width:thin}
+.dp-body pre code{font:inherit;background:none;border:0;padding:0;overflow-wrap:normal}
+.dp-body>pre,.dp-code{margin:0 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.dp-code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 14px;
+border-bottom:1px solid var(--line);font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink2)}
+.dp-code-bar button{min-height:30px;padding:4px 12px;border:1px solid transparent;border-radius:6px;background:none;
+color:var(--ink2);font:inherit;letter-spacing:.06em;cursor:pointer}
+.dp-code-bar button:hover{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.dp-body .table{margin:0 0 24px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+scrollbar-width:thin}
+.dp-body table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14.5px;line-height:1.45}
+.dp-body th,.dp-body td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dp-body tr:last-child td{border-bottom:0}
+.dp-body th{background:var(--panel);color:var(--ink2);font:600 12px/1.3 var(--mono);letter-spacing:.04em;
+white-space:nowrap}
+.dp-body tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.dp-body td code{white-space:nowrap}
+.dp-body .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.dp-foot{margin-top:40px;padding:40px 0 56px;border-top:1px solid var(--line);background:var(--panel)}
+.dp-foot h2{margin:0 0 16px;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0 0 22px}
+.dp .dp-other{--c:var(--accent);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);
+border-top:3px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;
+transition:transform .15s,border-color .15s}
+.dp .dp-other:hover{transform:translateY(-2px);border-color:var(--c)}
+.dp-other[data-lens=watchmaker]{--c:var(--c-watchmaker)}.dp-other[data-lens=fence]{--c:var(--c-fence)}
+.dp-other[data-lens=life]{--c:var(--c-life)}.dp-other[data-lens=demon]{--c:var(--c-demon)}
+.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}
+.dp-other-name{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--mono);letter-spacing:.1em;
+text-transform:uppercase;color:var(--c)}
+.dp-other-name svg{display:block;width:12px;height:12px;flex:none}
+.dp-other-title{font:600 17px/1.25 var(--body);color:var(--strong)}
+.dp-other-q{font-size:14px;line-height:1.45;color:var(--ink2)}
+.dp-compare{margin:0 0 22px;font:600 15px/1.4 var(--mono)}
+.dp .dp-compare a{text-decoration:none}
+.dp-small{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:72ch}
+@media (prefers-reduced-motion:reduce){.dp *{transition:none!important}}
+@media print{.dp-progress,.dp-toc,.dp-jump,.dp-code-bar button,.dp-anchor{display:none!important}
+.dp-grid{display:block}.dp-head{background:none}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body class="dp">
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="fence" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="fence" aria-label="The fence lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Chesterton&#x27;s fence</b><span>Was what a library deleted still in use?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/fence.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/what-libraries-delete.html">What libraries delete</a><a class="tsnav-page" href="../notes/fence-in-depth.html" aria-current="page">In depth</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<div class="dp-progress" aria-hidden="true"><i></i></div>
+<header class="dp-head">
+<div class="dp-grid"><div class="dp-headin">
+<p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg><span>Chesterton&#x27;s fence</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
+<h1>Fence in depth: what libraries take down, and whether anyone was using it</h1>
+<p class="dp-summary">Chesterton&#x27;s fence, read as code, says that a function nothing calls or a parameter nobody passes has lost its reason, so it is what a library will take down. This page rebuilds the test from nothing, with every rule, constant and statistic, a worked example and the figures to check against, and shows where the idea stops fitting: it holds for the few unused functions and cannot see the many in use.</p>
+<p class="dp-facts"><span>48 min read</span><span>13 sections</span><span>13 code blocks</span><span>14 tables</span></p>
+<nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-the-theory-breaks-down">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../explainers/fence.html">The explainer</a><a class="dp-out" href="../methods/index.html#fence">Methods compared</a></nav>
+</div></div>
+</header>
+<div class="dp-grid dp-layout">
+<nav class="dp-toc" aria-label="Contents">
+<details class="dp-toc-box" open>
+<summary><span class="dp-toc-label">Contents</span><span class="dp-toc-now"></span></summary>
+<ol class="dp-toc-list">
+<li><a href="#the-thought-experiment"><span class="dp-n">01</span>The thought experiment</a></li>
+<li><a href="#from-the-thought-experiment-to-code"><span class="dp-n">02</span>From the thought experiment to code</a></li>
+<li><a href="#what-is-read"><span class="dp-n">03</span>What is read</a>
+<ol><li><a href="#the-repositories">The repositories</a></li><li><a href="#which-files-are-code">Which files are code</a></li><li><a href="#functions">Functions</a></li><li><a href="#calls">Calls</a></li></ol></li>
+<li><a href="#the-parameter-grain-snapshot-against-tip"><span class="dp-n">04</span>The parameter grain: snapshot against tip</a></li>
+<li><a href="#the-census"><span class="dp-n">05</span>The census</a>
+<ol><li><a href="#walking-a-history">Walking a history</a></li><li><a href="#a-file-s-functions">A file&#x27;s functions</a></li><li><a href="#the-events-of-one-commit">The events of one commit</a></li><li><a href="#what-the-census-counted">What the census counted</a></li></ol></li>
+<li><a href="#the-fence-against-the-census"><span class="dp-n">06</span>The fence against the census</a>
+<ol><li><a href="#two-distances">Two distances</a></li><li><a href="#what-a-reading-sorts">What a reading sorts</a></li><li><a href="#matching-the-census-to-a-reading">Matching the census to a reading</a></li><li><a href="#hypotheses-as-committed">Hypotheses, as committed</a></li></ol></li>
+<li><a href="#the-statistics"><span class="dp-n">07</span>The statistics</a>
+<ol><li><a href="#mantel-haenszel-odds">Mantel-Haenszel odds</a></li><li><a href="#intervals">Intervals</a></li></ol></li>
+<li><a href="#the-results"><span class="dp-n">08</span>The results</a>
+<ol><li><a href="#what-the-deleted-functions-were">What the deleted functions were</a></li><li><a href="#the-committed-test">The committed test</a></li><li><a href="#six-new-repos">Six new repos</a></li><li><a href="#exploratory-from-the-same-runs">Exploratory, from the same runs</a></li></ol></li>
+<li><a href="#the-shallow-function-and-what-became-of-the-deleted-in-use"><span class="dp-n">09</span>The shallow function, and what became of the deleted in use</a>
+<ol><li><a href="#what-is-measured">What is measured</a></li><li><a href="#the-fates">The fates</a></li><li><a href="#hypotheses-and-results">Hypotheses and results</a></li></ol></li>
+<li><a href="#a-worked-example"><span class="dp-n">10</span>A worked example</a>
+<ol><li><a href="#the-census-2">The census</a></li><li><a href="#the-readings">The readings</a></li><li><a href="#f1-by-hand">F1 by hand</a></li><li><a href="#tidy-s-fate">tidy&#x27;s fate</a></li></ol></li>
+<li><a href="#where-the-theory-breaks-down"><span class="dp-n">11</span>Where the theory breaks down</a>
+<ol><li><a href="#the-fence-s-users-are-outside-the-repo">The fence&#x27;s users are outside the repo</a></li><li><a href="#most-fences-that-come-down-were-in-use">Most fences that come down were in use</a></li><li><a href="#renames-are-read-as-removals">Renames are read as removals</a></li><li><a href="#too-few-parameters-are-dropped-to-test-the-parameter-fence">Too few parameters are dropped to test the parameter fence</a></li><li><a href="#what-a-reading-by-name-cannot-see">What a reading by name cannot see</a></li><li><a href="#fences-come-down-in-bursts">Fences come down in bursts</a></li></ol></li>
+<li><a href="#reproducing-it"><span class="dp-n">12</span>Reproducing it</a></li>
+<li><a href="#known-flaws-and-open-questions"><span class="dp-n">13</span>Known flaws and open questions</a></li>
+</ol>
+</details>
+</nav>
+<article class="prose dp-body">
+<p>The short versions are <a href="../explainers/fence.html">the illustrated explainer</a>, <a href="what-libraries-delete.html">Most of what a library deletes is still in use</a> and the fence part of <a href="three-starter-lenses.html">Three starter lenses</a>.</p>
+<h2 id="the-thought-experiment">The thought experiment</h2>
+<p>In <em>The Thing</em> (1929), in the chapter &quot;The Drift from Domesticity&quot;, G. K. Chesterton imagines a reformer who comes upon a fence or a gate across a road. He sees no use in it and wants it cleared away. A wiser reformer refuses: if you can&#x27;t see the use of it, go and find out, and come back when you can say why it was put there (<a href="https://en.wikipedia.org/wiki/G._K._Chesterton#Chesterton&#x27;s_Fence">Wikipedia</a>).</p>
+<p>Chesterton&#x27;s own point is caution. The lens borrows the reformer&#x27;s side and turns it into a prediction that a repo&#x27;s history can check: a structure whose reason can&#x27;t be found on record is the one that comes down. In code the cheapest reason on record is a user. A function is there because something calls it. A parameter with a default is there because some caller wants another value. So a fence with no reason left is a function nothing calls, or a parameter no caller passes, and the lens predicts two things:</p>
+<ol>
+<li>Such fences are taken down more often than the rest.</li>
+<li>They are a good part of what is taken down, so that listing them is worth doing.</li>
+</ol>
+<p>On the libraries tested, the first holds for functions and can&#x27;t be tested for parameters, and the second is false.</p>
+<h2 id="from-the-thought-experiment-to-code">From the thought experiment to code</h2>
+<div class="table"><table>
+<thead><tr><th>In Chesterton</th><th>In a repo</th></tr></thead>
+<tbody>
+<tr><td>The road</td><td>The repo&#x27;s code at one commit</td></tr>
+<tr><td>A fence</td><td>A function, or a parameter that has a default</td></tr>
+<tr><td>Why it was put up</td><td>A call to the function from the repo&#x27;s own code, or an argument passed to the parameter</td></tr>
+<tr><td>A fence with no reason left</td><td><code>never</code>: nothing calls the function, or no call passes the parameter</td></tr>
+<tr><td>Finding out why</td><td>Reading every call the repo makes, and sorting each fence by who uses it</td></tr>
+<tr><td>Taking it down</td><td>A later commit that deletes the function or drops the parameter</td></tr>
+<tr><td>The reformer</td><td>A dead-code finder, or the lens itself</td></tr>
+</tbody>
+</table></div>
+<p>There were four experiments, each written down before the repos it was tested on were read:</p>
+<ol>
+<li><strong>The starter</strong> (2026-11-19): parameters only, six libraries read at a snapshot from about January 2022 and compared with their tips in late 2026.</li>
+<li><strong>The census</strong> (2026-11-19): every function and parameter removed by every first-parent commit of each library&#x27;s history. It reads no lens, only the outcome.</li>
+<li><strong>The fence against the census</strong> (committed 2026-11-19, extended 2026-11-20): each library read just before each commit that deleted a function or dropped a parameter. Four hypotheses were committed before five held-out libraries were read, and two more before six new ones.</li>
+<li><strong>The shallow function</strong> (committed 2026-11-20): a lens aimed at the functions deleted while in use, and a reading of what became of each of them.</li>
+</ol>
+<h2 id="what-is-read">What is read</h2>
+<h3 id="the-repositories">The repositories</h3>
+<p>All 17 are public Python libraries on GitHub. Six were explored first: every earlier technosig experiment had read them. Five were held out, read by no experiment until the fence&#x27;s tests were committed. Six more were new to every experiment when the second set of tests was committed.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Set</th><th>Tip</th><th>Tip date</th><th>Starter snapshot</th></tr></thead>
+<tbody>
+<tr><td>psf/requests</td><td>explored</td><td><code>3c7baaa</code></td><td>2026-10-26</td><td><code>17e6e27</code> (2021-12-29)</td></tr>
+<tr><td>pallets/flask</td><td>explored</td><td><code>49943b5</code></td><td>2026-10-30</td><td><code>660994e</code> (2021-12-22)</td></tr>
+<tr><td>pallets/click</td><td>explored</td><td><code>08b803c</code></td><td>2026-11-16</td><td><code>051d57c</code> (2021-12-26)</td></tr>
+<tr><td>python-attrs/attrs</td><td>explored</td><td><code>2a1fb86</code></td><td>2026-11-14</td><td><code>c162c78</code> (2022-01-01)</td></tr>
+<tr><td>Textualize/rich</td><td>explored</td><td><code>3a109cc</code></td><td>2026-11-07</td><td><code>aa4546a</code> (2022-02-28)</td></tr>
+<tr><td>psf/black</td><td>explored</td><td><code>c0e143e</code></td><td>2026-11-17</td><td><code>4f5268a</code> (2021-12-30)</td></tr>
+<tr><td>pallets/werkzeug</td><td>held out</td><td><code>0f43c6e</code></td><td>2026-11-09</td><td></td></tr>
+<tr><td>pallets/jinja</td><td>held out</td><td><code>5ef7011</code></td><td>2025-06-14</td><td></td></tr>
+<tr><td>encode/httpx</td><td>held out</td><td><code>7cff5f7</code></td><td>2026-11-16</td><td></td></tr>
+<tr><td>encode/starlette</td><td>held out</td><td><code>271c277</code></td><td>2026-11-06</td><td></td></tr>
+<tr><td>marshmallow-code/marshmallow</td><td>held out</td><td><code>f268f0c</code></td><td>2026-11-18</td><td></td></tr>
+<tr><td>encode/uvicorn</td><td>new</td><td><code>a99c1b7</code></td><td>2026-11-01</td><td></td></tr>
+<tr><td>hynek/structlog</td><td>new</td><td><code>81779f0</code></td><td>2026-11-02</td><td></td></tr>
+<tr><td>pypa/packaging</td><td>new</td><td><code>b8ecefd</code></td><td>2026-11-20</td><td></td></tr>
+<tr><td>jazzband/pip-tools</td><td>new</td><td><code>52e0a32</code></td><td>2026-11-16</td><td></td></tr>
+<tr><td>python-attrs/cattrs</td><td>new</td><td><code>e9239b7</code></td><td>2026-11-02</td><td></td></tr>
+<tr><td>getsentry/responses</td><td>new</td><td><code>7506408</code></td><td>2026-11-16</td><td></td></tr>
+</tbody>
+</table></div>
+<p>The starter&#x27;s snapshot is the commit <code>git rev-list -1 --first-parent --before=2022-01-01 TIP</code> returned, except rich&#x27;s, which is the oldest commit a partial clone of it could reach at the time. That was meant to be the last commit of 2021, but attrs&#x27; <code>c162c78</code> was made on the afternoon of 1 January 2022, for a reason given under reproducing. Everything else walks the whole first-parent history from the repo&#x27;s first commit to the tip, so it needs a full clone.</p>
+<h3 id="which-files-are-code">Which files are code</h3>
+<p>Every file ending <code>.py</code> in a commit&#x27;s tree is read from git&#x27;s objects, without checking anything out. Its bytes are decoded as UTF-8, and a file that doesn&#x27;t decode is skipped. The line endings <code>\r\n</code> and <code>\r</code> become <code>\n</code>.</p>
+<p>A file is a <strong>test</strong> when any folder above it is named <code>tests</code>, <code>test</code>, <code>testing</code>, <code>docs</code> or <code>examples</code>, or when its own name starts with <code>test_</code> or is <code>conftest.py</code>. Tests, docs and examples define nothing: their functions are never fences. But the calls they make are read and marked, since a parameter that only a test passes is not the same as one that nobody passes. Everything else is <strong>code</strong>, including folders named <code>testsuite</code>, <code>scripts</code>, <code>bench</code>, <code>benchmarks</code> or <code>gallery</code>.</p>
+<p>Each file is parsed with Python&#x27;s own <code>ast</code> module, on CPython 3.12 or later. A file it can&#x27;t parse (a <code>SyntaxError</code>, <code>ValueError</code> or <code>RecursionError</code>) is skipped, which in practice is most Python 2 code. Warnings about stale escape sequences are ignored.</p>
+<h3 id="functions">Functions</h3>
+<p>Every <code>def</code> and <code>async def</code> in a code file is a definition, with:</p>
+<ul>
+<li><strong>path</strong> and <strong>qualified name</strong>: the names of the classes and functions around it and its own, joined with dots, such as <code>Table.add_column</code>, or <code>outer.inner</code> for a nested function.</li>
+<li><strong>short name</strong>: its own name alone.</li>
+<li><strong>first and last line</strong>: the first line is its first decorator&#x27;s, when it has one.</li>
+<li><strong>parameters</strong>: positional-only, positional and keyword-only, each marked as having a default or not. For a function defined directly in a class, the first positional parameter (<code>self</code> or <code>cls</code>) is left out, unless the function is decorated <code>staticmethod</code>. <code>*args</code> and <code>**kwargs</code> are not parameters, but a function that takes either is <strong>open-ended</strong>.</li>
+<li><strong>decorated</strong>: it has a decorator other than <code>staticmethod</code> or <code>classmethod</code>. A decorator is known by its last dotted name, or for one that is called, by the last name of what is called, so <code>@property</code>, <code>@value.setter</code> and <code>@functools.lru_cache(None)</code> all make a function decorated.</li>
+<li><strong>public</strong>: no part of its file&#x27;s path (without <code>.py</code>) and no part of its qualified name starts with a single underscore. A dunder such as <code>__init__</code> is not private. A name such as <code>__secret</code> is.</li>
+</ul>
+<p>A short name is <strong>unique</strong> when exactly one definition in the repo&#x27;s code has it and it doesn&#x27;t start with <code>__</code>. Only unique names are ever resolved.</p>
+<h3 id="calls">Calls</h3>
+<p>Every call written <code>name(...)</code> or <code>x.name(...)</code> is recorded with its name, whether it was written as an attribute, the definition it is made in (the innermost one around it, or none at module level or in a class body), each positional and keyword argument as source text (as <code>ast.unparse</code> writes it), whether it spreads a <code>*x</code> or <code>**x</code> argument, and whether it was made from a test. A call of anything else, such as <code>handlers[0](...)</code>, is not recorded.</p>
+<p>A call is <strong>resolved</strong> to a definition when its name is unique, with two exceptions:</p>
+<ul>
+<li><code>x.name(...)</code> when <code>name</code> is anything <code>dir()</code> lists on <code>str</code>, <code>bytes</code>, <code>list</code>, <code>dict</code>, <code>set</code>, <code>frozenset</code>, <code>tuple</code>, <code>int</code>, <code>float</code>, <code>pathlib.Path</code>, <code>io.TextIOWrapper</code>, <code>re.Pattern</code> or <code>re.Match</code>, such as <code>get</code>, <code>update</code>, <code>join</code> or <code>close</code>. A call of that name is far more likely to be on a built-in object.</li>
+<li><code>name(...)</code> when <code>name</code> is a builtin, as <code>dir(builtins)</code> lists them.</li>
+</ul>
+<p>Both lists come from the Python running the reading, so they move a little between versions.</p>
+<p>A name is <strong>referenced</strong> when it is used anywhere other than as the thing called: a bare name read as a value (a decorator included), or an attribute read without being called, in code or tests alike. An import is not a reference, and nor is a string, so <code>__all__</code> doesn&#x27;t count. A function whose name is referenced has probably been handed to something: a callback, a registry, a framework. The test is by name only, so a local variable that shares a function&#x27;s name counts too.</p>
+<p>To see which parameters a resolved call fills, its positional arguments are laid against the definition&#x27;s positional parameters in order, any extra being ignored, and its keyword arguments are matched by name. A call that spreads <code>*x</code> or <code>**x</code> fills parameters that can&#x27;t be known.</p>
+<p>What this can&#x27;t see: a call through <code>getattr</code> or a string, a function handed over and called later (it is only marked referenced), a call to a name defined twice, and every caller outside the repo.</p>
+<h2 id="the-parameter-grain-snapshot-against-tip">The parameter grain: snapshot against tip</h2>
+<p>The starter judged parameters. A function&#x27;s parameters are judged only where its calls can all be read:</p>
+<ol>
+<li>Its short name is unique, and at least one resolved call to it comes from code. Its calls to itself count.</li>
+<li>It is not decorated.</li>
+<li>Its name is not referenced.</li>
+<li>No resolved call to it, from code or tests, spreads <code>*x</code> or <code>**x</code>.</li>
+</ol>
+<p>Each parameter of such a function that has a default is then one of four kinds. For each resolved call that fills it, by position or by keyword, take the argument&#x27;s source text, keeping the texts from code apart from those from tests.</p>
+<pre><code>never   no call passes it
+tests   only tests, docs or examples pass it
+same    code passes it at least twice, and every call that passes it,
+        from code or tests, gives the same source text
+varied  everything else: code passes it once, or with more than one text</code></pre>
+<p>So a parameter that two calls from code pass as <code>True</code> and a test passes as <code>False</code> is <code>varied</code>, and so is one that code passes once.</p>
+<p>The repo is read at the snapshot and at the tip, and each function at the snapshot is matched to itself at the tip. The first try is the same qualified name in the same file, where the file may have moved: by git&#x27;s rename detection between the two commits (<code>git diff --name-status -M</code>), or by <strong>re-rooting</strong>. Re-rooting maps a Python file that exists at the snapshot and not at the tip to the one file that exists at the tip and not at the snapshot where either path ends with <code>/</code> and the other path, as when a package moves into <code>src/</code>. When both apply, git&#x27;s answer wins. Failing a match by file, a short name unique at both ends is the same function. A parameter is <strong>removed</strong> when its function was matched and has no parameter of that name at the tip. Functions not matched are left out. A renamed parameter therefore counts as removed.</p>
+<p>The comparison is <code>never</code> against the parameters code passes (<code>same</code> or <code>varied</code>), and <code>tests</code> sits out. Each function gives a 2×2 table (removed or kept, by <code>never</code> or passed) in the stratum of its repo, public or private, and its calls from code in bands of 1, 2 to 3, and 4 or more. The tables of one stratum are summed, and the strata pooled by Mantel-Haenszel, as described under the statistics below. The interval resamples functions within each repo.</p>
+<p><strong>Hypothesis H:</strong> a <code>never</code> parameter is removed by the tip more often than one code passes. Mantel-Haenszel odds above 1, with an interval that excludes 1.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Functions</th><th class="num">never</th><th class="num">tests</th><th class="num">same</th><th class="num">varied</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">15</td><td class="num">0 of 2</td><td class="num">0 of 1</td><td class="num">0 of 1</td><td class="num">0 of 15</td></tr>
+<tr><td>flask</td><td class="num">15</td><td class="num">0 of 0</td><td class="num">0 of 0</td><td class="num">0 of 0</td><td class="num">0 of 12</td></tr>
+<tr><td>click</td><td class="num">26</td><td class="num">0 of 9</td><td class="num">0 of 4</td><td class="num">0 of 5</td><td class="num">0 of 28</td></tr>
+<tr><td>attrs</td><td class="num">6</td><td class="num">0 of 1</td><td class="num">0 of 0</td><td class="num">0 of 0</td><td class="num">0 of 6</td></tr>
+<tr><td>rich</td><td class="num">58</td><td class="num">0 of 38</td><td class="num">0 of 14</td><td class="num">0 of 15</td><td class="num">1 of 102</td></tr>
+<tr><td>black</td><td class="num">46</td><td class="num">0 of 2</td><td class="num">0 of 0</td><td class="num">5 of 14</td><td class="num">5 of 27</td></tr>
+<tr><td>All</td><td class="num">166</td><td class="num">0 of 52</td><td class="num">0 of 19</td><td class="num">5 of 35</td><td class="num">6 of 190</td></tr>
+</tbody>
+</table></div>
+<p>Each cell is the parameters removed by the tip, of those whose function was found there. <em>Functions</em> counts the functions with at least one judged parameter.</p>
+<p><strong>H fails</strong>: 0 of 52 against 11 of 225. With no removal on the <code>never</code> side, every stratum&#x27;s <code>a × d</code> is 0, so the odds are 0, and so is every resample that has a value. The interval can&#x27;t show that <code>never</code> parameters are removed less often, only that they are not removed more. Of the 55 <code>never</code> parameters at the snapshots, 52 in functions found at the tip, 50 are in public functions and 37 are in rich, such as <code>Table.add_column(min_width=...)</code>. Ten of the eleven removals were in black, and five of those ten were <code>same</code>: <code>normalize_string_prefix(remove_u_prefix)</code>, <code>is_type_comment(suffix)</code>, <code>stringify_ast(depth)</code>, <code>bracket_split_build_line(is_body)</code> and <code>Line.contains_standalone_comments(depth_limit)</code>. That lead, 5 of 14 <code>same</code> against 5 of 27 <code>varied</code> in one repo, became hypothesis P1 below.</p>
+<p>The more useful result was the count itself. In about five years the six libraries removed 11 of the 296 parameters found at their tips. A lens can&#x27;t be tested against an outcome that rare, so the next step counted the outcome over whole histories.</p>
+<h2 id="the-census">The census</h2>
+<h3 id="walking-a-history">Walking a history</h3>
+<p>The commits come from one git command:</p>
+<pre><code>git log --reverse --first-parent --diff-merges=first-parent -M --raw
+        --no-abbrev --format=&#x27;@@COMMIT %H %ct %s&#x27; TIP -- &#x27;*.py&#x27;</code></pre>
+<p>That is every commit on the first-parent chain up to the tip that changed a <code>.py</code> file, oldest first. A merged pull request is one commit, its diff taken against its first parent. Each <code>--raw</code> line gives the old and new blob and a status. <code>A</code>, <code>M</code> and <code>D</code> are kept, a type change <code>T</code> counts as <code>M</code>, and <code>R</code> (git&#x27;s rename detection at its default 50% similarity) keeps both paths. Symlinks and submodules (modes <code>120000</code> and <code>160000</code>) are skipped, and copies are not looked for.</p>
+<p>The census keeps the parsed state of every file by path. For each changed file in a commit:</p>
+<ol>
+<li><strong>Before</strong>: unless the file was added, take the stored state of its old path, or read the old blob when nothing is stored or the stored blob differs.</li>
+<li><strong>After</strong>: unless the file was deleted, read the new blob and store it under the new path.</li>
+<li>If either side doesn&#x27;t decode or doesn&#x27;t parse, the change is <strong>unread</strong>: it is counted, and gives no events. Otherwise the two sides are compared.</li>
+</ol>
+<h3 id="a-file-s-functions">A file&#x27;s functions</h3>
+<p>Each side of a changed file is read by the reader above. Its <strong>definitions</strong> for the census are the functions and methods whose qualified name occurs exactly once in the file and that are not inside another function. A method is kept. A function nested in a function or method is not, since it goes whenever its parent is rewritten, and neither is a name defined twice in the file, such as a property&#x27;s getter and setter. The file also keeps the set of every qualified name it defines, the left-out ones included. Test files have no definitions. Decorated functions are in the census: only the readings below set them aside.</p>
+<h3 id="the-events-of-one-commit">The events of one commit</h3>
+<p>For each changed file, with old and new sides, either of which may be missing:</p>
+<pre><code>for each definition a of old, by qualified name q:
+    if new has a definition b named q:
+        lost   = the parameters of a whose names b doesn&#x27;t have
+        gained = b has a parameter name that a doesn&#x27;t
+        opened = b is open-ended and a was not
+        for each p in lost:
+            event: swapped(p) if gained or opened, else dropped(p),
+                   noting whether p had a default
+    else if new is missing, or q is not among new&#x27;s names at all:
+        a is gone
+for each definition b of new that is neither among old&#x27;s definitions
+        nor among old&#x27;s names:
+    b is born</code></pre>
+<p>A function whose qualified name the new file still defines, but now twice or inside another function, is neither gone nor compared. Once every changed file of the commit is done, each gone function is classified against all the functions born in the commit, in any file:</p>
+<pre><code>bodies = the body text of each born function, if it has 3 lines or more
+for each gone function a, from file F:
+    twins = born functions with a&#x27;s short name, where the qualified name
+            is a&#x27;s too, or a&#x27;s short name is not a dunder
+    put the twins with a&#x27;s qualified name first
+    elsewhere = the files of the twins, other than F&#x27;s new version
+                (all of them, if F was deleted)
+    if elsewhere:                         moved, to the first of them
+    else if twins or body(a) in bodies:   renamed
+    else:                                 deleted</code></pre>
+<p>A dunder such as <code>__init__</code> matches only under the same qualified name, since every class has one. Any other method matches on its short name alone, so two classes that each lose and gain a <code>close</code> in one commit read as a move.</p>
+<p><strong>The body</strong> of a function is its source from its first line (the first decorator&#x27;s) to its last, each line stripped of space at both ends, blank lines and lines that start with <code>#</code> dropped, and every whole-word occurrence of its own short name replaced by <code>@</code>, joined with newlines. The <code>def</code> line with its parameters is part of it, and so is a docstring. Two functions have the same body when these texts are equal, character for character. Only born functions whose text has at least three lines go into <code>bodies</code>, so a function of one or two lines that is renamed reads as deleted.</p>
+<p><strong>Modules.</strong> A changed file that was deleted (not renamed) and had at least one definition gives a <code>module</code> event, or a <code>folded</code> one when at least half its definitions moved to other files in the same commit: twice the number moved is at least the number of definitions. It is public when all its definitions are.</p>
+<p><strong>Sweeps.</strong> A commit in which more than 20 functions are gone, and more than a fifth of all the definitions the repo had before the commit, is a sweep, such as requests dropping its vendored packages. Every event of that commit is marked. The tables leave them out, and a reading that meets one sets it aside.</p>
+<p>Each event records the commit, its place among the commits, its time, its kind, the file and qualified name before the commit (empty for a module), public or private, the parameter and whether it had a default, the file a moved function went to, and the sweep mark. A rebuild needs nothing else: the readings below work from this list and from git.</p>
+<h3 id="what-the-census-counted">What the census counted</h3>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Commits</th><th class="num">Dropped</th><th class="num">With a default</th><th class="num">Swapped</th><th class="num">Deleted</th><th class="num">Moved</th><th class="num">Renamed</th><th class="num">Modules</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">1,410</td><td class="num">31</td><td class="num">30</td><td class="num">129</td><td class="num">205</td><td class="num">42</td><td class="num">12</td><td class="num">7</td></tr>
+<tr><td>flask</td><td class="num">1,206</td><td class="num">36</td><td class="num">27</td><td class="num">23</td><td class="num">276</td><td class="num">116</td><td class="num">34</td><td class="num">13</td></tr>
+<tr><td>click</td><td class="num">862</td><td class="num">18</td><td class="num">12</td><td class="num">52</td><td class="num">199</td><td class="num">17</td><td class="num">56</td><td class="num">3</td></tr>
+<tr><td>attrs</td><td class="num">755</td><td class="num">8</td><td class="num">4</td><td class="num">63</td><td class="num">72</td><td class="num">16</td><td class="num">8</td><td class="num">2</td></tr>
+<tr><td>rich</td><td class="num">1,080</td><td class="num">32</td><td class="num">21</td><td class="num">98</td><td class="num">236</td><td class="num">10</td><td class="num">52</td><td class="num">17</td></tr>
+<tr><td>black</td><td class="num">1,399</td><td class="num">52</td><td class="num">18</td><td class="num">76</td><td class="num">237</td><td class="num">4</td><td class="num">15</td><td class="num">10</td></tr>
+<tr><td><strong>Six explored</strong></td><td class="num">6,712</td><td class="num">177</td><td class="num">112</td><td class="num">441</td><td class="num">1,225</td><td class="num">205</td><td class="num">177</td><td class="num">52</td></tr>
+<tr><td>werkzeug</td><td class="num">2,497</td><td class="num">96</td><td class="num">87</td><td class="num">179</td><td class="num">1,165</td><td class="num">597</td><td class="num">193</td><td class="num">41</td></tr>
+<tr><td>jinja</td><td class="num">1,223</td><td class="num">52</td><td class="num">29</td><td class="num">86</td><td class="num">495</td><td class="num">59</td><td class="num">56</td><td class="num">25</td></tr>
+<tr><td>httpx</td><td class="num">915</td><td class="num">219</td><td class="num">196</td><td class="num">258</td><td class="num">594</td><td class="num">247</td><td class="num">196</td><td class="num">36</td></tr>
+<tr><td>starlette</td><td class="num">1,028</td><td class="num">33</td><td class="num">25</td><td class="num">56</td><td class="num">261</td><td class="num">47</td><td class="num">77</td><td class="num">12</td></tr>
+<tr><td>marshmallow</td><td class="num">1,509</td><td class="num">101</td><td class="num">85</td><td class="num">74</td><td class="num">267</td><td class="num">43</td><td class="num">113</td><td class="num">8</td></tr>
+<tr><td><strong>Five held out</strong></td><td class="num">7,172</td><td class="num">501</td><td class="num">422</td><td class="num">653</td><td class="num">2,782</td><td class="num">993</td><td class="num">635</td><td class="num">122</td></tr>
+<tr><td>uvicorn</td><td class="num">896</td><td class="num">33</td><td class="num">19</td><td class="num">116</td><td class="num">183</td><td class="num">50</td><td class="num">29</td><td class="num">16</td></tr>
+<tr><td>structlog</td><td class="num">737</td><td class="num">12</td><td class="num">4</td><td class="num">31</td><td class="num">74</td><td class="num">61</td><td class="num">22</td><td class="num">3</td></tr>
+<tr><td>packaging</td><td class="num">783</td><td class="num">8</td><td class="num">1</td><td class="num">21</td><td class="num">198</td><td class="num">57</td><td class="num">25</td><td class="num">5</td></tr>
+<tr><td>pip-tools</td><td class="num">817</td><td class="num">33</td><td class="num">14</td><td class="num">44</td><td class="num">123</td><td class="num">21</td><td class="num">25</td><td class="num">12</td></tr>
+<tr><td>cattrs</td><td class="num">549</td><td class="num">1</td><td class="num">0</td><td class="num">17</td><td class="num">66</td><td class="num">24</td><td class="num">14</td><td class="num">8</td></tr>
+<tr><td>responses</td><td class="num">394</td><td class="num">3</td><td class="num">2</td><td class="num">12</td><td class="num">24</td><td class="num">0</td><td class="num">2</td><td class="num">0</td></tr>
+<tr><td><strong>Six new</strong></td><td class="num">4,176</td><td class="num">90</td><td class="num">40</td><td class="num">241</td><td class="num">668</td><td class="num">213</td><td class="num">117</td><td class="num">44</td></tr>
+<tr><td><strong>All 17</strong></td><td class="num">18,060</td><td class="num">768</td><td class="num">574</td><td class="num">1,335</td><td class="num">4,675</td><td class="num">1,411</td><td class="num">929</td><td class="num">218</td></tr>
+</tbody>
+</table></div>
+<p><em>Commits</em> are the first-parent commits that changed Python. Sweeps are left out of every other column, and <em>Modules</em> includes the folded ones.</p>
+<p>For the first eleven, the share of changed files that were unread, the folded modules among the removed ones, and the sweeps:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Unread</th><th class="num">Folded</th><th class="num">Sweeps</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">3%</td><td class="num">2</td><td class="num">9</td></tr>
+<tr><td>flask</td><td class="num">6%</td><td class="num">0</td><td class="num">2</td></tr>
+<tr><td>click</td><td class="num">0%</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td>attrs</td><td class="num">0%</td><td class="num">1</td><td class="num">0</td></tr>
+<tr><td>rich</td><td class="num">0%</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>black</td><td class="num">2%</td><td class="num">0</td><td class="num">1</td></tr>
+<tr><td>werkzeug</td><td class="num">11%</td><td class="num">4</td><td class="num">2</td></tr>
+<tr><td>jinja</td><td class="num">20%</td><td class="num">2</td><td class="num">2</td></tr>
+<tr><td>httpx</td><td class="num">0%</td><td class="num">9</td><td class="num">1</td></tr>
+<tr><td>starlette</td><td class="num">0%</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>marshmallow</td><td class="num">0%</td><td class="num">1</td><td class="num">1</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Deletion is the plentiful simplification</strong>: six functions deleted for every parameter dropped, over all 17.</li>
+<li><strong>A parameter that disappears was more often swapped than dropped</strong>: 1,094 against 678 in the first eleven. The starter counted both as removed.</li>
+<li><strong>Modules are removed, not folded</strong>: 20 of the 174 files removed in the first eleven had most of their functions move elsewhere.</li>
+<li><strong>It comes in bursts.</strong> httpx dropped 149 of its 196 defaulted parameters in 2019 and 2020 (years by the commit time, in UTC). requests has dropped none since 2015 and deleted six functions since 2018.</li>
+<li><strong>Commit subjects miss most of it.</strong> Of the 13,884 commits in the first eleven, 1,160 drop a parameter or delete a function. The subject matches the pattern below, case ignored, in 30% of those and in 7.5% of the rest.</li>
+</ul>
+<pre><code>\b(remov\w*|drop\w*|delet\w*|unused|dead|simplif\w*|clean\w*|deprecat\w*|refactor\w*)\b</code></pre>
+<p>A hand sample from attrs agreed with the kinds: its dropped parameters were real removals (the deprecated <code>convert</code>, the <code>factory</code> field), its swapped ones were renames (<code>cl</code> to <code>cls</code>, <code>skip</code> to <code>filter</code>), and its renamed functions were renames (<code>to_dict</code> to <code>asdict</code>).</p>
+<h2 id="the-fence-against-the-census">The fence against the census</h2>
+<h3 id="two-distances">Two distances</h3>
+<p>A <strong>reading</strong> is the repo at one commit, sorted by the lens, and its <strong>window</strong> is the commits whose events it is set against.</p>
+<ul>
+<li><strong>Commit</strong>: for each commit with at least one deleted or dropped event that is not a sweep (the repo&#x27;s first commit aside), the reading is its first parent and the window is that one commit. No reading can come nearer to a deletion, so what this one can&#x27;t see, none can.</li>
+<li><strong>Year</strong>: for each year from the year after the repo&#x27;s first commit to the year of the tip, the reading is what <code>git rev-list -1 --first-parent --before=YEAR-01-01 TIP</code> returns, each commit once. The window runs to the next reading, the last to the tip. This is the lens as it would be used: read now, acted on within the year.</li>
+</ul>
+<h3 id="what-a-reading-sorts">What a reading sorts</h3>
+<p>Functions, at every reading:</p>
+<pre><code>for each call in the reading, from code or tests:
+    t = the definition it resolves to
+    skip it if there is none, or if t is the definition the call is
+        written in (a call to itself)
+    count it for t, as a call from code or a call from tests
+    if from code, note t&#x27;s caller: the outermost function or method
+        around the call, or &quot;module level&quot;
+for each definition d whose short name is unique, that is not decorated
+        and that is not inside another function:
+    kind  = called   if code calls it
+            handed   else, if its name is referenced
+            tests    else, if tests call it
+            never    otherwise
+    grain = function at module level, method in a class
+    calls = its calls from code</code></pre>
+<p><code>calls</code> counts call sites, not distinct callers. Parameters are judged exactly as in the starter, over the same reading, in methods as in functions, and keep the starter&#x27;s count of calls, which includes a function&#x27;s calls to itself.</p>
+<h3 id="matching-the-census-to-a-reading">Matching the census to a reading</h3>
+<p>The events in a reading&#x27;s window are those of the commits after the reading, up to and including the window&#x27;s end. A function&#x27;s outcome is the first function event (deleted, moved or renamed) for its file and qualified name, or for the file git or re-rooting says its file became. A parameter&#x27;s is the first parameter event (dropped or swapped) for its file, qualified name and parameter name. No event means <code>kept</code>, and an event from a sweep means <code>swept</code>, which leaves the row out of every figure. What counts as taken down is <code>deleted</code> for a function and <code>dropped</code> for a parameter. A move, a rename or a swap is not.</p>
+<p>At the commit reading the window is one commit and the events carry the reading&#x27;s own paths, so no files need mapping. The year reading maps them through git&#x27;s rename detection and re-rooting between its two ends.</p>
+<p>For a function code called that was deleted, its callers <strong>went</strong> when every one of them was itself deleted in the window, or sat in a file a <code>module</code> or <code>folded</code> event removed. They <strong>stayed</strong> when at least one did not. A call from module level always stays.</p>
+<h3 id="hypotheses-as-committed">Hypotheses, as committed</h3>
+<p>On 2026-11-19, after the six were explored and before the census or the readings touched werkzeug, jinja, httpx, starlette or marshmallow, four hypotheses were committed. Each is read at the commit, over the whole history, pooled over the five, for functions at module level (P1 for the parameters of functions and methods alike):</p>
+<ul>
+<li><strong>A1, primary.</strong> Of the deleted functions matched to a reading, the share that were <code>called</code> is above one half, with an interval that excludes one half, and it is above one half in at least four of the five repos. A repo with fewer than ten matched counts neither way.</li>
+<li><strong>F1.</strong> A function nothing calls (<code>never</code>) is deleted more often than one code calls or is handed (<code>called</code> or <code>handed</code>). Odds above 1, interval excluding 1. <code>tests</code> sits out.</li>
+<li><strong>O1.</strong> Among <code>called</code> functions, one with exactly one call from code is deleted more often than one with more. Odds above 1, interval excluding 1.</li>
+<li><strong>P1.</strong> A <code>same</code> parameter is dropped more often than a <code>varied</code> one. Odds above 1, interval excluding 1. Tested only if at least 30 dropped parameters are matched to a reading, and otherwise reported as unanswered.</li>
+</ul>
+<p>On 2026-11-20, before anything read uvicorn, structlog, packaging, pip-tools, cattrs or responses, two more:</p>
+<ul>
+<li><strong>P2, primary.</strong> A parameter with a default that nobody passes (<code>never</code>) is dropped more often than one code passes (<code>same</code> or <code>varied</code>). Odds above 1, interval excluding 1, tested only on 30 or more matched drops.</li>
+<li><strong>R1.</strong> A1, F1 and O1 replicate as stated, except that A1 asks for all but one of the repos with ten or more matched.</li>
+</ul>
+<p>Everything else below is exploratory, the year reading included.</p>
+<h2 id="the-statistics">The statistics</h2>
+<h3 id="mantel-haenszel-odds">Mantel-Haenszel odds</h3>
+<p>Each comparison puts rows on the lens&#x27;s side or the other side and counts the outcome on each. In one stratum <code>k</code>:</p>
+<pre><code>                taken down    not taken down
+lens side          a_k             b_k
+other side         c_k             d_k           n_k = a_k + b_k + c_k + d_k
+
+OR_MH = Σ_k (a_k × d_k / n_k)  ÷  Σ_k (b_k × c_k / n_k)</code></pre>
+<p>This is the Mantel-Haenszel estimate of an odds ratio shared by the strata (Mantel and Haenszel, 1959; <a href="https://en.wikipedia.org/wiki/Cochran%E2%80%93Mantel%E2%80%93Haenszel_statistics">Wikipedia</a>). A stratum with <code>n_k = 0</code> adds nothing. When the denominator is 0 the estimate is undefined and none is given. There is no continuity correction, so zero cells are used as they are: a stratum with rows on only one side adds 0 to both sums and drops out by itself, and when no row on the lens&#x27;s side is ever taken down the estimate is exactly 0.</p>
+<p>Why strata: the chance of deletion differs enormously between readings. A commit that removes a deprecated module takes dozens of functions, and the next takes one. Pooled without strata, a comparison would mostly measure which readings each side happens to sit in. Public and private names differ the same way, since a public function nothing in the repo calls is often API. Within a stratum both sides share all of that, and the estimate weights each stratum by its size without letting one stratum&#x27;s base rate leak into another, the leak known as Simpson&#x27;s paradox. It needs no model fitted, which matters with a pair of strata for each of hundreds of readings.</p>
+<div class="table"><table>
+<thead><tr><th>Figure</th><th>Strata</th></tr></thead>
+<tbody>
+<tr><td>Starter H</td><td>repo, public, calls band</td></tr>
+<tr><td>F1, O1</td><td>repo, reading, public</td></tr>
+<tr><td>P1, P2</td><td>repo, reading, public, calls band</td></tr>
+<tr><td>S1</td><td>repo, reading, public, calls band, nodes band</td></tr>
+<tr><td>S2, S3</td><td>repo, reading, public, calls band</td></tr>
+<tr><td>Called once, size held fixed</td><td>repo, reading, public, nodes band</td></tr>
+</tbody>
+</table></div>
+<p>The calls band is 1, 2 to 3, or 4 or more calls from code. The nodes band, for the shallow function below, is up to 10, 11 to 30, 31 to 100, or more. In the census readings a reading&#x27;s strata are its own: two readings never share a table. In the starter, every function&#x27;s table falls into one of the strata and the tables in a stratum are summed.</p>
+<h3 id="intervals">Intervals</h3>
+<p>The intervals come from a cluster bootstrap. Rows are not independent: one commit deletes many functions together, and a function appears at every reading it lives through. So the unit resampled is the reading (in the starter, the function), drawn with replacement within each repo, as many as the repo has, carrying all its strata with it. A reading drawn twice counts twice.</p>
+<pre><code>rng = random.Random(20261118)            # Python&#x27;s Mersenne Twister
+repeat 500 times:
+    drawn = []
+    for each repo, in the order given:
+        drawn += rng.choices(that repo&#x27;s readings, k = how many it has)
+    record the statistic on drawn        # OR_MH, or a share
+keep the values that exist (drop rounds whose denominator was 0)
+sort them, counting from 0; m = how many
+low  = value at ⌊0.025 × m⌋
+high = value at ⌊0.975 × m⌋ − 1</code></pre>
+<p>With <code>m = 500</code> these are the 13th and the 487th smallest. A round whose denominator is 0 has infinite odds or no information, and dropping both kinds pulls the upper end of a thin interval down, as the worked example shows. Each figure starts its own generator from the seed. Matching an interval to the last digit also needs the same order of repos and of readings within a repo: the order the repos were given in, and the order of the commits. Any other order gives ends that differ by bootstrap noise.</p>
+<p>A <strong>share</strong>, such as A1, is the hits over all rows, pooled over the readings: <code>Σ hits ÷ Σ rows</code>. Its interval is the same bootstrap over readings.</p>
+<h2 id="the-results">The results</h2>
+<h3 id="what-the-deleted-functions-were">What the deleted functions were</h3>
+<div class="table"><table>
+<thead><tr><th></th><th class="num">Six, year</th><th class="num">Six, commit</th><th class="num">Five, year</th><th class="num">Five, commit</th></tr></thead>
+<tbody>
+<tr><td>Readings</td><td class="num">68</td><td class="num">465</td><td class="num">65</td><td class="num">695</td></tr>
+<tr><td>Deleted functions matched</td><td class="num">238</td><td class="num">378</td><td class="num">332</td><td class="num">546</td></tr>
+<tr><td>never</td><td class="num">18</td><td class="num">32</td><td class="num">63</td><td class="num">104</td></tr>
+<tr><td>tests</td><td class="num">5</td><td class="num">6</td><td class="num">12</td><td class="num">17</td></tr>
+<tr><td>handed</td><td class="num">19</td><td class="num">34</td><td class="num">33</td><td class="num">65</td></tr>
+<tr><td>called</td><td class="num">196</td><td class="num">306</td><td class="num">224</td><td class="num">360</td></tr>
+<tr><td>called, once</td><td class="num">115</td><td class="num">181</td><td class="num">123</td><td class="num">184</td></tr>
+<tr><td>called, a caller stayed</td><td class="num">125</td><td class="num">201</td><td class="num">135</td><td class="num">216</td></tr>
+</tbody>
+</table></div>
+<p>Functions at module level only. A hand check of twenty deleted functions that read as called at the commit, five each from black, flask, click and requests, found a real caller for every one.</p>
+<h3 id="the-committed-test">The committed test</h3>
+<div class="table"><table>
+<thead><tr><th>Hypothesis</th><th>Six, explored</th><th>Five, held out</th><th></th></tr></thead>
+<tbody>
+<tr><td>A1, primary</td><td>0.810 [0.759, 0.860], six of six</td><td>0.659 [0.581, 0.729], five of five</td><td><strong>Passes</strong></td></tr>
+<tr><td>F1</td><td>1.65 [0.92, 2.54]</td><td>3.92 [1.90, 6.83]</td><td><strong>Passes</strong></td></tr>
+<tr><td>O1</td><td>1.44 [1.10, 1.88]</td><td>1.46 [1.13, 1.81]</td><td><strong>Passes</strong></td></tr>
+<tr><td>P1</td><td>3.20 [0.72, 23.85] on 23 drops</td><td>1.09 [0.32, 3.97] on 67 drops</td><td><strong>Fails</strong></td></tr>
+</tbody>
+</table></div>
+<p>The run was made from the commit that held the hypotheses, unchanged.</p>
+<ul>
+<li><strong>A1 by repo</strong>: werkzeug 207 of 308, jinja 70 of 126, httpx 41 of 46, starlette 9 of 14, marshmallow 33 of 52.</li>
+<li><strong>F1</strong>: in the five, 104 of 3,508 readings of a <code>never</code> function ended in its deletion, against 425 of 43,577 readings of one in use. By the plain rates, <code>never</code> is above the rest in nine of the eleven repos.</li>
+<li><strong>O1</strong>: 184 of 15,031 readings of a function called once, against 176 of 20,131 of one called more.</li>
+<li><strong>P1</strong>: 9 of 5,195 readings of a <code>same</code> parameter, against 34 of 20,309 of a <code>varied</code> one. Answerable, and failed.</li>
+</ul>
+<h3 id="six-new-repos">Six new repos</h3>
+<div class="table"><table>
+<thead><tr><th>Hypothesis</th><th>Six new</th><th></th></tr></thead>
+<tbody>
+<tr><td>P2, primary</td><td>11 matched drops</td><td><strong>Unanswered</strong></td></tr>
+<tr><td>R1: A1</td><td>0.748 [0.660, 0.821], structlog alone below one half at 7 of 25</td><td><strong>Passes</strong></td></tr>
+<tr><td>R1: F1</td><td>4.83 [1.74, 13.85]</td><td><strong>Passes</strong></td></tr>
+<tr><td>R1: O1</td><td>1.43 [0.94, 2.28], on 151 deletions</td><td><strong>Fails</strong></td></tr>
+</tbody>
+</table></div>
+<p>O1&#x27;s estimate is the same in all three sets, 1.44, 1.46 and 1.43, and on the six new its interval reaches 1. Seventeen histories have now given 101 matched drops of a parameter with a default: 23, 67 and 11.</p>
+<h3 id="exploratory-from-the-same-runs">Exploratory, from the same runs</h3>
+<ul>
+<li><strong>The year reading</strong> agrees on the five: A1 0.675 [0.589, 0.764], F1 4.13 [1.58, 9.59], O1 1.66 [1.18, 2.35], P1 1.12 [0.00, 2.94].</li>
+<li><strong>As a tool</strong>: of the functions the lens lists as <code>never</code> at a new year, 63 of 416 were deleted within the year in the five and 18 of 275 in the six, against 224 of 3,931 and 196 of 4,351 of those code called.</li>
+<li><strong>The starter&#x27;s own hypothesis</strong>, <code>never</code> against passed, looks better than its lead: 6.04 [1.78, 15.59] on the six and 3.92 [1.06, 8.31] on the five at the commit, 3.40 [0.00, 12.13] and 4.18 [1.40, 15.90] at the year. It was not committed for those runs, and when it was, the six new repos gave too few drops to answer it.</li>
+<li><strong>Methods</strong> were deleted in use about half the time: 158 of 281 in the six and 305 of 585 in the five were called. O1 does not hold for them in the five: 0.91 [0.68, 1.26].</li>
+<li><strong>A reading matches what it can read.</strong> At the commit, 659 of the six&#x27;s 1,225 deletions and 1,131 of the five&#x27;s 2,782 matched a function or method. The rest have a short name defined more than once or carry a decorator. For parameters it is 23 of 177 drops and 67 of 501.</li>
+</ul>
+<h2 id="the-shallow-function-and-what-became-of-the-deleted-in-use">The shallow function, and what became of the deleted in use</h2>
+<p>Most deleted functions were in use, and for most of those a caller stayed: the code around them was rewritten to do without them. &quot;Nothing calls it&quot; can&#x27;t see them. The candidate lens for them was John Ousterhout&#x27;s shallow module (<em>A Philosophy of Software Design</em>, 2018), after David Parnas&#x27;s information hiding (<a href="https://doi.org/10.1145/361598.361623">Parnas, 1972</a>): a module is worth its interface when it hides much behind little. At the grain of one function the plainest case is Ousterhout&#x27;s pass-through, a body that hands its parameters on to one other call.</p>
+<h3 id="what-is-measured">What is measured</h3>
+<p>Every function a fence reading can read is measured, with a leading docstring (a first statement that is a string constant) left out of its body:</p>
+<ul>
+<li><strong>nodes</strong>: the number of syntax nodes <code>ast.walk</code> yields over the body&#x27;s statements. This includes the context nodes (<code>Load</code>, <code>Store</code>), so <code>return x</code> is three nodes: <code>Return</code>, <code>Name</code> and <code>Load</code>.</li>
+<li><strong>params</strong>: positional-only, positional and keyword-only parameters, and <code>*args</code> and <code>**kwargs</code>, with a method&#x27;s first parameter left out unless it is decorated with a bare <code>staticmethod</code>.</li>
+<li><strong>one call</strong>: the body is a single statement, <code>return CALL</code> or <code>CALL</code> on its own, with one <code>await</code> allowed in front of the call.</li>
+<li><strong>forwards</strong>: one call, and every parameter appears as a bare name among that call&#x27;s own arguments, positional, starred or keyword. Only the outermost call&#x27;s arguments count, and a function with no parameters whose body is one call forwards trivially.</li>
+</ul>
+<p>The readings are at the first parent of each commit that deleted a function or method (not a sweep), a subset of the fence&#x27;s commit readings, with the same kinds and outcomes.</p>
+<h3 id="the-fates">The fates</h3>
+<p>For each function deleted while code called it, with a caller that stayed, the deleting commit is read in each caller that stayed. A staying caller is compared before (at the reading) and after (at the deleting commit), found by its qualified name in its file, or in the file git&#x27;s rename detection says its file became. A caller not found there gives no comparison. A call made at module level or in a class body has as its caller the statements of its file that no function holds, before and after.</p>
+<pre><code>T         = token trigrams of the deleted function&#x27;s body
+new_grams = ∪ over staying callers: trigrams(after) − trigrams(before)
+new_calls = ∪ over staying callers: called(after) − called(before) − {its name}
+share     = |T ∩ new_grams| ÷ |T|
+fresh     = new_calls that the commit defined
+old       = new_calls that were defined before
+held(N)   = the most of T that one body of a function or class named in N holds
+
+unfound    no caller that stayed could be found after the commit
+inlined    share ≥ 0.5
+renamed    held(fresh), after the commit, ≥ 0.5
+merged     held(old), before or after, ≥ 0.5
+new        fresh is not empty
+existing   old is not empty
+outside    new_calls is not empty: a name the repo doesn&#x27;t define
+dropped    no caller makes a call it did not make before</code></pre>
+<p>The first that applies is the fate, and merged, new, existing and outside are together <strong>replaced</strong>.</p>
+<ul>
+<li><strong>Trigrams</strong>: each statement is written out by <code>ast.unparse</code>, so layout and comments are gone, the texts are joined with newlines and tokenized, the <code>NAME</code>, <code>OP</code>, <code>NUMBER</code> and <code>STRING</code> tokens are kept in order, and the trigrams are the set of every run of three.</li>
+<li><strong>Called names</strong>: every call in the statements, <code>name(...)</code> giving <code>name</code> and <code>x.name(...)</code> giving <code>name</code> unless it is a method of a built-in type, as above. <code>warn</code>, <code>cast</code> and <code>super</code> are never a replacement, so a function whose callers now only warn has been deprecated and dropped. Builtins such as <code>isinstance</code> are kept: they can replace a function.</li>
+<li><strong>Defined before</strong> means a function or class of that short name anywhere in the repo&#x27;s code at the reading. <strong>Defined by the commit</strong> means one in the files the commit added, changed or renamed, or in the callers&#x27; files, that wasn&#x27;t defined before. A class&#x27;s body is all its statements.</li>
+</ul>
+<h3 id="hypotheses-and-results">Hypotheses and results</h3>
+<p>Committed on 2026-11-20, before the shallow script read any of the eleven: werkzeug, jinja, httpx, starlette and marshmallow (read by the census and the fence, not by this lens) and the six new. Read at the commit, functions at module level, pooled over the eleven.</p>
+<div class="table"><table>
+<thead><tr><th>Hypothesis</th><th>Six, explored</th><th>Eleven, held out</th><th></th></tr></thead>
+<tbody>
+<tr><td>S1, primary: a called function that forwards is deleted more often than another called one</td><td>0.62 [0.16, 1.45]</td><td>2.84 [0.66, 11.33]</td><td><strong>Fails</strong></td></tr>
+<tr><td>S2: a called function of 10 nodes or fewer is deleted more often than a larger one</td><td>2.58 [1.17, 4.61]</td><td>1.70 [0.95, 2.74]</td><td><strong>Fails</strong></td></tr>
+<tr><td>S3: as S2, with only an inlined deletion as the outcome</td><td>25.30 [6.15, 83.93] on 16</td><td>2.39 [0.00, 11.41] on 12</td><td><strong>Fails</strong></td></tr>
+<tr><td>D1: of those deleted in use with a caller found, fewer than a fifth were inlined</td><td>0.086, 16 of 186</td><td>0.040 [0.020, 0.061], 12 of 297</td><td><strong>Passes</strong></td></tr>
+<tr><td>D2: more than a tenth were renamed</td><td>0.258, 48 of 186</td><td>0.189 [0.131, 0.248], 56 of 297</td><td><strong>Passes</strong></td></tr>
+<tr><td>D3: of the deleted, renames taken out, more than half were in use</td><td>0.782, 258 of 330</td><td>0.658 [0.587, 0.718], 455 of 692</td><td><strong>Passes</strong></td></tr>
+</tbody>
+</table></div>
+<p>S1 was committed to close it, having failed on the six. On the eleven its estimate rests on 13 deletions among 845 readings of a pass-through. The size effect on the six was carried by 19 deletions of small functions, and S3&#x27;s by 7 inlined ones; neither carried over, and the inlined functions in the held-out repos are not small, with a median body of 40 nodes against 12 in the six.</p>
+<div class="table"><table>
+<thead><tr><th>Fate</th><th class="num">Six, explored</th><th class="num">Eleven, held out</th></tr></thead>
+<tbody>
+<tr><td>Deleted while called, a caller stayed</td><td class="num">201</td><td class="num">318</td></tr>
+<tr><td>inlined</td><td class="num">16</td><td class="num">12</td></tr>
+<tr><td>renamed</td><td class="num">48</td><td class="num">56</td></tr>
+<tr><td>replaced, by a name the commit defined</td><td class="num">41</td><td class="num">42</td></tr>
+<tr><td>replaced, by a function or class already there</td><td class="num">7</td><td class="num">31</td></tr>
+<tr><td>replaced, by a name the repo doesn&#x27;t define</td><td class="num">15</td><td class="num">46</td></tr>
+<tr><td>dropped</td><td class="num">59</td><td class="num">110</td></tr>
+<tr><td>unfound</td><td class="num">15</td><td class="num">21</td></tr>
+</tbody>
+</table></div>
+<p>Functions at module level. Read by hand on attrs, flask, click and packaging, the fates hold up. Inlined: attrs&#x27; <code>_is_slot_cls</code>, in <a href="https://github.com/python-attrs/attrs/commit/4b1d869e9ad36c0e8f97f6a407d1fbe4c97f23c9">a commit titled &quot;Simplify slot field detection&quot;</a>. Renamed: attrs&#x27; <code>_make_eq</code>, rewritten as <code>_make_eq_script</code>, and packaging&#x27;s <code>_intersect_ranges</code>, which became <code>intersect_ranges</code>. Replaced: click&#x27;s <code>is_bytes</code> gave way to <code>isinstance</code> (<a href="https://github.com/pallets/click/pull/1856">pull request 1856</a>) and its <code>filename_to_ui</code> to <code>os.fsdecode</code> (<a href="https://github.com/pallets/click/pull/1846">pull request 1846</a>). Dropped: the <code>with_metaclass</code> helper, in flask (<a href="https://github.com/pallets/flask/pull/3554">pull request 3554</a>) and packaging alike, when they dropped Python 2. Most of the noise is in replaced: a function assigned by name rather than defined, such as click&#x27;s <code>_default_text_stderr</code>, counts as from outside the repo, and a new call to a common name can make a drop look like a replacement. A lower threshold would still leave inlining rare: at the 90th percentile, a deleted function&#x27;s callers gained 22% of its trigrams in the held-out repos and 42% in the explored ones, and at the median none.</p>
+<p>Exploratory, from the same runs: with size held fixed in place of calls, a function called once is deleted more often than one called more, 1.52 [1.20, 1.91] on the eleven and 1.46 [1.07, 1.99] on the six. Methods divide among the fates much as functions do: of 231 in the held-out repos, 10 were inlined, 56 renamed, 83 replaced and 67 dropped. Neither the pass-through nor size says anything about methods.</p>
+<h2 id="a-worked-example">A worked example</h2>
+<p>A toy repo, <code>toy</code>, with a code file <code>toy/text.py</code> and a test <code>tests/test_text.py</code>, over three commits.</p>
+<p>The first commit, &quot;Add text helpers&quot;:</p>
+<pre><code># toy/text.py
+def words(text, sep=None):
+    return tidy(text).split(sep)
+
+def tidy(text):
+    return text.strip().lower()
+
+def shout(text):
+    return text.upper() + &quot;!&quot;
+
+def whisper(text):
+    return text.lower() + &quot;...&quot;
+
+def count(text):
+    return len(words(text))
+
+# tests/test_text.py
+from toy.text import count
+
+def test_count():
+    assert count(&quot; A b &quot;) == 2</code></pre>
+<p>The second, &quot;Remove shout&quot;, deletes <code>shout</code> and changes nothing else. The third, &quot;Fold tidy into words&quot;, deletes <code>tidy</code> and rewrites <code>words</code> as:</p>
+<pre><code>def words(text):
+    return text.strip().lower().split()</code></pre>
+<h3 id="the-census-2">The census</h3>
+<div class="table"><table>
+<thead><tr><th>Commit</th><th>Events</th></tr></thead>
+<tbody>
+<tr><td>Add text helpers</td><td>none: the file is added, so every function is born</td></tr>
+<tr><td>Remove shout</td><td><code>shout</code> deleted</td></tr>
+<tr><td>Fold tidy into words</td><td><code>tidy</code> deleted; <code>words</code> dropped <code>sep</code>, which had a default</td></tr>
+</tbody>
+</table></div>
+<p><code>tidy</code> is deleted, not renamed: no function was born in that commit, and its body text, <code>def @(text):</code> and <code>return text.strip().lower()</code>, is two lines, under the three a body match needs. <code>words</code> kept its file and name, lost <code>sep</code>, gained no parameter and didn&#x27;t become open-ended, so <code>sep</code> is dropped, not swapped. No commit is a sweep.</p>
+<h3 id="the-readings">The readings</h3>
+<p>Two commits deleted something, so there are two commit readings: the first commit, whose window is the second, and the second, whose window is the third.</p>
+<p>In the first reading, <code>words</code> calls <code>tidy</code> and <code>count</code> calls <code>words</code>, both from code. <code>count</code> calls <code>len</code>, a builtin, which is left unresolved, and the test calls <code>count</code>. No function name is referenced: the import doesn&#x27;t count, and the only names read as values are <code>text</code> and <code>sep</code>. So <code>words</code> and <code>tidy</code> are <code>called</code>, once each, <code>count</code> is <code>tests</code>, and <code>shout</code> and <code>whisper</code> are <code>never</code>. Every name is public. <code>words</code> can be judged for its parameters (a call from code, no decorator, never referenced, no spread call), and its one call doesn&#x27;t pass <code>sep</code>, so <code>sep</code> is <code>never</code>. The second reading is the same, without <code>shout</code>.</p>
+<p><code>tidy</code> was deleted while <code>words</code> called it, and <code>words</code> was not deleted, so its caller stayed.</p>
+<h3 id="f1-by-hand">F1 by hand</h3>
+<p>Everything is public, so each reading is one stratum. The lens&#x27;s side is <code>never</code>, the other side <code>called</code> or <code>handed</code>, and <code>count</code> (<code>tests</code>) sits out.</p>
+<div class="table"><table>
+<thead><tr><th>First reading</th><th class="num">deleted</th><th class="num">not</th></tr></thead>
+<tbody>
+<tr><td>never</td><td class="num">1 (<code>shout</code>)</td><td class="num">1 (<code>whisper</code>)</td></tr>
+<tr><td>called or handed</td><td class="num">0</td><td class="num">2 (<code>words</code>, <code>tidy</code>)</td></tr>
+</tbody>
+</table></div>
+<div class="table"><table>
+<thead><tr><th>Second reading</th><th class="num">deleted</th><th class="num">not</th></tr></thead>
+<tbody>
+<tr><td>never</td><td class="num">0</td><td class="num">1 (<code>whisper</code>)</td></tr>
+<tr><td>called or handed</td><td class="num">1 (<code>tidy</code>)</td><td class="num">1 (<code>words</code>)</td></tr>
+</tbody>
+</table></div>
+<pre><code>top    = 1×2/4 + 0×1/3 = 0.500
+bottom = 1×0/4 + 1×1/3 = 0.333
+OR_MH  = 0.500 / 0.333 = 1.50</code></pre>
+<p>Neither reading alone gives a usable odds ratio. The first&#x27;s is infinite (<code>1×2 ÷ 1×0</code>) and the second&#x27;s is 0. Pooled, they give 1.50.</p>
+<p>The bootstrap draws two readings, with replacement, from the one repo. Both first readings (a quarter of rounds) leave a denominator of 0, and the round is dropped. Both second readings (a quarter) give 0. One of each (a half) gives 1.50. So about 375 of the 500 rounds have a value, a third of them 0 and two thirds 1.50, and the interval is [0.00, 1.50]. The upper end stops at 1.50 because the rounds with infinite odds were dropped.</p>
+<p>A1 is a share: of the two deleted functions, <code>shout</code> was <code>never</code> and <code>tidy</code> was <code>called</code>, so 1 of 2, 0.500. A round that draws the first reading twice gives 0, the second twice gives 1, and the interval is [0.000, 1.000].</p>
+<p>The parameter grain has no contrast: <code>sep</code> is <code>never</code> at both readings, kept after the first and dropped after the second, and nothing on the other side, so P2&#x27;s odds are undefined. Read as the starter would, from the first commit to the third, <code>sep</code> is 1 of 1 <code>never</code> parameters removed, with no odds either.</p>
+<h3 id="tidy-s-fate">tidy&#x27;s fate</h3>
+<p><code>tidy</code>&#x27;s body is <code>return text.strip().lower()</code>, whose tokens are <code>return text . strip ( ) . lower ( )</code>. Its eight trigrams:</p>
+<pre><code>(return, text, .)   (text, ., strip)   (., strip, ()   (strip, (, ))
+((, ), .)           (), ., lower)      (., lower, ()   (lower, (, ))</code></pre>
+<p>Its staying caller <code>words</code> went from <code>return tidy(text).split(sep)</code> to <code>return text.strip().lower().split()</code>. All eight trigrams are in the new body and none in the old, so the share is 8 of 8, at least one half, and the fate is <strong>inlined</strong>. The calls <code>words</code> gained, <code>strip</code>, <code>lower</code> and <code>split</code>, are methods of <code>str</code>, which can&#x27;t be a replacement, so <code>new_calls</code> is empty, though here it isn&#x27;t needed.</p>
+<p>Its shape: nine nodes (<code>Return</code>, two <code>Call</code>, two <code>Attribute</code>, a <code>Name</code> and three <code>Load</code>), so it is small. It is one call, but it doesn&#x27;t forward: the one call is <code>.lower()</code>, which takes no arguments, and <code>text</code> appears only as the object the chain starts from. <code>words</code> has eleven nodes.</p>
+<p>Run on this toy, the census, fence and shallow scripts give these events, the tables, 1.50 [0.00, 1.50] for F1, 0.500 [0.000, 1.000] for A1, and the inlined fate.</p>
+<h2 id="where-the-theory-breaks-down">Where the theory breaks down</h2>
+<p>Chesterton&#x27;s reformer stands at the fence and can find out who uses it. Each of the lens&#x27;s assumptions follows from that, and each fails in its own way in a library. Three kinds of failure are worth keeping apart: the lens measures something real that predicts little, the measurement itself is confounded, or there are too few events to say.</p>
+<h3 id="the-fence-s-users-are-outside-the-repo">The fence&#x27;s users are outside the repo</h3>
+<p>The fence assumes that the users of a gate are on the road. A library&#x27;s users are mostly elsewhere: its public surface is called by other people&#x27;s code, which no reading of the repo can see. So &quot;no reason on record&quot; is often only &quot;no reason in this repo&quot;.</p>
+<ul>
+<li>In the starter, 50 of the 55 <code>never</code> parameters were in public functions, 37 of them in rich, such as <code>Table.add_column(min_width=...)</code>. Nobody in the repo passes <code>min_width</code> because the callers are rich&#x27;s users. Of the 52 whose function was still there five years later, none had been removed.</li>
+<li>Of the 104 <code>never</code> functions the five held-out libraries deleted, 85 were public. Werkzeug&#x27;s <code>safe_str_cmp</code>, <code>pbkdf2_hex</code> and <code>format_string</code> went together in one merged pull request that removed deprecated code (<a href="https://github.com/pallets/werkzeug/pull/2276">pull request 2276</a>), and marshmallow&#x27;s <code>from_iso</code> and <code>float_to_decimal</code> in one from a branch named <code>remove-dead</code> (<a href="https://github.com/marshmallow-code/marshmallow/pull/1088">pull request 1088</a>). Both were deliberate: werkzeug&#x27;s after a deprecation, marshmallow&#x27;s as dead code.</li>
+<li>requests is the clean case of the opposite: the public functions nothing inside it calls are its API, and they stay. By the plain rates, <code>never</code> is above the rest in nine of the eleven repos, and requests is one of the two exceptions (attrs, with three such readings and none deleted, is the other).</li>
+<li>Methods are worse. A method that overrides one defined outside the repo is called by a framework or the language, and reads as <code>never</code>. For methods F1 is printed but not tested, and O1 does not hold for them on the five (0.91 [0.68, 1.26]).</li>
+</ul>
+<p>This is a confounded measurement: <code>never</code> mixes dead code with API. F1 still passes, so the dead code is real, but a lens built on it can&#x27;t tell the two apart without knowing what is public in a stronger sense than a leading underscore.</p>
+<h3 id="most-fences-that-come-down-were-in-use">Most fences that come down were in use</h3>
+<p>The thought experiment is about a fence whose purpose can&#x27;t be seen. In a library, most of what comes down has a purpose in plain sight. In the commit before, code called 81% of the deleted functions in the six explored libraries, 66% in the five held out and 75% in the six new. Of those in use, 60% to 66% had a caller that stayed, so the code around them was rewritten to do without them: 40% of all the deleted functions in the five and 53% in the six. Removing a feature or a script whole can&#x27;t explain those.</p>
+<p>The maintainers knew why the fence was there and took it down anyway, because its job moved or ended. The shallow reading says how: about a third were replaced (by a new function, one already there, or a name the repo doesn&#x27;t define, such as <code>isinstance</code> or <code>os.fsdecode</code>), about a third were dropped because the callers stopped needing them (the Python 2 helpers), a fifth to a quarter were renames with a rewrite, and 4% to 9% were inlined.</p>
+<p>This is the lens measuring something real that predicts little. F1 is true and replicates: a function nothing calls is about four or five times likelier to go in the next commit. But such functions are 19% of what the five held-out libraries deleted and 8% of what the six did. Used as a tool at each new year, it lists functions of which 63 of 416 (five) and 18 of 275 (six) were deleted within the year, against 224 of 3,931 and 196 of 4,351 for functions in use: most of what it lists stays, and most of what goes, it never lists. &quot;Nothing calls it&quot; is also exactly what a dead-code finder reports, so the fence at the function grain is its own cheap rival. Its value here is as a control: it shows that a reading set against the census can find an effect and carry it to repos it hasn&#x27;t seen.</p>
+<h3 id="renames-are-read-as-removals">Renames are read as removals</h3>
+<p>A fence moved down the road is not a fence taken down, but both grains have trouble telling them apart.</p>
+<ul>
+<li><strong>Parameters.</strong> The starter counted a parameter as removed when its name was gone at the tip, so a renamed parameter counted. The census separates them, and in the first eleven libraries a parameter that disappeared was more often swapped for another (1,094) than dropped (678). The attrs sample shows what swaps are: <code>cl</code> to <code>cls</code>, <code>skip</code> to <code>filter</code>.</li>
+<li><strong>Functions.</strong> The census calls a function renamed only when a function born in the same commit has its exact text, <code>def</code> line and docstring included, and at least three lines of it. A rename with any rewrite, or of a short function, reads as a deletion. The trigram fates found that 26% of the in-use deletions with a caller found in the six, and 19% in the eleven, were renames of that kind. Taken out, the share in use is still 0.782 in the six and 0.658 [0.587, 0.718] in the eleven, so the census&#x27;s main claim survives, but every deletion count in it is inflated by them.</li>
+<li><strong>Moves and swaps.</strong> A function deleted by a commit that also adds an unrelated function of the same name in another file reads as moved, and so do two classes that each lose and gain a <code>close</code>. A parameter replaced by <code>*args</code> in a function that already took <code>**kwargs</code> reads as dropped, not swapped.</li>
+</ul>
+<p>These confound the outcome rather than the reading. The fates show how to fix it: count a rename with a rewrite by trigram overlap in the census itself.</p>
+<h3 id="too-few-parameters-are-dropped-to-test-the-parameter-fence">Too few parameters are dropped to test the parameter fence</h3>
+<p>The parameter grain is the one the starter began with, and it never got an answer.</p>
+<ul>
+<li>Between snapshots about five years apart, the six libraries removed 11 of the 296 parameters found at their tips, ten of them in black.</li>
+<li>Over whole histories there are more drops, but few the reading can match. A parameter is judged only in a function whose calls can all be read, and only parameters with a default. Seventeen histories gave 101 matched drops of such parameters: 23 in the six, 67 in the five, 11 in the six new.</li>
+<li>P1, <code>same</code> against <code>varied</code>, was answerable on the five and failed: 1.09 [0.32, 3.97] on 67 drops. The black lead it came from was one repo and ten events.</li>
+<li>P2, the starter&#x27;s own hypothesis, was committed for the six new and could not be answered on 11 drops. Its exploratory figures on the first eleven are above 1, but most of those parameters are public, so it carries the same confounding as F1, with fewer events.</li>
+</ul>
+<p>This is too few events to say. A test would need many more repos, or parameters read where a library deprecates them, not only where it drops them.</p>
+<p>Many more repos came later. The starter&#x27;s reading, unchanged, was run on ten long-lived, busy repos (cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip), each read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year era, the last ending at the tips in December 2026, with the design written down before the runs. Those removed 400 defaulted parameters between snapshots, and H, a <code>never</code> parameter removed more often than one code passes, gives Mantel-Haenszel odds of 2.04 [1.06, 3.83] in 2014-2018 (23 of 723 against 61 of 2,785), 1.72 [0.94, 2.97] in 2018-2022 and 2.14 [0.88, 3.80] in 2022-2026. Without pip, whose vendored packages the reading takes for its own code, they are 2.01 [0.94, 3.64], 2.02 [1.06, 3.47] and 2.27 [0.98, 4.42]. The odds sit near 2 in all six readings and the interval clears 1 in two, so the parameter fence has an effect, about double the odds, with the function fence&#x27;s confound: most <code>never</code> parameters are public. P1&#x27;s <code>same</code> against <code>varied</code> shows nothing there either: 2% against 2%, 6% against 4%, and 2% against 2%. <a href="three-starter-lenses.html">Three starter lenses</a> has the tables.</p>
+<h3 id="what-a-reading-by-name-cannot-see">What a reading by name cannot see</h3>
+<p>Even where users are inside the repo, a reading by name sees only some of them.</p>
+<ul>
+<li><strong>About half the deletions can&#x27;t be read.</strong> A name defined twice in the repo (<code>get</code>, <code>close</code>, <code>run</code> in several classes) is never resolved, and a decorated function is never judged. At the commit, 659 of the six&#x27;s 1,225 deletions and 1,131 of the five&#x27;s 2,782 matched a reading.</li>
+<li><strong>Handed functions.</strong> A function passed as a value, to a registry, a callback or a framework, has a reason the reading can only mark, not follow. The test is by name, so a variable named like a function makes it <code>handed</code> too.</li>
+<li><strong>Unparseable years.</strong> Files today&#x27;s Python can&#x27;t parse are unread: 20% of jinja&#x27;s changed files and 11% of werkzeug&#x27;s, mostly their Python 2 years, which are undercounted, not miscounted.</li>
+<li><strong>Folders.</strong> Folders named <code>testsuite</code>, <code>scripts</code>, <code>bench</code> or <code>gallery</code> count as code. flask&#x27;s <code>scripts</code> folder holds a fifth of its deletions, and functions that look like tests are under 5% of all deletions and 10% of flask&#x27;s.</li>
+</ul>
+<p>The hand check of twenty deleted functions that read as called found a real caller for every one, so the <code>called</code> side is sound where it can be read. The blind spots are in what is never read at all.</p>
+<h3 id="fences-come-down-in-bursts">Fences come down in bursts</h3>
+<p>A thought experiment has one fence and one reformer. A library has years of quiet and then a rewrite, a new major version or the end of Python 2. httpx dropped 149 of its 196 defaulted parameters in 2019 and 2020. requests has dropped none since 2015. A window of a few years in a settled library sees almost nothing, which is what the starter ran into, and why the census reads whole histories and the strata hold each reading apart.</p>
+<h2 id="reproducing-it">Reproducing it</h2>
+<ol>
+<li><strong>Clone</strong> the 17 repos above with full history and check out nothing. Read every commit from git&#x27;s objects. A shallow or partial clone that can&#x27;t reach the first commit changes the census.</li>
+<li><strong>Build the reader</strong>: files, test rule, definitions, unique names, calls, references and resolution, as above, on CPython 3.12 or later. Check it on the worked example: the kinds at both readings, and <code>sep</code> as <code>never</code>.</li>
+<li><strong>Starter</strong>: read the six at the snapshots and tips in the table, judge the parameters, match the functions. Expect 166 functions with judged parameters, and removed by the tip: <code>never</code> 0 of 52, <code>tests</code> 0 of 19, <code>same</code> 5 of 35, <code>varied</code> 6 of 190.</li>
+<li><strong>Census</strong>: walk each history with the git command above. The commit counts depend only on git and should match exactly. Expect the census table above. On the toy: <code>shout</code> deleted, <code>tidy</code> deleted, <code>sep</code> dropped with a default.</li>
+<li><strong>Commit readings</strong>: one at the first parent of each commit with a deleted or dropped event outside a sweep. Expect 465 readings in the six and 695 in the five, and the table of what the deleted were.</li>
+<li><strong>Statistics</strong>: Mantel-Haenszel in the strata listed, 500 rounds from seed 20261118, readings resampled within repo, undefined rounds dropped. Expect A1, F1, O1 and P1 as in the committed test. On the toy, F1 1.50 [0.00, 1.50].</li>
+<li><strong>Six new</strong>: census, then readings. Expect A1 0.748 [0.660, 0.821], F1 4.83 [1.74, 13.85], O1 1.43 [0.94, 2.28], and 11 matched drops.</li>
+<li><strong>Year readings</strong>: expect 68 readings in the six and 65 in the five, and the year figures above.</li>
+<li><strong>Shallow</strong>: measures and fates at the first parent of each commit with a deleted event outside a sweep. Expect 201 and 318 functions deleted while called with a caller that stayed, divided as in the fates table, and S1 to D3 as above.</li>
+</ol>
+<p>What can differ in a rebuild:</p>
+<ul>
+<li><strong>The Python version.</strong> Which old files parse, the lists of builtins and of built-in types&#x27; methods (new <code>pathlib.Path</code> methods arrive in most releases), and the text <code>ast.unparse</code> writes, which <code>same</code> compares and the trigrams are cut from. The write-ups don&#x27;t record the minor version of the runs.</li>
+<li><strong>git&#x27;s rename detection</strong>, both in the census&#x27;s <code>-M</code> and in the paths a year reading maps. Its heuristics, and its limit on how many files it compares, change between versions. For another lens on the same reader, a package moved into <code>src/</code> that git missed across five years was enough to change a result, which is why re-rooting was added.</li>
+<li><strong>git&#x27;s <code>--before</code> with a bare date</strong> takes the time of day the command runs, in the local time zone, so a year reading can land on a commit made on 1 January instead of the last one of the year before. attrs&#x27; starter snapshot is such a commit.</li>
+<li><strong>The bootstrap</strong>: another generator or another order of drawing moves the interval ends by bootstrap noise, never the point estimates. The point estimates and counts are deterministic: rerun from a stored census, the committed test repeated to the digit.</li>
+</ul>
+<h2 id="known-flaws-and-open-questions">Known flaws and open questions</h2>
+<ul>
+<li><strong><code>never</code> mixes dead code with API.</strong> A public function nothing in the repo calls is either. Nothing here tells them apart, and in the held-out repos the public ones are 85 of the 104 deleted.</li>
+<li><strong>The census counts renames with a rewrite as deletions</strong>, a fifth to a quarter of the in-use deletions. The trigram test that finds them in the fates could be folded into the census, so every lens reads a cleaner outcome.</li>
+<li><strong>Half the deletions are unreadable</strong> by a name-based reading: names defined twice, decorated functions, and methods called by frameworks.</li>
+<li><strong>The parameter grain is untested.</strong> 101 matched drops in seventeen histories, P1 failed and P2 unanswered. It needs many more repos, or deprecations as the outcome.</li>
+<li><strong>Undefined bootstrap rounds are dropped</strong>, which narrows thin intervals from above.</li>
+<li><strong>Test detection is by folder and file name</strong>, so <code>testsuite</code>, <code>scripts</code>, <code>bench</code> and <code>gallery</code> count as code, and the year readings depend on how git reads a bare date.</li>
+<li><strong>The open question is the deleted in use.</strong> Two thirds or more of what libraries delete was in use, and when its callers were rewritten they rarely took in its code: its job moved to something else, or ended. A lens that sees these coming has to read two things at once: a function and what could take its place, such as a standard library function at the oldest Python the library supports (46 of the 297 held-out functions gave way to a name the repo doesn&#x27;t define), or a function and whether its callers still need what it does. A lens that judges one function alone is aiming at the 4% to 9% that are inlined.</li>
+</ul>
+<p>technosig, whose scripts ran these tests, is not open source. The repos, commits and rules above are meant to be enough to get the same counts another way.</p>
+</article>
+</div>
+<footer class="dp-foot"><div class="dp-grid"><div class="dp-footin">
+<h2>The other pages in depth</h2>
+<div class="dp-others">
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the measure in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-history-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the tests in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="life" href="life-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</span><span class="dp-other-title">Conway&#x27;s Game of Life</span><span class="dp-other-q">How far does a seed spread along a repo&#x27;s calls?</span></a>
+<a class="dp-other" data-lens="demon" href="demon-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</span><span class="dp-other-title">Maxwell&#x27;s demon</span><span class="dp-other-q">Are the functions sorted into the right files?</span></a>
+<a class="dp-other" data-lens="sandpile" href="sandpile-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</span><span class="dp-other-title">Bak&#x27;s sandpile</span><span class="dp-other-q">Does a change settle, or set off more?</span></a>
+<a class="dp-other" data-lens="kinnebrook" href="kinnebrook-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</span><span class="dp-other-title">Maskelyne&#x27;s assistant Kinnebrook</span><span class="dp-other-q">Does an author have a steady way of adding code?</span></a>
+<a class="dp-other" data-lens="theseus" href="theseus-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="dp-other-title">The ship of Theseus</span><span class="dp-other-q">What changed in a long-lived repo, year by year, and when?</span></a>
+</div>
+<p class="dp-compare"><a href="../methods/index.html">Every lens&rsquo;s method, side by side &rarr;</a></p>
+<p class="dp-small">Code and names quoted here belong to the repos they come from, under their
+own licences. technosig itself is not open source; this page is written so that its results can be
+rebuilt without it.</p>
+</div></div></footer>
+<script id="note" type="application/json">{"title": "Fence in depth: what libraries take down, and whether anyone was using it", "summary": "Chesterton's fence, read as code, says that a function nothing calls or a parameter nobody passes has lost its reason, so it is what a library will take down. This page rebuilds the test from nothing, with every rule, constant and statistic, a worked example and the figures to check against, and shows where the idea stops fitting: it holds for the few unused functions and cannot see the many in use."}</script>
+<script>(()=>{
+const d=document,body=d.querySelector(".dp-body"),toc=d.querySelector(".dp-toc"),box=d.querySelector(".dp-toc-box");
+if(!body||!toc||!box)return;
+d.documentElement.classList.add("dp-js");
+const now=d.querySelector(".dp-toc-now"),bar=d.querySelector(".dp-progress i"),wide=matchMedia("(min-width:1100px)");
+const fit=()=>{box.open=wide.matches};fit();wide.addEventListener("change",fit);
+box.addEventListener("click",e=>{if(e.target.closest("a")&&!wide.matches)box.open=false});
+for(const pre of body.querySelectorAll("pre")){
+const wrap=d.createElement("div"),strip=d.createElement("div"),kind=d.createElement("span"),copy=d.createElement("button");
+wrap.className="dp-code";strip.className="dp-code-bar";kind.textContent=pre.dataset.lang||"text";
+copy.type="button";copy.textContent="Copy";copy.setAttribute("aria-label","Copy this code");
+copy.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(pre.innerText);copy.textContent="Copied"}
+catch(_){const r=d.createRange(),s=getSelection();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);
+copy.textContent="Selected"}
+setTimeout(()=>{copy.textContent="Copy"},1600)});
+strip.append(kind,copy);pre.before(wrap);wrap.append(strip,pre)}
+const heads=[...body.querySelectorAll("h2[id],h3[id]")];
+for(const h of heads){const a=d.createElement("a");a.className="dp-anchor";a.href="#"+h.id;a.textContent="#";
+a.setAttribute("aria-label","Link to this section");h.append(a)}
+const links=new Map();
+for(const a of toc.querySelectorAll("a[href^='#']"))links.set(decodeURIComponent(a.getAttribute("href").slice(1)),a);
+let shown,queued=false;
+const spot=()=>{queued=false;
+const line=(parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--tsnav-h"))||0)+(wide.matches?96:120);
+let at=null;for(const h of heads){if(h.getBoundingClientRect().top<line)at=h;else break}
+const r=body.getBoundingClientRect(),span=r.height-innerHeight;
+if(bar)bar.style.transform="scaleX("+Math.min(1,Math.max(0,span>0?-r.top/span:1))+")";
+if(at===shown)return;shown=at;
+for(const a of links.values())a.removeAttribute("aria-current");
+for(const li of toc.querySelectorAll("li.dp-open"))li.classList.remove("dp-open");
+const a=at&&links.get(at.id);
+if(!a){if(now)now.textContent="";return}
+a.setAttribute("aria-current","location");
+const top=a.closest(".dp-toc-list>li");if(top)top.classList.add("dp-open");
+const main=top&&top.querySelector(":scope>a");
+if(now&&main)now.textContent=[...main.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("");
+if(wide.matches){const t=toc.getBoundingClientRect(),q=a.getBoundingClientRect();
+if(q.top<t.top+40||q.bottom>t.bottom-40)toc.scrollTop+=q.top-t.top-t.height/3}};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(spot)}};
+addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);spot()})();</script>
+</body>
+</html>

@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en" data-lens="sandpile">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandpile in depth: avalanches of change, rebuilt from the commits up &middot; technosig</title>
+<meta name="description" content="The sandpile lens reads a function touched again within ten commits as a grain that set off an avalanche, and asks whether those runs say where change will come next; this page gives every rule, constant and statistic needed to rebuild it and get the same figures. Touches do come in runs, but mostly by season, and where there is more than the season it adds little or nothing to what a plain count of touches predicts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap">
+<style>
+:root{--c-watchmaker:light-dark(#2f8a38,#7dff8a);--c-fence:light-dark(#3f7a2c,#7cc163);
+--c-life:light-dark(#5a2a90,#bf9bff);--c-demon:#f2da78;--c-sandpile:light-dark(#b4532d,#f08a5c);
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--head:var(--mono);--body:var(--sans);--code:var(--mono);--head-w:700;--head-x:normal;--radius:8px;color-scheme:light dark}
+:root{--bg:light-dark(#fafdf8,#0b0f0c);--panel:light-dark(#eef4ec,#111812);
+--ink:light-dark(#0b190f,#dde9de);--ink2:light-dark(#364c3c,#93ad96);--line:light-dark(#cfdbcb,#1f2b21);
+--accent:var(--c-watchmaker);--link:light-dark(#22702a,#7dff8a);--strong:light-dark(#03100a,#f0fbf0);--head-w:700}
+:root[data-lens=fence]{--bg:light-dark(#ffffff,#0e120e);--panel:light-dark(#f3f6ef,#151b14);
+--ink:light-dark(#1f1c17,#eee9de);--ink2:light-dark(#4a453c,#c4bdae);--line:light-dark(#e6e1d6,#263024);
+--accent:var(--c-fence);--link:light-dark(#336423,#8fd174);--strong:light-dark(#000,#fff);
+--head:"Libre Caslon Display",Georgia,serif;--body:"Libre Franklin",system-ui,sans-serif;--head-w:400;--radius:3px}
+:root[data-lens=life]{--bg:light-dark(#ffffff,#110e17);--panel:light-dark(#f7f4fa,#18141f);
+--ink:light-dark(#1b1622,#f0ebf7);--ink2:light-dark(#4b4356,#bdb3cb);--line:light-dark(#e7e2ed,#2b2538);
+--accent:var(--c-life);--link:light-dark(#5a2a90,#cdb1ff);--strong:light-dark(#000,#fff);
+--head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;
+--code:"IBM Plex Mono",var(--mono);--head-w:600}
+:root[data-lens=demon]{color-scheme:dark;--bg:#1e2326;--panel:#272d30;--ink:#efeee7;--ink2:#cfcec6;--line:#3a4144;
+--accent:#f2da78;--link:#8fc3f0;--strong:#fffdf2;--head:Alegreya,Georgia,serif;
+--body:"Alegreya Sans",system-ui,sans-serif;--head-w:700;--radius:6px}
+:root[data-lens=sandpile]{--bg:light-dark(#efdfba,#16110c);--panel:light-dark(#f6ead0,#1e1711);
+--ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--line:light-dark(#d9c49a,#33281d);
+--accent:var(--c-sandpile);--link:light-dark(#8a3a1a,#f4a27a);--strong:light-dark(#170f09,#fff6e4);
+--head:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--head-w:800;--head-x:118%}
+*{box-sizing:border-box}
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 16px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body.dp{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+.dp a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;
+text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent)}
+.dp a:hover{text-decoration-color:currentColor}
+.dp a:focus-visible,.dp button:focus-visible,.dp summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.dp-grid{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (min-width:1100px){.dp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:56px}
+.dp-headin,.dp-footin{grid-column:2}}
+
+.dp-progress{position:fixed;left:0;right:0;top:var(--tsnav-h,0px);height:3px;z-index:31;pointer-events:none}
+.dp-progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+.dp-head{padding:clamp(36px,6vw,72px) 0 clamp(24px,3vw,36px);border-bottom:1px solid var(--line);
+background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.dp-headin{max-width:820px}
+.dp-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px;font:600 12px/1.2 var(--mono);
+letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dp-kicker svg{display:block;width:15px;height:15px;color:var(--accent)}
+.dp-dot{opacity:.6}
+.dp h1{margin:0 0 18px;font:var(--head-w) clamp(30px,4.6vw,50px)/1.08 var(--head);font-stretch:var(--head-x);
+letter-spacing:-.01em;color:var(--strong);text-wrap:balance}
+:root[data-lens=watchmaker] .dp h1{letter-spacing:-.03em;color:var(--accent)}
+.dp-summary{margin:0 0 20px;font-size:clamp(17px,1.9vw,19.5px);line-height:1.6;color:var(--ink2);max-width:68ch}
+.dp-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;font:13px/1.3 var(--mono);color:var(--ink2)}
+.dp-facts span+span::before{content:"";display:inline-block;width:4px;height:4px;margin:0 12px 2px -10px;border-radius:50%;
+background:var(--line)}
+.dp-jump{display:flex;flex-wrap:wrap;gap:8px}
+.dp .dp-jump a{display:inline-flex;align-items:center;min-height:36px;padding:5px 14px;border:1px solid var(--line);
+border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1.2 var(--mono);text-decoration:none;
+transition:border-color .15s,background .15s}
+.dp .dp-jump a:hover{border-color:var(--accent)}
+.dp .dp-jump a::before{content:"\2193";margin-right:8px;color:var(--accent)}
+.dp .dp-jump a.dp-out::before{content:"\2197"}
+
+.dp-layout{align-items:start;padding-top:8px}
+.dp-toc{font:14px/1.35 var(--body);z-index:20}
+.dp-toc summary{list-style:none;cursor:pointer}
+.dp-toc summary::-webkit-details-marker{display:none}
+.dp-toc-label{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-toc ol{list-style:none;margin:0;padding:0}
+.dp-toc-list{margin-top:12px}
+.dp-toc-list>li{margin:0;border-left:2px solid var(--line)}
+.dp .dp-toc a{display:block;padding:5px 0 5px 12px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink2);
+text-decoration:none}
+.dp .dp-toc a:hover{color:var(--ink)}
+.dp .dp-toc-list>li>a{display:flex;gap:9px;color:var(--ink)}
+.dp-n{flex:none;font:500 11.5px/1.9 var(--mono);color:var(--ink2);min-width:2ch}
+.dp .dp-toc-list ol a{padding-left:42px;font-size:13px}
+.dp .dp-toc a[aria-current]{color:var(--strong);border-left-color:var(--accent);
+background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+.dp .dp-toc li.dp-open>a .dp-n{color:var(--accent)}
+.dp-js .dp-toc-list>li:not(.dp-open)>ol{display:none}
+.dp-toc-now{display:none}
+@media (min-width:1100px){
+.dp-toc{position:sticky;top:calc(var(--tsnav-h,0px) + 28px);max-height:calc(100vh - var(--tsnav-h,0px) - 48px);
+overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:36px;padding-bottom:16px}
+.dp-toc summary{pointer-events:none}}
+@media (max-width:1099px){
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 64px)}
+.dp-toc{position:sticky;top:var(--tsnav-h,0px);margin:0 calc(-1 * clamp(16px,4vw,40px));
+padding:0 clamp(16px,4vw,40px);background:color-mix(in srgb,var(--bg) 92%,transparent);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dp-toc summary{display:flex;align-items:center;gap:12px;min-height:48px}
+.dp-toc summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border:solid var(--ink2);
+border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.dp-toc details[open] summary::after{transform:rotate(225deg)}
+.dp-toc-now{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font:600 14px/1.2 var(--body);color:var(--ink)}
+.dp-toc-list{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px 0 14px}}
+
+.dp-body{min-width:0;max-width:820px;padding:12px 0 24px;counter-reset:dp-sec}
+.dp-body>p,.dp-body>ul,.dp-body>ol{max-width:70ch}
+.dp-body p{margin:0 0 18px}
+.dp-body h2,.dp-body h3{position:relative;color:var(--strong);font-family:var(--head);font-weight:var(--head-w);
+font-stretch:var(--head-x);text-wrap:balance}
+.dp-body h2{margin:64px 0 18px;padding-top:26px;border-top:1px solid var(--line);font-size:clamp(25px,3vw,32px);
+line-height:1.15;counter-increment:dp-sec}
+.dp-body h2::before{content:counter(dp-sec,decimal-leading-zero);display:block;margin-bottom:8px;
+font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.dp-body h3{margin:40px 0 12px;font-size:clamp(19px,2vw,21.5px);line-height:1.25}
+:root[data-lens=watchmaker] .dp-body h2,:root[data-lens=watchmaker] .dp-body h3{letter-spacing:-.02em}
+:root[data-lens=fence] .dp-body h3{font-family:var(--body);font-weight:700}
+.dp .dp-anchor{position:absolute;left:-1.1em;width:1em;color:var(--ink2);text-decoration:none;opacity:0;
+font-family:var(--mono);font-weight:400;transition:opacity .15s}
+.dp-body h2 .dp-anchor{bottom:0}
+.dp-body h2:hover .dp-anchor,.dp-body h3:hover .dp-anchor,.dp .dp-anchor:focus-visible{opacity:1}
+@media (max-width:700px){.dp .dp-anchor{position:static;opacity:.45;margin-left:.35em}}
+.dp-body ul,.dp-body ol{margin:0 0 18px;padding-left:24px}
+.dp-body li{margin:0 0 8px}
+.dp-body li::marker{color:var(--ink2)}
+.dp-body strong{color:var(--strong);font-weight:700}
+.dp-body code{font:.88em/1.4 var(--code);background:var(--panel);border:1px solid var(--line);border-radius:4px;
+padding:.05em .3em;overflow-wrap:anywhere}
+.dp-body pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--code);tab-size:4;
+scrollbar-width:thin}
+.dp-body pre code{font:inherit;background:none;border:0;padding:0;overflow-wrap:normal}
+.dp-body>pre,.dp-code{margin:0 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.dp-code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 14px;
+border-bottom:1px solid var(--line);font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink2)}
+.dp-code-bar button{min-height:30px;padding:4px 12px;border:1px solid transparent;border-radius:6px;background:none;
+color:var(--ink2);font:inherit;letter-spacing:.06em;cursor:pointer}
+.dp-code-bar button:hover{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.dp-body .table{margin:0 0 24px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+scrollbar-width:thin}
+.dp-body table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14.5px;line-height:1.45}
+.dp-body th,.dp-body td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dp-body tr:last-child td{border-bottom:0}
+.dp-body th{background:var(--panel);color:var(--ink2);font:600 12px/1.3 var(--mono);letter-spacing:.04em;
+white-space:nowrap}
+.dp-body tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.dp-body td code{white-space:nowrap}
+.dp-body .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.dp-foot{margin-top:40px;padding:40px 0 56px;border-top:1px solid var(--line);background:var(--panel)}
+.dp-foot h2{margin:0 0 16px;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0 0 22px}
+.dp .dp-other{--c:var(--accent);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);
+border-top:3px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;
+transition:transform .15s,border-color .15s}
+.dp .dp-other:hover{transform:translateY(-2px);border-color:var(--c)}
+.dp-other[data-lens=watchmaker]{--c:var(--c-watchmaker)}.dp-other[data-lens=fence]{--c:var(--c-fence)}
+.dp-other[data-lens=life]{--c:var(--c-life)}.dp-other[data-lens=demon]{--c:var(--c-demon)}
+.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}
+.dp-other-name{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--mono);letter-spacing:.1em;
+text-transform:uppercase;color:var(--c)}
+.dp-other-name svg{display:block;width:12px;height:12px;flex:none}
+.dp-other-title{font:600 17px/1.25 var(--body);color:var(--strong)}
+.dp-other-q{font-size:14px;line-height:1.45;color:var(--ink2)}
+.dp-compare{margin:0 0 22px;font:600 15px/1.4 var(--mono)}
+.dp .dp-compare a{text-decoration:none}
+.dp-small{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:72ch}
+@media (prefers-reduced-motion:reduce){.dp *{transition:none!important}}
+@media print{.dp-progress,.dp-toc,.dp-jump,.dp-code-bar button,.dp-anchor{display:none!important}
+.dp-grid{display:block}.dp-head{background:none}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body class="dp">
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="sandpile" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="sandpile" aria-label="The sandpile lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Bak&#x27;s sandpile</b><span>Does a change settle, or set off more?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/sandpile.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/three-starter-lenses.html">Three starter lenses</a><a class="tsnav-page" href="../notes/sandpile-in-depth.html" aria-current="page">In depth</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<div class="dp-progress" aria-hidden="true"><i></i></div>
+<header class="dp-head">
+<div class="dp-grid"><div class="dp-headin">
+<p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg><span>Bak&#x27;s sandpile</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
+<h1>Sandpile in depth: avalanches of change, rebuilt from the commits up</h1>
+<p class="dp-summary">The sandpile lens reads a function touched again within ten commits as a grain that set off an avalanche, and asks whether those runs say where change will come next; this page gives every rule, constant and statistic needed to rebuild it and get the same figures. Touches do come in runs, but mostly by season, and where there is more than the season it adds little or nothing to what a plain count of touches predicts.</p>
+<p class="dp-facts"><span>36 min read</span><span>10 sections</span><span>12 code blocks</span><span>14 tables</span></p>
+<nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-the-theory-breaks-down">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../explainers/sandpile.html">The explainer</a><a class="dp-out" href="../methods/index.html#sandpile">Methods compared</a></nav>
+</div></div>
+</header>
+<div class="dp-grid dp-layout">
+<nav class="dp-toc" aria-label="Contents">
+<details class="dp-toc-box" open>
+<summary><span class="dp-toc-label">Contents</span><span class="dp-toc-now"></span></summary>
+<ol class="dp-toc-list">
+<li><a href="#the-thought-experiment"><span class="dp-n">01</span>The thought experiment</a></li>
+<li><a href="#from-the-pile-to-a-history"><span class="dp-n">02</span>From the pile to a history</a></li>
+<li><a href="#what-is-read"><span class="dp-n">03</span>What is read</a>
+<ol><li><a href="#the-repos-and-commits">The repos and commits</a></li><li><a href="#the-functions">The functions</a></li><li><a href="#the-time-axis">The time axis</a></li><li><a href="#touches">Touches</a></li><li><a href="#fixing-commits">Fixing commits</a></li></ol></li>
+<li><a href="#the-computation-step-by-step"><span class="dp-n">04</span>The computation, step by step</a></li>
+<li><a href="#the-math"><span class="dp-n">05</span>The math</a>
+<ol><li><a href="#follow-ups-and-runs">Follow-ups and runs</a></li><li><a href="#the-two-nulls">The two nulls</a></li><li><a href="#the-excess">The excess</a></li><li><a href="#partial-spearman">Partial Spearman</a></li><li><a href="#the-interval-and-the-pooling">The interval and the pooling</a></li><li><a href="#the-lens-s-finding">The lens&#x27;s finding</a></li></ol></li>
+<li><a href="#a-worked-example"><span class="dp-n">06</span>A worked example</a></li>
+<li><a href="#the-tests-and-the-results"><span class="dp-n">07</span>The tests and the results</a>
+<ol><li><a href="#what-was-written-down-first">What was written down first</a></li><li><a href="#runs-against-the-nulls">Runs against the nulls</a></li><li><a href="#the-second-test">The second test</a></li><li><a href="#how-much-rests-on-the-draw">How much rests on the draw</a></li><li><a href="#what-the-lens-points-at">What the lens points at</a></li><li><a href="#on-ten-large-repos">On ten large repos</a></li></ol></li>
+<li><a href="#where-the-theory-breaks-down"><span class="dp-n">08</span>Where the theory breaks down</a>
+<ol><li><a href="#no-threshold-so-a-follow-up-measures-recurrence">No threshold, so a follow-up measures recurrence</a></li><li><a href="#no-neighbours-so-an-avalanche-never-spreads">No neighbours, so an avalanche never spreads</a></li><li><a href="#the-grains-are-not-dropped-at-random">The grains are not dropped at random</a></li><li><a href="#no-power-law-to-see">No power law to see</a></li><li><a href="#the-excess-carries-little-that-churn-does-not">The excess carries little that churn does not</a></li><li><a href="#the-measurement-itself">The measurement itself</a></li></ol></li>
+<li><a href="#reproducing-it"><span class="dp-n">09</span>Reproducing it</a></li>
+<li><a href="#known-flaws-and-open-questions"><span class="dp-n">10</span>Known flaws and open questions</a></li>
+</ol>
+</details>
+</nav>
+<article class="prose dp-body">
+<p>The short account is in <a href="three-starter-lenses.html">Three starter lenses</a>, and <a href="../explainers/sandpile.html">the explainer</a> runs a live pile beside black&#x27;s history.</p>
+<h2 id="the-thought-experiment">The thought experiment</h2>
+<p>In 1987 Per Bak, Chao Tang and Kurt Wiesenfeld described a pile of sand built one grain at a time (<a href="https://doi.org/10.1103/PhysRevLett.59.381">Self-organized criticality: an explanation of 1/f noise</a>, Physical Review Letters 59, 381). In its usual form the pile is a square grid of cells, each holding a whole number of grains:</p>
+<ol>
+<li>Drop one grain on a cell chosen at random.</li>
+<li>Any cell holding 4 or more grains topples: it loses 4, and each of its four neighbours gains 1. A grain pushed past the edge of the grid is lost.</li>
+<li>Repeat step 2 until no cell holds 4 or more. Everything that toppled since the grain fell is one avalanche, and its size is the number of topplings.</li>
+<li>Only then drop the next grain.</li>
+</ol>
+<p>Deepak Dhar showed in 1990 that the order in which unstable cells topple does not change the final state (<a href="https://en.wikipedia.org/wiki/Abelian_sandpile_model">the Abelian sandpile</a>), so step 3 is well defined. Two 3×3 piles show what a single grain can do:</p>
+<pre><code>a full pile        a grain on the centre        after 10 topplings
+3 3 3              3 3 3                        1 3 1
+3 3 3      →       3 4 3               →        3 0 3
+3 3 3              3 3 3                        1 3 1
+                                                (12 grains fell off the edges)
+
+a quieter pile     the same grain               after 1 toppling
+1 2 1              1 2 1                        1 3 1
+2 3 2      →       2 4 2               →        3 0 3
+1 2 1              1 2 1                        1 3 1</code></pre>
+<p>The same grain on the same cell makes an avalanche of 10 or of 1, depending on the state of the pile. Fed slowly from any start, the pile drives itself into a state where avalanches of every size happen, their sizes spread over a power law with no typical scale, and no parameter has to be tuned to get there. Bak and his co-authors called that self-organised criticality, and offered it as the origin of the 1/f noise and the fractal shapes found in many natural systems.</p>
+<p>The pile has three working parts: a slow drive (one grain, then wait), a threshold (nothing happens below 4), and local transfer (a toppling passes load to its neighbours). Its signature is the size distribution of avalanches.</p>
+<p><strong>The claim the lens borrows.</strong> If code behaved like the pile, most changes would settle and a few would set off more change in the same place. The places where change does not settle would be where the code is critical, and so where to aim an effort to simplify it. The lens&#x27;s finding is a place, a function or a file, not an edit.</p>
+<h2 id="from-the-pile-to-a-history">From the pile to a history</h2>
+<div class="table"><table>
+<thead><tr><th>On the sand table</th><th>In a library&#x27;s history</th></tr></thead>
+<tbody>
+<tr><td>The grid</td><td>The functions of the library&#x27;s call graph at a snapshot, followed forward</td></tr>
+<tr><td>A grain dropped</td><td>A first-parent commit after the snapshot that changed a <code>.py</code> file</td></tr>
+<tr><td>The cell it lands on</td><td>Each followed function whose lines the commit&#x27;s diff overlaps: a touch</td></tr>
+<tr><td>A toppling</td><td>A follow-up: the same function touched again within the next 10 commits</td></tr>
+<tr><td>An avalanche</td><td>A run: a function&#x27;s touches, each within 10 commits of the one before</td></tr>
+<tr><td>Its size</td><td>The number of touches in the run</td></tr>
+<tr><td>Time</td><td>A commit&#x27;s place among the followed commits, counted 0, 1, 2 and on</td></tr>
+<tr><td>The threshold</td><td>None</td></tr>
+<tr><td>The neighbours</td><td>None: a run never leaves its function</td></tr>
+</tbody>
+</table></div>
+<p>The last two rows matter later. The pile&#x27;s avalanche is load spreading across space past a threshold. The lens&#x27;s run is one function&#x27;s touches recurring in time.</p>
+<h2 id="what-is-read">What is read</h2>
+<h3 id="the-repos-and-commits">The repos and commits</h3>
+<p>Six libraries, each read from a snapshot near the start of 2022 to a tip in late 2026. The hashes and committer dates:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Snapshot</th><th>Tip</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/psf/requests">psf/requests</a></td><td><code>17e6e27</code> (2021-12-29)</td><td><code>3c7baaa</code> (2026-10-26)</td></tr>
+<tr><td><a href="https://github.com/pallets/flask">pallets/flask</a></td><td><code>660994e</code> (2021-12-22)</td><td><code>49943b5</code> (2026-10-30)</td></tr>
+<tr><td><a href="https://github.com/pallets/click">pallets/click</a></td><td><code>051d57c</code> (2021-12-26)</td><td><code>08b803c</code> (2026-11-16)</td></tr>
+<tr><td><a href="https://github.com/python-attrs/attrs">python-attrs/attrs</a></td><td><code>c162c78</code> (2022-01-01)</td><td><code>2a1fb86</code> (2026-11-14)</td></tr>
+<tr><td><a href="https://github.com/Textualize/rich">Textualize/rich</a></td><td><code>aa4546a</code> (2022-02-28)</td><td><code>3a109cc</code> (2026-11-07)</td></tr>
+<tr><td><a href="https://github.com/psf/black">psf/black</a></td><td><code>4f5268a</code> (2021-12-30)</td><td><code>c0e143e</code> (2026-11-17)</td></tr>
+</tbody>
+</table></div>
+<p>Each snapshot is what <code>git rev-list -1 --first-parent --before=2022-01-01 TIP</code> gave when the lens was run, the last first-parent commit before the new year or, for attrs, on its first day. Rich is the exception: the clone first used for it could not reach further back than <code>aa4546a</code>, two months later. Nothing is checked out. Every file is read from git&#x27;s object store at the snapshot.</p>
+<h3 id="the-functions">The functions</h3>
+<p>The cells are the functions of a call graph built at the snapshot, the same graph the <a href="life-on-a-call-graph.html">life lens</a> uses.</p>
+<ol>
+<li><strong>Files.</strong> Every path in the snapshot&#x27;s tree ending in <code>.py</code>, decoded as UTF-8 (a file that does not decode is skipped) with line endings normalised to <code>\n</code>.</li>
+<li><strong>Tests are left out.</strong> A path is left out if any of its folders is named <code>tests</code>, <code>test</code>, <code>testing</code>, <code>docs</code> or <code>examples</code>, or if the file is named <code>test_….py</code> or <code>conftest.py</code>. Nothing else is: <code>setup.py</code>, <code>scripts/</code>, benchmarks and vendored code such as black&#x27;s <code>src/blib2to3</code> all count as code.</li>
+<li><strong>Parsing.</strong> Each file is parsed with Python&#x27;s <code>ast</code> module. A file that does not parse is skipped; none failed at these snapshots.</li>
+<li><strong>A function</strong> is every <code>def</code> and <code>async def</code>, at module level, in a class, or nested in another function. Its name is the path, a colon, and the dotted chain of enclosing classes and functions, such as <code>src/black/lines.py:EmptyLineTracker._maybe_empty_lines</code>. Its span runs from the earliest of its <code>def</code> line and its decorators&#x27; lines to its <code>end_lineno</code>.</li>
+<li><strong>Calls.</strong> Inside a function, each call <code>name(…)</code> records <code>name</code> and each call <code>obj.name(…)</code> records <code>name</code>. Any other form of call records nothing. A call belongs to the innermost function around it, and calls in a function&#x27;s own decorators and default values count as its own. Calls at module level or directly in a class body belong to nobody.</li>
+<li><strong>Edges.</strong> A recorded name is linked to every function whose own bare name it is, unless the name starts with <code>__</code> or more than 3 functions in the repo&#x27;s code define it, since a name defined that often can&#x27;t be resolved by name alone. The edge is undirected and a function is not linked to itself.</li>
+<li><strong>The largest connected piece</strong> of that graph is kept, and its functions are the ones followed. A function outside it, one that calls nothing resolvable and is called by nothing, is never followed.</li>
+</ol>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num"><code>.py</code> files</th><th class="num">Left out as tests, docs, examples</th><th class="num">Functions in the code</th><th class="num">In the largest piece</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">35</td><td class="num">16</td><td class="num">235</td><td class="num">142 (60%)</td></tr>
+<tr><td>flask</td><td class="num">75</td><td class="num">53</td><td class="num">354</td><td class="num">197 (56%)</td></tr>
+<tr><td>click</td><td class="num">63</td><td class="num">45</td><td class="num">499</td><td class="num">326 (65%)</td></tr>
+<tr><td>attrs</td><td class="num">49</td><td class="num">29</td><td class="num">207</td><td class="num">107 (52%)</td></tr>
+<tr><td>rich</td><td class="num">177</td><td class="num">97</td><td class="num">767</td><td class="num">482 (63%)</td></tr>
+<tr><td>black</td><td class="num">156</td><td class="num">104</td><td class="num">494</td><td class="num">384 (78%)</td></tr>
+</tbody>
+</table></div>
+<p>The graph&#x27;s own edges play no further part in the sandpile. They only decide which functions are followed.</p>
+<h3 id="the-time-axis">The time axis</h3>
+<p>The commits come from one <code>git log</code> over the snapshot-to-tip range:</p>
+<pre><code>git log --reverse --first-parent --diff-merges=first-parent -M -U0 -p
+        --format=&#x27;@@COMMIT %H %s&#x27;  SNAPSHOT..TIP  --  &#x27;*.py&#x27;</code></pre>
+<ul>
+<li><strong>First parent only.</strong> The walk follows each commit&#x27;s first parent from the tip back to the snapshot. A merge on that line counts as one commit, diffed against its first parent, so it carries the whole of the branch it merged.</li>
+<li><strong>Python only.</strong> The pathspec <code>*.py</code> matches <code>.py</code> files in any folder. A commit is listed only if it changed one, and only those files&#x27; diffs are shown. Tests count here: a commit that changed only tests takes a place on the axis though it touches no followed function.</li>
+<li><strong><code>-M</code></strong> turns on git&#x27;s rename detection at its default 50% similarity, so a moved file keeps its functions. requests&#x27;s move of its package into <code>src/</code> in 2023 was a set of pure renames and lost nothing.</li>
+<li><strong><code>-U0</code></strong> gives hunks with no context lines, so a hunk is exactly the lines changed.</li>
+</ul>
+<p>The listed commits, oldest first, get places 0 to N − 1. Those places are the only clock the lens has.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">First-parent commits</th><th class="num">Changed Python (N)</th><th class="num">Merges among them</th><th class="num">Sweeps</th><th class="num">Touched a followed function</th><th class="num">Touched none</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">285</td><td class="num">127</td><td class="num">25</td><td class="num">2</td><td class="num">51</td><td class="num">74</td></tr>
+<tr><td>flask</td><td class="num">356</td><td class="num">192</td><td class="num">156</td><td class="num">3</td><td class="num">109</td><td class="num">80</td></tr>
+<tr><td>click</td><td class="num">388</td><td class="num">207</td><td class="num">160</td><td class="num">1</td><td class="num">154</td><td class="num">52</td></tr>
+<tr><td>attrs</td><td class="num">829</td><td class="num">259</td><td class="num">0</td><td class="num">3</td><td class="num">109</td><td class="num">147</td></tr>
+<tr><td>rich</td><td class="num">496</td><td class="num">308</td><td class="num">252</td><td class="num">1</td><td class="num">179</td><td class="num">128</td></tr>
+<tr><td>black</td><td class="num">1,317</td><td class="num">724</td><td class="num">0</td><td class="num">1</td><td class="num">474</td><td class="num">249</td></tr>
+</tbody>
+</table></div>
+<p>Flask, click and rich merge pull requests with merge commits, so most of their places are whole pull requests. attrs and black squash each pull request into one commit. Either way, &quot;within 10 commits&quot; means roughly within the next ten pieces of merged work.</p>
+<h3 id="touches">Touches</h3>
+<p>Each function&#x27;s span at the snapshot is carried forward through every listed commit, one file diff at a time. For each file in a commit&#x27;s diff that holds followed spans under its old path:</p>
+<ul>
+<li><strong>If the file was deleted</strong>, every span in it is touched and stops being followed.</li>
+<li><strong>Otherwise</strong>, a span is touched if any hunk overlaps it, then each end of the span is moved to where it sits in the new file, and the spans are filed under the file&#x27;s new path (the same path unless renamed).</li>
+</ul>
+<p>A hunk is <code>@@ -a,b +c,d @@</code>: <code>b</code> old lines from line <code>a</code> replaced by <code>d</code> new lines from line <code>c</code>, a missing count meaning 1. With <code>b = 0</code> it is a pure insertion after old line <code>a</code>. In Python:</p>
+<pre data-lang="python"><code>def overlaps(start, end, a, b):
+    if b == 0:  # lines inserted after old line a
+        return start &lt;= a &lt; end  # only an insertion strictly inside counts
+    return a &lt;= end and a + b - 1 &gt;= start
+
+
+def new_line(line, hunks, is_end):  # hunks in file order: (a, b, c, d)
+    shift = 0
+    for a, b, c, d in hunks:
+        if b == 0:  # an insertion
+            if line &lt;= a:
+                break
+            shift += d
+        elif line &gt; a + b - 1:  # wholly after a replaced block
+            shift += d - b
+        elif line &gt;= a:  # inside it: snap to the new block
+            return c + max(d, 1) - 1 if is_end else c
+        else:  # before it
+            break
+    return line + shift
+
+
+# per file, after reading its hunks
+touched = any(overlaps(s.start, s.end, a, b) for a, b, c, d in hunks)
+s.start = new_line(s.start, hunks, False)
+s.end = max(s.start, new_line(s.end, hunks, True))</code></pre>
+<p>Three consequences follow. Lines added just before a function&#x27;s first line or just after its last do not touch it. A nested function lies inside its parent&#x27;s span, so an edit to the inner one touches both. And a function deleted from a file that lives on is touched once, after which its span shrinks to a single line at the point of the deletion and is still followed.</p>
+<p><strong>Sweeps.</strong> Once a commit&#x27;s files are all read, if it touched more than a fifth of the functions followed (the size of the graph at the snapshot, the dead included), it is a sweep. A sweep keeps its place on the axis but counts as a touch for nobody. Requests had 2, flask 3, click 1, attrs 3, rich 1 and black 1. Otherwise the commit is recorded against every function it touched. A function&#x27;s touch times are the sorted places of its recorded commits, one per commit.</p>
+<p>Only functions present at the snapshot are followed. A function written later is never seen, and one moved to another file is touched where it left and not followed where it arrived.</p>
+<h3 id="fixing-commits">Fixing commits</h3>
+<p>A commit is a fixing commit when its subject line (the <code>%s</code> above) matches, ignoring case:</p>
+<pre><code>\b(fix|fixes|fixed|fixing|bug|bugs|regression|crash|broken)\b</code></pre>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Fixing commits</th><th class="num">Of N</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">27</td><td class="num">127</td></tr>
+<tr><td>flask</td><td class="num">15</td><td class="num">192</td></tr>
+<tr><td>click</td><td class="num">37</td><td class="num">207</td></tr>
+<tr><td>attrs</td><td class="num">45</td><td class="num">259</td></tr>
+<tr><td>rich</td><td class="num">77</td><td class="num">308</td></tr>
+<tr><td>black</td><td class="num">241</td><td class="num">724</td></tr>
+</tbody>
+</table></div>
+<p>A merge&#x27;s subject is often <code>Merge pull request #… from &lt;branch&gt;</code>, so the word can come from the branch&#x27;s name. Of rich&#x27;s 77 fixing commits, 63 are merges matched that way. Flask&#x27;s merges rarely are: 2 of its 15.</p>
+<h2 id="the-computation-step-by-step">The computation, step by step</h2>
+<p>The constants are a window W = 10 commits, blocks of B = 50 commits, 200 draws per null, 500 bootstrap rounds, and one random generator seeded with 20261118.</p>
+<ol>
+<li>Build the followed functions at the snapshot and their touch times, as above.</li>
+<li>Count each function&#x27;s follow-ups and runs, and sum them over the repo.</li>
+<li>Draw 200 times. In each draw, first shuffle all N places (<em>any order</em>) and count follow-ups, then shuffle places only inside blocks (<em>blocks</em>) and count follow-ups, the share of touches in runs of 3 or more, and each function&#x27;s follow-ups in the first half of the history.</li>
+<li>Report follow-ups per touch as seen and as the mean under each null, and p for each null.</li>
+<li>Cut the history at h = ⌊N/2⌋. For the functions touched at least twice before h, compute the excess, and correlate it with later touches and later fixing touches, holding first-half touches and the log of lines fixed.</li>
+<li>Bootstrap each correlation 500 times, functions resampled within the repo, and pool the six repos with weights by the number of functions.</li>
+<li>Rank files by their functions&#x27; follow-ups over the block null: the lens&#x27;s finding.</li>
+</ol>
+<p>All six repos share one generator, used in this order: requests, flask, click, attrs, rich, black. Within a repo, the 200 draws come first, each drawing <em>any order</em> then <em>blocks</em>; then the bootstrap for the first hypothesis, then for churn, then for the second hypothesis where it runs. The figures below are exact for that order with Python&#x27;s <code>random</code> module. Another order or generator gives other draws and figures within their Monte Carlo error.</p>
+<pre data-lang="python"><code>import random
+
+W, B, DRAWS, SEED = 10, 50, 200, 20261118
+
+
+def follow_ups(times):  # times sorted, one per touching commit
+    return sum(1 for s, t in zip(times, times[1:]) if t - s &lt;= W)
+
+
+def runs(times):  # avalanche sizes
+    sizes = []
+    for i, t in enumerate(times):
+        if i and t - times[i - 1] &lt;= W:
+            sizes[-1] += 1
+        else:
+            sizes.append(1)
+    return sizes
+
+
+def block_cuts(n):
+    h = n // 2
+    return sorted({*range(0, h, B), *range(h, n, B), h, n})
+
+
+def new_places(n, cuts, rng):  # place[i] is where commit i goes
+    place = list(range(n))
+    for lo, hi in zip(cuts, cuts[1:]):
+        part = place[lo:hi]
+        rng.shuffle(part)
+        place[lo:hi] = part
+    return place
+
+
+def nulls(touches, n, rng):  # touches: one sorted list per function
+    seen = sum(follow_ups(t) for t in touches)
+    h = n // 2
+    any_hits = block_hits = 0
+    first_half_null = [0.0] * len(touches)
+    for _ in range(DRAWS):
+        place = new_places(n, [0, n], rng)
+        drawn = sum(follow_ups(sorted(place[t] for t in ts)) for ts in touches)
+        any_hits += drawn &gt;= seen
+        place = new_places(n, block_cuts(n), rng)
+        drawn = 0
+        for i, ts in enumerate(touches):
+            moved = sorted(place[t] for t in ts)
+            drawn += follow_ups(moved)
+            first_half_null[i] += follow_ups([t for t in moved if t &lt; h]) / DRAWS
+        block_hits += drawn &gt;= seen
+    return any_hits / DRAWS, block_hits / DRAWS, first_half_null</code></pre>
+<p>The means under each null, the share in long runs, and the file figures are accumulated in the same loop.</p>
+<h2 id="the-math">The math</h2>
+<h3 id="follow-ups-and-runs">Follow-ups and runs</h3>
+<p>For a function f with touch times t₁ &lt; t₂ &lt; … &lt; t_k:</p>
+<pre><code>follow-ups(f) = #{ i &lt; k : t_{i+1} − t_i ≤ W },      W = 10
+runs(f)       = k − follow-ups(f)
+rate          = Σ_f follow-ups(f) / Σ_f k_f          (follow-ups per touch)</code></pre>
+<p>A touch at place t has a follow-up when the same function is touched again at one of the places t + 1 to t + 10. The denominator counts every touch, including each function&#x27;s last, which can never have one. A run is a maximal chain of touches with every gap at most W, and its size is the number of touches in it. Two more figures describe the runs: the longest run in the repo, and the share of all touches that sit in runs of 3 or more.</p>
+<h3 id="the-two-nulls">The two nulls</h3>
+<p>Both nulls move commits, not touches. A shuffle gives each commit a new place, and every function it touched comes along. Two functions touched in one commit stay together, each function keeps its number of touches, and sweeps and commits that touched nothing keep their share of places. Only when things happened changes.</p>
+<ul>
+<li><strong>Any order</strong> permutes all N places uniformly. It keeps how often each function is touched and which functions change together, and loses all timing.</li>
+<li><strong>Blocks</strong> cuts the axis at <code>{0, 50, 100, … below h} ∪ {h, h + 50, h + 100, … below N} ∪ {h, N}</code>, with h = ⌊N/2⌋, and permutes places uniformly inside each block. Blocks restart at the half, so no block crosses it, and the last block of each half is whatever is left over. A function busy for a stretch and then left alone stays busy in the same stretch, so what the block null cannot explain is clustering at the scale of the window itself. In time, a block of 50 commits is about four months of black&#x27;s history and about two years of requests&#x27;s.</li>
+</ul>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">N</th><th class="num">h</th><th>Block lengths</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">127</td><td class="num">63</td><td>50, 13, 50, 14</td></tr>
+<tr><td>flask</td><td class="num">192</td><td class="num">96</td><td>50, 46, 50, 46</td></tr>
+<tr><td>click</td><td class="num">207</td><td class="num">103</td><td>50, 50, 3, 50, 50, 4</td></tr>
+<tr><td>attrs</td><td class="num">259</td><td class="num">129</td><td>50, 50, 29, 50, 50, 30</td></tr>
+<tr><td>rich</td><td class="num">308</td><td class="num">154</td><td>50, 50, 50, 4, 50, 50, 50, 4</td></tr>
+<tr><td>black</td><td class="num">724</td><td class="num">362</td><td>seven of 50, then 12, twice</td></tr>
+</tbody>
+</table></div>
+<p>For each null, over D = 200 draws:</p>
+<pre><code>null rate = (1/D) Σ_d drawn_d / Σ_f k_f
+p         = #{ d : drawn_d ≥ seen } / D</code></pre>
+<p>There is no +1 in p, so 0 draws out of 200 gives p = 0, written here as p &lt; 0.005. With the common (count + 1)/(D + 1) it would be 0.005. A p from 200 draws has a standard error of about √(p(1 − p)/200): 0.012 at p = 0.03, 0.035 at p = 0.5.</p>
+<p>The any-order mean has an exact form, which makes a check on the draws. For a function with k touches among N places, all k-subsets equally likely, and m_t = min(W, N − 1 − t):</p>
+<pre><code>E[follow-ups(f)] = Σ_{t=0}^{N−1} ( k/N − C(N−1−m_t, k−1) / C(N, k) )</code></pre>
+<p>Each term is the chance that place t holds a touch less the chance that it holds one and none of the next m_t places do. Summed over the functions and divided by the touches, it gives 0.105, 0.153, 0.171, 0.238, 0.076 and 0.121 for the six repos in table order, against the 200-draw figures of 0.103, 0.157, 0.172, 0.236, 0.075 and 0.121.</p>
+<h3 id="the-excess">The excess</h3>
+<p>The second test asks whether a function&#x27;s runs, beyond its season, predict its future. The history is cut at h. For each function:</p>
+<pre><code>first(f)  = its touches at places &lt; h        later(f) = its touches at places ≥ h
+null(f)   = (1/D) Σ_d follow-ups( first-half part of f&#x27;s touches under block draw d )
+excess(f) = follow-ups(first(f)) − null(f)</code></pre>
+<p>Since no block crosses h, a block draw moves first-half touches only within the first half, and null(f) is the season&#x27;s own expectation for that function. The block draws are the same 200 that give the block p. Only functions with at least 2 first-half touches are tested, since a function touched once has no follow-up to count.</p>
+<p>The outcomes are <code>again(f)</code>, the number of touches in <code>later(f)</code>, and <code>fixed(f)</code>, the number of touches in <code>later(f)</code> made by fixing commits. A follow-up whose two touches straddle h is not counted in the excess.</p>
+<h3 id="partial-spearman">Partial Spearman</h3>
+<p>The rival held fixed is churn, the number of first-half touches, together with the function&#x27;s size, <code>log(last line − first line + 1)</code> at the snapshot. Each figure is a partial Spearman correlation:</p>
+<pre><code>r_x, r_y, r_1, r_2 = ranks of x, y, churn and log lines   (ties share the mean rank)
+e_x = r_x − (least-squares fit of r_x on 1, r_1, r_2)
+e_y = r_y − (least-squares fit of r_y on 1, r_1, r_2)
+ρ   = Pearson(e_x, e_y)                                   (undefined if either has no spread)</code></pre>
+<p>The lens takes each control out in turn, by Gram-Schmidt on the centred ranks, which gives the same residuals as the joint least-squares fit. Ranks suit counts as skewed as these, where a few functions carry most touches and the relation need not be a straight line. Because the controls are ranked, taking the log of the lines changes nothing: it is the rank of the line count that is held fixed.</p>
+<p>Three figures are computed per repo when at least 3 functions are tested:</p>
+<div class="table"><table>
+<thead><tr><th>Figure</th><th>x</th><th>y</th><th>Held fixed</th></tr></thead>
+<tbody>
+<tr><td>S1</td><td>excess</td><td>again</td><td>churn, log lines</td></tr>
+<tr><td>churn, for scale</td><td>churn</td><td>again</td><td>log lines</td></tr>
+<tr><td>S2</td><td>excess</td><td>fixed</td><td>churn, log lines</td></tr>
+</tbody>
+</table></div>
+<p>S2 runs only where at least 5 tested functions have a fixing touch in the second half. Requests (0) and attrs (4) fall short, leaving flask (19), click (8), rich (13) and black (47).</p>
+<h3 id="the-interval-and-the-pooling">The interval and the pooling</h3>
+<p>Each figure is bootstrapped 500 times: draw n of the repo&#x27;s n tested functions with replacement, and recompute ρ on the draw, ranks included. A draw can leave no spread after the controls come out, which makes ρ undefined.</p>
+<pre><code>point:     ρ_pool   = Σ_r n_r ρ_r / Σ_r n_r
+round b:   ρ_pool,b = Σ_r n_r ρ_r,b / Σ_r n_r          for b = 1 … 500
+interval:  sort the K rounds that are defined; take the values at 0-based
+           index ⌊0.025 K⌋ and ⌊0.975 K⌋ − 1</code></pre>
+<p>This is a percentile interval over a weighted mean of per-repo bootstraps, with the weights fixed at each repo&#x27;s n. Repos are not resampled, so the interval says how sure the figure is for these six, not for libraries in general. If any repo&#x27;s round is undefined, the pooled round is undefined and dropped. Requests, with 7 tested functions, has 157 undefined rounds of 500 for S1 and 53 for churn, so the pooled S1 interval rests on 343 rounds and churn&#x27;s on 447. Those dropped rounds are not a random subset.</p>
+<h3 id="the-lens-s-finding">The lens&#x27;s finding</h3>
+<p>For each file at the snapshot, the lens sums <code>follow-ups(f) − (block-null mean of follow-ups(f))</code> over its functions, over the whole history, and lists the three files with the largest sums. That is where change settles least, beyond its season.</p>
+<h2 id="a-worked-example">A worked example</h2>
+<p>Twelve commits and three functions, f, g and h. Commits 3 and 7 touch no followed function, as a commit that only changed tests would not.</p>
+<div class="table"><table>
+<thead><tr><th class="num">Place</th><th>Touches</th></tr></thead>
+<tbody>
+<tr><td class="num">0</td><td>f</td></tr>
+<tr><td class="num">1</td><td>f, g</td></tr>
+<tr><td class="num">2</td><td>f</td></tr>
+<tr><td class="num">3</td><td>nothing followed</td></tr>
+<tr><td class="num">4</td><td>g</td></tr>
+<tr><td class="num">5</td><td>g</td></tr>
+<tr><td class="num">6</td><td>h</td></tr>
+<tr><td class="num">7</td><td>nothing followed</td></tr>
+<tr><td class="num">8</td><td>h</td></tr>
+<tr><td class="num">9</td><td>f</td></tr>
+<tr><td class="num">10</td><td>g, h</td></tr>
+<tr><td class="num">11</td><td>h</td></tr>
+</tbody>
+</table></div>
+<p>The touch times are f: 0, 1, 2, 9; g: 1, 4, 5, 10; h: 6, 8, 10, 11. That is 12 touches.</p>
+<p><strong>At the real window of 10.</strong> The gaps are f: 1, 1, 7; g: 3, 1, 5; h: 2, 2, 1. Every gap is at most 10, so there are 9 follow-ups, 0.75 per touch, and each function is one avalanche of 4. In twelve commits, a 10-commit window separates only a touch at place 0 from one at place 11. The cut at h = 6 and blocks of 50 reduce to the two halves, every pair of first-half touches is within 10, and so every excess is 0 by construction. The window has to be small against the history, and the block wide against the window, for any of this to mean something. In the real histories N runs from 127 to 724, and blocks are five windows wide.</p>
+<p><strong>Scaled down.</strong> The rest of the example uses a window of 2 and blocks of 4, keeping the block wider than the window.</p>
+<ul>
+<li><strong>Follow-ups.</strong> f&#x27;s gaps 1, 1, 7 give 2; g&#x27;s gaps 3, 1, 5 give 1; h&#x27;s gaps 2, 2, 1 give 3. That is 6 follow-ups, 0.500 per touch. The runs are f: 3, 1; g: 1, 2, 1; h: 4. The touches in runs of 3 or more are f&#x27;s three and h&#x27;s four, 7 of 12, or 0.583.</li>
+<li><strong>The cuts.</strong> With h = 6 they are {0, 4} ∪ {6, 10} ∪ {6, 12} = 0, 4, 6, 10, 12, so the blocks are places 0 to 3, 4 to 5, 6 to 9 and 10 to 11. The last block of each half has the 2 places left over.</li>
+<li><strong>One block draw, by hand.</strong> A fresh <code>random.Random(20261118)</code>, shuffling each block&#x27;s slice of <code>[0, 1, …, 11]</code> in turn, gives the new places <code>[2, 0, 3, 1, 5, 4, 8, 7, 9, 6, 10, 11]</code>: commit 0 goes to place 2, commit 1 to place 0, and so on. f&#x27;s commits 0, 1, 2, 9 land at 2, 0, 3, 6, which sort to 0, 2, 3, 6, with gaps 2, 1, 3 and 2 follow-ups. g&#x27;s commits 1, 4, 5, 10 land at 0, 5, 4, 10, so 0, 4, 5, 10, with gaps 4, 1, 5 and 1 follow-up. h&#x27;s commits 6, 8, 10, 11 land at 8, 9, 10, 11, with 3 follow-ups. The draw gives 6, at least the 6 seen, so it counts towards p.</li>
+<li><strong>The block null, exactly.</strong> There are 4! × 2! × 4! × 2! = 2,304 block orders, all equally likely. They give 5 follow-ups in 384, 6 in 1,152 and 7 in 768, a mean of 6.167 (0.514 per touch) and p = 1,920/2,304 = 0.833. By function: f always has 2, since its three early commits fill three of the four places 0 to 3 and its last lands in 6 to 9, too far from them. g&#x27;s pair at 4 and 5 always holds, and its first touch lands within 2 of place 4 only from place 2 or 3, half the time: 1.5. h&#x27;s two touches among places 6 to 9 sit in one of six pairs; {6, 7} and {6, 9} give 2 follow-ups with its pair at 10 and 11, the other four give 3: 2.667.</li>
+<li><strong>The any-order null, exactly.</strong> Each function has k = 4 touches of N = 12. The formula gives 1.727 per function, 5.18 in all, 0.432 per touch. Two hundred thousand draws put p at about 0.40.</li>
+<li><strong>The excess.</strong> The first half is places 0 to 5. f has 3 first-half touches with 2 follow-ups, and its block null is exactly 2, so its excess is 0. g has 3 (places 1, 4, 5) with 1 follow-up against a null of 1.5, so its excess is −0.5. h has no first-half touches and is not tested. With two tested functions there is no correlation to compute. Even three would leave nothing once an intercept and two controls are fitted.</li>
+<li><strong>The finding.</strong> By file, if f and g live in one file and h in another, the sums of follow-ups over the block null are 0 − 0.5 = −0.5 and 3 − 2.667 = +0.33.</li>
+</ul>
+<p>The real code, run on this toy with its window set to 2, its blocks to 4 and its usual seed, reports 0.500 seen, 0.441 under any order (p = 0.425), 0.520 under blocks (p = 0.895), 0.583 of touches in runs of 3 or more against 0.657 under blocks (exactly 0.639), and file figures of −0.5 and +0.3. Each lands close to its exact value. The largest gap, a p of 0.895 against 0.833, is about two standard errors of a p from 200 draws.</p>
+<h2 id="the-tests-and-the-results">The tests and the results</h2>
+<h3 id="what-was-written-down-first">What was written down first</h3>
+<p>On 2026-11-19, before the lens was run on any history, its script stated two hypotheses and a rival. It was not committed before the run, so the order rests on that dated note.</p>
+<ul>
+<li><strong>S1:</strong> excess predicts touches in the second half. It passes if the pooled figure is above 0 and its interval excludes 0.</li>
+<li><strong>S2:</strong> excess predicts touches by fixing commits in the second half, over the repos with at least five such functions. It passes on the same terms.</li>
+<li><strong>The cheap rival</strong> is churn, the count of first-half touches, held fixed in both. Its own figure is reported for scale.</li>
+</ul>
+<p>The two nulls were descriptive, with no pass mark. All six repos had been read by every earlier technosig experiment, so the run is exploratory. werkzeug, jinja, httpx, starlette and marshmallow were left unread for tests committed in advance. Since both hypotheses failed here, no held-out test of the sandpile was written, and those five were never read by this lens.</p>
+<h3 id="runs-against-the-nulls">Runs against the nulls</h3>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Functions touched</th><th class="num">Touches</th><th class="num">Follow-ups</th><th class="num">Longest run</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">45</td><td class="num">80</td><td class="num">11</td><td class="num">4</td></tr>
+<tr><td>flask</td><td class="num">148</td><td class="num">446</td><td class="num">86</td><td class="num">5</td></tr>
+<tr><td>click</td><td class="num">235</td><td class="num">605</td><td class="num">145</td><td class="num">10</td></tr>
+<tr><td>attrs</td><td class="num">73</td><td class="num">321</td><td class="num">78</td><td class="num">6</td></tr>
+<tr><td>rich</td><td class="num">203</td><td class="num">410</td><td class="num">37</td><td class="num">4</td></tr>
+<tr><td>black</td><td class="num">289</td><td class="num">1,182</td><td class="num">208</td><td class="num">6</td></tr>
+</tbody>
+</table></div>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Follow-ups per touch</th><th class="num">Any order</th><th class="num">p</th><th class="num">Blocks</th><th class="num">p</th><th class="num">In runs of 3+</th><th class="num">Under blocks</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">0.138</td><td class="num">0.103</td><td class="num">0.175</td><td class="num">0.147</td><td class="num">0.710</td><td class="num">0.125</td><td class="num">0.114</td></tr>
+<tr><td>flask</td><td class="num">0.193</td><td class="num">0.157</td><td class="num">0.150</td><td class="num">0.204</td><td class="num">0.625</td><td class="num">0.101</td><td class="num">0.117</td></tr>
+<tr><td>click</td><td class="num">0.240</td><td class="num">0.172</td><td class="num">&lt; 0.005</td><td class="num">0.225</td><td class="num">0.220</td><td class="num">0.160</td><td class="num">0.175</td></tr>
+<tr><td>attrs</td><td class="num">0.243</td><td class="num">0.236</td><td class="num">0.360</td><td class="num">0.246</td><td class="num">0.555</td><td class="num">0.178</td><td class="num">0.184</td></tr>
+<tr><td>rich</td><td class="num">0.090</td><td class="num">0.075</td><td class="num">0.130</td><td class="num">0.070</td><td class="num">0.030</td><td class="num">0.046</td><td class="num">0.025</td></tr>
+<tr><td>black</td><td class="num">0.176</td><td class="num">0.121</td><td class="num">&lt; 0.005</td><td class="num">0.153</td><td class="num">0.005</td><td class="num">0.128</td><td class="num">0.101</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Follow-ups beat a random order in all six</strong>, clearly in click and black.</li>
+<li><strong>Against the blocks, four of six show nothing.</strong> In requests, flask and attrs the blocks give slightly more follow-ups than were seen. Only rich and black have more follow-ups than their seasons explain, and rich only narrowly (see the seed table below).</li>
+</ul>
+<h3 id="the-second-test">The second test</h3>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Tested</th><th class="num">S1</th><th class="num">S2</th><th class="num">Churn alone</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">7</td><td class="num">−0.274 [−1.000, +1.000]</td><td class="num">not run</td><td class="num">−0.035 [−1.000, +1.000]</td></tr>
+<tr><td>flask</td><td class="num">80</td><td class="num">+0.237 [+0.003, +0.430]</td><td class="num">+0.062 [−0.160, +0.253]</td><td class="num">+0.164 [−0.080, +0.389]</td></tr>
+<tr><td>click</td><td class="num">72</td><td class="num">+0.008 [−0.198, +0.237]</td><td class="num">−0.155 [−0.410, +0.097]</td><td class="num">+0.053 [−0.221, +0.308]</td></tr>
+<tr><td>attrs</td><td class="num">40</td><td class="num">+0.001 [−0.328, +0.333]</td><td class="num">not run</td><td class="num">+0.460 [+0.167, +0.708]</td></tr>
+<tr><td>rich</td><td class="num">40</td><td class="num">−0.040 [−0.373, +0.329]</td><td class="num">−0.298 [−0.601, +0.042]</td><td class="num">+0.422 [+0.113, +0.662]</td></tr>
+<tr><td>black</td><td class="num">114</td><td class="num">+0.159 [−0.027, +0.330]</td><td class="num">+0.129 [−0.035, +0.328]</td><td class="num">+0.429 [+0.258, +0.565]</td></tr>
+<tr><td><strong>Pooled</strong></td><td class="num">353</td><td class="num"><strong>+0.097 [−0.027, +0.201]</strong></td><td class="num"><strong>−0.011 [−0.127, +0.091]</strong></td><td class="num"><strong>+0.286 [+0.167, +0.391]</strong></td></tr>
+</tbody>
+</table></div>
+<p>S2 pools 306 functions over four repos. The per-repo intervals come from the same bootstrap rounds as the pooled ones.</p>
+<ul>
+<li><strong>S1 fails, narrowly.</strong> The interval includes 0. Flask and black carry what there is of it.</li>
+<li><strong>S2 fails.</strong> It sits on 0, and rich leans the other way.</li>
+<li><strong>Churn carries over</strong>, clearly in attrs, rich and black. How often a function was touched predicts how often it will be. Whether those touches came in runs adds about +0.1 at most once churn is held fixed.</li>
+</ul>
+<h3 id="how-much-rests-on-the-draw">How much rests on the draw</h3>
+<p>The seed was fixed before the run, so the figures above are the test. But the excess depends on a null mean estimated from 200 draws, and the intervals on 500 bootstrap rounds, so another seed gives other figures. For this page the whole computation was rerun with four more seeds:</p>
+<div class="table"><table>
+<thead><tr><th>Seed</th><th class="num">S1</th><th class="num">S2</th><th class="num">Churn</th><th class="num">rich, blocks p</th><th class="num">black, blocks p</th></tr></thead>
+<tbody>
+<tr><td>20261118, the test</td><td class="num">+0.097 [−0.027, +0.201]</td><td class="num">−0.011 [−0.127, +0.091]</td><td class="num">+0.286 [+0.167, +0.391]</td><td class="num">0.030</td><td class="num">0.005</td></tr>
+<tr><td>1</td><td class="num">+0.108 [−0.002, +0.212]</td><td class="num">+0.006 [−0.105, +0.111]</td><td class="num">+0.286 [+0.173, +0.370]</td><td class="num">0.050</td><td class="num">0.000</td></tr>
+<tr><td>2</td><td class="num">+0.098 [+0.005, +0.208]</td><td class="num">−0.002 [−0.107, +0.106]</td><td class="num">+0.286 [+0.188, +0.388]</td><td class="num">0.020</td><td class="num">0.005</td></tr>
+<tr><td>3</td><td class="num">+0.095 [−0.006, +0.208]</td><td class="num">−0.013 [−0.129, +0.090]</td><td class="num">+0.286 [+0.182, +0.374]</td><td class="num">0.060</td><td class="num">0.010</td></tr>
+<tr><td>4</td><td class="num">+0.121 [+0.011, +0.224]</td><td class="num">−0.004 [−0.115, +0.109]</td><td class="num">+0.286 [+0.179, +0.388]</td><td class="num">0.060</td><td class="num">0.000</td></tr>
+</tbody>
+</table></div>
+<p>Two of the four other seeds would have passed S1 by its own rule, with an interval that clears 0 by a hundredth. Left without requests, whose 7 functions empty a third of the rounds, S1 is +0.104 [−0.009, +0.214] at the test&#x27;s seed. So S1 is not a clean null: it is a weak positive, about a third the size of churn&#x27;s, sitting on the edge of its interval. S2 stays within 0.013 of 0 under every seed, black&#x27;s block p stays at 0.010 or below, rich&#x27;s moves between 0.020 and 0.060, and click&#x27;s against any order stays at 0.</p>
+<h3 id="what-the-lens-points-at">What the lens points at</h3>
+<p>The top file by follow-ups over the block null in each repo, with its touches:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>File</th><th class="num">Over the block null</th><th class="num">Touches</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td><code>requests/sessions.py</code></td><td class="num">+1.6</td><td class="num">18</td></tr>
+<tr><td>flask</td><td><code>src/flask/ctx.py</code></td><td class="num">+3.7</td><td class="num">37</td></tr>
+<tr><td>click</td><td><code>src/click/termui.py</code></td><td class="num">+2.2</td><td class="num">30</td></tr>
+<tr><td>attrs</td><td><code>src/attr/_next_gen.py</code></td><td class="num">+1.0</td><td class="num">32</td></tr>
+<tr><td>rich</td><td><code>rich/console.py</code></td><td class="num">+5.0</td><td class="num">63</td></tr>
+<tr><td>black</td><td><code>src/black/linegen.py</code></td><td class="num">+10.0</td><td class="num">199</td></tr>
+</tbody>
+</table></div>
+<p>black&#x27;s next two are <code>src/blib2to3/pgen2/tokenize.py</code> (+8.8 over 62 touches) and <code>src/black/trans.py</code> (+4.2 over 118). These are the files a reader of the lens would be sent to. The second test, run on functions, says the pointer adds little or nothing to a ranking by touches.</p>
+<h3 id="on-ten-large-repos">On ten large repos</h3>
+<p>The same reading, unchanged, was run on ten long-lived, busy repos (cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip), each read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year era, the last ending at the tips in December 2026, with the design written down before the runs. The excess predicts second-half touches at +0.015 [−0.007, +0.039] in 2014-2018, +0.022 [+0.004, +0.043] in 2018-2022, which passes, and −0.045 [−0.068, −0.023] in 2022-2026, the opposite way. Fixing touches give −0.007, −0.001 and +0.010, every interval across 0. Churn alone gives +0.199, +0.224 and +0.165. The excess is near zero beside churn in every era, and its sign changes from one era to the next; one reversal in three is not a trend. <a href="three-starter-lenses.html">Three starter lenses</a> has the table.</p>
+<h2 id="where-the-theory-breaks-down">Where the theory breaks down</h2>
+<h3 id="no-threshold-so-a-follow-up-measures-recurrence">No threshold, so a follow-up measures recurrence</h3>
+<p>In the pile, a grain changes nothing until a cell reaches 4, and the avalanche releases load that built up over many grains. A function holds no load the lens can see. Nothing accumulates between touches, and whether a touch topples depends only on whether another commit touches the function within 10 commits. So a follow-up is recurrence: it measures that a function was worked on again soon, which is real and easy to count, but it is not a release of anything. The lens measured something real. It is not the thing the pile is about.</p>
+<h3 id="no-neighbours-so-an-avalanche-never-spreads">No neighbours, so an avalanche never spreads</h3>
+<p>A toppling passes grains to the four neighbours, and an avalanche&#x27;s size is how far that spreads. The lens&#x27;s run never leaves its function. The call graph is built and then used only to choose which functions to follow, so a change to a function that is followed by changes to its callers is not an avalanche here. The life lens tested that kind of spread, from the functions a commit touched out along the calls (<a href="life-on-a-call-graph.html">Life on a call graph</a>). There too, recency did most of the work. Having been touched in the twenty commits before gave odds ratios of 1.9 to 3.9 for a touch in the next five, and once a cheap three-step random walk from the same seed was held fixed, three of its four probes fell to odds of about 1.</p>
+<h3 id="the-grains-are-not-dropped-at-random">The grains are not dropped at random</h3>
+<p>The pile&#x27;s grains fall one at a time on random cells. Commits are made by people working on something, in pull requests, in series, around releases. Three of those reasons show in the figures.</p>
+<p><strong>Seasons.</strong> Against any order, follow-ups are higher than chance in all six repos. Against blocks of 50, which keep a function&#x27;s busy stretch, four of the six show nothing at all. Most of what looks like an avalanche is a season. black&#x27;s most touched function, <code>main</code> in <code>src/black/__init__.py</code>, has 46 touches in 22 runs and 24 follow-ups. Shuffled within blocks (2,000 draws made for this page), it would have about 26.2: its runs are its season and nothing more. The longest run anywhere, click&#x27;s <code>command</code> in <code>src/click/decorators.py</code>, is 10 touches between places 9 and 51 of 207, one stretch of work rather than one change setting off nine.</p>
+<p><strong>Authors.</strong> For this page, each place was given an author: the commit&#x27;s author email, or for a merge, the author of its second parent, the pull request&#x27;s last commit. Then each pair of a function&#x27;s successive touches was checked for whether one author made both, against two baselines.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Follow-ups, same author</th><th class="num">Successive touches more than 10 apart, same author</th><th class="num">Any two commits within 10, same author</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">4 of 11 (0.36)</td><td class="num">5 of 24 (0.21)</td><td class="num">0.29</td></tr>
+<tr><td>flask</td><td class="num">59 of 86 (0.69)</td><td class="num">121 of 212 (0.57)</td><td class="num">0.69</td></tr>
+<tr><td>click</td><td class="num">77 of 145 (0.53)</td><td class="num">53 of 225 (0.24)</td><td class="num">0.32</td></tr>
+<tr><td>attrs</td><td class="num">49 of 78 (0.63)</td><td class="num">70 of 170 (0.41)</td><td class="num">0.46</td></tr>
+<tr><td>rich</td><td class="num">22 of 37 (0.59)</td><td class="num">60 of 170 (0.35)</td><td class="num">0.38</td></tr>
+<tr><td>black</td><td class="num">68 of 208 (0.33)</td><td class="num">51 of 685 (0.07)</td><td class="num">0.14</td></tr>
+</tbody>
+</table></div>
+<p>In five of six, a follow-up is more often one person&#x27;s return to a function than either baseline gives. In black, with 230 authors and the busiest making about a tenth of the commits, a third of follow-ups are one author&#x27;s, against 7% of successive touches further apart. A run is often one contributor&#x27;s series of pull requests. This is exploratory: one person with two addresses counts as two, and flask&#x27;s figure says little because one author made 82% of its places.</p>
+<p><strong>Releases</strong> were not measured separately. Anything slower than 50 commits, a release cycle included, is absorbed by the block null. What is left in rich and black is clustering at the scale of the window, which an author&#x27;s series or a release&#x27;s fix-ups could produce as well as criticality could.</p>
+<h3 id="no-power-law-to-see">No power law to see</h3>
+<p>The signature of self-organised criticality is the size distribution: avalanches of every size, on a power law over several decades. The lens never fits one, and these histories could not show one. The longest run in any repo is 10 touches. Runs of 3 or more hold 5% to 18% of touches, and under blocks they hold about as many (2.5% to 18%). A few hundred touches per repo spread over runs of 1 to 10 cannot tell a power law from any other short-tailed count. This is too few events, not a negative: the pile&#x27;s defining claim was not tested.</p>
+<h3 id="the-excess-carries-little-that-churn-does-not">The excess carries little that churn does not</h3>
+<p>This is the part that was tested. Excess against second-half touches is +0.097 [−0.027, +0.201], a narrow failure that two of four other seeds turn into a narrow pass. Against fixing touches it is −0.011 [−0.127, +0.091] under every seed. Churn alone is +0.286 [+0.167, +0.391]. In black the runs beyond the season are real (block p of 0.010 or less under five seeds), and in rich they are borderline (0.020 to 0.060). At best they add a weak +0.1 to what the count of touches says about later touches, and nothing about later fixes. Of black&#x27;s six most touched functions, <code>right_hand_split</code> in <code>src/black/linegen.py</code> has the largest excess: 24 touches with 12 follow-ups, against 7.4 under blocks (2,000 draws). But a function touched 24 times is one the plain count already marks as likely to change again, and across all of black&#x27;s tested functions the excess adds no reliable figure to the count.</p>
+<h3 id="the-measurement-itself">The measurement itself</h3>
+<p>Some of the lens&#x27;s choices move the figures in ways that differ by repo.</p>
+<ul>
+<li><strong>The clock counts commits that touch nothing followed.</strong> From 25% (click) to 58% (requests) of places hold no touch of a followed function: commits that changed tests, functions outside the largest piece, or code outside any function. A 10-commit window is a different span of work in each repo.</li>
+<li><strong>Only the largest piece is followed</strong>, 52% to 78% of each repo&#x27;s functions.</li>
+<li><strong>Nested functions count twice.</strong> rich&#x27;s <code>traverse</code> in <code>rich/pretty.py</code> and its inner <code>_traverse</code> have the same 8 touches, because the inner one&#x27;s lines sit inside the outer&#x27;s.</li>
+<li><strong>A function deleted in place leaves a one-line span</strong> that a later edit nearby can still touch. How often that happens was not counted.</li>
+<li><strong>Fixing means different things in different repos.</strong> In rich it is mostly a branch name in a merge&#x27;s subject. In flask, whose merge subjects rarely carry one, 15 of 192 commits qualify.</li>
+<li><strong>The last block of each half is short</strong>, from 3 commits (click) to 46 (flask). A short block constrains its commits more tightly than a full one.</li>
+<li><strong>A block is a different span of time in each repo</strong>, from about four months of black to about two years of requests, so the season the block null keeps is not the same season.</li>
+<li><strong>One generator runs through all six repos</strong>, so each repo&#x27;s draws depend on the ones before it.</li>
+</ul>
+<h2 id="reproducing-it">Reproducing it</h2>
+<p>Each step&#x27;s figures came out exactly as listed when the lens was rerun for this page, with git 2.55 and Python 3.14. A re-implementation written from this page, fed the same touches, gave every figure from follow-ups to the pooled intervals to the last digit. Start with the worked example: a re-implementation should give its exact figures, and with the seed, its seeded draw.</p>
+<ol>
+<li><strong>Clone</strong> the six repos in full, not shallow, and take each snapshot and tip by its full hash.</li>
+</ol>
+<pre><code>psf/requests          17e6e27a93131b7295165408e69b4cadb098b0d7 .. 3c7baaa05ab4aa49cc819ce3a819d260de19c157
+pallets/flask         660994efc761efdfd49ca442b73f6712dc77b6cf .. 49943b5a94413a530761350f04e896f76e8d620e
+pallets/click         051d57cef4ce59212dc1175ad4550743bf47d840 .. 08b803cf32ceb2ae6a772c62d5da42757a897d44
+python-attrs/attrs    c162c783dceffa2aec15acb945d23b7e0b730a0b .. 2a1fb86d44816afcc60e86d57956ce3604820326
+Textualize/rich       aa4546ac465c36a057c0f77c0c8856497475b3ed .. 3a109ccdffe5b2d0e30684a304fbd388e99ce57b
+psf/black             4f5268af4f0939fbc0d5ec4fd3d113b40a4c92e9 .. c0e143e75443afd3be50c3b63ed2ee2fd108f509</code></pre>
+<p>Use the hashes, not a date. git reads <code>--before=2022-01-01</code> as that day at the current time of day, so the same command run at different hours can pick different commits. On the rerun for this page it picked black&#x27;s <code>8a84beb</code>, committed at 22:33 on 2022-01-01 in its committer&#x27;s time zone, the next commit after <code>4f5268a</code>: a documentation change that touches no Python and so moves no figure.</p>
+<ol start="2">
+<li><strong>Build the functions</strong> at each snapshot: 142, 197, 326, 107, 482 and 384 in the largest piece, from 235, 354, 499, 207, 767 and 494 functions in the code.</li>
+<li><strong>List the commits</strong> with the <code>git log</code> above: N = 127, 192, 207, 259, 308 and 724.</li>
+<li><strong>Follow the spans.</strong> Sweeps are 2, 3, 1, 3, 1 and 1. Functions touched are 45, 148, 235, 73, 203 and 289, and touches 80, 446, 605, 321, 410 and 1,182.</li>
+<li><strong>Count follow-ups:</strong> 11, 86, 145, 78, 37 and 208, which gives 0.138, 0.193, 0.240, 0.243, 0.090 and 0.176 per touch. The longest runs are 4, 5, 10, 6, 4 and 6.</li>
+<li><strong>Draw the nulls.</strong> With Python&#x27;s <code>random.Random(20261118)</code>, used in the order given above, the tables come out exactly. With any other generator, the any-order means should land near the exact 0.105, 0.153, 0.171, 0.238, 0.076 and 0.121. The p values move by a few hundredths: across five seeds, rich&#x27;s block p ran from 0.020 to 0.060 and click&#x27;s from 0.125 to 0.220.</li>
+<li><strong>Cut the halves</strong> at 63, 96, 103, 129, 154 and 362. Tested functions are 7, 80, 72, 40, 40 and 114, and those with a fixing touch in the second half 0, 19, 8, 4, 13 and 47.</li>
+<li><strong>Bootstrap and pool</strong>, which gives S1 +0.097 [−0.027, +0.201] on 343 defined rounds, churn +0.286 [+0.167, +0.391] on 447, and S2 −0.011 [−0.127, +0.091] on 500. A different generator moves these by a few hundredths, enough to move S1&#x27;s lower end across 0; the seed table above shows how far.</li>
+</ol>
+<p>What a re-implementation can change, and by how much where known:</p>
+<ul>
+<li><strong>Rename detection and the diff algorithm.</strong> The figures use git&#x27;s default diff and <code>-M</code> at 50%. A different similarity threshold, or a patience or histogram diff, changes hunks and so touches. Its effect here was not measured.</li>
+<li><strong>The parser.</strong> Python&#x27;s <code>ast</code> sets the spans and <code>end_lineno</code>. Another parser could place decorators or ends differently.</li>
+<li><strong>The fix pattern</strong> is matched on the subject line only, with Python&#x27;s <code>\b</code> word boundaries.</li>
+<li><strong>The generator</strong>, as above.</li>
+</ul>
+<p>technosig is not open source, so its own scripts cannot be rerun from this site. The page is meant to make that unnecessary.</p>
+<h2 id="known-flaws-and-open-questions">Known flaws and open questions</h2>
+<ul>
+<li><strong>Exploratory only.</strong> The hypotheses were dated but not committed before the run, and the six repos had been read before. No held-out test was run.</li>
+<li><strong>The p values have no +1</strong> and resolve only to 0.005. The block p of rich (0.030) and black (0.005) rest on 6 draws and 1 draw out of 200.</li>
+<li><strong>The pooled S1 interval drops 157 of 500 rounds</strong> because one small repo, requests with 7 tested functions, leaves no spread in a third of its resamples. A rule that dropped repos below some size, or pooled only defined rounds per repo, would be cleaner. Without requests, S1 is +0.104 [−0.009, +0.214] on all 500 rounds.</li>
+<li><strong>The excess is a difference, not a ratio</strong>, so its spread grows with touches. Holding churn fixed handles that in the correlation, but the file ranking sums raw differences, so a busy file can rise or fall further than a quiet one. black&#x27;s <code>linegen.py</code>, at the top with +10.0, has 199 touches.</li>
+<li><strong>S1 hangs on the draw.</strong> Its pass or fail turns on the seed, because each function&#x27;s null is a mean of only 200 draws and the interval rests on 343 rounds. Ten times the draws, and a rule for small repos fixed in advance, would settle whether its weak +0.1 is real.</li>
+<li><strong>The clock</strong> mixes code and test commits, and pull requests with single commits. A clock in calendar time, in merged pull requests, or in commits that touch followed code would each give other windows. None was tried.</li>
+<li><strong>The avalanche never spreads.</strong> A run that crosses calls, from a function to its callers within the window, would be closer to the pile. The life lens&#x27;s results suggest it would mostly find recency again.</li>
+<li><strong>The size distribution</strong> was never fitted. With runs of at most 10, it could not have been tested. A test of the pile&#x27;s real claim would need far longer histories, or a pooled count across many repos, and a null that keeps seasons and authors.</li>
+<li><strong>Authors and releases</strong> are offered above as causes of the runs from one exploratory count. Neither was built into a null. A null that shuffles commits only among one author&#x27;s own would say how much of rich&#x27;s and black&#x27;s excess is one person&#x27;s series of pull requests.</li>
+</ul>
+</article>
+</div>
+<footer class="dp-foot"><div class="dp-grid"><div class="dp-footin">
+<h2>The other pages in depth</h2>
+<div class="dp-others">
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the measure in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-history-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the tests in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="fence" href="fence-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</span><span class="dp-other-title">Chesterton&#x27;s fence</span><span class="dp-other-q">Was what a library deleted still in use?</span></a>
+<a class="dp-other" data-lens="life" href="life-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</span><span class="dp-other-title">Conway&#x27;s Game of Life</span><span class="dp-other-q">How far does a seed spread along a repo&#x27;s calls?</span></a>
+<a class="dp-other" data-lens="demon" href="demon-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</span><span class="dp-other-title">Maxwell&#x27;s demon</span><span class="dp-other-q">Are the functions sorted into the right files?</span></a>
+<a class="dp-other" data-lens="kinnebrook" href="kinnebrook-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</span><span class="dp-other-title">Maskelyne&#x27;s assistant Kinnebrook</span><span class="dp-other-q">Does an author have a steady way of adding code?</span></a>
+<a class="dp-other" data-lens="theseus" href="theseus-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="dp-other-title">The ship of Theseus</span><span class="dp-other-q">What changed in a long-lived repo, year by year, and when?</span></a>
+</div>
+<p class="dp-compare"><a href="../methods/index.html">Every lens&rsquo;s method, side by side &rarr;</a></p>
+<p class="dp-small">Code and names quoted here belong to the repos they come from, under their
+own licences. technosig itself is not open source; this page is written so that its results can be
+rebuilt without it.</p>
+</div></div></footer>
+<script id="note" type="application/json">{"title": "Sandpile in depth: avalanches of change, rebuilt from the commits up", "summary": "The sandpile lens reads a function touched again within ten commits as a grain that set off an avalanche, and asks whether those runs say where change will come next; this page gives every rule, constant and statistic needed to rebuild it and get the same figures. Touches do come in runs, but mostly by season, and where there is more than the season it adds little or nothing to what a plain count of touches predicts."}</script>
+<script>(()=>{
+const d=document,body=d.querySelector(".dp-body"),toc=d.querySelector(".dp-toc"),box=d.querySelector(".dp-toc-box");
+if(!body||!toc||!box)return;
+d.documentElement.classList.add("dp-js");
+const now=d.querySelector(".dp-toc-now"),bar=d.querySelector(".dp-progress i"),wide=matchMedia("(min-width:1100px)");
+const fit=()=>{box.open=wide.matches};fit();wide.addEventListener("change",fit);
+box.addEventListener("click",e=>{if(e.target.closest("a")&&!wide.matches)box.open=false});
+for(const pre of body.querySelectorAll("pre")){
+const wrap=d.createElement("div"),strip=d.createElement("div"),kind=d.createElement("span"),copy=d.createElement("button");
+wrap.className="dp-code";strip.className="dp-code-bar";kind.textContent=pre.dataset.lang||"text";
+copy.type="button";copy.textContent="Copy";copy.setAttribute("aria-label","Copy this code");
+copy.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(pre.innerText);copy.textContent="Copied"}
+catch(_){const r=d.createRange(),s=getSelection();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);
+copy.textContent="Selected"}
+setTimeout(()=>{copy.textContent="Copy"},1600)});
+strip.append(kind,copy);pre.before(wrap);wrap.append(strip,pre)}
+const heads=[...body.querySelectorAll("h2[id],h3[id]")];
+for(const h of heads){const a=d.createElement("a");a.className="dp-anchor";a.href="#"+h.id;a.textContent="#";
+a.setAttribute("aria-label","Link to this section");h.append(a)}
+const links=new Map();
+for(const a of toc.querySelectorAll("a[href^='#']"))links.set(decodeURIComponent(a.getAttribute("href").slice(1)),a);
+let shown,queued=false;
+const spot=()=>{queued=false;
+const line=(parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--tsnav-h"))||0)+(wide.matches?96:120);
+let at=null;for(const h of heads){if(h.getBoundingClientRect().top<line)at=h;else break}
+const r=body.getBoundingClientRect(),span=r.height-innerHeight;
+if(bar)bar.style.transform="scaleX("+Math.min(1,Math.max(0,span>0?-r.top/span:1))+")";
+if(at===shown)return;shown=at;
+for(const a of links.values())a.removeAttribute("aria-current");
+for(const li of toc.querySelectorAll("li.dp-open"))li.classList.remove("dp-open");
+const a=at&&links.get(at.id);
+if(!a){if(now)now.textContent="";return}
+a.setAttribute("aria-current","location");
+const top=a.closest(".dp-toc-list>li");if(top)top.classList.add("dp-open");
+const main=top&&top.querySelector(":scope>a");
+if(now&&main)now.textContent=[...main.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("");
+if(wide.matches){const t=toc.getBoundingClientRect(),q=a.getBoundingClientRect();
+if(q.top<t.top+40||q.bottom>t.bottom-40)toc.scrollTop+=q.top-t.top-t.height/3}};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(spot)}};
+addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);spot()})();</script>
+</body>
+</html>

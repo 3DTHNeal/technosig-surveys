@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en" data-lens="life">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life in depth: a Game of Life on a call graph, rebuilt from the parse up &middot; technosig</title>
+<meta name="description" content="Every definition, constant and statistic behind the life lens, which runs a degree-normalised Game of Life along the calls of eleven public Python libraries, with a worked example small enough to do by hand and a checklist for getting the same numbers. Real code holds the spread in against every kind of rewired copy tried, and where a seed spreads says nothing about later change that a three-step random walk doesn&#x27;t already say.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Sans+Condensed:wght@600&amp;display=swap">
+<style>
+:root{--c-watchmaker:light-dark(#2f8a38,#7dff8a);--c-fence:light-dark(#3f7a2c,#7cc163);
+--c-life:light-dark(#5a2a90,#bf9bff);--c-demon:#f2da78;--c-sandpile:light-dark(#b4532d,#f08a5c);
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--head:var(--mono);--body:var(--sans);--code:var(--mono);--head-w:700;--head-x:normal;--radius:8px;color-scheme:light dark}
+:root{--bg:light-dark(#fafdf8,#0b0f0c);--panel:light-dark(#eef4ec,#111812);
+--ink:light-dark(#0b190f,#dde9de);--ink2:light-dark(#364c3c,#93ad96);--line:light-dark(#cfdbcb,#1f2b21);
+--accent:var(--c-watchmaker);--link:light-dark(#22702a,#7dff8a);--strong:light-dark(#03100a,#f0fbf0);--head-w:700}
+:root[data-lens=fence]{--bg:light-dark(#ffffff,#0e120e);--panel:light-dark(#f3f6ef,#151b14);
+--ink:light-dark(#1f1c17,#eee9de);--ink2:light-dark(#4a453c,#c4bdae);--line:light-dark(#e6e1d6,#263024);
+--accent:var(--c-fence);--link:light-dark(#336423,#8fd174);--strong:light-dark(#000,#fff);
+--head:"Libre Caslon Display",Georgia,serif;--body:"Libre Franklin",system-ui,sans-serif;--head-w:400;--radius:3px}
+:root[data-lens=life]{--bg:light-dark(#ffffff,#110e17);--panel:light-dark(#f7f4fa,#18141f);
+--ink:light-dark(#1b1622,#f0ebf7);--ink2:light-dark(#4b4356,#bdb3cb);--line:light-dark(#e7e2ed,#2b2538);
+--accent:var(--c-life);--link:light-dark(#5a2a90,#cdb1ff);--strong:light-dark(#000,#fff);
+--head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;
+--code:"IBM Plex Mono",var(--mono);--head-w:600}
+:root[data-lens=demon]{color-scheme:dark;--bg:#1e2326;--panel:#272d30;--ink:#efeee7;--ink2:#cfcec6;--line:#3a4144;
+--accent:#f2da78;--link:#8fc3f0;--strong:#fffdf2;--head:Alegreya,Georgia,serif;
+--body:"Alegreya Sans",system-ui,sans-serif;--head-w:700;--radius:6px}
+:root[data-lens=sandpile]{--bg:light-dark(#efdfba,#16110c);--panel:light-dark(#f6ead0,#1e1711);
+--ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--line:light-dark(#d9c49a,#33281d);
+--accent:var(--c-sandpile);--link:light-dark(#8a3a1a,#f4a27a);--strong:light-dark(#170f09,#fff6e4);
+--head:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--head-w:800;--head-x:118%}
+*{box-sizing:border-box}
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 16px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body.dp{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+.dp a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;
+text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent)}
+.dp a:hover{text-decoration-color:currentColor}
+.dp a:focus-visible,.dp button:focus-visible,.dp summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.dp-grid{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (min-width:1100px){.dp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:56px}
+.dp-headin,.dp-footin{grid-column:2}}
+
+.dp-progress{position:fixed;left:0;right:0;top:var(--tsnav-h,0px);height:3px;z-index:31;pointer-events:none}
+.dp-progress i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+
+.dp-head{padding:clamp(36px,6vw,72px) 0 clamp(24px,3vw,36px);border-bottom:1px solid var(--line);
+background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg))}
+.dp-headin{max-width:820px}
+.dp-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 18px;font:600 12px/1.2 var(--mono);
+letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dp-kicker svg{display:block;width:15px;height:15px;color:var(--accent)}
+.dp-dot{opacity:.6}
+.dp h1{margin:0 0 18px;font:var(--head-w) clamp(30px,4.6vw,50px)/1.08 var(--head);font-stretch:var(--head-x);
+letter-spacing:-.01em;color:var(--strong);text-wrap:balance}
+:root[data-lens=watchmaker] .dp h1{letter-spacing:-.03em;color:var(--accent)}
+.dp-summary{margin:0 0 20px;font-size:clamp(17px,1.9vw,19.5px);line-height:1.6;color:var(--ink2);max-width:68ch}
+.dp-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;font:13px/1.3 var(--mono);color:var(--ink2)}
+.dp-facts span+span::before{content:"";display:inline-block;width:4px;height:4px;margin:0 12px 2px -10px;border-radius:50%;
+background:var(--line)}
+.dp-jump{display:flex;flex-wrap:wrap;gap:8px}
+.dp .dp-jump a{display:inline-flex;align-items:center;min-height:36px;padding:5px 14px;border:1px solid var(--line);
+border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1.2 var(--mono);text-decoration:none;
+transition:border-color .15s,background .15s}
+.dp .dp-jump a:hover{border-color:var(--accent)}
+.dp .dp-jump a::before{content:"\2193";margin-right:8px;color:var(--accent)}
+.dp .dp-jump a.dp-out::before{content:"\2197"}
+
+.dp-layout{align-items:start;padding-top:8px}
+.dp-toc{font:14px/1.35 var(--body);z-index:20}
+.dp-toc summary{list-style:none;cursor:pointer}
+.dp-toc summary::-webkit-details-marker{display:none}
+.dp-toc-label{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-toc ol{list-style:none;margin:0;padding:0}
+.dp-toc-list{margin-top:12px}
+.dp-toc-list>li{margin:0;border-left:2px solid var(--line)}
+.dp .dp-toc a{display:block;padding:5px 0 5px 12px;margin-left:-2px;border-left:2px solid transparent;color:var(--ink2);
+text-decoration:none}
+.dp .dp-toc a:hover{color:var(--ink)}
+.dp .dp-toc-list>li>a{display:flex;gap:9px;color:var(--ink)}
+.dp-n{flex:none;font:500 11.5px/1.9 var(--mono);color:var(--ink2);min-width:2ch}
+.dp .dp-toc-list ol a{padding-left:42px;font-size:13px}
+.dp .dp-toc a[aria-current]{color:var(--strong);border-left-color:var(--accent);
+background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent)}
+.dp .dp-toc li.dp-open>a .dp-n{color:var(--accent)}
+.dp-js .dp-toc-list>li:not(.dp-open)>ol{display:none}
+.dp-toc-now{display:none}
+@media (min-width:1100px){
+.dp-toc{position:sticky;top:calc(var(--tsnav-h,0px) + 28px);max-height:calc(100vh - var(--tsnav-h,0px) - 48px);
+overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:36px;padding-bottom:16px}
+.dp-toc summary{pointer-events:none}}
+@media (max-width:1099px){
+html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 64px)}
+.dp-toc{position:sticky;top:var(--tsnav-h,0px);margin:0 calc(-1 * clamp(16px,4vw,40px));
+padding:0 clamp(16px,4vw,40px);background:color-mix(in srgb,var(--bg) 92%,transparent);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dp-toc summary{display:flex;align-items:center;gap:12px;min-height:48px}
+.dp-toc summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border:solid var(--ink2);
+border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.dp-toc details[open] summary::after{transform:rotate(225deg)}
+.dp-toc-now{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+font:600 14px/1.2 var(--body);color:var(--ink)}
+.dp-toc-list{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px 0 14px}}
+
+.dp-body{min-width:0;max-width:820px;padding:12px 0 24px;counter-reset:dp-sec}
+.dp-body>p,.dp-body>ul,.dp-body>ol{max-width:70ch}
+.dp-body p{margin:0 0 18px}
+.dp-body h2,.dp-body h3{position:relative;color:var(--strong);font-family:var(--head);font-weight:var(--head-w);
+font-stretch:var(--head-x);text-wrap:balance}
+.dp-body h2{margin:64px 0 18px;padding-top:26px;border-top:1px solid var(--line);font-size:clamp(25px,3vw,32px);
+line-height:1.15;counter-increment:dp-sec}
+.dp-body h2::before{content:counter(dp-sec,decimal-leading-zero);display:block;margin-bottom:8px;
+font:600 12px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.dp-body h3{margin:40px 0 12px;font-size:clamp(19px,2vw,21.5px);line-height:1.25}
+:root[data-lens=watchmaker] .dp-body h2,:root[data-lens=watchmaker] .dp-body h3{letter-spacing:-.02em}
+:root[data-lens=fence] .dp-body h3{font-family:var(--body);font-weight:700}
+.dp .dp-anchor{position:absolute;left:-1.1em;width:1em;color:var(--ink2);text-decoration:none;opacity:0;
+font-family:var(--mono);font-weight:400;transition:opacity .15s}
+.dp-body h2 .dp-anchor{bottom:0}
+.dp-body h2:hover .dp-anchor,.dp-body h3:hover .dp-anchor,.dp .dp-anchor:focus-visible{opacity:1}
+@media (max-width:700px){.dp .dp-anchor{position:static;opacity:.45;margin-left:.35em}}
+.dp-body ul,.dp-body ol{margin:0 0 18px;padding-left:24px}
+.dp-body li{margin:0 0 8px}
+.dp-body li::marker{color:var(--ink2)}
+.dp-body strong{color:var(--strong);font-weight:700}
+.dp-body code{font:.88em/1.4 var(--code);background:var(--panel);border:1px solid var(--line);border-radius:4px;
+padding:.05em .3em;overflow-wrap:anywhere}
+.dp-body pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.6 var(--code);tab-size:4;
+scrollbar-width:thin}
+.dp-body pre code{font:inherit;background:none;border:0;padding:0;overflow-wrap:normal}
+.dp-body>pre,.dp-code{margin:0 0 22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.dp-code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 14px;
+border-bottom:1px solid var(--line);font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink2)}
+.dp-code-bar button{min-height:30px;padding:4px 12px;border:1px solid transparent;border-radius:6px;background:none;
+color:var(--ink2);font:inherit;letter-spacing:.06em;cursor:pointer}
+.dp-code-bar button:hover{color:var(--ink);border-color:var(--line);background:var(--bg)}
+.dp-body .table{margin:0 0 24px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+scrollbar-width:thin}
+.dp-body table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14.5px;line-height:1.45}
+.dp-body th,.dp-body td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dp-body tr:last-child td{border-bottom:0}
+.dp-body th{background:var(--panel);color:var(--ink2);font:600 12px/1.3 var(--mono);letter-spacing:.04em;
+white-space:nowrap}
+.dp-body tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.dp-body td code{white-space:nowrap}
+.dp-body .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.dp-foot{margin-top:40px;padding:40px 0 56px;border-top:1px solid var(--line);background:var(--panel)}
+.dp-foot h2{margin:0 0 16px;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.dp-others{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0 0 22px}
+.dp .dp-other{--c:var(--accent);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);
+border-top:3px solid var(--c);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;
+transition:transform .15s,border-color .15s}
+.dp .dp-other:hover{transform:translateY(-2px);border-color:var(--c)}
+.dp-other[data-lens=watchmaker]{--c:var(--c-watchmaker)}.dp-other[data-lens=fence]{--c:var(--c-fence)}
+.dp-other[data-lens=life]{--c:var(--c-life)}.dp-other[data-lens=demon]{--c:var(--c-demon)}
+.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}
+.dp-other-name{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--mono);letter-spacing:.1em;
+text-transform:uppercase;color:var(--c)}
+.dp-other-name svg{display:block;width:12px;height:12px;flex:none}
+.dp-other-title{font:600 17px/1.25 var(--body);color:var(--strong)}
+.dp-other-q{font-size:14px;line-height:1.45;color:var(--ink2)}
+.dp-compare{margin:0 0 22px;font:600 15px/1.4 var(--mono)}
+.dp .dp-compare a{text-decoration:none}
+.dp-small{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2);max-width:72ch}
+@media (prefers-reduced-motion:reduce){.dp *{transition:none!important}}
+@media print{.dp-progress,.dp-toc,.dp-jump,.dp-code-bar button,.dp-anchor{display:none!important}
+.dp-grid{display:block}.dp-head{background:none}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body class="dp">
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="life" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="life" aria-label="The life lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Conway&#x27;s Game of Life</b><span>How far does a seed spread along a repo&#x27;s calls?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/life.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/life-on-a-call-graph.html">Life on a call graph</a><a class="tsnav-page" href="../notes/life-in-depth.html" aria-current="page">In depth</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<div class="dp-progress" aria-hidden="true"><i></i></div>
+<header class="dp-head">
+<div class="dp-grid"><div class="dp-headin">
+<p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg><span>Conway&#x27;s Game of Life</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
+<h1>Life in depth: a Game of Life on a call graph, rebuilt from the parse up</h1>
+<p class="dp-summary">Every definition, constant and statistic behind the life lens, which runs a degree-normalised Game of Life along the calls of eleven public Python libraries, with a worked example small enough to do by hand and a checklist for getting the same numbers. Real code holds the spread in against every kind of rewired copy tried, and where a seed spreads says nothing about later change that a three-step random walk doesn&#x27;t already say.</p>
+<p class="dp-facts"><span>47 min read</span><span>10 sections</span><span>12 code blocks</span><span>17 tables</span></p>
+<nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-the-theory-breaks-down">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../explainers/life.html">The explainer</a><a class="dp-out" href="../methods/index.html#life">Methods compared</a></nav>
+</div></div>
+</header>
+<div class="dp-grid dp-layout">
+<nav class="dp-toc" aria-label="Contents">
+<details class="dp-toc-box" open>
+<summary><span class="dp-toc-label">Contents</span><span class="dp-toc-now"></span></summary>
+<ol class="dp-toc-list">
+<li><a href="#the-thought-experiment"><span class="dp-n">01</span>The thought experiment</a></li>
+<li><a href="#from-the-board-to-a-repo"><span class="dp-n">02</span>From the board to a repo</a>
+<ol><li><a href="#why-a-fraction">Why a fraction</a></li><li><a href="#why-not-a-grid">Why not a grid</a></li></ol></li>
+<li><a href="#what-is-read"><span class="dp-n">03</span>What is read</a>
+<ol><li><a href="#the-repos">The repos</a></li><li><a href="#which-files-count">Which files count</a></li><li><a href="#the-functions">The functions</a></li><li><a href="#the-calls">The calls</a></li><li><a href="#the-largest-piece">The largest piece</a></li></ol></li>
+<li><a href="#the-computation"><span class="dp-n">04</span>The computation</a>
+<ol><li><a href="#one-step-of-the-rule">One step of the rule</a></li><li><a href="#a-run">A run</a></li><li><a href="#seed-shapes">Seed shapes</a></li><li><a href="#choosing-the-rules-the-sweep">Choosing the rules: the sweep</a></li><li><a href="#the-degree-preserving-copy">The degree-preserving copy</a></li><li><a href="#the-probe-does-placement-matter">The probe: does placement matter?</a></li><li><a href="#the-grid-test">The grid test</a></li><li><a href="#following-functions-through-history">Following functions through history</a></li><li><a href="#the-history-test">The history test</a></li><li><a href="#the-five-nulls">The five nulls</a></li><li><a href="#damage">Damage</a></li><li><a href="#the-change-test">The change test</a></li></ol></li>
+<li><a href="#the-math"><span class="dp-n">05</span>The math</a>
+<ol><li><a href="#spearman-correlation-and-ties">Spearman correlation and ties</a></li><li><a href="#holding-figures-fixed">Holding figures fixed</a></li><li><a href="#bootstrap-intervals">Bootstrap intervals</a></li><li><a href="#mantel-haenszel-odds">Mantel-Haenszel odds</a></li><li><a href="#communities-modularity-and-the-shape-figures">Communities, modularity and the shape figures</a></li><li><a href="#the-three-step-random-walk">The three-step random walk</a></li></ol></li>
+<li><a href="#a-worked-example"><span class="dp-n">06</span>A worked example</a>
+<ol><li><a href="#the-graph">The graph</a></li><li><a href="#a-ball-at-cli-under-the-main-rule">A ball at cli, under the main rule</a></li><li><a href="#the-cheap-figures-for-cli">The cheap figures for cli</a></li><li><a href="#one-double-swap">One double swap</a></li><li><a href="#a-commit-as-the-seed">A commit as the seed</a></li><li><a href="#why-the-strata-matter">Why the strata matter</a></li></ol></li>
+<li><a href="#the-tests-and-the-results"><span class="dp-n">07</span>The tests and the results</a>
+<ol><li><a href="#what-the-graph-shows-exploratory-the-six-at-their-tips">What the graph shows (exploratory, the six at their tips)</a></li><li><a href="#the-history-test-h1-to-h4">The history test (H1 to H4)</a></li><li><a href="#damage-2">Damage</a></li><li><a href="#containment-against-five-nulls">Containment against five nulls</a></li><li><a href="#the-change-test-exploratory-then-h5">The change test (exploratory, then H5)</a></li></ol></li>
+<li><a href="#where-the-theory-breaks-down"><span class="dp-n">08</span>Where the theory breaks down</a>
+<ol><li><a href="#eight-neighbours-everywhere-against-hubs-and-leaves">Eight neighbours everywhere, against hubs and leaves</a></li><li><a href="#the-board-is-the-variable">The board is the variable</a></li><li><a href="#calls-are-directed-the-graph-isn-t">Calls are directed; the graph isn&#x27;t</a></li><li><a href="#a-call-graph-read-by-name">A call graph read by name</a></li><li><a href="#what-containment-means-once-degree-is-held">What containment means once degree is held</a></li><li><a href="#real-confounded-or-too-few">Real, confounded, or too few</a></li><li><a href="#history-seen-through-a-frozen-graph">History seen through a frozen graph</a></li></ol></li>
+<li><a href="#reproducing-it"><span class="dp-n">09</span>Reproducing it</a></li>
+<li><a href="#known-flaws-and-open-questions"><span class="dp-n">10</span>Known flaws and open questions</a></li>
+</ol>
+</details>
+</nav>
+<article class="prose dp-body">
+<p><a href="../explainers/life.html">The illustrated explainer</a> runs the probe on click&#x27;s call graph in the browser, and <a href="life-on-a-call-graph.html">Life on a call graph</a> gives the results in brief. This page is for rebuilding them.</p>
+<h2 id="the-thought-experiment">The thought experiment</h2>
+<p>John Horton Conway devised the Game of Life in 1970, and Martin Gardner introduced it to his readers in the Mathematical Games column of <em>Scientific American</em> that October. <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Wikipedia&#x27;s article</a> has the history and the catalogue of patterns. The board is an infinite square grid. Each cell is alive or dead and has eight neighbours, the cells that touch it at a side or a corner. Every cell updates at once, from the board as it was one generation earlier:</p>
+<pre><code>a dead cell with exactly 3 live neighbours is born
+a live cell with 2 or 3 live neighbours survives
+every other cell is dead in the next generation</code></pre>
+<p>This is written B3/S23: born on 3, survives on 2 or 3. From it come still lifes that never change, oscillators that repeat, gliders that walk across the board, and a few small seeds, such as the five-cell R-pentomino, that churn for a long time before they settle. Most small seeds die or settle within a few generations. Which fate a seed meets depends on its shape alone: the grid is the same everywhere, so a pattern placed at one cell behaves exactly as it does at any other.</p>
+<p>The lens turns that last property round. A repo is not the same everywhere. Some functions are hubs and some are leaves, some sit in tight clusters and some at the end of long chains. Put the same seed at different functions and let a Life-like rule spread along the calls, and ask:</p>
+<ol>
+<li>Does where a seed starts decide how far it goes, beyond what a function&#x27;s degree and neighbourhood already say?</li>
+<li>If so, is that reach a property of the code that matters later: to what changes together, what changes widely, what gets fixed?</li>
+</ol>
+<p>Life was worth trying over a plain diffusion because it has thresholds. A random walk spreads a little everywhere. A Life rule can die at once, settle, cycle or flood, depending on the structure it meets, so it might see something about structure that a smooth process averages away. The last test on this page asks exactly that, and the answer is no.</p>
+<h2 id="from-the-board-to-a-repo">From the board to a repo</h2>
+<div class="table"><table>
+<thead><tr><th>Conway&#x27;s board</th><th>A repo</th></tr></thead>
+<tbody>
+<tr><td>An infinite, even grid</td><td>The largest connected piece of the repo&#x27;s undirected call graph</td></tr>
+<tr><td>A cell</td><td>A function or method in the library&#x27;s code</td></tr>
+<tr><td>Its eight neighbours</td><td>The functions it calls or is called by, through a name defined at most three times in the repo</td></tr>
+<tr><td>The number of live neighbours</td><td>The fraction of its neighbours alive</td></tr>
+<tr><td>B3/S23</td><td>Born when that fraction lies in a birth interval, survives when it lies in a survival interval, both ends included</td></tr>
+<tr><td>A generation</td><td>One synchronous update of every function</td></tr>
+<tr><td>A pattern placed on the board</td><td>A seed shape placed at an anchor function: dot, pair, ring or ball</td></tr>
+<tr><td>How the pattern ends</td><td>Dies, settles (a fixed point), cycles (a period of 2 or more), or runs (still changing at step 300)</td></tr>
+<tr><td>The area it covers</td><td>Reach: the share of the graph&#x27;s functions ever alive, the seed included</td></tr>
+</tbody>
+</table></div>
+<h3 id="why-a-fraction">Why a fraction</h3>
+<p>On the grid every cell has eight neighbours, so a count is enough. In a call graph the number of neighbours, the degree, runs from 1 to 85. Under B3 a function with 85 neighbours would be born when exactly 3 of them were alive, and one with 2 could never be born. So a function counts the share of its neighbours alive, <code>k/d</code> for <code>k</code> live neighbours out of <code>d</code>, and is born or survives when that share lies in an interval. Three rules were used, named by their intervals:</p>
+<div class="table"><table>
+<thead><tr><th>Rule</th><th>Born when the share is in</th><th>Survives when it is in</th><th>Why it was kept</th></tr></thead>
+<tbody>
+<tr><td><code>B0.2–0.34/S0.2–0.4</code></td><td>[0.2, 0.34]</td><td>[0.2, 0.4]</td><td>The main rule: among the three most mixed on each of the three repos it was chosen on</td></tr>
+<tr><td><code>B0.15–0.25/S0.34–0.67</code></td><td>[0.15, 0.25]</td><td>[0.34, 0.67]</td><td>The most mixed on rich</td></tr>
+<tr><td><code>B0.25–0.35/S0.1–0.3</code></td><td>[0.25, 0.35]</td><td>[0.1, 0.3]</td><td>A quiet rule that mostly dies or cycles, kept for contrast</td></tr>
+</tbody>
+</table></div>
+<p>How they were chosen is under The computation. A fraction does not make every degree alike, which matters later: see Where the theory breaks down.</p>
+<h3 id="why-not-a-grid">Why not a grid</h3>
+<p>The obvious alternative is to lay the call graph on a grid and run Conway&#x27;s own rule. That was tried and dropped. Each graph was drawn in the plane by its spectral layout, functions were put in cells, every call was drawn as a line of open cells, and every other cell was a wall that can never be alive. B3/S23 then ran from an R-pentomino or a glider placed at each of 120 anchor functions. Turning the same layout by 30° before placing it on the grid kept only 0.56 to 0.74 of the ranking of anchors by how much of the grid they explored (Spearman, on requests, click and rich, two seed patterns each), and grid and graph agreed at 0.22 to 0.51. The answer depended on the drawing, not on the code.</p>
+<p>On the graph itself, two functions with exactly the same neighbours can be swapped without changing anything, so they must behave alike. They did: 0 disagreements in 2,268 checks, which are the 189 such pairs at the tips of the six repos explored first, run in four seed shapes under three rules.</p>
+<h2 id="what-is-read">What is read</h2>
+<h3 id="the-repos">The repos</h3>
+<p>Eleven public libraries in two groups. The six explored first are psf/requests, pallets/flask, pallets/click, python-attrs/attrs, Textualize/rich and psf/black. The five held out, which none of this work read until the last tests, are pallets/werkzeug, pallets/jinja, encode/httpx, encode/starlette and marshmallow-code/marshmallow.</p>
+<p>The experiments on the graph alone (the rule sweep, the probe, the grid and the nulls) read each repo at a tip from late 2026. The experiments on history read the graph at a snapshot from around 2022-01-01 and follow it forward to a tip.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Tip</th><th>Snapshot</th><th>Snapshot date</th></tr></thead>
+<tbody>
+<tr><td>psf/requests</td><td><code>3c7baaa</code></td><td><code>17e6e27</code></td><td>2021-12-29</td></tr>
+<tr><td>pallets/flask</td><td><code>49943b5</code></td><td><code>660994e</code></td><td>2021-12-22</td></tr>
+<tr><td>pallets/click</td><td><code>08b803c</code></td><td><code>051d57c</code></td><td>2021-12-26</td></tr>
+<tr><td>python-attrs/attrs</td><td><code>2a1fb86</code></td><td><code>c162c78</code></td><td>2022-01-01</td></tr>
+<tr><td>Textualize/rich</td><td><code>3a109cc</code></td><td><code>aa4546a</code></td><td>2022-02-28</td></tr>
+<tr><td>psf/black</td><td><code>c0e143e</code></td><td><code>4f5268a</code></td><td>2021-12-30</td></tr>
+<tr><td>pallets/werkzeug</td><td><code>0f43c6e</code></td><td><code>3472918</code></td><td>2021-12-26</td></tr>
+<tr><td>pallets/jinja</td><td><code>5ef7011</code></td><td><code>11065b5</code></td><td>2021-12-26</td></tr>
+<tr><td>encode/httpx</td><td><code>7cff5f7</code></td><td><code>83c81aa</code></td><td>2021-12-21</td></tr>
+<tr><td>encode/starlette</td><td><code>271c277</code></td><td><code>389cbfc</code></td><td>2021-12-28</td></tr>
+<tr><td>marshmallow-code/marshmallow</td><td><code>f268f0c</code></td><td><code>37847dd</code></td><td>2021-12-21</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The six were followed to their tips</strong>, dated 2026-10-26 (requests) to 2026-11-17 (black).</li>
+<li><strong>The five held-out tips were not recorded with the results.</strong> The ones given are the commits at which the published mean path lengths come out exactly, to two decimals, as the six&#x27;s do at theirs, so they are almost certainly the commits read. The change test followed the five to their heads on the same day, most likely the same commits.</li>
+<li><strong>Rich&#x27;s snapshot is two months late:</strong> the clone first used could not be deepened past <code>aa4546a</code>, its oldest reachable first-parent commit.</li>
+<li><strong>A snapshot is the last first-parent commit before 2022-01-01.</strong> Use the hashes, not the date: see Reproducing it.</li>
+</ul>
+<h3 id="which-files-count">Which files count</h3>
+<p>Every Python file that git tracks at the commit, read from a checkout or straight from git&#x27;s objects, except:</p>
+<ul>
+<li>a file with any directory in its path named <code>tests</code>, <code>test</code>, <code>testing</code>, <code>docs</code> or <code>examples</code>;</li>
+<li>a file whose name starts with <code>test_</code>, or is <code>conftest.py</code>.</li>
+</ul>
+<p>Everything else counts as library code, including folders such as <code>scripts</code> or <code>benchmarks</code> and files named like <code>client_test.py</code>. A file that Python&#x27;s own parser (the <code>ast</code> module of Python 3.12 or later) rejects is skipped whole. Read from git&#x27;s objects, a file that is not valid UTF-8 is skipped, and line endings become <code>\n</code>.</p>
+<h3 id="the-functions">The functions</h3>
+<p>A node for every <code>def</code> and <code>async def</code> at any depth: module functions, methods, functions nested in functions, and methods of nested classes. Lambdas are not nodes, and neither are classes. Each node keeps its file, a qualified name (<code>path:Class.method</code>, <code>path:outer.inner</code>) and its line span, from its first decorator, or the <code>def</code> line if it has none, to its last line. Nodes are numbered in a fixed order: files sorted by path, and within a file in the order the parser meets the <code>def</code>s, an outer function before those nested in it. The order matters only for tie-breaks.</p>
+<h3 id="the-calls">The calls</h3>
+<p>Inside each function the reader collects the names it calls:</p>
+<ul>
+<li><code>f(...)</code> gives the name <code>f</code>.</li>
+<li><code>anything.f(...)</code>, however long the chain before the last dot, gives <code>f</code>.</li>
+<li>Any other call, such as <code>table[key](...)</code> or <code>make()(...)</code>, gives nothing.</li>
+</ul>
+<p>A call belongs to the innermost <code>def</code> around it, so calls in a lambda or a comprehension belong to the function that holds it. Calls in a function&#x27;s decorators and default values belong to that function, not to the one around it. Calls that no <code>def</code> encloses, at module level or in a class body, belong to nobody and are dropped. A function that calls the same name ten times has one edge, not ten.</p>
+<p>Each called name is then resolved by its bare name across all the library&#x27;s code:</p>
+<ol>
+<li>A name that starts with two underscores is never resolved. That drops every dunder (<code>__init__</code>, <code>__call__</code>, <code>__getitem__</code>) and every name-mangled private method.</li>
+<li>A name defined more than three times in the code, as a function or a method anywhere, is not resolved: by name alone it could be any of them.</li>
+<li>Otherwise the caller gets an edge to every function of that name, one, two or three of them, except itself.</li>
+</ol>
+<p>Edges are undirected and unweighted: <code>a</code> calling <code>b</code> and <code>b</code> calling <code>a</code> make one and the same edge. Life runs on that undirected graph, so being called spreads a seed exactly as calling does. What this reading misses, and what it invents, is under Where the theory breaks down.</p>
+<h3 id="the-largest-piece">The largest piece</h3>
+<p>Many functions end with no edge, or in a small island. Only the largest connected piece is kept, found by a breadth-first search from each unvisited node in index order; on a tie in size, the first piece found wins. Its nodes keep their relative order and are numbered from 0. Every reach on this page is a share of this piece.</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Functions</th><th class="num">Edges</th><th class="num">Files</th><th class="num">Mean degree</th><th class="num">Highest degree</th><th class="num">One or two neighbours</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">164</td><td class="num">269</td><td class="num">12</td><td class="num">3.28</td><td class="num">18</td><td class="num">54%</td></tr>
+<tr><td>flask</td><td class="num">215</td><td class="num">325</td><td class="num">19</td><td class="num">3.02</td><td class="num">30</td><td class="num">64%</td></tr>
+<tr><td>click</td><td class="num">344</td><td class="num">587</td><td class="num">15</td><td class="num">3.41</td><td class="num">27</td><td class="num">47%</td></tr>
+<tr><td>attrs</td><td class="num">102</td><td class="num">140</td><td class="num">11</td><td class="num">2.75</td><td class="num">17</td><td class="num">59%</td></tr>
+<tr><td>rich</td><td class="num">619</td><td class="num">1,563</td><td class="num">68</td><td class="num">5.05</td><td class="num">76</td><td class="num">40%</td></tr>
+<tr><td>black</td><td class="num">591</td><td class="num">1,381</td><td class="num">38</td><td class="num">4.67</td><td class="num">85</td><td class="num">37%</td></tr>
+<tr><td>werkzeug</td><td class="num">590</td><td class="num">1,052</td><td class="num">46</td><td class="num">3.57</td><td class="num">69</td><td class="num">54%</td></tr>
+<tr><td>jinja</td><td class="num">532</td><td class="num">1,231</td><td class="num">21</td><td class="num">4.63</td><td class="num">61</td><td class="num">43%</td></tr>
+<tr><td>httpx</td><td class="num">219</td><td class="num">421</td><td class="num">18</td><td class="num">3.84</td><td class="num">27</td><td class="num">47%</td></tr>
+<tr><td>starlette</td><td class="num">289</td><td class="num">556</td><td class="num">41</td><td class="num">3.85</td><td class="num">61</td><td class="num">49%</td></tr>
+<tr><td>marshmallow</td><td class="num">100</td><td class="num">124</td><td class="num">10</td><td class="num">2.48</td><td class="num">20</td><td class="num">67%</td></tr>
+</tbody>
+</table></div>
+<p>These are from a rerun of the graph reader for this page, at the tips above; the published range for the six is 102 to 619 functions, which they match. At the snapshots the six have 142, 197, 326, 107, 482 and 384 functions.</p>
+<h2 id="the-computation">The computation</h2>
+<h3 id="one-step-of-the-rule">One step of the rule</h3>
+<pre><code>step(live, rule):
+    count = {}                                   # only nodes with a live neighbour get one
+    for v in live:
+        for u in neighbours(v):
+            count[u] += 1
+    next = {}
+    for u, k in count:
+        share = k / degree(u)
+        if u in live:  keep u   if stay_lo ≤ share ≤ stay_hi
+        else:          add u    if born_lo ≤ share ≤ born_hi
+    return next</code></pre>
+<ul>
+<li>A function with no live neighbour is dead at the next step, whatever it was. Every interval used starts above 0, so this is the rule applied at a share of 0.</li>
+<li>There are no self-loops, so a live function&#x27;s own state never counts towards its share.</li>
+<li>Both ends of each interval are included, compared in floating point. The ends matter: 1/5 and 2/5 are exactly 0.2 and 0.4 as floats, so a function of degree 5 with two live neighbours survives under the main rule; 1/3 is 0.333…, inside 0.34; 2/3 is 0.666…, inside 0.67.</li>
+</ul>
+<h3 id="a-run">A run</h3>
+<pre><code>run(seed, rule, limit = 300):
+    live = set(seed);  first_seen = {live: 0};  ever = set(live)
+    for t in 1 .. limit:
+        live = step(live, rule)
+        if live is empty:       return dies, transient = t, ever
+        if live in first_seen:  fate = settles if t − first_seen[live] = 1, else cycles
+                                return fate, transient = first_seen[live], ever
+        first_seen[live] = t
+        ever = ever ∪ live
+    return runs, transient = 300, ever</code></pre>
+<p>A run&#x27;s <em>explored</em> count is the size of <code>ever</code>, the seed included, and its <em>reach</em> is explored divided by the number of functions in the piece. A run that ends (dies, settles or cycles) with a transient of 50 steps or more is a <em>methuselah</em>.</p>
+<h3 id="seed-shapes">Seed shapes</h3>
+<p>At an anchor function <code>a</code> with neighbours <code>N(a)</code>:</p>
+<ul>
+<li><strong>dot</strong>: <code>{a}</code>.</li>
+<li><strong>pair</strong>: <code>a</code> and its neighbour of highest degree, the lowest-numbered on a tie.</li>
+<li><strong>ring</strong>: <code>N(a)</code>, without <code>a</code>.</li>
+<li><strong>ball</strong>: <code>{a} ∪ N(a)</code>. The ball is the primary shape throughout.</li>
+</ul>
+<h3 id="choosing-the-rules-the-sweep">Choosing the rules: the sweep</h3>
+<ol>
+<li>Candidates: 6 birth intervals × 4 survival intervals = 24 rules. Birth: [0.3, 0.4], [0.25, 0.35], [0.2, 0.34], [0.34, 0.5], [0.5, 0.5], [0.15, 0.25]. Survival: [0.2, 0.4], [0.25, 0.5], [0.34, 0.67], [0.1, 0.3].</li>
+<li>For each of requests, click and rich at their tips, make two degree-preserving copies (below). The real graphs are never used.</li>
+<li>For each rule and each copy, draw 150 anchors at random and run a dot and a ball from each: 600 runs per rule per repo.</li>
+<li>Score each rule by how mixed its fates are, <code>mixed = H/ln 4 + L</code>. Here <code>H = −Σ p ln p</code> over the shares <code>p</code> of the four fates (dies, settles, cycles, runs), so <code>H/ln 4</code> runs from 0 to 1, and <code>L</code> is the share of runs with a transient of 50 or more, counting runs that hit the limit. A rule under which everything dies in two steps scores 0.</li>
+<li>Choose by hand from the ranking: the main rule was among the three most mixed on all three repos, the second the most mixed on rich, and the third a quiet rule for contrast.</li>
+</ol>
+<p>A single stream, Python&#x27;s <code>random.Random(20261118)</code>, makes both copies and then every anchor draw, rule after rule, so each rule sees different anchors.</p>
+<h3 id="the-degree-preserving-copy">The degree-preserving copy</h3>
+<p>The basic null keeps every function&#x27;s degree and shuffles everything else, by double edge swaps:</p>
+<pre><code>rewire(edges, rng, rounds = 10):
+    repeat rounds × len(edges) times:
+        pick two edges uniformly at random, (a, b) and (c, d)      # possibly the same one
+        with probability 1/2, write the second as (d, c)
+        if a, b, c, d are not four distinct functions: skip
+        if a–d or c–b is already an edge: skip
+        replace (a, b) and (c, d) with (a, d) and (c, b)</code></pre>
+<p>That is ten attempts per edge, the skipped ones included. No self-loops or double edges appear. A copy is not forced to stay connected: remade for this page, the largest piece of each of the 165 copies the nulls use held between 86% and 100% of the functions, and less than 93% only in marshmallow. Reach in a copy is still divided by the full count, so a piece that breaks off can only lower a copy&#x27;s reach, which works against finding containment. Copies for the probe and the nulls use the seeds 20261118, 20261119 and 20261120, one fresh stream each.</p>
+<h3 id="the-probe-does-placement-matter">The probe: does placement matter?</h3>
+<p>For each of the six at its tip:</p>
+<ol>
+<li>Anchors: 300 functions drawn by <code>random.Random(20261118).sample</code> and sorted, or every function when the graph has 300 or fewer (requests, flask and attrs).</li>
+<li>For each rule, run all four shapes from each anchor, and record fate, transient and reach.</li>
+<li>For each anchor, four cheap stand-ins: its degree, the number of functions within two steps of it (itself, its neighbours and theirs), its mean distance to every other function, and its neighbours&#x27; mean degree.</li>
+<li>Q1, placement: the share of the rank variance of reach that the stand-ins leave unexplained (under The math).</li>
+<li>Q2, shape: Spearman correlations between shapes&#x27; reach over the anchors.</li>
+<li>Q3, the null: three degree-preserving copies. The same anchor numbers are seeded in each, and the real graph&#x27;s mean reach for dot and ball is set against the copies&#x27; range.</li>
+<li>Twins: for every set of functions with exactly the same neighbour list, the first two (up to 200 pairs), every shape under every rule. The two runs must agree in explored count, transient and fate.</li>
+</ol>
+<h3 id="the-grid-test">The grid test</h3>
+<p>On requests, click and rich at their tips, with 120 anchors from <code>random.Random(20261118)</code>:</p>
+<ol>
+<li>Lay the graph out by the second and third eigenvectors of its Laplacian <code>L = D − A</code>, found by 1,500 rounds of power iteration on <code>cI − L</code> with <code>c</code> twice the highest degree, each new vector kept orthogonal to the constant vector and to the one found before. The same stream starts the iteration.</li>
+<li>Rotate the layout by 0 or by 30°. Replace each axis by its ranks (from 0), and map rank <code>r</code> to position <code>⌊r × (w − 1)/(n − 1)⌋</code> along that axis of a square grid of side <code>w = ⌈3√n⌉</code>. Several functions can share a cell.</li>
+<li>Open each function&#x27;s cell and every cell on the straight line (Bresenham&#x27;s) between the cells of two functions that share an edge. Every other cell is a wall.</li>
+<li>Place an R-pentomino, cells (1,0), (2,0), (0,1), (1,1), (1,2), or a glider, cells (1,0), (2,1), (0,2), (1,2), (2,2), offset from the anchor&#x27;s cell; drop any cell that falls on a wall.</li>
+<li>Run B3/S23 over the eight neighbours, where only open cells can be alive. Stop when the board is empty, repeats any earlier state, or after 300 generations. <em>Explored</em> is the share of open cells ever alive.</li>
+<li>Compare the anchors&#x27; ranking between the two rotations, and against the ball&#x27;s reach on the graph under the main rule.</li>
+</ol>
+<h3 id="following-functions-through-history">Following functions through history</h3>
+<ol>
+<li><strong>Snapshot.</strong> The last first-parent commit before 2022-01-01, or rich&#x27;s <code>aa4546a</code>. Build the graph from git&#x27;s objects at that commit.</li>
+<li><strong>The commits.</strong> Every later first-parent commit up to the tip that changes a <code>.py</code> file, oldest first, as a patch with no context lines and with rename detection, as <code>git log --reverse --first-parent --diff-merges=first-parent -M -U0 -p</code> gives it. A merge on the first-parent line is one commit, diffed against its first parent.</li>
+<li><strong>Tracking.</strong> Every function in the graph is a line range <code>[start, end]</code> in its file. For each file a commit changes, read its hunks <code>@@ -a,b +c,d @@</code>, where a missing count means 1.</li>
+<li><strong>Touched.</strong> If the file was deleted, every range in it is touched and no longer followed. Otherwise a range is touched by a hunk that replaces old lines <code>a</code> to <code>a + b − 1</code> overlapping it, or by a pure insertion (<code>b = 0</code>, new lines after old line <code>a</code>) with <code>start ≤ a &lt; end</code>.</li>
+<li><strong>Moved.</strong> Each range&#x27;s ends then move into the new file. A line after a hunk shifts by <code>d − b</code>. A line inside a replaced block moves to the block&#x27;s new first line <code>c</code> if it is a start, or to its new last line <code>c + max(d, 1) − 1</code> if it is an end. The end is kept at or after the start. A renamed file carries its ranges to its new path.</li>
+<li><strong>Sweeps.</strong> A commit that touches more than a fifth of the graph&#x27;s functions counts for none of them.</li>
+<li><strong>Fixes.</strong> A commit is a fix when its subject contains, as a whole word in any case, fix, fixes, fixed, fixing, bug, bugs, regression, crash or broken.</li>
+</ol>
+<p>Functions added after the snapshot are never followed, and the graph stays as it was at the snapshot. Three outcomes per function:</p>
+<ul>
+<li><strong>touches</strong>: the commits, sweeps aside, that touched it;</li>
+<li><strong>fixes</strong>: those of them that are fixes;</li>
+<li><strong>breadth</strong>: over the commits that touched it, the mean number of other graph functions the same commit touched. A function never touched has no breadth.</li>
+</ul>
+<h3 id="the-history-test">The history test</h3>
+<ol>
+<li>For every function in the snapshot graph, not a sample, run four probes: the ball under each of the three rules, and the dot under the main rule. Keep each reach, and for the primary probe, the ball under the main rule, the set of functions it lit.</li>
+<li>Five cheap figures per function: the natural log of its lines (<code>end − start + 1</code>), its degree, the functions within two steps, its mean distance to every other, and its neighbours&#x27; mean degree.</li>
+<li>Per repo, per outcome and per probe: the partial Spearman correlation of reach with the outcome, all five cheap figures held, and its bootstrap interval. Breadth uses touched functions only; touches and fixes use all; fixes only in repos with at least five fixed functions, which all six had.</li>
+<li>Pool the repos, weighting each by its number of functions in the test.</li>
+<li>Pairs, for H4. For each touched function <code>f</code>, every other touched function <code>g</code> at graph distance 2 or more: the outcome is whether some commit touched both, and the exposure is whether <code>g</code> was in the lit set of <code>f</code>&#x27;s primary probe. Distance 1 drops out by design, since a ball seeds every neighbour. Count the pairs in strata of repo and distance (2, 3, 4, and 5 or more) and pool them as a Mantel-Haenszel odds ratio. An exploratory version adds whether <code>f</code> and <code>g</code> share a file.</li>
+</ol>
+<h3 id="the-five-nulls">The five nulls</h3>
+<p>On all eleven at their tips:</p>
+<ol>
+<li>Anchors: 200, drawn by <code>random.Random(20261118).sample</code> and sorted, or all functions when there are 200 or fewer.</li>
+<li>Groups: each function&#x27;s file; and communities found by label propagation (under The math).</li>
+<li>Five kinds of copy, three of each, from the seeds 20261118, 20261119 and 20261120. All are double edge swaps as above, ten attempts per edge, each kind with one more condition (the table below).</li>
+<li><em>Contained</em>: the mean reach of a ball over the 200 anchors, in the real graph and in each copy, under each rule.</li>
+<li><strong>A cell</strong> is one repo under one rule. It counts when the real graph&#x27;s contained figure is below every one of the three copies of a kind. Eleven repos and three rules make 33 cells per kind, 15 of them on the five held out.</li>
+<li>Shape figures for the real graph and each kind, averaged over its three copies: assortativity, clustering and mean distance (under The math).</li>
+</ol>
+<div class="table"><table>
+<thead><tr><th>Null</th><th>The extra condition on a swap</th><th>What every copy keeps</th></tr></thead>
+<tbody>
+<tr><td>degrees</td><td>none</td><td>each function&#x27;s degree</td></tr>
+<tr><td>files</td><td>the second edge is drawn from the same kind as the first: inside the same file, or between files; a swap between files is refused if either new edge would fall inside a file</td><td>each function&#x27;s number of edges inside its file and out of it</td></tr>
+<tr><td>communities</td><td>the same, with communities in place of files</td><td>each function&#x27;s number of edges inside its community and out of it</td></tr>
+<tr><td>joint degrees</td><td>both edges&#x27; ends are put in random order, and the swap is allowed only when <code>b</code> and <code>d</code> have the same degree</td><td>the degrees at the two ends of every edge, so hubs stay tied to leaves exactly as often</td></tr>
+<tr><td>degrees and triangles</td><td>the swap is kept only if the triangle count <code>T&#x27;</code> stays within 2% of the real <code>T</code>: <code>0.98T ≤ T&#x27; ≤ 1.02T</code></td><td>each degree, and the clustering</td></tr>
+</tbody>
+</table></div>
+<h3 id="damage">Damage</h3>
+<p>On the six at their snapshots, with 250 anchors (all functions when fewer) from <code>random.Random(20261118)</code>, under each rule:</p>
+<ol>
+<li>A background: every function alive with probability 0.3, from a fresh <code>random.Random(20261118)</code>. Run it 60 steps: <code>B₀, B₁, …, B₆₀</code>.</li>
+<li>For each anchor <code>v</code>, flip it: <code>F₀</code> is <code>B₀</code> with <code>v</code>&#x27;s state reversed. Run <code>F</code> alongside for up to 60 steps; if <code>F</code> ever equals <code>B</code> at the same step, it has healed and the rest counts 0.</li>
+<li>Damage is the mean, over the 60 steps and two backgrounds, of the share of functions in which <code>F</code> and <code>B</code> differ.</li>
+<li>Compare with two degree-preserving copies (seeds 20261118 and 20261119), which get the same backgrounds because the stream restarts and the function count is the same. Then hold the five cheap figures and correlate damage with the three outcomes, as in the history test.</li>
+</ol>
+<h3 id="the-change-test">The change test</h3>
+<p>Seeding a probe with one function asks a question about the graph. Seeding it with what a commit touched asks one about change. On each repo, from its snapshot:</p>
+<ol>
+<li>List the commits, sweeps aside, that touched at least one graph function, oldest first. For the <code>i</code>th: the seed <code>S</code> is the functions it touched; the future <code>F</code> is the functions the next five such commits touched, outside <code>S</code>; the recent set <code>R</code> is those the previous twenty touched. A commit whose <code>F</code> is empty is skipped.</li>
+<li>Four probes. Three are the seed <code>S</code> alone under each rule; the fourth is <code>S</code> and all its neighbours under the main rule. Call what is seeded the start. <em>Lit</em> is everything the run ever had alive, minus the start.</li>
+<li>For every function <code>g</code> outside the start and connected to the seed, a stratum key: repo; distance from <code>S</code> (1, 2, 3, 4, or 5 or more); whether <code>g</code> is in a file of the seed; whether <code>g</code> is in <code>R</code>; <code>g</code>&#x27;s degree band (1, 2, 3–4, 5–8, 9 or more); and its band in a three-step random walk from the start (below). Count <code>g</code> in a 2×2 table, lit or not by touched in <code>F</code> or not.</li>
+<li>Pool every commit&#x27;s tables over the repos as a Mantel-Haenszel odds ratio, once with the first four parts of the key (repo, distance, file, recent) and once with all six.</li>
+<li>Interval: commits resampled within repo.</li>
+<li>Also per commit, exploratory: the partial Spearman of the probe&#x27;s reach with the size of <code>F</code>, holding the log of the seed&#x27;s size and the log of one plus the number of its neighbours.</li>
+</ol>
+<p>The degree and walk strata were added after the first run on the six; the right-hand column of the change test&#x27;s table under The tests and the results comes from them.</p>
+<h2 id="the-math">The math</h2>
+<h3 id="spearman-correlation-and-ties">Spearman correlation and ties</h3>
+<p><code>ρ(x, y)</code> is the Pearson correlation of the ranks of <code>x</code> and <code>y</code>. Tied values share the mean of the ranks they span. A Pearson correlation whose variances multiply to less than 10⁻¹² is undefined and dropped.</p>
+<h3 id="holding-figures-fixed">Holding figures fixed</h3>
+<p>To hold controls <code>c₁ … c_m</code> fixed, rank every variable, then take the residual of a rank vector after least squares on the ranked controls with an intercept:</p>
+<pre><code>e(r) = r − (β₀ + β₁ rank(c₁) + … + β_m rank(c_m)),   β by least squares</code></pre>
+<p>The code reaches the same residual by Gram-Schmidt: each centred control is made orthogonal to the earlier ones, and its projection is subtracted in turn. A control left with a variance under 10⁻¹² is skipped. Then:</p>
+<pre><code>partial Spearman      ρ(x, y | c) = Pearson(e(rank x), e(rank y))
+share left by c       1 − R² = Σ e(rank x)² / Σ (rank x − mean rank x)²</code></pre>
+<p>The second is the probe&#x27;s Q1, with the four stand-ins as controls. It is a rank version of 1 − R², not a variance of reach itself.</p>
+<h3 id="bootstrap-intervals">Bootstrap intervals</h3>
+<p>For a per-function figure, draw <code>n</code> functions with replacement from the <code>n</code> in the test, recompute the figure on the draw (ranks and all), and repeat 500 times. Sort the rounds that are defined, <code>v₀ ≤ … ≤ v₍ₘ₋₁₎</code>, and report <code>[v⌊0.025m⌋, v⌊0.975m⌋−1]</code>: with <code>m = 500</code>, the 13th and the 487th smallest. Each repo&#x27;s rounds come from a fresh <code>random.Random(20261118)</code>, so every probe in a repo is resampled the same way.</p>
+<p>The pooled figure is the mean of the repos&#x27; figures weighted by <code>n</code>:</p>
+<pre><code>ρ_pooled = Σ_r n_r ρ_r / Σ_r n_r</code></pre>
+<p>and its interval comes from pooling the <code>b</code>th round of every repo the same way, for each <code>b</code>, and taking the same percentiles.</p>
+<h3 id="mantel-haenszel-odds">Mantel-Haenszel odds</h3>
+<p>In each stratum <code>s</code>, a 2×2 table: <code>a</code> lit and with the outcome, <code>b</code> lit without it, <code>c</code> unlit with it, <code>d</code> unlit without it, <code>n = a + b + c + d</code>. Then</p>
+<pre><code>OR_MH = Σ_s (a_s d_s / n_s) / Σ_s (b_s c_s / n_s)</code></pre>
+<p>summed over strata with <code>n_s &gt; 0</code>, and undefined when the bottom is 0. There is no continuity correction. A stratum with only lit or only unlit functions adds 0 to both sums, so only strata with a contrast count. The interval resamples the units (anchor functions for H4, commits for the change test) with replacement within each repo, as many as the repo has, 500 times from one <code>random.Random(20261118)</code> stream; it takes the same percentiles of <code>ln OR_MH</code> and turns them back with <code>exp</code>.</p>
+<h3 id="communities-modularity-and-the-shape-figures">Communities, modularity and the shape figures</h3>
+<p>Label propagation: every function starts with its own number as its label. In each of up to 100 passes, visit the functions in an order shuffled by <code>random.Random(20261118)</code>. A function keeps its label if it is among the most common labels of its neighbours, and otherwise takes the smallest of the most common. Labels change in place, and the passes stop after one with no change.</p>
+<pre><code>modularity     Q = Σ_g [ m_g / m − (D_g / 2m)² ]
+               m_g edges inside group g, D_g the sum of degrees in g, m all edges
+assortativity  Pearson correlation of the degrees at the two ends of an edge,
+               each edge counted in both directions
+clustering     C = 3T / Σ_v d_v (d_v − 1) / 2,   T the number of triangles
+mean distance  from each of the 200 anchors, the mean length of the shortest path
+               to every function it reaches, over all anchors together</code></pre>
+<p>In a copy that has come apart, pairs with no path between them are left out of the mean distance.</p>
+<h3 id="the-three-step-random-walk">The three-step random walk</h3>
+<p>From a start set, put a mass of 1 on each of its functions, then spread it three times, each function passing its mass equally to its neighbours. Later steps weigh half as much:</p>
+<pre><code>x₀(v) = 1 if v is in the start, else 0
+x_{t+1}(v) = Σ over neighbours u of v of x_t(u) / degree(u)
+score(v) = x₁(v) + x₂(v)/2 + x₃(v)/4</code></pre>
+<p>A function with score 0 is in band 0. For the rest, sort the scores of the functions outside the start with a score above 0, <code>s₀ ≤ … ≤ s₍ₘ₋₁₎</code>, take the cuts <code>q_k = s⌊km/4⌋</code> for <code>k = 1, 2, 3</code>, and put a function in band <code>1 + (the number of cuts at or below its score)</code>, from 1 to 4.</p>
+<h2 id="a-worked-example">A worked example</h2>
+<p>A toy library of four files:</p>
+<pre><code># pkg/cli.py
+def cli(argv):
+    return main(argv[1:])
+
+
+def main(args):
+    settings = load(args[0])
+    tree = parse(args[1])
+    print(len(tree))
+    return settings, tree
+
+# pkg/text.py
+def parse(path):
+    return tokenize(read(path))
+
+
+def load(path):
+    return dict(tokenize(read(path)))
+
+
+def read(path):
+    with open(path) as f:
+        return f.read()
+
+
+def tokenize(text):
+    return text.split()
+
+# pkg/shapes.py: four classes, Circle, Square, Line and Point, each with
+# a method `def name(self)`, and then:
+def describe(shape):
+    return shape.name()
+
+# tests/test_cli.py
+def test_cli():
+    assert cli([&quot;prog&quot;, &quot;a.cfg&quot;, &quot;b.txt&quot;])</code></pre>
+<h3 id="the-graph">The graph</h3>
+<ul>
+<li><code>tests/test_cli.py</code> is left out, being in a <code>tests</code> folder.</li>
+<li>There are eleven functions: <code>cli</code>, <code>main</code>, the four <code>name</code> methods, <code>describe</code>, <code>parse</code>, <code>load</code>, <code>read</code> and <code>tokenize</code>.</li>
+<li><code>print</code>, <code>len</code>, <code>dict</code>, <code>open</code> and <code>split</code> are defined nowhere in the library and resolve to nothing.</li>
+<li><code>name</code> is defined four times, so <code>describe</code>&#x27;s call to it is not resolved.</li>
+<li><code>f.read()</code> inside <code>read</code> resolves to <code>read</code> itself, and a self-loop is dropped. In any other function it would have made an edge to <code>read</code>, whatever <code>f</code> was.</li>
+<li>That leaves seven edges: <code>cli–main</code>, <code>main–load</code>, <code>main–parse</code>, <code>parse–read</code>, <code>parse–tokenize</code>, <code>load–read</code> and <code>load–tokenize</code>.</li>
+<li>The largest piece is those six functions; the four <code>name</code> methods and <code>describe</code> are left as islands. Numbered in order: 0 <code>cli</code>, 1 <code>main</code>, 2 <code>parse</code>, 3 <code>load</code>, 4 <code>read</code>, 5 <code>tokenize</code>.</li>
+</ul>
+<p>The degrees are 1, 3, 3, 3, 2 and 2. <code>parse</code> and <code>load</code> have the same neighbours (<code>main</code>, <code>read</code>, <code>tokenize</code>), and so do <code>read</code> and <code>tokenize</code> (<code>parse</code>, <code>load</code>): these are the twin pairs, and any seed at one behaves as its mirror at the other.</p>
+<h3 id="a-ball-at-cli-under-the-main-rule">A ball at <code>cli</code>, under the main rule</h3>
+<p>Born at a share in [0.2, 0.34], survives in [0.2, 0.4]. The seed is <code>cli</code> and its one neighbour, <code>{cli, main}</code>.</p>
+<p>Step 1, from <code>{cli, main}</code>:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th class="num">Degree</th><th>Live neighbours</th><th class="num">Share</th><th>Was</th><th>Becomes</th></tr></thead>
+<tbody>
+<tr><td>cli</td><td class="num">1</td><td>main</td><td class="num">1.000</td><td>alive</td><td>dies</td></tr>
+<tr><td>main</td><td class="num">3</td><td>cli</td><td class="num">0.333</td><td>alive</td><td>survives</td></tr>
+<tr><td>parse</td><td class="num">3</td><td>main</td><td class="num">0.333</td><td>dead</td><td>born</td></tr>
+<tr><td>load</td><td class="num">3</td><td>main</td><td class="num">0.333</td><td>dead</td><td>born</td></tr>
+<tr><td>read</td><td class="num">2</td><td>none</td><td class="num">0</td><td>dead</td><td>dead</td></tr>
+<tr><td>tokenize</td><td class="num">2</td><td>none</td><td class="num">0</td><td>dead</td><td>dead</td></tr>
+</tbody>
+</table></div>
+<p>Step 2, from <code>{main, parse, load}</code>:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th class="num">Degree</th><th>Live neighbours</th><th class="num">Share</th><th>Was</th><th>Becomes</th></tr></thead>
+<tbody>
+<tr><td>cli</td><td class="num">1</td><td>main</td><td class="num">1.000</td><td>dead</td><td>dead</td></tr>
+<tr><td>main</td><td class="num">3</td><td>parse, load</td><td class="num">0.667</td><td>alive</td><td>dies</td></tr>
+<tr><td>parse</td><td class="num">3</td><td>main</td><td class="num">0.333</td><td>alive</td><td>survives</td></tr>
+<tr><td>load</td><td class="num">3</td><td>main</td><td class="num">0.333</td><td>alive</td><td>survives</td></tr>
+<tr><td>read</td><td class="num">2</td><td>parse, load</td><td class="num">1.000</td><td>dead</td><td>dead</td></tr>
+<tr><td>tokenize</td><td class="num">2</td><td>parse, load</td><td class="num">1.000</td><td>dead</td><td>dead</td></tr>
+</tbody>
+</table></div>
+<p>Step 3, from <code>{parse, load}</code>: <code>parse</code> and <code>load</code> have no live neighbour and die; <code>main</code> sees 2 of 3 alive, too many to be born; <code>read</code> and <code>tokenize</code> see 2 of 2. Nothing is alive.</p>
+<p>The run dies at step 3, so its transient is 3. Ever alive: <code>cli</code>, <code>main</code>, <code>parse</code>, <code>load</code>, so the reach is 4/6 = 0.667. Two functions outside the seed were born, and <code>read</code> and <code>tokenize</code> never could be: with two neighbours, their share is always 0, 0.5 or 1.</p>
+<p>The same seed under the other rules:</p>
+<ul>
+<li><strong><code>B0.15–0.25/S0.34–0.67</code></strong>: <code>main</code>&#x27;s share of 1/3 is just under 0.34, so it dies, and 1/3 is too high for <code>parse</code> or <code>load</code> to be born. Dead at step 1; reach 2/6.</li>
+<li><strong><code>B0.25–0.35/S0.1–0.3</code></strong>: <code>main</code> dies (1/3 is above 0.3), but <code>parse</code> and <code>load</code> are born (1/3 is inside [0.25, 0.35]), then die alone. Dead at step 2; reach 4/6.</li>
+</ul>
+<p>A ball at <code>parse</code> under the main rule goes further. It seeds <code>{main, parse, read, tokenize}</code>; at step 1 only <code>main</code> keeps a share it can live with (1/3), and <code>load</code>, seeing 3 of 3 alive, is not born; at step 2 <code>main</code> lights <code>parse</code> and <code>load</code>; at step 3 all die. Reach 5/6 = 0.833, <code>load</code> being lit from outside the seed.</p>
+<h3 id="the-cheap-figures-for-cli">The cheap figures for <code>cli</code></h3>
+<p>Its lines: 2, so <code>ln 2 = 0.693</code>. Its degree: 1. Functions within two steps: 4 (<code>cli</code>, <code>main</code>, <code>parse</code>, <code>load</code>). Mean distance to the other five: (1 + 2 + 2 + 3 + 3)/5 = 2.2. Its neighbours&#x27; mean degree: 3.</p>
+<h3 id="one-double-swap">One double swap</h3>
+<p>Take the edges <code>(cli, main)</code> and <code>(load, tokenize)</code>, and write the second as <code>(tokenize, load)</code>. The swap makes <code>(cli, load)</code> and <code>(tokenize, main)</code>. The four functions are distinct and neither new edge exists, so it is kept. Every degree is unchanged, 1, 3, 3, 3, 2, 2, but <code>cli</code> now hangs off <code>load</code>. The ball at <code>cli</code> in this copy runs <code>{cli, load}</code>, <code>{load, main}</code>, <code>{load, main, parse}</code>, <code>{load, parse}</code>, then nothing: reach 4/6 again, dying at step 4. A graph this small cannot show containment, only the mechanics.</p>
+<h3 id="a-commit-as-the-seed">A commit as the seed</h3>
+<p>Say a commit touched <code>cli</code> alone. Under the main rule, the seed <code>{cli}</code> runs <code>{main}</code>, <code>{parse, load}</code>, then nothing, so it lights <code>main</code>, <code>parse</code> and <code>load</code> beyond the seed. The random walk from <code>{cli}</code>:</p>
+<pre><code>x₁:  main 1
+x₂:  cli 1/3, parse 1/3, load 1/3
+x₃:  main 1/3 + 1/9 + 1/9 = 5/9,  read 2/9,  tokenize 2/9
+score = x₁ + x₂/2 + x₃/4:
+     main 1 + 5/36 = 1.139,  parse 1/6 = 0.167,  load 0.167,
+     read 2/36 = 0.056,  tokenize 0.056     (cli is the start, and is left out)
+sorted, outside the start: 0.056, 0.056, 0.167, 0.167, 1.139   (m = 5)
+cuts at positions ⌊5/4⌋ = 1, ⌊10/4⌋ = 2, ⌊15/4⌋ = 3:  0.056, 0.167, 0.167
+bands: read 2, tokenize 2, parse 4, load 4, main 4</code></pre>
+<p>The probe lit exactly the walk&#x27;s top band. Here lit and unlit functions differ in distance too (<code>main</code> at 1, <code>parse</code> and <code>load</code> at 2, <code>read</code> and <code>tokenize</code> at 3), so no stratum holds both: this commit adds nothing to the odds. That is the change test&#x27;s result in miniature.</p>
+<h3 id="why-the-strata-matter">Why the strata matter</h3>
+<p>A made-up pair of strata shows what holding distance does. Lit functions sit near the seed, and functions near a seed are touched next more often, lit or not:</p>
+<div class="table"><table>
+<thead><tr><th>Stratum</th><th class="num">Lit, touched next</th><th class="num">Lit, not</th><th class="num">Unlit, touched next</th><th class="num">Unlit, not</th></tr></thead>
+<tbody>
+<tr><td>distance 1</td><td class="num">8</td><td class="num">12</td><td class="num">2</td><td class="num">3</td></tr>
+<tr><td>distance 2 or more</td><td class="num">1</td><td class="num">9</td><td class="num">9</td><td class="num">81</td></tr>
+</tbody>
+</table></div>
+<p>Within each stratum the odds ratio is 1: <code>8 × 3 / (12 × 2)</code> and <code>1 × 81 / (9 × 9)</code>. Mantel-Haenszel gives <code>(8×3/25 + 1×81/100) / (12×2/25 + 9×9/100) = 1.77/1.77 = 1.00</code>. Merge the strata and the odds become <code>9 × 84 / (21 × 11) = 3.27</code>: being lit looks like three times the odds of change, and all of it is distance.</p>
+<p>Every figure in this example was checked by running the lens&#x27;s own code on these four files.</p>
+<h2 id="the-tests-and-the-results">The tests and the results</h2>
+<h3 id="what-the-graph-shows-exploratory-the-six-at-their-tips">What the graph shows (exploratory, the six at their tips)</h3>
+<ul>
+<li><strong>Real code contains spread.</strong> A ball reaches less of the real repo than of all three degree-preserving copies in 17 of 18 cells (six repos, three rules); the exception is black under the quiet rule. On click and attrs it reaches a third to a half as far.</li>
+<li><strong>Placement matters beyond the stand-ins.</strong> With degree, the functions within two steps, mean distance and the neighbours&#x27; mean degree held, 14% to 70% of the rank variance of a ball&#x27;s reach is left, depending on repo and rule. Flask and rich leave least, requests most.</li>
+<li><strong>Two shapes, not four.</strong> Pair, ring and ball rank anchors alike (Spearman 0.64 to 1.0). A dot ranks them almost independently of the rest (−0.05 to 0.47).</li>
+<li><strong>Ignite or not.</strong> Under the main rule, a seed in black that catches reaches 62% of the graph every time. Reach is close to a yes or no: does the seed get into a core that sustains itself? In a rerun over every function for this page, 352 of black&#x27;s 591 balls were still running at step 300.</li>
+<li><strong>Methuselahs are rare.</strong> Runs of 50 steps or more before dying or repeating are 0% to 37% by cell, and only flask has clearly more than its copies.</li>
+</ul>
+<h3 id="the-history-test-h1-to-h4">The history test (H1 to H4)</h3>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th>Snapshot</th><th>Followed to</th><th class="num">Commits</th><th class="num">Functions</th><th class="num">Touched</th><th class="num">Fixed</th></tr></thead>
+<tbody>
+<tr><td>psf/requests</td><td><code>17e6e27</code></td><td><code>3c7baaa</code></td><td class="num">127</td><td class="num">142</td><td class="num">45</td><td class="num">13</td></tr>
+<tr><td>pallets/flask</td><td><code>660994e</code></td><td><code>49943b5</code></td><td class="num">192</td><td class="num">197</td><td class="num">148</td><td class="num">29</td></tr>
+<tr><td>pallets/click</td><td><code>051d57c</code></td><td><code>08b803c</code></td><td class="num">207</td><td class="num">326</td><td class="num">235</td><td class="num">36</td></tr>
+<tr><td>python-attrs/attrs</td><td><code>c162c78</code></td><td><code>2a1fb86</code></td><td class="num">259</td><td class="num">107</td><td class="num">73</td><td class="num">30</td></tr>
+<tr><td>Textualize/rich</td><td><code>aa4546a</code></td><td><code>3a109cc</code></td><td class="num">308</td><td class="num">482</td><td class="num">203</td><td class="num">57</td></tr>
+<tr><td>psf/black</td><td><code>4f5268a</code></td><td><code>c0e143e</code></td><td class="num">724</td><td class="num">384</td><td class="num">289</td><td class="num">128</td></tr>
+</tbody>
+</table></div>
+<p><em>Commits</em> counts the first-parent commits after the snapshot that changed Python, sweeps included. <em>Functions</em> are those in the graph at the snapshot, <em>Touched</em> those a later commit touched, and <em>Fixed</em> those a fix touched.</p>
+<p>The four hypotheses were written down on 2026-11-18, before any history was read, but not committed first, so the order rests on that note. The primary probe is a ball under the main rule; the first three figures are partial Spearman correlations holding the five cheap figures, pooled over the six.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Hypothesis</th><th class="num">Result</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>H1</td><td>Reach predicts breadth, among touched functions</td><td class="num">−0.061 [−0.122, +0.003]</td><td>Fails, leaning the wrong way</td></tr>
+<tr><td>H2</td><td>Reach predicts touches</td><td class="num">+0.041 [−0.008, +0.091]</td><td>Fails</td></tr>
+<tr><td>H3</td><td>Reach predicts fixes</td><td class="num">+0.061 [−0.002, +0.113]</td><td>Fails narrowly; rich alone carries it (+0.158)</td></tr>
+<tr><td>H4</td><td>Being lit raises the odds that two touched functions change in the same commit, given distance</td><td class="num">1.03 [0.94, 1.13]</td><td>Fails</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Per repo it is noise.</strong> Of 18 repo-and-outcome cells for the primary probe, three intervals exclude zero on the positive side (requests&#x27; breadth, rich&#x27;s touches and fixes) and two on the negative (rich&#x27;s and black&#x27;s breadth).</li>
+<li><strong>The other probes do no better.</strong> Of nine more pooled figures (three probes, three outcomes), one interval excludes zero: the second rule&#x27;s ball on breadth, +0.080 [+0.007, +0.140]. One in nine is what chance gives.</li>
+<li><strong>The pair odds split by graph size.</strong> Small graphs show an effect, requests 2.63, attrs 1.41 and flask 1.25, and large ones don&#x27;t: click 1.04, black 1.00, rich 0.77. Adding whether the two share a file barely moves them (pooled 1.05).</li>
+<li><strong>A correction before the sixth repo.</strong> The first run, on five repos, merged repos within each distance stratum, and black&#x27;s many lit, rarely co-changed pairs turned per-repo odds of 1.00 to 2.63 into a pooled 0.93: Simpson&#x27;s paradox. The strata became repo by distance before rich was read.</li>
+</ul>
+<h3 id="damage-2">Damage</h3>
+<p>Damage is lower in the real repo than in its copies in 18 of 18 cells (six repos, three rules, two copies each). Per function it goes with degree (Spearman 0.46 to 0.70). With the five cheap figures held, it predicts neither breadth, touches nor fixes: of nine pooled figures, one interval excludes zero, and that one is negative.</p>
+<h3 id="containment-against-five-nulls">Containment against five nulls</h3>
+<p>First on the six: against files, a ball reaches less of the real repo than every copy in 17 of 18 cells, and against communities in 15 of 18. Communities found by label propagation have a modularity of 0.55 to 0.69, against 0.13 to 0.42 for files. Then all five kinds ran on all eleven:</p>
+<div class="table"><table>
+<thead><tr><th>Null keeps</th><th class="num">Real below all three copies</th><th class="num">On the five held out</th></tr></thead>
+<tbody>
+<tr><td>degrees</td><td class="num">32 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>files</td><td class="num">32 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>communities</td><td class="num">30 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>joint degrees</td><td class="num">32 of 33</td><td class="num">15 of 15</td></tr>
+<tr><td>degrees and triangles</td><td class="num">30 of 33</td><td class="num">15 of 15</td></tr>
+</tbody>
+</table></div>
+<p>This is the 15 in 15 that the index and the plain note quote: five held-out repos under three rules, each cell counting only when the real repo is below all three copies of a kind. The five had been read by no containment run before. The comparison was the one already used on the six, though it was not written down as a hypothesis first.</p>
+<p>Click under each rule, rerun for this page and matching the published figures for the main rule:</p>
+<div class="table"><table>
+<thead><tr><th>Rule</th><th class="num">Real</th><th class="num">Degrees</th><th class="num">Files</th><th class="num">Communities</th><th class="num">Joint degrees</th><th class="num">Degrees and triangles</th></tr></thead>
+<tbody>
+<tr><td><code>B0.2–0.34/S0.2–0.4</code></td><td class="num">0.228</td><td class="num">0.437–0.465</td><td class="num">0.370–0.436</td><td class="num">0.303–0.375</td><td class="num">0.417–0.436</td><td class="num">0.397–0.444</td></tr>
+<tr><td><code>B0.15–0.25/S0.34–0.67</code></td><td class="num">0.086</td><td class="num">0.268–0.293</td><td class="num">0.242–0.260</td><td class="num">0.119–0.199</td><td class="num">0.210–0.261</td><td class="num">0.245–0.282</td></tr>
+<tr><td><code>B0.25–0.35/S0.1–0.3</code></td><td class="num">0.035</td><td class="num">0.079–0.104</td><td class="num">0.060–0.079</td><td class="num">0.053–0.068</td><td class="num">0.062–0.092</td><td class="num">0.092–0.146</td></tr>
+</tbody>
+</table></div>
+<p>The joint degrees do no better than degrees alone. Code is disassortative, hubs tied to leaves: assortativity is −0.07 to −0.26 except click at +0.02. Clustering does not explain it either: werkzeug contains spread most strongly of the eleven, a ball under the main rule reaching 0.076 of it against 0.20 to 0.34 in every copy, yet its clustering, like marshmallow&#x27;s, is below a random graph&#x27;s (0.027 and 0.013, against 0.032 for degree-preserving copies of each).</p>
+<p>What sets real code apart from every kind of copy is length. The mean shortest path is longer in the real repo than in every kind, in all eleven:</p>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Real</th><th class="num">Longest null</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">4.95</td><td class="num">4.47</td></tr>
+<tr><td>flask</td><td class="num">5.00</td><td class="num">4.67</td></tr>
+<tr><td>click</td><td class="num">5.57</td><td class="num">4.92</td></tr>
+<tr><td>attrs</td><td class="num">5.75</td><td class="num">4.88</td></tr>
+<tr><td>rich</td><td class="num">4.42</td><td class="num">3.90</td></tr>
+<tr><td>black</td><td class="num">4.37</td><td class="num">4.07</td></tr>
+<tr><td>werkzeug</td><td class="num">4.74</td><td class="num">4.51</td></tr>
+<tr><td>jinja</td><td class="num">4.94</td><td class="num">4.12</td></tr>
+<tr><td>httpx</td><td class="num">4.58</td><td class="num">4.10</td></tr>
+<tr><td>starlette</td><td class="num">4.48</td><td class="num">3.97</td></tr>
+<tr><td>marshmallow</td><td class="num">5.27</td><td class="num">5.01</td></tr>
+</tbody>
+</table></div>
+<p>The longest null is the community one in all eleven, and it also comes closest on containment. On click the kinds run from 4.44 (degrees) through 4.52 (joint degrees), 4.62 (files) and 4.86 (triangles) to 4.92 (communities), against 5.57 real; the community copies even keep click&#x27;s clustering (0.115 against 0.112), and still contain spread less.</p>
+<h3 id="the-change-test-exploratory-then-h5">The change test (exploratory, then H5)</h3>
+<p>On the six, from their snapshots. For scale, the cheap reasons alone give crude odds of being touched next of 1.9 to 3.9 for recency and 1.0 to 1.8 for distance 1 against 2 or more.</p>
+<div class="table"><table>
+<thead><tr><th>Probe</th><th class="num">Given distance, file and recency</th><th class="num">Also given degree and the walk</th></tr></thead>
+<tbody>
+<tr><td>seed, <code>B0.2–0.34/S0.2–0.4</code></td><td class="num">1.20 [1.09, 1.30]</td><td class="num">0.97 [0.87, 1.07]</td></tr>
+<tr><td>seed, <code>B0.15–0.25/S0.34–0.67</code></td><td class="num">1.31 [1.19, 1.43]</td><td class="num">0.98 [0.88, 1.09]</td></tr>
+<tr><td>seed, <code>B0.25–0.35/S0.1–0.3</code></td><td class="num">1.01 [0.85, 1.15]</td><td class="num">1.27 [1.05, 1.49]</td></tr>
+<tr><td>seed and its neighbours, <code>B0.2–0.34/S0.2–0.4</code></td><td class="num">1.38 [1.30, 1.48]</td><td class="num">1.03 [0.94, 1.17]</td></tr>
+</tbody>
+</table></div>
+<p>Once the walk is held, three of the four fall to 1. The quiet rule rose to 1.27 once those two strata were added, one probe in four after a control the first run lacked. So it alone was pre-registered on 2026-11-19, before any of the five held-out repos was read, and tested once:</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Hypothesis</th><th class="num">Result</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>H5</td><td>On werkzeug, jinja, httpx, starlette and marshmallow from 2022-01-01, the quiet rule&#x27;s seed probe with all six strata gives odds above 1, the interval excluding 1</td><td class="num">1.14 [0.86, 1.55]</td><td>Fails</td></tr>
+</tbody>
+</table></div>
+<p>On the five, the seed-and-neighbours probe goes from 1.24 [1.13, 1.35] with distance, file and recency held to 1.08 [0.95, 1.24] with the walk as well, the same fall as on the six. A seed&#x27;s reach does not predict how many functions the next five commits touch on either set (−0.063 to +0.056, with seed size held).</p>
+<h2 id="where-the-theory-breaks-down">Where the theory breaks down</h2>
+<h3 id="eight-neighbours-everywhere-against-hubs-and-leaves">Eight neighbours everywhere, against hubs and leaves</h3>
+<p>Conway&#x27;s rule works because every cell has the same eight neighbours, so a count of 3 means the same thing everywhere. A fraction was meant to restore that on a graph, and it only half does. With a small degree there are few possible shares, and an interval can miss all of them:</p>
+<div class="table"><table>
+<thead><tr><th class="num">Degree</th><th>Main rule, born</th><th>Main rule, survives</th><th>Second rule, born</th><th>Second rule, survives</th><th>Quiet rule, born</th><th>Quiet rule, survives</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>never</td><td>never</td><td>never</td><td>never</td><td>never</td><td>never</td></tr>
+<tr><td class="num">2</td><td>never</td><td>never</td><td>never</td><td>1</td><td>never</td><td>never</td></tr>
+<tr><td class="num">3</td><td>1</td><td>1</td><td>never</td><td>2</td><td>1</td><td>never</td></tr>
+<tr><td class="num">4</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td class="num">5</td><td>1</td><td>1 to 2</td><td>1</td><td>2 to 3</td><td>never</td><td>1</td></tr>
+<tr><td class="num">6</td><td>2</td><td>2</td><td>1</td><td>3 to 4</td><td>2</td><td>1</td></tr>
+<tr><td class="num">7</td><td>2</td><td>2</td><td>never</td><td>3 to 4</td><td>2</td><td>1 to 2</td></tr>
+<tr><td class="num">8</td><td>2</td><td>2 to 3</td><td>2</td><td>3 to 5</td><td>2</td><td>1 to 2</td></tr>
+<tr><td class="num">85</td><td>17 to 28</td><td>17 to 34</td><td>13 to 21</td><td>29 to 56</td><td>22 to 29</td><td>9 to 25</td></tr>
+</tbody>
+</table></div>
+<p>Each cell is the number of live neighbours at which the function is born or survives. Under the main rule a function with one or two neighbours can never be alive except in the seed. That is 37% (black) to 67% (marshmallow) of each graph, the last column of the table under The largest piece. Those functions are inert: they take no part except to pass a count on to their neighbours. Under the quiet rule a function with three neighbours can be born but never survive, and one with five can survive but never be born. At the other end, black&#x27;s busiest function is born only when 17 to 28 of its 85 neighbours are alive at once.</p>
+<p>So Life on a call graph is Life on the core of functions with three or more neighbours, and reach is mostly how far a seed gets in that core. The copies keep every degree, so this does not bias the comparison with them. It does mean the lens is not measuring what Conway&#x27;s board would: on the board every cell can be born, and here a third to two thirds of the functions can only be seeded.</p>
+<h3 id="the-board-is-the-variable">The board is the variable</h3>
+<p>Conway&#x27;s result is about shape, because the board is even. Here the board is the whole question, and it is not given. The grid test showed that forcing the graph onto Conway&#x27;s board makes placement a property of the drawing (0.56 to 0.74 between two rotations). On the graph, placement is real: the four stand-ins leave 14% to 70% of reach&#x27;s rank variance. But that leftover is the part that history then fails to find any use for.</p>
+<h3 id="calls-are-directed-the-graph-isn-t">Calls are directed; the graph isn&#x27;t</h3>
+<p>A call has a direction, and so does most of what flows along it. A changed signature breaks callers, not callees; a bug in a helper shows up in what calls it. The lens drops direction, so a seed in a low-level helper spreads up into every caller as easily as it spreads down. Whether a directed rule would do better was not tested.</p>
+<h3 id="a-call-graph-read-by-name">A call graph read by name</h3>
+<p>Resolving calls by bare name loses some edges and invents others.</p>
+<ul>
+<li><strong>Lost</strong>: every call through a dunder, so constructors (<code>Foo()</code> reaches <code>__init__</code> only through the class, and classes are not nodes), operators and <code>super().__init__</code>; every name defined more than three times (werkzeug defines <code>get</code> 27 times, so no call to any <code>get</code> resolves there); functions passed as values, such as callbacks and <code>map(f, ...)</code>; and calls from module level or class bodies.</li>
+<li><strong>Invented</strong>: a call <code>x.f()</code> links to the repo&#x27;s <code>f</code> whatever <code>x</code> is. The hubs show it. Black defines <code>append</code> once, so every <code>.append(...)</code> on any list in black&#x27;s code is an edge to <code>Line.append</code>, its busiest function at 85 neighbours. Werkzeug&#x27;s busiest, at 69, is the <code>append</code> of a mixin for immutable lists, whose whole body raises an error; it is linked to every list append in the library. Starlette defines <code>get</code> once, and its busiest function is <code>Config.get</code> (61), tied to every dictionary lookup by <code>.get</code>. Rich&#x27;s <code>Text.append</code> (76, <code>append</code> being defined three times there) and flask&#x27;s <code>Scaffold.get</code> (30, <code>get</code> defined twice) are the same story.</li>
+</ul>
+<p>Under a fraction rule, hubs are where a probe ignites or dies, so a few false hubs can decide reach. The copies keep the false hubs&#x27; degrees, so containment is not an artefact of them; reach rankings may well be.</p>
+<h3 id="what-containment-means-once-degree-is-held">What containment means once degree is held</h3>
+<p>Containment is a statement about a process on a structure: under three threshold rules, a seed reaches less of the real graph than of copies that keep some part of its structure. The five nulls rule out, one by one, the degree sequence, files, communities, the mixing of hubs with leaves, and clustering. What is left that every copy loses is length: real call chains are longer than any of those structures needs (4.37 to 5.75 steps on average, against 3.90 to 5.01 in the longest null). A fraction rule must keep a share of each next function&#x27;s neighbours alive to move on, so every extra step is another chance to die, and a longer graph contains spread.</p>
+<p>That reading is the likeliest, not a proven one. The test is a null that keeps the mean distance too, and swapping edges under that constraint was too slow in pure Python at this size. Two smaller cautions: copies can come apart (86% to 100% of functions in the largest piece), which lowers a copy&#x27;s reach and so, if anything, hides containment; and mean distance in a broken copy leaves out the pairs with no path, which shortens it a little.</p>
+<h3 id="real-confounded-or-too-few">Real, confounded, or too few</h3>
+<p>The lens&#x27;s failures are of three different kinds, and they should not be mixed up.</p>
+<ul>
+<li><strong>Real, but predicting nothing.</strong> Containment is robust: it shows in reach and in damage, and against every null, 15 of 15 on repos it had not seen. Reach beyond the stand-ins is real too. But what reach adds to the cheap figures behaves like noise against history (H1 to H3), and so does damage.</li>
+<li><strong>Confounded.</strong> The pair odds (H4) look like an effect in small graphs and vanish in large ones, where a probe that catches lights most of the graph and being lit stops telling pairs apart. The first pooled pair figure was a Simpson&#x27;s paradox, fixed by stratifying by repo. And the change test&#x27;s 1.20 to 1.38 were distance, degree and a diffusion seen through a threshold: once a three-step walk from the same seed is held, they fall to 1. The worked example shows the mechanism: what a probe lights from a commit is mostly what a walk reaches most, near the seed and through many short paths.</li>
+<li><strong>Too few events.</strong> Fixes are scarce: 13 fixed functions in requests, 29 in flask. Per repo the intervals are wide, and H3&#x27;s narrow miss rests on rich. H5 was one probe, tested once.</li>
+</ul>
+<p>Why does reach predict nothing beyond a walk? Change near a commit goes with recency, files and distance, the strata already held. What Life adds on top is whether a seed ignites. In a large graph that is close to a yes or no about the core, the same answer for most seeds. Short of igniting, what a probe lights is likely the near functions with many short paths to the seed, which is what the walk scores; in the worked example the two pick out exactly the same functions. The test shows the outcome, not this mechanism, which is a reading of it.</p>
+<h3 id="history-seen-through-a-frozen-graph">History seen through a frozen graph</h3>
+<p>The graph is fixed at the snapshot, and the code moves on for nearly five years. Functions added later are never followed. A function whose file is deleted counts as touched by the deleting commit and then disappears, even if it moved elsewhere. Touches are read from line ranges in zero-context diffs, so a change that git&#x27;s diff assigns to a neighbouring line can land on the wrong function. And fixes are read from commit subjects alone.</p>
+<h2 id="reproducing-it">Reproducing it</h2>
+<ol>
+<li><strong>Clone the eleven</strong> from GitHub with full history: psf/requests, pallets/flask, pallets/click, python-attrs/attrs, Textualize/rich, psf/black, pallets/werkzeug, pallets/jinja, encode/httpx, encode/starlette and marshmallow-code/marshmallow.</li>
+<li><strong>Build each graph at its tip</strong> by the rules under What is read. You should get the functions and edges in the table under The largest piece exactly; they depend only on the parser and the rules. At the snapshots the six give 142, 197, 326, 107, 482 and 384 functions.</li>
+<li><strong>Check figures with no randomness in them.</strong> Seed a ball at every function, not a sample, and take the mean reach under each rule, and the mean shortest path over all pairs. These were computed for this page with the lens&#x27;s own code; for click they match the figures the explainer runs on.</li>
+</ol>
+<div class="table"><table>
+<thead><tr><th>Repo</th><th class="num">Mean path, all pairs</th><th class="num">Reach, main rule</th><th class="num">Second rule</th><th class="num">Quiet rule</th><th class="num">Main rule: dies, settles, cycles, runs</th></tr></thead>
+<tbody>
+<tr><td>requests</td><td class="num">4.955</td><td class="num">0.2348</td><td class="num">0.1030</td><td class="num">0.0616</td><td class="num">30, 4, 38, 92</td></tr>
+<tr><td>flask</td><td class="num">4.985</td><td class="num">0.1149</td><td class="num">0.0646</td><td class="num">0.0468</td><td class="num">88, 24, 53, 50</td></tr>
+<tr><td>click</td><td class="num">5.567</td><td class="num">0.2249</td><td class="num">0.0908</td><td class="num">0.0365</td><td class="num">86, 27, 76, 155</td></tr>
+<tr><td>attrs</td><td class="num">5.751</td><td class="num">0.1024</td><td class="num">0.0603</td><td class="num">0.0848</td><td class="num">30, 14, 58, 0</td></tr>
+<tr><td>rich</td><td class="num">4.377</td><td class="num">0.1255</td><td class="num">0.0886</td><td class="num">0.0419</td><td class="num">192, 21, 303, 103</td></tr>
+<tr><td>black</td><td class="num">4.392</td><td class="num">0.3714</td><td class="num">0.2754</td><td class="num">0.0712</td><td class="num">80, 28, 131, 352</td></tr>
+<tr><td>werkzeug</td><td class="num">4.748</td><td class="num">0.0848</td><td class="num">0.0414</td><td class="num">0.0279</td><td class="num">155, 35, 330, 70</td></tr>
+<tr><td>jinja</td><td class="num">4.964</td><td class="num">0.1412</td><td class="num">0.1265</td><td class="num">0.0434</td><td class="num">125, 21, 223, 163</td></tr>
+<tr><td>httpx</td><td class="num">4.560</td><td class="num">0.2145</td><td class="num">0.0965</td><td class="num">0.0604</td><td class="num">69, 13, 88, 49</td></tr>
+<tr><td>starlette</td><td class="num">4.422</td><td class="num">0.1734</td><td class="num">0.0629</td><td class="num">0.0514</td><td class="num">105, 13, 84, 87</td></tr>
+<tr><td>marshmallow</td><td class="num">5.269</td><td class="num">0.0951</td><td class="num">0.0656</td><td class="num">0.0619</td><td class="num">52, 8, 40, 0</td></tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li><strong>Check the sampled figures.</strong> With 200 anchors from Python&#x27;s <code>random.Random(20261118).sample</code>, the mean path lengths are those in the table under Containment against five nulls, and a ball&#x27;s mean reach under the main rule is 0.228 on click and 0.076 on werkzeug. Another random generator draws other anchors, and because a ball either ignites or doesn&#x27;t, the sample moves the mean. On click it hardly matters: 0.228, 0.086 and 0.035 from the 200 under the three rules, against 0.225, 0.091 and 0.037 from all 344. On rich, the main rule gives 0.099 from the 200 and 0.126 from all 619; on starlette, 0.154 and 0.173. Whether every cell count would survive a different sample was not tested.</li>
+<li><strong>Make the copies and count cells.</strong> Three copies per kind, ten swap attempts per edge. Your copies will differ from these unless you use Python&#x27;s generator with the seeds given; expect ranges like click&#x27;s above, and the cell counts in the table of nulls.</li>
+<li><strong>Follow history from the snapshot hashes.</strong> Don&#x27;t resolve &quot;before 2022-01-01&quot; yourself. Git reads a bare date as that day at the current time of day, so the answer depends on when you run it: at midnight attrs gives <code>7cfa3b6</code>, not <code>c162c78</code>, and late in the day black, starlette and marshmallow give <code>8a84beb</code>, <code>9a55ac8</code> and <code>0ffca9b</code>, commits made on 2022-01-01. Then check the commits, touched and fixed counts in the history table.</li>
+<li><strong>Compute H1 to H4 and the change test</strong> with 500 bootstrap rounds. The points should match to the digits given; the intervals&#x27; ends move with the random stream, by an amount that was not measured.</li>
+</ol>
+<p>What can differ in a re-implementation, and how much it matters where that is known:</p>
+<ul>
+<li><strong>Snapshot resolution</strong>, above: it changes which commit is read, so use the hashes.</li>
+<li><strong>Rename detection and the diff algorithm.</strong> The history uses git&#x27;s default rename detection (<code>-M</code>, 50% similarity) and its default diff. Another algorithm splits hunks differently and can move a touch from one function to its neighbour. Not measured.</li>
+<li><strong>The parser.</strong> Python&#x27;s <code>ast</code> from 3.12 on. An older parser rejects newer syntax and drops those files whole.</li>
+<li><strong>Random streams.</strong> Anchors, copies, label propagation, backgrounds and bootstrap draws all use Python&#x27;s Mersenne Twister through <code>random.Random</code> with the seeds given. Elsewhere, expect different copies and anchors; the cell counts and the verdicts should hold, but that was not tested.</li>
+</ul>
+<h2 id="known-flaws-and-open-questions">Known flaws and open questions</h2>
+<ul>
+<li><strong>Calls are matched by name</strong>, undirected, which invents hubs and loses dunders, callbacks and common names.</li>
+<li><strong>The rules were chosen on copies of three repos</strong>, never on the real graphs, so they could not be tuned to make code look contained, but they were not chosen for the history tests either.</li>
+<li><strong>Fixes are read from commit subjects</strong>, by keyword.</li>
+<li><strong>Pre-registration.</strong> H1 to H4 were written before any history was read but not committed first. H5 was pre-registered alone and tested once. The containment count on the five held out was not written down beforehand, though it used the comparison already used on the six.</li>
+<li><strong>Rich&#x27;s snapshot is two months late.</strong></li>
+<li><strong>Pairs are counted both ways.</strong> In H4 the pair of <code>f</code> and <code>g</code> appears in <code>f</code>&#x27;s table and in <code>g</code>&#x27;s, and the bootstrap resamples anchors as if they were independent, so the interval may be a little narrow.</li>
+<li><strong>Commits overlap in the change test.</strong> A function&#x27;s touches in the next five commits count for up to five consecutive seeds, and resampling commits treats them as independent.</li>
+<li><strong>One seed restarts per repo</strong> in the per-function bootstrap, so repos are resampled with the same underlying stream; this is unlikely to matter, but an implementation with independent streams will get slightly different intervals.</li>
+<li><strong>Open: a null that keeps mean distance</strong>, to test whether length is what contains spread.</li>
+<li><strong>Open: a rule chosen per graph size</strong>, so a probe on a large graph doesn&#x27;t flood. The pair figure worked only where it didn&#x27;t. Choosing that rule on the outcome would be a forking path, so it needs fresh repos.</li>
+<li><strong>Open: a directed rule, and calls resolved by type</strong>, which would remove the false hubs.</li>
+</ul>
+</article>
+</div>
+<footer class="dp-foot"><div class="dp-grid"><div class="dp-footin">
+<h2>The other pages in depth</h2>
+<div class="dp-others">
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the measure in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="watchmaker" href="watchmaker-history-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker &middot; the tests in depth</span><span class="dp-other-title">Simon&#x27;s two watchmakers</span><span class="dp-other-q">How much work does each part take to build from what the repo already has?</span></a>
+<a class="dp-other" data-lens="fence" href="fence-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</span><span class="dp-other-title">Chesterton&#x27;s fence</span><span class="dp-other-q">Was what a library deleted still in use?</span></a>
+<a class="dp-other" data-lens="demon" href="demon-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</span><span class="dp-other-title">Maxwell&#x27;s demon</span><span class="dp-other-q">Are the functions sorted into the right files?</span></a>
+<a class="dp-other" data-lens="sandpile" href="sandpile-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</span><span class="dp-other-title">Bak&#x27;s sandpile</span><span class="dp-other-q">Does a change settle, or set off more?</span></a>
+<a class="dp-other" data-lens="kinnebrook" href="kinnebrook-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</span><span class="dp-other-title">Maskelyne&#x27;s assistant Kinnebrook</span><span class="dp-other-q">Does an author have a steady way of adding code?</span></a>
+<a class="dp-other" data-lens="theseus" href="theseus-in-depth.html"><span class="dp-other-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="dp-other-title">The ship of Theseus</span><span class="dp-other-q">What changed in a long-lived repo, year by year, and when?</span></a>
+</div>
+<p class="dp-compare"><a href="../methods/index.html">Every lens&rsquo;s method, side by side &rarr;</a></p>
+<p class="dp-small">Code and names quoted here belong to the repos they come from, under their
+own licences. technosig itself is not open source; this page is written so that its results can be
+rebuilt without it.</p>
+</div></div></footer>
+<script id="note" type="application/json">{"title": "Life in depth: a Game of Life on a call graph, rebuilt from the parse up", "summary": "Every definition, constant and statistic behind the life lens, which runs a degree-normalised Game of Life along the calls of eleven public Python libraries, with a worked example small enough to do by hand and a checklist for getting the same numbers. Real code holds the spread in against every kind of rewired copy tried, and where a seed spreads says nothing about later change that a three-step random walk doesn't already say."}</script>
+<script>(()=>{
+const d=document,body=d.querySelector(".dp-body"),toc=d.querySelector(".dp-toc"),box=d.querySelector(".dp-toc-box");
+if(!body||!toc||!box)return;
+d.documentElement.classList.add("dp-js");
+const now=d.querySelector(".dp-toc-now"),bar=d.querySelector(".dp-progress i"),wide=matchMedia("(min-width:1100px)");
+const fit=()=>{box.open=wide.matches};fit();wide.addEventListener("change",fit);
+box.addEventListener("click",e=>{if(e.target.closest("a")&&!wide.matches)box.open=false});
+for(const pre of body.querySelectorAll("pre")){
+const wrap=d.createElement("div"),strip=d.createElement("div"),kind=d.createElement("span"),copy=d.createElement("button");
+wrap.className="dp-code";strip.className="dp-code-bar";kind.textContent=pre.dataset.lang||"text";
+copy.type="button";copy.textContent="Copy";copy.setAttribute("aria-label","Copy this code");
+copy.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(pre.innerText);copy.textContent="Copied"}
+catch(_){const r=d.createRange(),s=getSelection();r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r);
+copy.textContent="Selected"}
+setTimeout(()=>{copy.textContent="Copy"},1600)});
+strip.append(kind,copy);pre.before(wrap);wrap.append(strip,pre)}
+const heads=[...body.querySelectorAll("h2[id],h3[id]")];
+for(const h of heads){const a=d.createElement("a");a.className="dp-anchor";a.href="#"+h.id;a.textContent="#";
+a.setAttribute("aria-label","Link to this section");h.append(a)}
+const links=new Map();
+for(const a of toc.querySelectorAll("a[href^='#']"))links.set(decodeURIComponent(a.getAttribute("href").slice(1)),a);
+let shown,queued=false;
+const spot=()=>{queued=false;
+const line=(parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--tsnav-h"))||0)+(wide.matches?96:120);
+let at=null;for(const h of heads){if(h.getBoundingClientRect().top<line)at=h;else break}
+const r=body.getBoundingClientRect(),span=r.height-innerHeight;
+if(bar)bar.style.transform="scaleX("+Math.min(1,Math.max(0,span>0?-r.top/span:1))+")";
+if(at===shown)return;shown=at;
+for(const a of links.values())a.removeAttribute("aria-current");
+for(const li of toc.querySelectorAll("li.dp-open"))li.classList.remove("dp-open");
+const a=at&&links.get(at.id);
+if(!a){if(now)now.textContent="";return}
+a.setAttribute("aria-current","location");
+const top=a.closest(".dp-toc-list>li");if(top)top.classList.add("dp-open");
+const main=top&&top.querySelector(":scope>a");
+if(now&&main)now.textContent=[...main.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("");
+if(wide.matches){const t=toc.getBoundingClientRect(),q=a.getBoundingClientRect();
+if(q.top<t.top+40||q.bottom>t.bottom-40)toc.scrollTop+=q.top-t.top-t.height/3}};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(spot)}};
+addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);spot()})();</script>
+</body>
+</html>

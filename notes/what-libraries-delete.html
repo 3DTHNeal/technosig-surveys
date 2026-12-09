@@ -21,6 +21,10 @@ footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); 
 main { max-width: 760px; }
 h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
 article > p:first-of-type { color: var(--dim); }
+.deeper { margin: 0 0 22px; padding: 10px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 3px solid var(--glow); border-radius: 6px;
+  font-size: 14px; }
+.deeper span { color: var(--dim); }
 
 .prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
   margin: 36px 0 12px; }
@@ -45,7 +49,8 @@ article > p:first-of-type { color: var(--dim); }
 .tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
 --tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
 --tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
---tsnav-c-sandpile:light-dark(#b4532d,#f08a5c)}
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
 [data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
 [data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
 --tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
@@ -67,6 +72,13 @@ article > p:first-of-type { color: var(--dim); }
 --tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
 --tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
 --tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfaf6,#0d1018);--tsnav-panel:light-dark(#f1efe6,#151a24);
+--tsnav-ink:light-dark(#1a1d24,#ecedf3);--tsnav-ink2:light-dark(#474d5c,#b3b9c9);--tsnav-line:light-dark(#e2dfd3,#262d3b);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:2px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f7fbfb,#0b1414);--tsnav-panel:light-dark(#e8f2f1,#112020);
+--tsnav-ink:light-dark(#102020,#e3f2f0);--tsnav-ink2:light-dark(#3c5654,#9fbdb9);--tsnav-line:light-dark(#cfe2df,#1e3433);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#2c5aa0,#8fb6ff));--tsnav-rule-h:2px}
 
 .tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
 background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
@@ -92,6 +104,8 @@ padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
 .tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
 .tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
 .tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
 .tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
 background:var(--tsnav-accent);z-index:1}
 [data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
@@ -101,6 +115,13 @@ background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent
 [data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
 [data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
 border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
 .tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
 border-radius:6px}
 
@@ -137,6 +158,9 @@ text-transform:uppercase;color:var(--tsnav-accent)}
 @media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
 @media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
 
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
 @media (max-width:640px){
 .tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
@@ -150,18 +174,19 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </head>
 <body>
 <!-- technosig:nav -->
-<nav class="tsnav-bar" data-tsnav="fence" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a></div></div></nav>
-<nav class="tsnav-sub" data-tsnav="fence" aria-label="The fence lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Chesterton&#x27;s fence</b><span>Was what a library deleted still in use?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/fence.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/what-libraries-delete.html" aria-current="page">What libraries delete</a></span></div></nav>
+<nav class="tsnav-bar" data-tsnav="fence" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../notes/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../notes/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="fence" aria-label="The fence lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Chesterton&#x27;s fence</b><span>Was what a library deleted still in use?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/fence.html">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/what-libraries-delete.html" aria-current="page">What libraries delete</a><a class="tsnav-page" href="../notes/fence-in-depth.html">In depth</a></span></div></nav>
 <script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
 <!-- /technosig:nav -->
 <main>
 <article class="prose">
 <h1>Most of what a library deletes is still in use</h1>
 <p>In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes.</p>
+<p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="fence-in-depth.html">The fence lens in depth</a></p>
 <p><a href="../explainers/fence.html">An illustrated explainer</a> draws the census as a fence, with worn paths to the functions still in use when they went.</p>
-<h2>Why count deletions</h2>
+<h2 id="why-count-deletions">Why count deletions</h2>
 <p>technosig is for finding complexity that can be reduced. A way of reading code that claims to find it can be tested against what a repo later simplified, but only if there is enough simplification to test against. A first try compared snapshots of six libraries five years apart and found eleven removed parameters and fourteen moved functions: far too few. So this counts every commit instead.</p>
-<h2>The census</h2>
+<h2 id="the-census">The census</h2>
 <p>For every first-parent commit that changed Python, from each repo&#x27;s first commit to a recent one, the census compares the functions in each changed file before and after.</p>
 <div class="table"><table>
 <thead><tr><th>Event</th><th>What the commit did</th></tr></thead>
@@ -207,7 +232,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>It comes in bursts.</strong> Of the 196 parameters with a default that httpx dropped, 149 went in 2019 and 2020. requests has dropped none since 2015 and deleted six functions since 2018. A few years of a settled library see almost nothing, which is what the first try ran into.</li>
 <li><strong>Commit subjects miss most of it.</strong> Of the 1,160 commits in the first eleven histories that drop a parameter or delete a function, 30% say remove, drop, delete, unused, simplify, clean up, deprecate or refactor in their subject. So do 7.5% of the others.</li>
 </ul>
-<h2>Most deleted functions were in use</h2>
+<h2 id="most-deleted-functions-were-in-use">Most deleted functions were in use</h2>
 <p>Each repo was read at the commit before every commit that deleted a function: no reading can come nearer. A function is read when it sits at module level, its name is defined once in the repo&#x27;s code and it has no decorator. That covers about half of the deletions.</p>
 <div class="table"><table>
 <thead><tr><th>Repos</th><th class="num">Deleted functions read</th><th class="num">Called by the repo&#x27;s code the commit before</th></tr></thead>
@@ -219,7 +244,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </table></div>
 <p>The brackets are 95% intervals. The share is above one half in each of the first eleven repos. Of the six new ones, structlog alone is below it, at 7 of 25. A hand check of twenty deleted functions that read as called, five each from black, flask, click and requests, found a real caller for every one.</p>
 <p>Of the functions in use when they went, 60% to 66% had a caller that stayed. The code around them was rewritten to do without them, which removing a feature or a script whole can&#x27;t explain.</p>
-<h2>Unused functions go more often, but they are few</h2>
+<h2 id="unused-functions-go-more-often-but-they-are-few">Unused functions go more often, but they are few</h2>
 <div class="table"><table>
 <thead><tr><th>How much likelier to be deleted in the next commit</th><th>Six explored</th><th>Five held out</th><th>Six new</th></tr></thead>
 <tbody>
@@ -230,10 +255,10 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <p>Each figure is an odds ratio, with its 95% interval.</p>
 <ul>
 <li><strong>Unused functions are a minority of what goes:</strong> 19% of what the five held-out libraries deleted, and 8% of what the six explored first did. A dead-code finder is right that they go more often, and blind to the rest.</li>
-<li><strong>Most of them are public.</strong> In the five, 85 of the 104 were public functions that nothing inside the repo calls, such as werkzeug&#x27;s <code>safe_str_cmp</code> and <code>pbkdf2_hex</code>, which went with the rest of its deprecated code, and marshmallow&#x27;s <code>from_iso</code> and <code>float_to_decimal</code>, in a commit titled &quot;Remove unused functions&quot;. requests is the exception: the public functions nothing inside it calls are its API, and they stay.</li>
+<li><strong>Most of them are public.</strong> In the five, 85 of the 104 were public functions that nothing inside the repo calls, such as werkzeug&#x27;s <code>safe_str_cmp</code> and <code>pbkdf2_hex</code>, which went with the rest of its deprecated code, and marshmallow&#x27;s <code>from_iso</code> and <code>float_to_decimal</code>, in a commit titled &quot;Remove dead utils code&quot;. requests is the exception: the public functions nothing inside it calls are its API, and they stay.</li>
 <li><strong>Called once is small and steady.</strong> It survives the function&#x27;s size held fixed (1.52 [1.20, 1.91] on the eleven held out), but on the six new libraries its interval reaches 1.</li>
 </ul>
-<h2>What became of the functions deleted in use</h2>
+<h2 id="what-became-of-the-functions-deleted-in-use">What became of the functions deleted in use</h2>
 <p>For each function deleted while code called it, with a caller that stayed, the commit that deleted it shows what the callers do instead.</p>
 <div class="table"><table>
 <thead><tr><th>Fate</th><th>What the callers did</th><th class="num">Six explored</th><th class="num">Eleven held out</th></tr></thead>
@@ -252,21 +277,21 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>dropped:</strong> the <code>with_metaclass</code> compatibility helper, in flask and packaging alike, when they dropped Python 2.</li>
 </ul>
 <p>A rename that comes with a rewrite looks like a deletion to the census, so these were counted as deleted. Taken out, the share of deleted functions in use is still 78% in the six explored and 66% [59%, 72%] in the eleven held out.</p>
-<h2>A lens that failed</h2>
+<h2 id="a-lens-that-failed">A lens that failed</h2>
 <p>John Ousterhout&#x27;s <em>A Philosophy of Software Design</em> warns against shallow modules, which hide too little to be worth their interface. At the grain of one function, the plainest case is his pass-through: a body that hands its parameters on to one other call. If such functions were what libraries cleared away, a pass-through would be deleted more often than another function of its size and call count. It isn&#x27;t: 0.62 [0.16, 1.45] on the six explored and 2.84 [0.66, 11.33] on the eleven held out. A small body fails too, at 1.70 [0.95, 2.74]. The fate that idea predicts, inlining, is 4% to 9% of what happened.</p>
 <p>Parameters fared no better. A parameter every caller passes the same value is dropped no more often than one they vary: 1.09 [0.32, 3.97], on 67 drops in the five held-out libraries. And seventeen histories gave only 101 dropped parameters with a default that a reading could match, too few for the plainer test: whether a parameter nobody passes is dropped more often.</p>
-<h2>What it means</h2>
+<h2 id="what-it-means">What it means</h2>
 <ol>
 <li><strong>Dead code is real and small.</strong> A function nothing calls is four or five times likelier to go, and it is a fifth or less of what goes.</li>
 <li><strong>Most simplification removes code that works.</strong> When callers are rewritten without a function, they rarely absorb it. Its job moves to something else, or ends.</li>
 <li><strong>Seeing it coming means reading two things at once:</strong> a function and what could take its place, such as a standard library function at the oldest Python the repo supports, or a function and whether its callers still need what it does. A lens that judges one function alone is aiming at the 4% to 9%.</li>
 </ol>
-<h2>How it was tested</h2>
+<h2 id="how-it-was-tested">How it was tested</h2>
 <ul>
 <li><strong>Committed before reading.</strong> The six libraries explored first were requests, flask, click, attrs, rich and black. The hypotheses and scripts were then committed, and run unchanged, before the five held out were read (werkzeug, jinja, httpx, starlette and marshmallow), and again before six that no experiment had read (uvicorn, structlog, packaging, pip-tools, cattrs and responses). The fates were committed before the eleven held out were read.</li>
 <li><strong>Odds and intervals.</strong> The odds ratios are Mantel-Haenszel, within strata of repo, reading, and whether the name is public or private (a leading underscore); for the shallow function, also call count and size. The intervals resample readings within each repo.</li>
 <li><strong>Known flaws.</strong> Folders named <code>testsuite</code>, <code>scripts</code>, <code>bench</code> or <code>gallery</code> count as code: flask&#x27;s <code>scripts</code> holds a fifth of its deletions. Files that today&#x27;s Python can&#x27;t parse are skipped, which undercounts the years before Python 3, most in jinja and werkzeug. Methods are left out of the figures above: a method that overrides one from outside the repo is called by a framework the reading can&#x27;t see.</li>
-<li><strong>The scripts are part of technosig</strong>, which is not open source. The repos and their tips are listed so the counts can be checked another way.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source. The repos and their tips are listed so the counts can be checked another way, and <a href="fence-in-depth.html">Fence in depth</a> gives every rule, constant and seed needed to rebuild them.</li>
 </ul>
 </article>
 <footer>

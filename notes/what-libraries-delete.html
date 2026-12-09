@@ -48,6 +48,7 @@ article > p:first-of-type { color: var(--dim); }
 <article class="prose">
 <h1>Most of what a library deletes is still in use</h1>
 <p>In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes.</p>
+<p><a href="../explainers/fence.html">An illustrated explainer</a> draws the census as a fence, with worn paths to the functions still in use when they went.</p>
 <h2>Why count deletions</h2>
 <p>technosig is for finding complexity that can be reduced. A way of reading code that claims to find it can be tested against what a repo later simplified, but only if there is enough simplification to test against. A first try compared snapshots of six libraries five years apart and found eleven removed parameters and fourteen moved functions: far too few. So this counts every commit instead.</p>
 <h2>The census</h2>

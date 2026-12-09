@@ -8,6 +8,7 @@ Each page is a technosig survey of one public Python repo at one commit: a map o
 
 - `index.html` lists the notes and the surveys.
 - `notes/` holds short write-ups of what the experiments behind the surveys found, including how far the surveys' lists hold up.
+- `explainers/` holds an illustrated page for each of four lenses, drawn from the data it was tested on, which its note links to. Each is a single file too, but it loads its typefaces from Google Fonts.
 - `<repo>.html` is one survey.
 - `licenses/<repo>/` holds the licence of each surveyed repo.
 

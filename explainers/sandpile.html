@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bak's sandpile in code</title>
+<meta name="claude:search" content="An illustrated explainer of an experiment that reads Bak's sandpile into a library's history: each commit is a grain, a function touched again soon after is a toppling, and a run of such touches is an avalanche. A live sandpile drops grains and records its avalanches; below, black's real history is drawn as strata of touches that the reader can shuffle against the experiment's two null models. Charts show six libraries and the failed tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE a field report from a physics of change: sober, tactile, with one live toy
+   IDEA a sand table under a funnel: the Bak-Tang-Wiesenfeld pile, grains falling at its centre and avalanches running out
+   PICTURE the pile itself, live, coloured by how many grains each cell holds, with its avalanche sizes counted beside it
+   COLOUR warm sand ground, umber ink; the pile's four heights in umber, terracotta, ochre and pale sand; turquoise for what topples
+   TYPE Archivo wide and heavy for titles, Archivo for text
+   LAYOUT title and finding across the top; the pile large on the left, its tally and readouts on the right; on a phone, title, pile, tally */
+:root{color-scheme:light dark;
+  --bg:light-dark(#efdfba,#16110c);--ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--ink3:light-dark(#7a6450,#a48f70);
+  --line:light-dark(#d9c49a,#33281d);--panel:light-dark(#f6ead0,#1e1711);--deep:light-dark(#2b1f16,#0d0906);
+  --h0:#2e2119;--h1:#9a5532;--h2:#d8964a;--h3:#f5dfae;--fall:light-dark(#11837f,#2fc0b8);--accent:light-dark(#b4532d,#f08a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:800;line-height:1.04;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.8vw,52px);max-width:22ch}
+h2{font-size:clamp(25px,3vw,34px);margin-bottom:14px}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+p,li{color:var(--ink2)}
+strong{color:var(--ink);font-weight:700}
+code{font:.86em ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--panel);padding:.05em .35em;border-radius:4px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:3px}
+.kicker{color:var(--ink3);font-size:14px;margin-bottom:12px}
+.lede{font-size:18px;margin:16px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);margin-top:26px;align-items:stretch}
+.fig{position:relative;min-height:340px}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.table{background:var(--deep);border-radius:8px;aspect-ratio:1/1;min-height:0;box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--h1) 60%,var(--deep)),0 22px 40px -26px rgba(40,20,5,.55)}
+.side{display:grid;gap:18px;align-content:start}
+.count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.count div{border-top:3px solid var(--tone,var(--ink));padding-top:6px}
+.count b{display:block;font:800 clamp(28px,3.4vw,40px)/1 Archivo,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;color:var(--tone,var(--ink))}
+.count span{font-size:14px;color:var(--ink2)}
+.hist{min-height:220px;background:var(--panel);border-radius:8px}
+.small{font-size:14px;color:var(--ink3);margin:0}
+button{font:600 15px/1.2 Archivo,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:8px 18px;cursor:pointer}
+button:hover{border-color:var(--ink3)}
+button:focus-visible{outline:2px solid var(--fall);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tinted{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--ink3);padding:8px 14px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:600}
+.strata{min-height:520px;background:var(--bg);border-radius:8px}
+.readout{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0 10px;font-size:15px;color:var(--ink2)}
+.readout b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:6px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--ink2)}
+.key i{display:inline-block;width:20px;height:8px;border-radius:4px;margin-right:7px;vertical-align:1px;background:var(--c)}
+.key i.d{width:8px}
+.chart{min-height:330px}
+.chart.short{min-height:220px}
+svg text{font:13.5px Archivo,sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tinted svg text{stroke:var(--panel)}
+svg text.k{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;transform:translate(-50%,-130%);white-space:nowrap;display:none;z-index:2}
+ol.means{padding-left:1.3em;display:grid;gap:10px}
+footer p{font-size:14px;color:var(--ink3)}
+@media(max-width:820px){.hero,.two{grid-template-columns:minmax(0,1fr)}.table{max-height:80vh;width:min(100%,80vh);justify-self:center}}
+@media(max-width:520px){.strata{min-height:440px}table{font-size:13.5px}}
+</style>
+</head>
+<body>
+<section class="band">
+  <div class="wrap">
+    <div class="kicker">technosig · the sandpile lens</div>
+    <h1>Change comes in runs, mostly by season, and the runs predict nothing</h1>
+    <p class="lede">Drop grains on a sandpile one at a time: most do nothing, and a few set off an avalanche. In a library's history a commit is a grain, and a function touched again within ten commits has toppled. Touches do come in runs. But most of that is a function's busy season, and how often it was touched says everything its runs do.</p>
+    <div class="hero">
+      <div class="fig table" id="pile"><canvas aria-label="A live Bak-Tang-Wiesenfeld sandpile seen from above: grains fall at the centre, cells coloured from dark umber with no grain to pale sand with three, toppling cells flashing turquoise"></canvas></div>
+      <div class="side">
+        <div class="count">
+          <div style="--tone:var(--fall)"><b id="last">0</b><span>cells toppled by the last grain</span></div>
+          <div><b id="grains">0</b><span>grains dropped since you arrived</span></div>
+        </div>
+        <div>
+          <div class="fig hist" id="hist" role="img" aria-label="How many avalanches of each size the pile has had, on log scales"></div>
+          <p class="small" style="margin-top:8px">Avalanches by size, on log scales. A straight-ish line, many small and a few huge with no typical size, is the mark of what Bak called self-organised criticality.</p>
+        </div>
+        <div class="row"><button id="pour" type="button" aria-pressed="false">Pour faster</button><button id="pause" type="button">Pause</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>From the sand table to a history</h2>
+      <p>Per Bak, Chao Tang and Kurt Wiesenfeld's pile (1987) builds itself to the edge of collapse with no tuning: any grain can set off an avalanche of any size. If code worked like that, some changes would settle and others would set off more, and the places where change runs in avalanches would be where to aim.</p>
+      <p>Touches also cluster for dull reasons. So the runs face two nulls: the commits in any order, which keeps how often each function is touched; and the commits shuffled only inside blocks of 50, which keeps a function's season, the stretch when it was being worked on.</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>On the sand table</th><th>In a history</th></tr></thead>
+        <tbody>
+          <tr><td>A grain dropped</td><td>A commit that changed Python</td></tr>
+          <tr><td>The cell it lands on</td><td>Each function the commit touched</td></tr>
+          <tr><td>A cell that topples onto its neighbours</td><td>A follow-up: the same function touched again within the next 10 commits</td></tr>
+          <tr><td>An avalanche</td><td>A run of touches, each within 10 commits of the one before</td></tr>
+          <tr><td>The pile</td><td>The functions of the call graph at a snapshot near 2022-01-01, followed to late 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Black's history, grain by grain</h2>
+    <p>Each row is one of black's 64 most-touched functions, grouped by file; each mark is a commit that touched it, over the 724 that changed Python from <code>4f5268a</code> to <code>c0e143e</code>. Touches within 10 commits of each other are joined into an avalanche. Shuffle the commits to see what the runs look like without their timing, and with their season kept.</p>
+    <div class="row" role="group" aria-label="Order of commits" id="orders"></div>
+    <div class="readout" aria-live="polite"><span><b id="rate">0.176</b>follow-ups per touch, all 289 functions</span><span id="drawNote"></span></div>
+    <div class="fig strata" id="strata" role="img" aria-label="Touches of black's 64 most-touched functions across 724 commits, with runs of nearby touches joined"><div class="tip"></div></div>
+    <div class="key" style="margin-top:10px"><span><i style="--c:var(--accent)"></i>an avalanche: touches within 10 commits</span><span><i class="d" style="--c:var(--ink3)"></i>a lone touch</span></div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>In six libraries, the season explains the runs</h2>
+      <p>Follow-ups beat a random order in all six libraries, clearly in click and black. Against the blocks of 50, only rich and black show more than their seasons explain. Each null is 200 draws; p is the share of draws with as many follow-ups or more.</p>
+      <div class="key" style="margin-bottom:4px"><span><i class="d" style="--c:var(--accent)"></i>as it happened</span><span><i class="d" style="--c:var(--ink3)"></i>any order</span><span><i class="d" style="--c:var(--fall)"></i>blocks of 50</span></div>
+      <div class="fig chart" id="six" role="img" aria-label="Follow-ups per touch for six libraries, as they happened and under two nulls"></div>
+    </div>
+    <div>
+      <h2>And the runs predict nothing churn doesn't</h2>
+      <p>The followed commits were cut in half. A function's excess is its first-half follow-ups less what the block null gives it. With first-half touches and its size held fixed, excess predicts neither touches nor fixing touches in the second half. Churn alone, how often a function was touched, carries over.</p>
+      <div class="fig chart short" id="forest" role="img" aria-label="Partial correlations with 95% intervals: excess against later touches and fixes, both crossing zero, and churn against later touches, well above it"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>What it means</h2>
+      <ol class="means">
+        <li><strong>Change comes in runs, but mostly by season.</strong> A function worked on for a stretch and then left alone accounts for most of what looks like an avalanche.</li>
+        <li><strong>Runs add nothing to churn.</strong> How often a function was touched carries over to how often it will be. Whether those touches came in runs does not.</li>
+        <li><strong>The lens's finding was a place, not an edit</strong>: where to aim. With churn as good a pointer, it has no place to point that churn doesn't.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>How it was tested</h2>
+      <p>Six libraries, snapshots near 2022-01-01 to tips in late 2026: requests <code>17e6e27</code>, flask <code>660994e</code>, click <code>051d57c</code>, attrs <code>c162c78</code>, rich <code>aa4546a</code>, black <code>4f5268a</code>. Both hypotheses were written into the script before the history was read, though not committed first, and all six had been read by earlier experiments, so this is exploratory. Correlations are partial Spearman, functions resampled within library, pooled by function count; fixes are read from commit subjects, in the four libraries with at least five fixed functions.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band tinted">
+  <div class="wrap">
+    <p>The pile is a standard Bak-Tang-Wiesenfeld model run in this page. Black's strata are its real touches, and the shuffles are drawn here as in the experiment. The six-library figures are from the note <a href="../notes/three-starter-lenses.html">Three starter lenses</a>. technosig is not open source, so these runs can't be repeated from here.</p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"repo":"psf/black","snapshot":"4f5268a","tip":"c0e143e","commits":724,"functions":289,"touches":1182,"bugs":[1,5,13,27,33,34,46,49,59,79,88,90,91,103,104,114,115,118,120,135,136,140,143,145,147,148,150,152,153,154,157,158,159,162,164,171,176,178,189,194,203,204,205,207,208,217,223,225,230,233,236,238,239,240,244,246,250,252,254,256,257,269,270,271,278,279,280,281,289,291,292,293,295,300,301,306,309,310,313,314,318,320,322,323,324,325,327,337,338,343,345,346,347,348,349,351,352,354,359,361,364,367,370,371,372,373,375,377,378,386,388,389,390,394,397,400,401,402,404,407,409,410,413,414,415,419,423,425,427,429,432,442,444,447,448,449,453,455,456,457,458,459,460,463,465,467,468,471,472,482,484,492,497,505,507,508,509,511,512,513,514,515,518,521,528,545,554,559,564,572,574,579,580,581,582,586,590,593,595,596,597,601,604,606,608,610,611,613,618,634,635,636,637,641,642,644,650,651,653,654,655,657,658,659,660,661,662,663,665,667,668,669,671,672,673,674,676,678,680,684,686,690,691,694,696,697,701,702,705,706,707,708,709,710,712,713,714,715,717,721,723],"rows":[{"name":"test_idempotent_any_syntatically_valid_python","file":"fuzz.py","t":[23,30,234,399,430,464,484]},{"name":"format_str","file":"src/black/__init__.py","t":[2,26,53,84,129,134,155,160,243,255,270,322,331,417,424,443,445,464,469,568,591,611,614,633,697,707,719]},{"name":"get_features_used","file":"src/black/__init__.py","t":[2,72,77,82,97,155,186,280,331,335,417,443,445,452,485,719]},{"name":"main","file":"src/black/__init__.py","t":[3,8,12,14,16,24,38,40,44,46,67,104,105,107,125,130,138,151,158,161,177,189,190,191,214,255,273,274,298,301,353,358,439,440,445,452,461,475,585,598,609,628,644,681,689,711]},{"name":"get_sources","file":"src/black/__init__.py","t":[3,24,106,110,131,132,135,154,191,206,214,251,258,293,312,313,373,411,445,461,585]},{"name":"assert_equivalent","file":"src/black/__init__.py","t":[15,34,45,320,356,497]},{"name":"format_file_in_place","file":"src/black/__init__.py","t":[125,187,255,424,571,587]},{"name":"format_stdin_to_stdout","file":"src/black/__init__.py","t":[187,255,424,445,464,571,631,649]},{"name":"read_pyproject_toml","file":"src/black/__init__.py","t":[189,198,255,297,445,501,534]},{"name":"reformat_one","file":"src/black/__init__.py","t":[213,255,440,556,609,610,624]},{"name":"decode_bytes","file":"src/black/__init__.py","t":[411,424,464,469,484]},{"name":"get_cache_info","file":"src/black/cache.py","t":[213,222,248,264,281,283,300,358,536,548,609,687]},{"name":"filter_cached","file":"src/black/cache.py","t":[213,222,248,264,281,283,300,358,536,548,609,687]},{"name":"write_cache","file":"src/black/cache.py","t":[213,222,248,264,281,283,300,358,536,548,609,687]},{"name":"convert_one_fmt_off_pair","file":"src/black/comments.py","t":[53,90,160,169,243,270,281,295,343,380,433,442,447,457,514,539,648]},{"name":"generate_ignored_nodes","file":"src/black/comments.py","t":[53,70,90,91,118,140,160,243,390,433,442,445,456,690]},{"name":"list_comments","file":"src/black/comments.py","t":[53,160,265,295,407,433,568,670,710]},{"name":"generate_comments","file":"src/black/comments.py","t":[53,160,265,433,568,664,670]},{"name":"make_comment","file":"src/black/comments.py","t":[53,160,411,433,442,456,464]},{"name":"normalize_fmt_off","file":"src/black/comments.py","t":[53,160,243,270,514,539]},{"name":"find_project_root","file":"src/black/files.py","t":[3,104,201,307,313,350,445,511,585,681]},{"name":"normalize_path_maybe_ignore","file":"src/black/files.py","t":[3,49,293,312,313,358,445]},{"name":"find_pyproject_toml","file":"src/black/files.py","t":[3,42,189,445,585]},{"name":"parse_pyproject_toml","file":"src/black/files.py","t":[50,161,302,307,445,630]},{"name":"gen_python_files","file":"src/black/files.py","t":[132,202,206,216,244,251,312,313,445,461,564]},{"name":"LineGenerator.visit_STRING","file":"src/black/linegen.py","t":[2,74,86,88,139,152,156,160,249,284,309,330,375,380,573,618]},{"name":"LineGenerator.visit_default","file":"src/black/linegen.py","t":[2,53,160,265,330,433,568,670]},{"name":"transform_line","file":"src/black/linegen.py","t":[14,25,163,165,226,236,240,294,466,502,509,569,583,594,700]},{"name":"LineGenerator.visit_simple_stmt","file":"src/black/linegen.py","t":[33,211,277,279,288,294,333,445,526,645]},{"name":"right_hand_split","file":"src/black/linegen.py","t":[34,133,142,164,165,166,242,248,257,264,267,294,378,445,507,521,555,564,569,592,605,615,621,623]},{"name":"normalize_invisible_parens","file":"src/black/linegen.py","t":[53,55,64,69,72,155,159,160,252,256,294,324,332,380,417,422,433,445,451,452,456,464,472,507,523,524,543,561,563,578,667,669,703,715]},{"name":"maybe_make_parens_invisible_in_atom","file":"src/black/linegen.py","t":[55,64,144,153,194,223,314,367,372,394,396,397,417,433,451,464,523,554,557,575,633,642,645,647,692,719]},{"name":"left_hand_split","file":"src/black/linegen.py","t":[68,133,163,271,382,410,432,445,464]},{"name":"bracket_split_build_line","file":"src/black/linegen.py","t":[133,160,188,265,302,317,359,696]},{"name":"run_transformer","file":"src/black/linegen.py","t":[143,163,165,502,569,616,617]},{"name":"delimiter_split","file":"src/black/linegen.py","t":[163,294,316,318,506,589,608,641]},{"name":"LineGenerator.visit_STANDALONE_COMMENT","file":"src/black/linegen.py","t":[442,447,456,528,671]},{"name":"EmptyLineTracker._maybe_empty_lines","file":"src/black/lines.py","t":[0,80,129,160,169,170,171,182,209,211,241,275,284,286,290,294,296,368,452,460,464,490,516,547,562,568,664,693,695]},{"name":"EmptyLineTracker._maybe_empty_lines_for_class_or_def","file":"src/black/lines.py","t":[0,20,31,129,160,170,211,219,285,294,296,445,452,490,493,516,595]},{"name":"Line.has_magic_trailing_comma","file":"src/black/lines.py","t":[27,54,101,160,260,287]},{"name":"can_omit_invisible_parens","file":"src/black/lines.py","t":[34,166,168,257,294,445,465,521,545,583,608,623,714]},{"name":"EmptyLineTracker.maybe_empty_lines","file":"src/black/lines.py","t":[129,148,232,253,265,284,294,296,429,464,490]},{"name":"Line.append","file":"src/black/lines.py","t":[133,218,287,331,411,443,546,608,641]},{"name":"is_line_short_enough","file":"src/black/lines.py","t":[165,173,176,276,294,327,412,445,452,458,459,464,530,720]},{"name":"Mode.get_cache_key","file":"src/black/mode.py","t":[12,16,47,125,298,300,362,482]},{"name":"whitespace","file":"src/black/nodes.py","t":[2,29,72,77,176,218,294,331,352,380,443,452,466,620]},{"name":"is_stub_suite","file":"src/black/nodes.py","t":[203,277,279,288,294,701]},{"name":"is_docstring","file":"src/black/nodes.py","t":[250,254,284,331,380,551]},{"name":"stringify_ast","file":"src/black/parsing.py","t":[2,13,56,199,204,262,320,328,392,452]},{"name":"lib2to3_parse","file":"src/black/parsing.py","t":[2,21,228,355,406,494,556]},{"name":"parse_single_version","file":"src/black/parsing.py","t":[2,85,128,172,199,303]},{"name":"normalize_string_quotes","file":"src/black/strings.py","t":[331,375,549,550,704]},{"name":"StringMerger._merge_string_group","file":"src/black/trans.py","t":[55,103,146,149,157,259,377,411,513,520,552,640]},{"name":"StringParenStripper.do_match","file":"src/black/trans.py","t":[55,149,378,506,629,718]},{"name":"StringMerger.do_match","file":"src/black/trans.py","t":[55,146,149,240,359]},{"name":"StringParenWrapper._assign_match","file":"src/black/trans.py","t":[55,281,445,594,652]},{"name":"StringParenWrapper._dict_match","file":"src/black/trans.py","t":[55,141,147,445,594]},{"name":"StringParenWrapper.do_splitter_match","file":"src/black/trans.py","t":[108,141,149,173,467,582,594,646,647,652,659]},{"name":"StringSplitter.do_transform","file":"src/black/trans.py","t":[120,145,149,173,527]},{"name":"StringParenWrapper.do_transform","file":"src/black/trans.py","t":[141,149,281,378,579,582,652]},{"name":"StringMerger._validate_msg","file":"src/black/trans.py","t":[146,369,378,491,640]},{"name":"StringMerger._merge_string_group.make_naked","file":"src/black/trans.py","t":[157,259,377,513,640]},{"name":"StringSplitter._get_break_idx","file":"src/black/trans.py","t":[173,281,445,527,646]},{"name":"generate_tokens","file":"src/blib2to3/pgen2/tokenize.py","t":[175,178,179,201,207,331,337,338,344,347,391,401,402,403,443,445,451,485]}],"all":[[23,30,234,399,430,464,484],[445,479],[66,365,479],[445,479],[479],[479],[445,479],[445,450,479],[66,479],[479],[479],[445,479],[365,479],[479],[365,445,479],[365,479],[192,479],[119],[189,198,255,297,445,501,534],[445],[3,8,12,14,16,24,38,40,44,46,67,104,105,107,125,130,138,151,158,161,177,189,190,191,214,255,273,274,298,301,353,358,439,440,445,452,461,475,585,598,609,628,644,681,689,711],[3,24,106,110,131,132,135,154,191,206,214,251,258,293,312,313,373,411,445,461,585],[439],[255,556],[213,255,440,556,609,610,624],[73,87,93,105],[73,105],[125,187,255,424,571,587],[187,255,424,445,464,571,631,649],[26,255,475,497],[134,160,255],[16,361],[16,698,716],[535],[134,160],[2,26,53,84,129,134,155,160,243,255,270,322,331,417,424,443,445,464,469,568,591,611,614,633,697,707,719],[411,424,464,469,484],[2,72,77,82,97,155,186,280,331,335,417,443,445,452,485,719],[445],[485],[15,34,45,320,356,497],[26,255,266,356],[450],[146,281],[445],[281,509,655],[445,720],[519,688],[213],[609],[213,222,248,264,281,283,300,358,536,548,609,687],[213,222,248,264,281,283,300,358,536,548,609,687],[213,222,248,264,281,283,300,358,536,548,609,687],[53,160,265,433,568,664,670],[53,160,265,295,407,433,568,670,710],[53,160,411,433,442,456,464],[53,160,243,270,514,539],[53,90,160,169,243,270,281,295,343,380,433,442,447,457,514,539,648],[53,70,90,91,118,140,160,243,390,433,442,445,456,690],[53,160,433,456],[53,118,160,433],[261,445,632],[120,126],[224],[445],[3,104,201,307,313,350,445,511,585,681],[3,42,189,445,585],[50,161,302,307,445,630],[42,201,313],[201,461,585,619],[3,49,293,312,313,358,445],[445],[132,202,206,216,244,251,312,313,445,461,564],[571],[137,193,201,206],[93],[93],[364,380,685],[380,482],[411],[364,482,566],[482,606],[345],[675],[168,294],[2,53,160,265,330,433,568,670],[53,155,554],[53,155],[211,277,294],[33,211,277,279,288,294,333,445,526,645],[90,168,294,708],[442,447,456,528,671],[673],[2,74,86,88,139,152,156,160,249,284,309,330,375,380,573,618],[14,25,163,165,226,236,240,294,466,502,509,569,583,594,700],[163,165,502,569],[68,133,163,271,382,410,432,445,464],[34,133,142,164,165,166,242,248,257,264,267,294,378,445,507,521,555,564,569,592,605,615,621,623],[133,160,188,265,302,317,359,696],[56,163,265],[163,294,316,318,506,589,608,641],[163,257],[265],[53,55,64,69,72,155,159,160,252,256,294,324,332,380,417,422,433,445,451,452,456,464,472,507,523,524,543,561,563,578,667,669,703,715],[55,64,144,153,194,223,314,367,372,394,396,397,417,433,451,464,523,554,557,575,633,642,645,647,692,719],[27,54,281,445],[143,163,165,502,569,616,617],[133,218,287,331,411,443,546,608,641],[257],[257],[194,433],[194,433,599],[27,54,101,160,260,287],[433,576],[282,294,541],[281],[129,148,232,253,265,284,294,296,429,464,490],[0,80,129,160,169,170,171,182,209,211,241,275,284,286,290,294,296,368,452,460,464,490,516,547,562,568,664,693,695],[0,20,31,129,160,170,211,219,285,294,296,445,452,490,493,516,595],[533,599,663],[165,173,176,276,294,327,412,445,452,458,459,464,530,720],[34,166,168,257,294,445,465,521,545,583,608,623,714],[2],[414,473],[12,16,47,125,298,300,362,482],[2,29,72,77,176,218,294,331,352,380,443,452,466,620],[445],[445,554],[34],[445],[445],[118,445],[33],[250,254,284,331,380,551],[54,471,522],[332,443],[203,277,279,288,294,701],[203],[194,433,464],[526],[445],[331],[269],[2],[2,554],[445,504],[445,504],[445],[445],[265],[504],[2,21,161,228],[2,21,228,355,406,494,556],[406,481],[2,85,128,172,199,303],[2,172,199,303],[2],[2,13,56,199,204,262,320,328,392,452],[2,199,320],[556],[8,504],[284,323,508,602],[375,495,722],[420],[2,6,411,573],[331,375,549,550,704],[149,163],[423],[195],[55,146,149,240,359],[149],[149,596,607],[55,103,146,149,157,259,377,411,513,520,552,640],[157,259,377,513,640],[146,369,378,491,640],[55,149,378,506,629,718],[146,149,225,596],[149],[195],[173,652],[281],[108,149,467,646],[120,145,149,173,527],[173],[173],[411,646],[646],[409,527,646],[173,281,445,527,646],[646],[173,281,527,646],[652],[108,141,149,173,467,582,594,646,647,652,659],[281,445],[281,445],[55,281,445],[55,281,445,594,652],[55,141,147,445,594],[141,149,281,378,579,582,652],[195,281],[195,281,554],[51],[51],[51],[51],[51],[51],[51],[51],[51],[51],[51],[51],[185,235,263,477,483],[381,483],[109,112,483],[666],[201,580,666],[201,580,642,666],[666],[167],[331,391,443],[201,391],[201,391],[201,391,445,666],[201,391],[201,265],[201,445],[94,201,445,548],[201],[201,445,548,609],[201],[21],[201,366,403],[4,484],[201,400],[98,201,207,445],[445],[5,201],[201,239,666],[201,239],[4,201],[4],[4,666],[183,201,391,445],[201],[201],[201,207,403],[201,207,445],[201,403,487],[207,403],[201,403,445],[207,370,403],[201,445],[201],[179,391],[179,391],[179,391],[201,391,445,710],[179,201,391,710],[391,710],[201,268,391,710],[201,391,710],[391,401,445,710],[201,207,391,401,445],[201,207,391,401,445],[391,401,445],[201,391,401,445],[175,178,179,201,207,331,337,338,344,347,391,401,402,403,443,445,451,485],[21,228,548,609,666],[201,319,445],[445,531,666],[666],[445,525,539,666],[540],[201,445,666],[201,403],[540,666],[525,666],[525,666],[525,666],[445],[109,201,666],[666],[201,403,666],[666],[666],[666],[666]]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cssv = (k) => getComputedStyle(document.body).getPropertyValue(k).trim();
+
+// ---- the pile
+const N = 129, C0 = (N >> 1) * N + (N >> 1);
+const h = new Int32Array(N * N), flash = new Float32Array(N * N);
+function relax(record) {
+  let toppled = 0, stack = [];
+  for (let i = 0; i < N * N; i++) if (h[i] >= 4) stack.push(i);
+  while (stack.length) {
+    const next = [];
+    for (const i of stack) {
+      if (h[i] < 4) continue;
+      const q = h[i] >> 2; h[i] -= q * 4; toppled++; if (record) flash[i] = 1;
+      const x = i % N, y = (i / N) | 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < N - 1 ? i + 1 : -1, y > 0 ? i - N : -1, y < N - 1 ? i + N : -1]) if (j >= 0) { h[j] += q; if (h[j] >= 4) next.push(j); }
+    }
+    stack = next;
+  }
+  return toppled;
+}
+h[C0] = 1 << 14; relax(false);
+const sizes = new Map();
+let grains = 0, rate = 2, paused = false;
+function dropOne() {
+  h[C0] += 1; grains++;
+  const s = relaxFrom(C0);
+  if (s > 0) sizes.set(s, (sizes.get(s) || 0) + 1);
+  $("last").textContent = s.toLocaleString("en");
+  $("grains").textContent = grains.toLocaleString("en");
+}
+function relaxFrom(start) {
+  let toppled = 0, stack = [start];
+  while (stack.length) {
+    const i = stack.pop();
+    if (h[i] < 4) continue;
+    h[i] -= 4; toppled++; flash[i] = 1;
+    const x = i % N, y = (i / N) | 0;
+    if (x > 0) { h[i - 1]++; stack.push(i - 1); } if (x < N - 1) { h[i + 1]++; stack.push(i + 1); }
+    if (y > 0) { h[i - N]++; stack.push(i - N); } if (y < N - 1) { h[i + N]++; stack.push(i + N); }
+    if (h[i] >= 4) stack.push(i);
+  }
+  return toppled;
+}
+const pile = $("pile"), pc = pile.querySelector("canvas"), px = pc.getContext("2d");
+const img = new ImageData(N, N), off = document.createElement("canvas"); off.width = off.height = N;
+const ox = off.getContext("2d");
+const hex = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; };
+let pal = [], fall = [0, 0, 0];
+function colours() {
+  pal = ["--h0", "--h1", "--h2", "--h3"].map((k) => hex(cssv(k)));
+  const t = document.createElement("i"); t.style.color = "var(--fall)"; document.body.appendChild(t);
+  fall = getComputedStyle(t).color.match(/\d+/g).slice(0, 3).map(Number); t.remove();
+}
+function paintPile() {
+  const d = img.data;
+  for (let i = 0; i < N * N; i++) {
+    const c = pal[Math.min(3, h[i])], f = flash[i], o = i * 4;
+    d[o] = c[0] + (fall[0] - c[0]) * f; d[o + 1] = c[1] + (fall[1] - c[1]) * f; d[o + 2] = c[2] + (fall[2] - c[2]) * f; d[o + 3] = 255;
+    if (f > 0) flash[i] = f < 0.05 ? 0 : f * 0.86;
+  }
+  ox.putImageData(img, 0, 0);
+  const w = pile.clientWidth, hh = pile.clientHeight, dpr = devicePixelRatio || 1;
+  if (pc.width !== Math.round(w * dpr)) { pc.width = Math.round(w * dpr); pc.height = Math.round(hh * dpr); }
+  px.imageSmoothingEnabled = false;
+  const s = Math.min(pc.width, pc.height) - 12 * dpr;
+  px.clearRect(0, 0, pc.width, pc.height);
+  px.drawImage(off, (pc.width - s) / 2, (pc.height - s) / 2, s, s);
+}
+function drawHist() {
+  const s = $("hist"), W = s.clientWidth, H = s.clientHeight, L = 40, R = 14, T = 14, B = 30;
+  const bins = new Map();
+  for (const [size, n] of sizes) { const b = Math.floor(Math.log2(size)); bins.set(b, (bins.get(b) || 0) + n); }
+  const maxB = Math.max(12, ...bins.keys()), maxN = Math.max(1, ...bins.values());
+  const X = (b) => L + (b / (maxB + 1)) * (W - L - R), Y = (n) => T + (1 - Math.log10(n) / Math.log10(maxN * 1.5 + 1)) * (H - T - B);
+  let o = `<svg width="${W}" height="${H}">`;
+  for (const b of [0, 4, 8, 12, 16].filter((b) => X(b) + 44 < W - R)) o += `<text x="${X(b) + 2}" y="${H - 10}" text-anchor="start">${(2 ** b).toLocaleString("en")}</text>`;
+  const bw = Math.max(3, (W - L - R) / (maxB + 1) - 3);
+  for (const [b, n] of bins) o += `<rect x="${X(b)}" y="${Y(n)}" width="${bw}" height="${H - B - Y(n)}" rx="2" fill="var(--fall)"/>`;
+  o += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)"/><text x="${L - 6}" y="${T + 10}" text-anchor="end">${maxN}</text><text x="${L - 6}" y="${H - B}" text-anchor="end">1</text>`;
+  s.innerHTML = o + `<text x="${W - R}" y="${T + 10}" text-anchor="end">cells toppled →</text></svg>`;
+}
+let frame = 0;
+function tick() {
+  if (!paused) { for (let k = 0; k < rate; k++) dropOne(); }
+  paintPile();
+  if (++frame % 12 === 0) drawHist();
+  if (!reduce) requestAnimationFrame(tick);
+}
+$("pour").addEventListener("click", () => { rate = rate === 2 ? 16 : 2; $("pour").setAttribute("aria-pressed", String(rate > 2)); });
+$("pause").addEventListener("click", () => { paused = !paused; $("pause").textContent = paused ? "Drop grains" : "Pause"; if (reduce && !paused) { for (let k = 0; k < 40; k++) dropOne(); paintPile(); drawHist(); paused = true; $("pause").textContent = "Drop 40 grains"; } });
+for (let k = 0; k < 400; k++) { h[C0] += 1; const s = relaxFrom(C0); if (s > 0) sizes.set(s, (sizes.get(s) || 0) + 1); }
+flash.fill(0);
+colours();
+if (reduce) { paused = true; $("pause").textContent = "Drop 40 grains"; }
+
+// ---- black's strata
+const FOLLOW = 10, COMMITS = D.commits;
+let seed = 20261208;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function order(kind) {
+  const p = Array.from({ length: COMMITS }, (_, i) => i);
+  if (kind === "real") return p;
+  const cuts = kind === "any" ? [0, COMMITS] : [...Array.from({ length: Math.ceil(COMMITS / 50) }, (_, i) => i * 50), COMMITS];
+  for (let c = 0; c + 1 < cuts.length; c++) for (let i = cuts[c + 1] - 1; i > cuts[c]; i--) { const j = cuts[c] + Math.floor(rnd() * (i - cuts[c] + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  return p;
+}
+const follow = (times) => { let n = 0; for (let i = 1; i < times.length; i++) if (times[i] - times[i - 1] <= FOLLOW) n++; return n; };
+const touches = D.all.reduce((s, t) => s + t.length, 0);
+function rateFor(p) { let n = 0; for (const t of D.all) n += follow(t.map((c) => p[c]).sort((a, b) => a - b)); return n / touches; }
+const kinds = [["real", "As it happened"], ["any", "Any order"], ["blocks", "Blocks of 50"]];
+let kind = "real", perm = order("real");
+const means = {};
+for (const k of ["any", "blocks"]) { let s = 0; for (let i = 0; i < 200; i++) s += rateFor(order(k)); means[k] = s / 200; }
+$("orders").innerHTML = kinds.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === "real"}">${l}</button>`).join("");
+$("orders").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  kind = b.dataset.k; perm = order(kind);
+  [...$("orders").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  update(); drawStrata();
+});
+function update() {
+  $("rate").textContent = rateFor(perm).toFixed(3);
+  $("drawNote").textContent = kind === "real"
+    ? `Shuffled, 200 draws average ${means.any.toFixed(3)} in any order and ${means.blocks.toFixed(3)} in blocks of 50`
+    : `this draw; 200 draws average ${means[kind].toFixed(3)}, against ${rateFor(order("real")).toFixed(3)} as it happened`;
+}
+const files = [];
+for (const r of D.rows) { const f = r.file.replace(/^src\/black\//, ""); if (!files.length || files[files.length - 1].f !== f) files.push({ f, n: 0 }); files[files.length - 1].n++; }
+let rowsGeom = [];
+function drawStrata() {
+  const s = $("strata"), W = s.clientWidth, H = s.clientHeight, narrow = W < 620, L = narrow ? 8 : 122, R = 10, T = 6, B = 26;
+  const X = (c) => L + (c / (COMMITS - 1)) * (W - L - R), rh = (H - T - B) / D.rows.length;
+  let o = `<svg width="${W}" height="${H}">`, row = 0;
+  for (const g of files) {
+    const y0 = T + row * rh, y1 = y0 + g.n * rh;
+    o += `<rect x="${L}" y="${y0}" width="${W - L - R}" height="${y1 - y0}" fill="${files.indexOf(g) % 2 ? "var(--panel)" : "transparent"}"/>`;
+    if (!narrow && g.n >= 2) o += `<text x="${L - 10}" y="${(y0 + y1) / 2 + 4.5}" text-anchor="end" class="k">${g.f}</text>`;
+    else if (narrow && g.n >= 4) o += `<text x="${L + 4}" y="${y0 + 13}" style="font-size:12px">${g.f}</text>`;
+    row += g.n;
+  }
+  rowsGeom = [];
+  D.rows.forEach((r, i) => {
+    const y = T + rh * (i + 0.5), t = r.t.map((c) => perm[c]).sort((a, b) => a - b);
+    rowsGeom.push([y, r.name, t.length]);
+    let a = 0;
+    for (let k = 1; k <= t.length; k++) {
+      if (k < t.length && t[k] - t[k - 1] <= FOLLOW) continue;
+      if (k - a > 1) o += `<rect x="${X(t[a]) - 2}" y="${y - rh * 0.36}" width="${Math.max(4, X(t[k - 1]) - X(t[a]) + 4)}" height="${rh * 0.72}" rx="${rh * 0.36}" fill="var(--accent)"/>`;
+      else o += `<circle cx="${X(t[a])}" cy="${y}" r="${Math.max(1.6, rh * 0.28)}" fill="var(--ink3)"/>`;
+      a = k;
+    }
+  });
+  for (const c of [0, 100, 200, 300, 400, 500, 600, 700]) o += `<text x="${X(c)}" y="${H - 7}" text-anchor="middle">${c}</text>`;
+  s.querySelector("svg")?.remove();
+  s.insertAdjacentHTML("afterbegin", o + `<text x="${W - R}" y="${H - 7}" text-anchor="end" style="font-size:12px">commits →</text></svg>`);
+}
+const stip = $("strata").querySelector(".tip");
+$("strata").addEventListener("pointermove", (e) => {
+  const b = $("strata").getBoundingClientRect(), y = e.clientY - b.top;
+  let best = null, d = 1e9; for (const g of rowsGeom) { const q = Math.abs(g[0] - y); if (q < d) { d = q; best = g; } }
+  if (!best || d > 8) { stip.style.display = "none"; return; }
+  stip.textContent = `${best[1]} · ${best[2]} touches`; stip.style.left = e.clientX - b.left + "px"; stip.style.top = best[0] + "px"; stip.style.display = "block";
+});
+$("strata").addEventListener("pointerleave", () => { stip.style.display = "none"; });
+
+// ---- six libraries, and the forest
+const six = [["requests", 0.138, 0.103, "0.18", 0.147, "0.71"], ["flask", 0.193, 0.157, "0.15", 0.204, "0.63"], ["click", 0.24, 0.172, "<0.005", 0.225, "0.22"], ["attrs", 0.243, 0.236, "0.36", 0.246, "0.56"], ["rich", 0.09, 0.075, "0.13", 0.07, "0.03"], ["black", 0.176, 0.121, "<0.005", 0.153, "0.005"]];
+function drawSix() {
+  const s = $("six"), W = s.clientWidth, H = s.clientHeight, narrow = W < 480, L = 74, R = narrow ? 12 : 150, T = 8, B = 30;
+  const lo = 0.05, hi = 0.26, X = (v) => L + ((v - lo) / (hi - lo)) * (W - L - R), rh = (H - T - B) / six.length;
+  let o = `<svg width="${W}" height="${H}">`;
+  for (const v of [0.05, 0.1, 0.15, 0.2, 0.25]) o += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><text x="${X(v)}" y="${H - 9}" text-anchor="middle">${v.toFixed(2)}</text>`;
+  six.forEach(([n, real, any, pa, blk, pb], i) => {
+    const y = T + rh * (i + 0.5);
+    o += `<text x="${L - 12}" y="${y + 4.5}" text-anchor="end" class="k">${n}</text><line x1="${X(Math.min(real, any, blk))}" x2="${X(Math.max(real, any, blk))}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="3"/>`;
+    o += `<circle cx="${X(any)}" cy="${y}" r="6" fill="var(--ink3)"/><circle cx="${X(blk)}" cy="${y}" r="6" fill="var(--fall)"/><circle cx="${X(real)}" cy="${y}" r="7.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
+    if (!narrow) o += `<text x="${W - R + 14}" y="${y + 4.5}">p ${pa} · ${pb}</text>`;
+  });
+  if (!narrow) o += `<text x="${W - R + 14}" y="${T + 2}" style="font-size:12px">any · blocks</text>`;
+  s.innerHTML = o + "</svg>";
+}
+const forest = [["Excess predicts touches", 0.097, -0.027, 0.201, "six libraries"], ["Excess predicts fixing touches", -0.011, -0.127, 0.091, "four libraries"], ["Churn predicts touches", 0.286, 0.167, 0.391, "the cheap rival"]];
+function drawForest() {
+  const s = $("forest"), W = s.clientWidth, H = s.clientHeight, narrow = W < 520, L = narrow ? 8 : 210, R = 62, T = 10, B = 30;
+  const lo = -0.2, hi = 0.45, X = (v) => L + ((v - lo) / (hi - lo)) * (W - L - R), rh = (H - T - B) / forest.length;
+  let o = `<svg width="${W}" height="${H}"><line x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${H - B}" stroke="var(--ink3)" stroke-dasharray="3 4"/>`;
+  for (const v of [-0.1, 0, 0.1, 0.2, 0.3, 0.4]) o += `<text x="${X(v)}" y="${H - 9}" text-anchor="middle">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}</text>`;
+  forest.forEach(([n, e, a, b, sub], i) => {
+    const y = T + rh * (i + 0.5) + (narrow ? 6 : 0), col = i === 2 ? "var(--ink)" : "var(--accent)";
+    o += narrow ? `<text x="${L}" y="${y - 12}" class="k">${n}</text>` : `<text x="${L - 14}" y="${y}" text-anchor="end" class="k">${n}</text><text x="${L - 14}" y="${y + 16}" text-anchor="end" style="font-size:12.5px">${sub}</text>`;
+    o += `<line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><circle cx="${X(e)}" cy="${y}" r="6.5" fill="${col}"/><text x="${X(b) + 8}" y="${y + 4.5}" class="k">${e > 0 ? "+" : "−"}${Math.abs(e).toFixed(3)}</text>`;
+  });
+  s.innerHTML = o + "</svg>";
+}
+const ro = new ResizeObserver(() => { drawStrata(); drawSix(); drawForest(); drawHist(); paintPile(); });
+["strata", "six", "forest", "hist", "pile"].forEach((id) => ro.observe($(id)));
+const theme = () => { colours(); paintPile(); };
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
+update();
+paintPile(); drawHist();
+if (!reduce) requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

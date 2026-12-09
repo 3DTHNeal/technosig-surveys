@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxwell's demon in code</title>
+<meta name="claude:search" content="An illustrated explainer of an experiment that reads Maxwell's demon into a Python library: files are chambers, functions are molecules tied by their calls, and a function with more ties to another file is one the demon would move. A chalkboard drawing shows two of black's files as chambers of drifting molecules, with a demon at the door the reader can open to sort them. Charts show how well files sort functions in six libraries and why the test of moves failed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=Caveat:wght@600&display=swap">
+<style>
+/* VOICE a lecture demonstration: a physicist at the board, playful about the demon, exact about the numbers
+   IDEA Maxwell's box drawn in chalk on a slate board: two chambers, a partition, a trapdoor, the demon on the wall
+   PICTURE black's nodes.py and linegen.py as chambers of molecules pulled by their calls; the reader opens the door and the demon sorts
+   COLOUR slate board throughout, chalk white; blue chalk and coral chalk for the two files; yellow chalk for the demon and what it would move
+   TYPE Alegreya for titles, Alegreya Sans for text, Caveat for chalk labels on the drawings
+   LAYOUT title and finding across the top, the board full width beneath with its door control and two figures; sections below on the same slate */
+:root{color-scheme:dark;
+  --bg:#1e2326;--board2:#272d30;--ink:#efeee7;--ink2:#cfcec6;--ink3:#9c9e98;--line:#3a4144;
+  --blue:#8fc3f0;--coral:#f4a083;--yellow:#f2da78;--frame:#7a5636;--tray:#5d412a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:700;line-height:1.06;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(27px,3.3vw,36px);margin-bottom:14px}
+h3{font:700 19px/1.3 Alegreya,serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+p,li{color:var(--ink2)}
+strong{color:var(--ink);font-weight:700}
+code{font:.84em ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--board2);padding:.05em .35em;border-radius:4px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--yellow);text-underline-offset:3px}
+.chalk{font-family:Caveat,cursive;font-weight:600}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.kicker{color:var(--ink3);font-size:15px;margin-bottom:12px}
+.lede{font-size:18.5px;margin:16px 0 0}
+.figs{display:grid;gap:14px}
+.fig2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline}
+.fig2 b{font:600 clamp(40px,5vw,58px)/.9 Caveat,cursive;color:var(--tone,var(--yellow));font-variant-numeric:tabular-nums}
+.fig2 span{color:var(--ink2);font-size:15.5px}
+.boardwrap{margin-top:24px;border:10px solid var(--frame);border-bottom-width:16px;border-radius:6px;background:radial-gradient(60% 80% at 30% 30%,#283033,transparent),radial-gradient(50% 70% at 75% 70%,#262c2e,transparent),var(--bg);box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.fig{position:relative;min-height:340px}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.board{height:clamp(320px,42vw,520px);min-height:0;touch-action:manipulation}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:16px}
+button{font:700 16px/1.2 "Alegreya Sans",sans-serif;color:var(--bg);background:var(--yellow);border:0;border-radius:6px;min-height:44px;padding:8px 20px;cursor:pointer}
+button:hover{filter:brightness(1.07)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.meterline{display:grid;gap:6px;min-width:min(100%,340px)}
+.meterline span{font-size:15px;color:var(--ink2)}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--yellow);transition:width .8s ease}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--ink2);font-size:15px;margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid var(--c)}
+.key i.f{background:var(--c)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:6px;transform:translate(-50%,-125%);white-space:nowrap;display:none;z-index:2}
+.rule{border-top:1px dashed var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:500;font-size:15px;color:var(--ink3);padding:8px 14px 8px 0;border-bottom:1px solid var(--ink3)}
+td{padding:10px 14px 10px 0;border-bottom:1px dashed var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:500}
+.chart{min-height:340px}
+svg text{font:14px "Alegreya Sans",sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.k{fill:var(--ink);font-weight:700}
+svg text.c{font:600 19px Caveat,cursive;fill:var(--yellow)}
+.jars{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-end;margin-top:10px}
+.jar{display:grid;grid-template-columns:repeat(var(--cols),8px);gap:2px;padding:10px;border:2px solid var(--ink3);border-top:0;border-radius:0 0 14px 14px;width:max-content}
+.jar i{width:8px;height:8px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink2) 55%,transparent)}
+.jar i.m{background:var(--yellow);border-color:var(--yellow)}
+.jcap{margin-top:8px;font-size:15px;color:var(--ink2)}
+.jcap b{display:block;font:600 28px/1.1 Caveat,cursive;color:var(--yellow)}
+ol.means{padding-left:1.3em;display:grid;gap:10px}
+footer p{font-size:15px;color:var(--ink3)}
+@media(max-width:820px){.head,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.board{height:470px}.boardwrap{border-width:6px;border-bottom-width:10px}table{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">technosig · the demon lens</div>
+        <h1>Files sort a library's functions, loosely. Almost none ever move.</h1>
+        <p class="lede">Maxwell's demon guards a door between two chambers and sorts the molecules. Here the chambers are files, the molecules are functions, and each pulls on the functions it calls or is called by. One tied more to another file than to its own is one the demon would move. These are two of black's files at <code>c0e143e</code>.</p>
+      </div>
+      <div class="figs">
+        <div class="fig2"><b id="nPulled">22</b><span>functions here pulled across the door: more ties in the other file than at home</span></div>
+        <div class="fig2" style="--tone:var(--ink)"><b>5 of 160</b><span>pulled functions in six libraries had moved five years later, against 9 of 589 others</span></div>
+      </div>
+    </div>
+    <div class="boardwrap"><div class="fig board" id="board"><canvas aria-label="Chalk drawing of two chambers of molecules: black's nodes.py on the left in blue, linegen.py on the right in coral, with chalk lines for calls between them and a demon on the partition above a trapdoor"></canvas><div class="tip"></div></div></div>
+    <div class="controls">
+      <button id="door" type="button">Open the door</button>
+      <div class="meterline"><span id="homeText">Of the ties between these two files' functions, 0% stay inside one file</span><div class="meter"><i id="homeBar"></i></div></div>
+    </div>
+    <div class="key"><span><i class="f" style="--c:var(--blue)"></i>a function filed in nodes.py</span><span><i class="f" style="--c:var(--coral)"></i>filed in linegen.py</span><span><i style="--c:var(--yellow)"></i>pulled across the door</span><span><i style="--c:var(--ink3)"></i>pulled toward a third file</span><span>Size: how many ties it has.</span></div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap two">
+    <div>
+      <h2>The demon, and the sorting it stands for</h2>
+      <p>In Maxwell's thought experiment, a being at a trapdoor lets fast molecules one way and slow ones the other, and so lowers the gas's entropy without doing work. A repo's functions were sorted into files by hand. If the sorting is good, most of a function's ties stay inside its own file, and the demon has little to do.</p>
+      <p>The demon's finding is an edit: move this function to that file. Its cheap rival names no file at all: a function with at least half its ties outside its own.</p>
+      <p>Pick a molecule on the board to see its ties. The strongest pulls here are helpers that live with their subject and are used from one place: <code>is_lpar_token</code>, <code>is_rpar_token</code> and <code>wrap_in_parentheses</code> sit in nodes.py, each tied to 9 to 11 functions in linegen.py and to none at home. A count of ties cannot tell them from a function in the wrong file.</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>In Maxwell's box</th><th>In a library</th></tr></thead>
+        <tbody>
+          <tr><td>Two chambers of gas</td><td>Its files</td></tr>
+          <tr><td>The molecules</td><td>Its functions</td></tr>
+          <tr><td>Which side a molecule belongs on</td><td>Where its ties go: the functions it calls or is called by, by a name defined once</td></tr>
+          <tr><td>The demon at the door</td><td>A move: a function with at least two ties to one other file, and more there than at home, is <em>pulled</em> there</td></tr>
+          <tr><td>Entropy lowered by sorting</td><td>Bits saved in describing a random walk over the ties, file by file: the map equation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap two">
+    <div>
+      <h2>Files sort the ties better than chance, and far from the best</h2>
+      <p>The map equation (Rosvall and Bergstrom, 2008) prices a random walk over the ties in bits per step. With every function in one group, it costs the entropy of where the walk is. Groups that keep the walk inside them cost less. In all six libraries the real files beat one group, and the same files with their functions dealt out at random do worse than no grouping at all.</p>
+      <p>But communities fitted to the ties alone, by label propagation, save far more. The files capture only a part of that, which is a ceiling rather than a target: a file also groups by meaning, which the ties don't see.</p>
+    </div>
+    <div>
+      <div class="key" style="margin:0 0 6px"><span><i class="f" style="--c:var(--yellow)"></i>the real files</span><span><i style="--c:var(--ink2)"></i>one group</span><span><i class="f" style="--c:var(--coral)"></i>files dealt at random</span><span><i class="f" style="--c:var(--blue)"></i>communities</span></div>
+      <div class="fig chart" id="bits" role="img" aria-label="Bits per step of a random walk over the ties for six libraries, under four groupings, with the share of the possible saving the real files make"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap two">
+    <div>
+      <h2>The demon's test failed: too few functions moved</h2>
+      <p>The hypothesis, written before the history was read: a pulled function is in a different file five years later more often than the other judged functions. Of 160 pulled functions in requests, flask, click, attrs, rich and black, 5 had moved; of 589 others, 9. The odds of 5.56 have an interval of 0.00 to 15.12, which includes 1. The rival does no better, at 1.40 [0.18, 13.64].</p>
+      <p>Ten of the fourteen moves were one event, flask splitting <code>app.py</code> and <code>blueprints.py</code> into <code>sansio/</code>. Of the five pulled functions that moved, one went to the file that pulled it. In about five years, the six libraries moved 14 of 749 judged functions: a lens whose finding is a move can only be tested where moves happen.</p>
+      <div class="jars"><div><div class="jar" style="--cols:10" id="jarP"></div><p class="jcap"><b>5 of 160</b>pulled, moved by the tip</p></div><div><div class="jar" style="--cols:31" id="jarO"></div><p class="jcap"><b>9 of 589</b>others, moved</p></div></div>
+    </div>
+    <div>
+      <h2>What it means</h2>
+      <ol class="means">
+        <li><strong>Files do sort functions, loosely.</strong> They beat chance and one big group in every library, and save 13% to 45% of what communities fitted to the ties save.</li>
+        <li><strong>A pull is not a misfiling.</strong> The strongest pulls are helpers kept beside what they describe, and used from somewhere else. Ties alone cannot tell the two apart.</li>
+        <li><strong>Settled libraries rarely move code.</strong> Fourteen moves in five years, ten of them in one commit, are too few to judge a lens by. The census of every commit that followed found deletion, not moving, to be the common simplification.</li>
+      </ol>
+      <h2 style="margin-top:30px">How it was tested</h2>
+      <p>Snapshots from around 2022-01-01 (requests <code>17e6e27</code>, flask <code>660994e</code>, click <code>051d57c</code>, attrs <code>c162c78</code>, rich <code>aa4546a</code>, black <code>4f5268a</code>) against tips in late 2026. Calls resolve only by a name defined once. Exploratory: all six had been read by earlier experiments. A first run counted requests' move into <code>src/</code> as four moves, which git's rename detection missed; corrected, the hypothesis fails both ways. Ninety judged functions not found at the tip were left out.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band rule">
+  <div class="wrap">
+    <p>The board is drawn from black's own ties at <code>c0e143e</code>, its tip in the study; the map-equation figures were recomputed for this page at each snapshot, and label propagation is random, so a rerun moves them by a point or two. The test's figures are from the note <a href="../notes/three-starter-lenses.html">Three starter lenses</a>. technosig is not open source, so these runs can't be repeated from here.</p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"repo":"psf/black","commit":"c0e143e","files":["src/black/nodes.py","src/black/linegen.py"],"funcs":[{"name":"LineGenerator.line","file":1,"ties":13,"home":12,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_default","file":1,"ties":3,"home":1,"other":0,"elsewhere":2,"pulled":false,"toward":""},{"name":"LineGenerator.visit_test","file":1,"ties":4,"home":0,"other":1,"elsewhere":3,"pulled":true,"toward":"src/blib2to3/pytree.py"},{"name":"LineGenerator.visit_comparison","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_INDENT","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_DEDENT","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_stmt","file":1,"ties":4,"home":2,"other":2,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_dictsetmaker","file":1,"ties":5,"home":1,"other":4,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"LineGenerator.visit_funcdef","file":1,"ties":4,"home":2,"other":2,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_match_case","file":1,"ties":3,"home":2,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_suite","file":1,"ties":2,"home":0,"other":2,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"LineGenerator.visit_simple_stmt","file":1,"ties":9,"home":3,"other":6,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"LineGenerator.visit_async_stmt","file":1,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_decorators","file":1,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_power","file":1,"ties":10,"home":3,"other":7,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"LineGenerator.visit_SEMI","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_ENDMARKER","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_STANDALONE_COMMENT","file":1,"ties":5,"home":2,"other":0,"elsewhere":3,"pulled":false,"toward":""},{"name":"LineGenerator.visit_factor","file":1,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"LineGenerator.visit_tname","file":1,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_STRING","file":1,"ties":8,"home":2,"other":1,"elsewhere":5,"pulled":true,"toward":"src/black/strings.py"},{"name":"LineGenerator.visit_NUMBER","file":1,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"LineGenerator.visit_atom","file":1,"ties":3,"home":3,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_fstring","file":1,"ties":3,"home":1,"other":1,"elsewhere":1,"pulled":false,"toward":""},{"name":"LineGenerator.visit_tstring","file":1,"ties":3,"home":1,"other":1,"elsewhere":1,"pulled":false,"toward":""},{"name":"LineGenerator.visit_comp_for","file":1,"ties":6,"home":3,"other":3,"elsewhere":0,"pulled":false,"toward":""},{"name":"LineGenerator.visit_old_comp_for","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_hugging_power_ops_line_to_string","file":1,"ties":3,"home":1,"other":0,"elsewhere":2,"pulled":false,"toward":""},{"name":"transform_line","file":1,"ties":13,"home":6,"other":0,"elsewhere":7,"pulled":false,"toward":""},{"name":"_is_implicit_concatenation_value","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"should_split_funcdef_with_rhs","file":1,"ties":3,"home":1,"other":0,"elsewhere":2,"pulled":false,"toward":""},{"name":"left_hand_split","file":1,"ties":3,"home":2,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"right_hand_split","file":1,"ties":3,"home":3,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"right_hand_split_with_omits","file":1,"ties":5,"home":4,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"_first_right_hand_split","file":1,"ties":7,"home":6,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"_maybe_split_omitting_optional_parens","file":1,"ties":8,"home":3,"other":1,"elsewhere":4,"pulled":true,"toward":"src/black/lines.py"},{"name":"_prefer_split_rhs_oop_over_rhs","file":1,"ties":4,"home":1,"other":0,"elsewhere":3,"pulled":true,"toward":"src/black/lines.py"},{"name":"bracket_split_succeeded_or_raise","file":1,"ties":2,"home":2,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_ensure_trailing_comma","file":1,"ties":3,"home":1,"other":2,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"_hugging_merges_type_ignores","file":1,"ties":3,"home":1,"other":1,"elsewhere":1,"pulled":false,"toward":""},{"name":"bracket_split_build_line","file":1,"ties":7,"home":5,"other":0,"elsewhere":2,"pulled":false,"toward":""},{"name":"_is_comment","file":1,"ties":2,"home":2,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_get_last_non_comment_leaf","file":1,"ties":2,"home":2,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_can_add_trailing_comma","file":1,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"_has_unmatched_closing_bracket","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_safe_add_trailing_comma","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_can_defer_lone_comparator_to_rhs","file":1,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"_can_defer_dict_key_delimiter_to_rhs","file":1,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"delimiter_split","file":1,"ties":10,"home":8,"other":0,"elsewhere":2,"pulled":false,"toward":""},{"name":"delimiter_split.append_to_line","file":1,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"delimiter_split.append_comments","file":1,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"_string_literal_ends_with_newline","file":1,"ties":3,"home":1,"other":0,"elsewhere":2,"pulled":true,"toward":"src/black/strings.py"},{"name":"_implicit_concat_split_points","file":1,"ties":3,"home":3,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"string_concat_split","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"string_concat_split.append_to_line","file":1,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"standalone_comment_split","file":1,"ties":2,"home":0,"other":0,"elsewhere":2,"pulled":true,"toward":"src/black/lines.py"},{"name":"standalone_comment_split.append_to_line","file":1,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"type_ignore_comment_split","file":1,"ties":2,"home":0,"other":0,"elsewhere":2,"pulled":true,"toward":"src/black/lines.py"},{"name":"_force_standalone_comment_split","file":1,"ties":4,"home":3,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"_is_fmt_pass_converted_ending_in_code","file":1,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"_continues_fmt_skip_line","file":1,"ties":4,"home":4,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_starts_statement","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_is_hidden_by_fmt_skip","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_is_parenthesized_lambda_or_ternary","file":1,"ties":3,"home":1,"other":2,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"_has_redundant_generator_parentheses","file":1,"ties":5,"home":2,"other":3,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"_is_implicitly_concatenated_string","file":1,"ties":4,"home":2,"other":2,"elsewhere":0,"pulled":false,"toward":""},{"name":"_has_redundant_list_parentheses","file":1,"ties":4,"home":1,"other":3,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"_normalize_unpacking_targets","file":1,"ties":4,"home":4,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_is_binary_power","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_is_parenthesized_atom","file":1,"ties":3,"home":1,"other":2,"elsewhere":0,"pulled":true,"toward":"src/black/nodes.py"},{"name":"_is_disallowed_comparison_operand","file":1,"ties":3,"home":3,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_normalize_comparison_operands","file":1,"ties":4,"home":3,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"normalize_invisible_parens","file":1,"ties":22,"home":12,"other":7,"elsewhere":3,"pulled":false,"toward":""},{"name":"_normalize_import_from","file":1,"ties":5,"home":1,"other":2,"elsewhere":2,"pulled":true,"toward":"src/blib2to3/pytree.py"},{"name":"remove_await_parens","file":1,"ties":4,"home":2,"other":2,"elsewhere":0,"pulled":false,"toward":""},{"name":"_maybe_wrap_cms_in_parens","file":1,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"remove_with_parens","file":1,"ties":3,"home":2,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"_atom_has_magic_trailing_comma","file":1,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"_is_parenthesized_annotation_target","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_atom_has_inner_comments","file":1,"ties":2,"home":2,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"_is_atom_multiline","file":1,"ties":2,"home":2,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"maybe_make_parens_invisible_in_atom","file":1,"ties":29,"home":14,"other":14,"elsewhere":1,"pulled":false,"toward":""},{"name":"should_split_line","file":1,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"generate_trailers_to_omit","file":1,"ties":3,"home":1,"other":1,"elsewhere":1,"pulled":false,"toward":""},{"name":"_over_length_only_due_to_bracket_comment","file":1,"ties":3,"home":2,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"_over_length_only_due_to_subscript_comment","file":1,"ties":3,"home":3,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"run_transformer","file":1,"ties":8,"home":2,"other":0,"elsewhere":6,"pulled":true,"toward":"src/black/lines.py"},{"name":"Visitor.visit","file":0,"ties":14,"home":1,"other":6,"elsewhere":7,"pulled":true,"toward":"src/black/linegen.py"},{"name":"Visitor.visit_default","file":0,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"whitespace","file":0,"ties":5,"home":4,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"make_simple_prefix","file":0,"ties":3,"home":0,"other":0,"elsewhere":3,"pulled":true,"toward":"src/black/comments.py"},{"name":"preceding_leaf","file":0,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"prev_siblings_are","file":0,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"parent_type","file":0,"ties":8,"home":1,"other":0,"elsewhere":7,"pulled":true,"toward":"src/black/trans.py"},{"name":"child_towards","file":0,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"replace_child","file":0,"ties":6,"home":0,"other":0,"elsewhere":6,"pulled":true,"toward":"src/black/trans.py"},{"name":"container_of","file":0,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"first_leaf_of","file":0,"ties":5,"home":0,"other":1,"elsewhere":4,"pulled":true,"toward":"src/black/comments.py"},{"name":"is_arith_like","file":0,"ties":1,"home":0,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_simple_exponentiation","file":0,"ties":2,"home":2,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_simple_exponentiation.is_simple","file":0,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_docstring","file":0,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"is_empty_tuple","file":0,"ties":2,"home":0,"other":2,"elsewhere":0,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_one_tuple","file":0,"ties":5,"home":1,"other":3,"elsewhere":1,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_one_element_subscript","file":0,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"is_tuple","file":0,"ties":4,"home":1,"other":2,"elsewhere":1,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_list","file":0,"ties":1,"home":0,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_tuple_containing_walrus","file":0,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_tuple_containing_star","file":0,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_generator","file":0,"ties":5,"home":1,"other":3,"elsewhere":1,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_one_sequence_between","file":0,"ties":2,"home":0,"other":1,"elsewhere":1,"pulled":false,"toward":""},{"name":"is_walrus_assignment","file":0,"ties":4,"home":1,"other":3,"elsewhere":0,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_simple_decorator_trailer","file":0,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_simple_decorator_expression","file":0,"ties":2,"home":1,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"is_yield","file":0,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_vararg","file":0,"ties":3,"home":1,"other":1,"elsewhere":1,"pulled":false,"toward":""},{"name":"is_fstring","file":0,"ties":1,"home":1,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"fstring_tstring_to_string","file":0,"ties":4,"home":1,"other":2,"elsewhere":1,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_multiline_string","file":0,"ties":8,"home":2,"other":2,"elsewhere":4,"pulled":true,"toward":"src/black/lines.py"},{"name":"is_parent_function_or_class","file":0,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_stub_suite","file":0,"ties":4,"home":2,"other":2,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_stub_body","file":0,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_atom_with_invisible_parens","file":0,"ties":4,"home":0,"other":4,"elsewhere":0,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_empty_par","file":0,"ties":9,"home":2,"other":0,"elsewhere":7,"pulled":true,"toward":"src/black/trans.py"},{"name":"is_empty_lpar","file":0,"ties":6,"home":1,"other":0,"elsewhere":5,"pulled":true,"toward":"src/black/trans.py"},{"name":"is_empty_rpar","file":0,"ties":3,"home":1,"other":0,"elsewhere":2,"pulled":true,"toward":"src/black/trans.py"},{"name":"is_async_stmt_or_funcdef","file":0,"ties":1,"home":0,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_type_comment","file":0,"ties":3,"home":1,"other":0,"elsewhere":2,"pulled":true,"toward":"src/black/lines.py"},{"name":"is_type_comment_string","file":0,"ties":3,"home":2,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"is_type_ignore_comment","file":0,"ties":7,"home":1,"other":1,"elsewhere":5,"pulled":true,"toward":"src/black/lines.py"},{"name":"is_type_ignore_comment_string","file":0,"ties":3,"home":2,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"wrap_in_parentheses","file":0,"ties":11,"home":0,"other":9,"elsewhere":2,"pulled":true,"toward":"src/black/linegen.py"},{"name":"unwrap_singleton_parenthesis","file":0,"ties":6,"home":6,"other":0,"elsewhere":0,"pulled":false,"toward":""},{"name":"ensure_visible","file":0,"ties":3,"home":0,"other":3,"elsewhere":0,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_name_token","file":0,"ties":3,"home":1,"other":2,"elsewhere":0,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_lpar_token","file":0,"ties":11,"home":0,"other":11,"elsewhere":0,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_rpar_token","file":0,"ties":11,"home":0,"other":11,"elsewhere":0,"pulled":true,"toward":"src/black/linegen.py"},{"name":"is_number_token","file":0,"ties":1,"home":0,"other":0,"elsewhere":1,"pulled":false,"toward":""},{"name":"get_annotation_type","file":0,"ties":2,"home":1,"other":1,"elsewhere":0,"pulled":false,"toward":""},{"name":"is_part_of_annotation","file":0,"ties":3,"home":1,"other":1,"elsewhere":1,"pulled":false,"toward":""},{"name":"first_leaf","file":0,"ties":4,"home":0,"other":0,"elsewhere":4,"pulled":true,"toward":"src/black/ranges.py"},{"name":"last_leaf","file":0,"ties":6,"home":0,"other":1,"elsewhere":5,"pulled":true,"toward":"src/black/ranges.py"},{"name":"furthest_ancestor_with_last_leaf","file":0,"ties":2,"home":0,"other":0,"elsewhere":2,"pulled":true,"toward":"src/black/ranges.py"},{"name":"has_sibling_with_type","file":0,"ties":1,"home":0,"other":1,"elsewhere":0,"pulled":false,"toward":""}],"links":[[0,1],[0,4],[0,5],[0,6],[0,8],[0,9],[0,11],[0,12],[0,13],[0,15],[0,16],[0,17],[0,126],[2,141],[3,71],[6,72],[6,87],[6,134],[7,81],[7,111],[7,131],[7,135],[7,136],[8,81],[8,87],[8,131],[9,72],[9,87],[10,87],[10,120],[11,65],[11,81],[11,98],[11,111],[11,119],[11,120],[11,121],[11,131],[12,87],[13,87],[14,64],[14,74],[14,81],[14,97],[14,102],[14,109],[14,122],[14,131],[14,135],[14,136],[17,60],[19,81],[19,131],[20,23],[20,24],[20,118],[22,64],[22,66],[22,81],[23,117],[24,117],[25,26],[25,67],[25,81],[25,131],[25,135],[25,136],[27,28],[28,29],[28,30],[28,52],[28,58],[28,86],[31,37],[31,40],[31,133],[32,33],[32,34],[32,35],[33,83],[33,84],[33,85],[34,35],[34,37],[34,39],[34,40],[34,48],[35,36],[35,133],[38,40],[38,138],[38,139],[39,129],[40,41],[40,82],[41,42],[42,48],[43,48],[43,115],[44,48],[45,48],[46,48],[47,48],[48,50],[51,52],[52,53],[58,59],[58,60],[60,61],[60,62],[63,72],[63,135],[63,136],[64,109],[64,135],[64,136],[65,81],[65,135],[65,136],[66,106],[66,135],[66,136],[67,72],[67,79],[67,81],[68,70],[69,70],[69,135],[69,136],[70,81],[71,80],[71,81],[71,122],[72,73],[72,75],[72,76],[72,77],[72,78],[72,79],[72,80],[72,81],[72,103],[72,105],[72,118],[72,122],[72,131],[72,135],[72,136],[73,135],[73,136],[74,81],[74,131],[74,133],[76,81],[76,131],[77,103],[81,102],[81,103],[81,105],[81,107],[81,108],[81,109],[81,111],[81,114],[81,122],[81,130],[81,134],[81,135],[81,136],[81,143],[83,110],[84,85],[85,86],[87,88],[89,91],[89,93],[89,99],[89,115],[92,101],[99,100],[103,132],[105,132],[107,132],[108,132],[109,132],[111,132],[112,113],[114,134],[116,118],[117,118],[119,120],[120,121],[123,124],[123,125],[127,128],[128,130],[129,130],[138,139]],"bits":{"requests":{"snapshot":"17e6e27","tied":141,"files_count":12,"one":6.776,"shuffled":8.206,"files":6.305,"communities":4.331},"flask":{"snapshot":"660994e","tied":187,"files_count":16,"one":7.18,"shuffled":8.746,"files":6.031,"communities":3.869},"click":{"snapshot":"051d57c","tied":263,"files_count":16,"one":7.688,"shuffled":9.255,"files":6.716,"communities":4.372},"attrs":{"snapshot":"c162c78","tied":98,"files_count":9,"one":6.274,"shuffled":7.156,"files":5.861,"communities":3.739},"rich":{"snapshot":"aa4546a","tied":392,"files_count":57,"one":8.119,"shuffled":9.894,"files":7.731,"communities":5.073},"black":{"snapshot":"4f5268a","tied":380,"files_count":34,"one":8.203,"shuffled":9.93,"files":6.94,"communities":5.383}}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = (k) => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const C = { blue: css("--blue"), coral: css("--coral"), yellow: css("--yellow"), ink: css("--ink"), ink3: css("--ink3"), bg: css("--bg") };
+const FILES = ["nodes.py", "linegen.py"];
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const M = D.funcs.map((f, i) => ({ ...f, i, home: f.file, at: f.file, x: 0, y: 0, vx: 0, vy: 0, r: 3 + 1.7 * Math.sqrt(f.ties), across: f.pulled && f.toward.endsWith(FILES[1 - f.file]) }));
+const nbr = M.map(() => []);
+for (const [a, b] of D.links) { nbr[a].push(b); nbr[b].push(a); }
+$("nPulled").textContent = M.filter((m) => m.across).length;
+
+const board = $("board"), cv = board.querySelector("canvas"), ctx = cv.getContext("2d");
+let W = 0, H = 0, wall = 0, doorH = 0, open = false, shutter = 1, hover = -1, picked = -1, running = true;
+function geometry() {
+  const dpr = devicePixelRatio || 1, w = board.clientWidth, h = board.clientHeight;
+  const sx = W ? w / W : 1, sy = H ? h / H : 1;
+  W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  wall = W / 2; doorH = Math.max(48, H * 0.17);
+  const rs = Math.max(0.58, Math.min(1, W / 900));
+  for (const m of M) m.r = (3 + 1.7 * Math.sqrt(m.ties)) * rs;
+  for (const m of M) { if (m.x) { m.x *= sx; m.y *= sy; } else { const lo = m.at ? wall + 20 : 20, hi = m.at ? W - 20 : wall - 20; m.x = lo + rnd() * (hi - lo); m.y = 50 + rnd() * (H - 80); } }
+}
+const scale = () => Math.min(1, W / 900);
+function physics() {
+  const k = scale(), rest = 34 * k + 14;
+  for (const m of M) { m.fx = (rnd() - 0.5) * 0.7; m.fy = (rnd() - 0.5) * 0.7; }
+  for (const [a, b] of D.links) {
+    const p = M[a], q = M[b], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+    const f = (d - rest) * 0.004;
+    p.fx += (dx / d) * f; p.fy += (dy / d) * f; q.fx -= (dx / d) * f; q.fy -= (dy / d) * f;
+  }
+  for (let a = 0; a < M.length; a++) for (let b = a + 1; b < M.length; b++) {
+    const p = M[a], q = M[b];
+    if (p.at !== q.at) continue;
+    const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy + 0.01, min = p.r + q.r + 10 * k;
+    if (d2 > 4 * min * min) continue;
+    const d = Math.sqrt(d2), f = Math.min(2, (min * min) / d2) * 0.35;
+    p.fx -= (dx / d) * f; p.fy -= (dy / d) * f; q.fx += (dx / d) * f; q.fy += (dy / d) * f;
+  }
+  for (const m of M) {
+    const cx = m.at ? wall + (W - wall) / 2 : wall / 2;
+    m.fx += (cx - m.x) * 0.0009; m.fy += (H / 2 - m.y) * 0.0012;
+    if (m.going) { const tx = wall + (m.going === 1 ? 26 : -26), ty = H / 2; m.fx += (m.passed ? tx - m.x : wall - m.x) * 0.02; m.fy += (ty - m.y) * 0.03; }
+    m.vx = (m.vx + m.fx) * 0.86; m.vy = (m.vy + m.fy) * 0.86;
+    m.x += m.vx; m.y += m.vy;
+    const top = 34, bottom = H - 14, nearDemon = Math.abs(m.x - wall) < 40 && m.y < 34 + 60 * Math.max(0.75, scale());
+    if (nearDemon) m.vy += 0.6;
+    if (m.going && Math.abs(m.y - H / 2) < doorH / 2 - m.r) {
+      if (!m.passed && Math.abs(m.x - wall) < 3) { m.passed = true; m.at = m.going === 1 ? 1 : 0; }
+      if (m.passed && Math.abs(m.x - wall) > 22) m.going = 0;
+    } else {
+      const lo = m.at ? wall + 7 + m.r : 10 + m.r, hi = m.at ? W - 10 - m.r : wall - 7 - m.r;
+      if (m.x < lo) { m.x = lo; m.vx *= -0.3; } if (m.x > hi) { m.x = hi; m.vx *= -0.3; }
+    }
+    if (m.y < top + m.r) { m.y = top + m.r; m.vy *= -0.3; } if (m.y > bottom - m.r) { m.y = bottom - m.r; m.vy *= -0.3; }
+  }
+}
+function chalkLine(x1, y1, x2, y2, w, col, a) {
+  ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = w; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.globalAlpha = a * 0.45; ctx.lineWidth = w * 0.5; ctx.beginPath(); ctx.moveTo(x1 + 0.8, y1 + 1); ctx.lineTo(x2 + 0.6, y2 + 0.9); ctx.stroke(); ctx.globalAlpha = 1;
+}
+function demon(x, y, s) {
+  ctx.strokeStyle = C.yellow; ctx.fillStyle = C.yellow; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.arc(x, y, 10 * s, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 7 * s, y - 6 * s); ctx.lineTo(x - 11 * s, y - 17 * s); ctx.lineTo(x - 3 * s, y - 9 * s); ctx.moveTo(x + 7 * s, y - 6 * s); ctx.lineTo(x + 11 * s, y - 17 * s); ctx.lineTo(x + 3 * s, y - 9 * s); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - 3.5 * s, y - 1.5 * s, 1.4 * s, 0, 7); ctx.arc(x + 3.5 * s, y - 1.5 * s, 1.4 * s, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y + 2 * s, 4.5 * s, 0.2, Math.PI - 0.2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y + 10 * s); ctx.lineTo(x, y + 24 * s); ctx.moveTo(x, y + 14 * s); ctx.lineTo(x + 14 * s, y + 20 * s - (1 - shutter) * 8 * s); ctx.moveTo(x, y + 24 * s); ctx.lineTo(x - 7 * s, y + 30 * s); ctx.moveTo(x, y + 24 * s); ctx.lineTo(x + 6 * s, y + 30 * s); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 1, y + 20 * s); ctx.quadraticCurveTo(x - 18 * s, y + 24 * s, x - 16 * s, y + 10 * s); ctx.lineTo(x - 19 * s, y + 12 * s); ctx.stroke();
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const k = scale();
+  ctx.font = `600 ${Math.round(18 + 6 * k)}px Caveat, cursive`; ctx.fillStyle = C.blue; ctx.textAlign = "left";
+  ctx.fillText(`nodes.py · ${M.filter((m) => m.home === 0).length} functions`, 14, 26);
+  ctx.fillStyle = C.coral; ctx.textAlign = "right"; ctx.fillText(`linegen.py · ${M.filter((m) => m.home === 1).length}`, W - 14, 26);
+  const gapTop = H / 2 - doorH / 2, gapBot = H / 2 + doorH / 2;
+  chalkLine(wall, 34, wall, gapTop, 4, C.ink, 0.9); chalkLine(wall, gapBot, wall, H - 6, 4, C.ink, 0.9);
+  const sh = shutter * doorH; if (sh > 2) chalkLine(wall, gapTop, wall, gapTop + sh, 3, C.yellow, 0.9);
+  const ds = Math.max(0.75, k);
+  chalkLine(wall + 14 * ds, 34 + 38 * ds, wall + 14 * ds, gapTop, 1, C.yellow, 0.5);
+  demon(wall, 34 + 18 * ds, ds);
+  const focus = hover >= 0 ? hover : picked;
+  for (const [a, b] of D.links) {
+    const p = M[a], q = M[b], lit = focus === a || focus === b;
+    if (focus >= 0 && !lit) continue;
+    chalkLine(p.x, p.y, q.x, q.y, lit ? 1.6 : 1, lit ? C.ink : C.ink3, lit ? 0.85 : p.at !== q.at ? 0.22 : 0.16);
+  }
+  for (const m of M) {
+    const col = m.home ? C.coral : C.blue;
+    ctx.globalAlpha = focus >= 0 && focus !== m.i && !nbr[focus].includes(m.i) ? 0.35 : 1;
+    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.fillStyle = col; ctx.fill();
+    if (m.pulled) { ctx.beginPath(); ctx.arc(m.x, m.y, m.r + 4, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = m.across ? C.yellow : C.ink3; ctx.setLineDash(m.across ? [] : [3, 3]); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.globalAlpha = 1;
+  }
+  if (focus >= 0) {
+    const m = M[focus];
+    ctx.font = `600 ${Math.round(17 + 5 * k)}px Caveat, cursive`; ctx.fillStyle = C.ink; ctx.textAlign = m.x > W * 0.6 ? "right" : "left";
+    ctx.fillText(m.name, m.x + (m.x > W * 0.6 ? -m.r - 8 : m.r + 8), m.y - m.r - 6);
+  }
+}
+function homeShare() {
+  let inside = 0; for (const [a, b] of D.links) if (M[a].at === M[b].at) inside++;
+  return inside / D.links.length;
+}
+const before = homeShare();
+function meter() {
+  const s = homeShare();
+  $("homeBar").style.width = (s * 100).toFixed(1) + "%";
+  $("homeText").textContent = open
+    ? `With the pulled functions moved, ${Math.round(s * 100)}% of the ${D.links.length} ties between these files stay inside one file, up from ${Math.round(before * 100)}%`
+    : `Of the ${D.links.length} ties between these two files' functions, ${Math.round(s * 100)}% stay inside one file`;
+}
+function loop() {
+  if (!running) return;
+  shutter += ((open ? 0 : 1) - shutter) * 0.08;
+  if (!reduce) physics();
+  draw();
+  if (M.some((m) => m.going)) meter();
+  requestAnimationFrame(loop);
+}
+$("door").addEventListener("click", () => {
+  open = !open;
+  for (const m of M) if (m.across) { m.going = open ? (m.home === 0 ? 1 : -1) : (m.home === 0 ? -1 : 1); m.passed = false; }
+  $("door").textContent = open ? "Put them back" : "Open the door";
+  if (reduce) { shutter = open ? 0 : 1; for (const m of M) if (m.across) { m.at = open ? 1 - m.home : m.home; m.going = 0; m.x = m.at ? wall + 40 + rnd() * 40 : wall - 40 - rnd() * 40; } for (let i = 0; i < 160; i++) physics(); draw(); }
+  meter();
+});
+function nearest(e) {
+  const b = board.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  let best = -1, d = 22 * 22;
+  for (const m of M) { const q = (m.x - x) ** 2 + (m.y - y) ** 2; if (q < d) { d = q; best = m.i; } }
+  return [best, x, y];
+}
+const tip = board.querySelector(".tip");
+board.addEventListener("pointermove", (e) => {
+  const [i, x, y] = nearest(e); hover = i;
+  if (i < 0) { tip.style.display = "none"; if (reduce) draw(); return; }
+  const m = M[i];
+  const homeTies = D.funcs[i].home, other = D.funcs[i].other, away = D.funcs[i].elsewhere;
+  tip.textContent = `${homeTies} at home · ${other} in ${FILES[1 - m.home]} · ${away} elsewhere`;
+  tip.style.left = x + "px"; tip.style.top = y + "px"; tip.style.display = "block";
+  if (reduce) draw();
+});
+board.addEventListener("pointerleave", () => { hover = -1; tip.style.display = "none"; if (reduce) draw(); });
+board.addEventListener("click", (e) => { const [i] = nearest(e); picked = i === picked ? -1 : i; if (reduce) draw(); });
+const seen = new IntersectionObserver((es) => { const was = running; running = es[0].isIntersecting; if (running && !was) loop(); });
+seen.observe(board);
+const sized = new ResizeObserver(() => { geometry(); if (reduce) draw(); });
+sized.observe(board);
+geometry();
+for (let i = 0; i < 260; i++) physics();
+meter();
+draw();
+requestAnimationFrame(loop);
+
+// ---- the map equation, six libraries
+const bits = Object.entries(D.bits).map(([n, b]) => ({ n, ...b, save: (b.one - b.files) / (b.one - b.communities) })).sort((a, b) => b.save - a.save);
+function drawBits() {
+  const s = $("bits"), W2 = s.clientWidth, H2 = s.clientHeight, narrow = W2 < 520, L = narrow ? 8 : 86, R = 64, T = 10, B = 34;
+  const lo = 3.5, hi = 10, X = (v) => L + ((v - lo) / (hi - lo)) * (W2 - L - R), rh = (H2 - T - B) / bits.length;
+  let o = `<svg width="${W2}" height="${H2}">`;
+  for (const v of [4, 6, 8, 10]) o += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H2 - B}" stroke="var(--line)" stroke-dasharray="2 5"/><text x="${X(v)}" y="${H2 - 12}" text-anchor="middle">${v} bits</text>`;
+  bits.forEach((b, i) => {
+    const y = T + rh * (i + 0.5) + (narrow ? 7 : 0);
+    o += narrow ? `<text x="${L}" y="${y - 12}" class="k">${b.n}</text>` : `<text x="${L - 12}" y="${y + 5}" text-anchor="end" class="k">${b.n}</text>`;
+    o += `<line x1="${X(b.communities)}" x2="${X(b.shuffled)}" y1="${y}" y2="${y}" stroke="var(--ink3)" stroke-width="1.5" stroke-linecap="round"/>`;
+    o += `<line x1="${X(b.files)}" x2="${X(b.one)}" y1="${y}" y2="${y}" stroke="var(--yellow)" stroke-width="5" stroke-linecap="round" opacity=".55"/>`;
+    o += `<circle cx="${X(b.communities)}" cy="${y}" r="6" fill="var(--blue)"/><circle cx="${X(b.shuffled)}" cy="${y}" r="6" fill="var(--coral)"/><circle cx="${X(b.one)}" cy="${y}" r="6" fill="var(--bg)" stroke="var(--ink2)" stroke-width="2"/><circle cx="${X(b.files)}" cy="${y}" r="7" fill="var(--yellow)"/>`;
+    o += `<text x="${W2 - 4}" y="${y + 7}" text-anchor="end" class="c">${Math.round(b.save * 100)}%</text>`;
+  });
+  s.innerHTML = o + `<text x="${W2 - 4}" y="${T + 2}" text-anchor="end" style="font-size:12.5px">of the saving</text></svg>`;
+}
+const bro = new ResizeObserver(drawBits); bro.observe($("bits"));
+$("jarP").innerHTML = Array.from({ length: 160 }, (_, i) => `<i class="${i >= 155 ? "m" : ""}"></i>`).join("");
+$("jarO").innerHTML = Array.from({ length: 589 }, (_, i) => `<i class="${i >= 580 ? "m" : ""}"></i>`).join("");
+}
+</script>
+</body>
+</html>

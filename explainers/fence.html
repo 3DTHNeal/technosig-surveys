@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chesterton's fence in code</title>
+<meta name="claude:search" content="An illustrated explainer of a census of what 17 public Python libraries deleted over their whole histories, read through Chesterton's fence. A drawn picket fence across a meadow shows how many deleted functions were still being called, with worn paths to the ones in use and grass around the rest; toggles switch between groups of libraries. Charts show what callers did instead, how much likelier unused functions are to go, and when deletions came.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Franklin:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE an essay with figures: patient, a little wry, every number checked
+   IDEA a country lane in an engraved print: the fence across the road that a reformer wants down
+   PICTURE fifty pickets across a meadow, each two in every hundred deleted functions; worn paths lead to those still called, grass grows round the rest
+   COLOUR white ground and sky; meadow green, earth brown for paths, whitewashed pickets in ink; one red for what was taken down
+   TYPE Libre Caslon Display for titles, Libre Franklin for text and figures
+   LAYOUT title and finding across the top, the fence full width beneath with its toggle; sections below alternate text and figure */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e120e);--ink:light-dark(#1f1c17,#eee9de);--ink2:light-dark(#4a453c,#c4bdae);--ink3:light-dark(#6f685b,#9d9584);
+  --line:light-dark(#e6e1d6,#263024);--panel:light-dark(#f3f6ef,#151b14);
+  --sky:light-dark(#d9eaf6,#142231);--sky2:light-dark(#f4f9fd,#0e151d);--hill:light-dark(#a9c79a,#233a24);
+  --grass:light-dark(#6ea04c,#3b6a33);--grass2:light-dark(#4d8236,#2b5226);--tuft:light-dark(#2f6522,#5d9a4a);
+  --path:light-dark(#c48f55,#9a6b3e);--wood:light-dark(#ffffff,#e9e3d3);--woodside:light-dark(#d9d2c2,#a9a08b);--outline:light-dark(#2b261f,#0b0d0a);
+  --red:light-dark(#c23b2a,#ff7a5e);--sun:light-dark(#fff2b8,#e8e4d2);--green:light-dark(#3f7a2c,#7cc163);--shadow:light-dark(rgba(40,60,20,.28),rgba(0,0,0,.45))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.2vw,56px);max-width:20ch}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+h3{font-size:17px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+p,li{color:var(--ink2)}
+strong{color:var(--ink);font-weight:600}
+code{font:.86em ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--panel);padding:.05em .35em;border-radius:4px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:end}
+.kicker{color:var(--ink3);font-size:14px;margin-bottom:14px}
+.lede{font-size:18px;margin:16px 0 0}
+.big{display:grid;gap:4px}
+.big b{font:400 clamp(64px,9vw,112px)/.9 "Libre Caslon Display",Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.big span{color:var(--ink2);max-width:24ch}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scene{height:clamp(250px,34vw,420px);min-height:0;margin-top:22px;border-radius:4px;overflow:hidden}
+.scene .p,.scene .t{transition:opacity .6s ease}
+.toggles{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+button{font:500 15px/1.2 "Libre Franklin",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--ink3)}
+button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--ink2);font-size:14.5px;margin-top:14px}
+.key i{display:inline-block;width:22px;height:8px;border-radius:4px;margin-right:8px;vertical-align:1px;background:var(--c)}
+.tinted{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:500;font-size:14px;color:var(--ink3);padding:8px 14px 8px 0;border-bottom:1.5px solid var(--ink)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+blockquote{margin:0 0 18px;padding-left:18px;border-left:3px solid var(--grass);font:400 22px/1.35 "Libre Caslon Display",Georgia,serif;color:var(--ink)}
+.fates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:8px}
+.fate{display:grid;gap:8px;align-content:start}
+.fate svg{width:100%;height:92px}
+.fate p{font-size:15px;margin:0}
+.pair{display:grid;gap:5px;margin-top:4px}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13.5px;color:var(--ink3)}
+.bar i{height:12px;border-radius:2px;background:var(--c);width:var(--w)}
+.bar b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.chart{min-height:330px}
+@media(max-width:520px){.chart{min-height:400px}}
+svg text{font:13.5px "Libre Franklin",sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tinted svg text{stroke:var(--panel)}
+svg text.k{fill:var(--ink);font-weight:600}
+.heat{display:grid;gap:3px;font-size:13.5px}
+.hrow{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center}
+.hrow .cells{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
+.hrow .cells i{aspect-ratio:1/1.15;border-radius:2px;background:color-mix(in srgb,var(--path) calc(var(--v)*100%),var(--line))}
+.hrow .cells i.none{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.hrow b{font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.hrow.years{color:var(--ink3);font-size:12.5px}
+.hrow.years .cells span{grid-column:span 5}
+.group{color:var(--ink3);font-size:13px;margin:10px 0 2px}
+.census{display:grid;gap:8px}
+.census .bar{grid-template-columns:7em minmax(0,1fr) 4em;font-size:15px;color:var(--ink2)}
+.census .bar i{height:18px}
+.waffles{display:grid;grid-template-columns:minmax(7.5em,52fr) minmax(0,225fr);gap:18px;align-items:end}
+.waffle{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px}
+.waffle i{aspect-ratio:1;border-radius:1px;background:var(--woodside)}
+.waffle i.gone{background:var(--red)}
+.wcap{font-size:14px;color:var(--ink2);margin-top:8px}
+.wcap b{color:var(--ink)}
+ol.means{padding-left:1.3em;display:grid;gap:10px}
+footer p{font-size:14px;color:var(--ink3)}
+@media(max-width:820px){.head,.two{grid-template-columns:minmax(0,1fr)}.fates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.hrow{grid-template-columns:5.6em minmax(0,1fr) 2.8em;font-size:12.5px}.waffles{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){.scene .p,.scene .t{transition:none}}
+</style>
+</head>
+<body>
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">technosig · the fence lens</div>
+        <h1>Most of what a library deletes was still in use</h1>
+        <p class="lede">Chesterton's fence says: don't take a fence down until you know why it was put up. In the full histories of 17 Python libraries, between two thirds and four fifths of the functions deleted still had a reason on record. Something in the library called them the commit before.</p>
+      </div>
+      <div class="big" aria-live="polite"><b id="bigPct">66%</b><span id="bigCap">of the functions the five held-out libraries deleted were still being called</span></div>
+    </div>
+    <div class="fig scene" id="scene" role="img" aria-label="A picket fence of fifty pickets across a meadow. Worn paths lead to the pickets whose functions were still called; grass grows round the rest."></div>
+    <div class="toggles" role="group" aria-label="Which libraries" id="groups"></div>
+    <div class="key"><span><i style="--c:var(--path)"></i>a worn path: still called the commit before it went</span><span><i style="--c:var(--tuft)"></i>grass: nothing called it</span><span>Each picket is 2 in every 100 deleted functions read.</span></div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>The fence, and the reformer</h2>
+      <blockquote>Don't take a fence down until you know why it was put up.</blockquote>
+      <p>G. K. Chesterton's reformer, in <em>The Thing</em> (1929), finds a fence across a road and sees no use for it. The wiser one sends him to find out why it is there first. In a library, the cheapest reason on record is a caller. A function nothing calls is a fence with no reason left, and a dead-code finder is the reformer.</p>
+      <p>So the fence lens predicts that a function nothing calls is the one that goes. It does go more often. But it is a small part of what goes.</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>On the road</th><th>In a library</th></tr></thead>
+        <tbody>
+          <tr><td>A fence across the road</td><td>A function, or a parameter with a default</td></tr>
+          <tr><td>Why it was put up</td><td>Who calls it, or passes it</td></tr>
+          <tr><td>A fence with no reason left</td><td>A function nothing calls; a parameter nobody passes</td></tr>
+          <tr><td>The reformer</td><td>A dead-code finder</td></tr>
+          <tr><td>Taking it down</td><td>A commit that deletes the function or drops the parameter</td></tr>
+          <tr><td>The census of fences</td><td>Every first-parent commit of 17 libraries, 18,060 of them</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What the callers did instead</h2>
+    <p>For each function deleted while code still called it, the commit that deleted it shows what its callers do now. Rarely do they take in its code. Mostly its job moves to something else, or ends.</p>
+    <div class="fates" id="fates"></div>
+    <div class="key"><span><i style="--c:var(--ink)"></i>six libraries explored first (186 functions)</span><span><i style="--c:var(--grass)"></i>eleven held out (297)</span></div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>Unused functions do go more often, but they are few</h2>
+      <p>A function nothing calls is about four times likelier to be deleted in the next commit than one in use, on libraries the test had not seen. A dead-code finder is right about them, and blind to the rest: they were <strong>19%</strong> of what the five held-out libraries deleted, and <strong>8%</strong> of what the six explored first did.</p>
+      <p>Most of them were public, like werkzeug's <code>safe_str_cmp</code>, called by the library's users rather than by itself. A function called only once goes a little more often too, steadily. And Ousterhout's shallow function, a body that only passes its arguments on, is not deleted more often than another of its size: its fate, being inlined, is 4% to 9% of what happened.</p>
+    </div>
+    <div>
+      <div class="fig chart" id="odds" role="img" aria-label="Odds ratios with 95% intervals on a log scale for three readings of a function, in three groups of libraries"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Fences come down in bursts</h2>
+      <p>Deleted functions per year, by library. A few years of a settled library see almost nothing; then a rewrite, a new major version or the end of Python 2 takes down a field's worth at once. Of the 196 parameters with a default that httpx dropped, 149 went in 2019 and 2020. requests has deleted six functions since 2018.</p>
+      <div class="heat" id="heat"></div>
+    </div>
+    <div>
+      <h2>Deletion is the plentiful simplification</h2>
+      <p>Over all 17 histories, libraries deleted six functions for every parameter they dropped. Commit subjects miss most of it: of the commits in the first eleven histories that drop a parameter or delete a function, 30% say remove, drop, delete, unused, simplify, clean up, deprecate or refactor.</p>
+      <div class="census" id="census"></div>
+      <h3 style="margin-top:34px">The parameter nobody passes</h3>
+      <p>The first fence was a parameter with a default that no caller passes. Between snapshots five years apart, six libraries removed none of 52 such parameters, and 11 of 225 that code passed. Fifty of the 55 were public surface, 37 of them in rich, such as <code>Table.add_column(min_width=...)</code>.</p>
+      <div class="waffles"><div><div class="waffle" id="wNever" style="--cols:8"></div><p class="wcap"><b>0 of 52</b> nobody passes, removed</p></div><div><div class="waffle" id="wPassed" style="--cols:25"></div><p class="wcap"><b>11 of 225</b> code passes, removed</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>What it means</h2>
+      <ol class="means">
+        <li><strong>Dead code is real and small.</strong> A function nothing calls is four or five times likelier to go, and it is a fifth or less of what goes.</li>
+        <li><strong>Most simplification removes code that works.</strong> When callers are rewritten without a function, they rarely absorb it. Its job moves to something else, or ends.</li>
+        <li><strong>Seeing it coming means reading two things at once:</strong> a function and what could take its place, such as a standard library function at the oldest Python the library supports, or a function and whether its callers still need what it does. A lens that judges one function alone is aiming at the 4% to 9%.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>How it was tested</h2>
+      <p>Hypotheses and scripts were committed before the five held-out libraries were read (werkzeug, jinja, httpx, starlette, marshmallow), and again before six no experiment had read (uvicorn, structlog, packaging, pip-tools, cattrs, responses). A deleted function is judged in the commit just before it went, when it sits at module level, its name is defined once and it has no decorator: about half of the deletions.</p>
+      <p>Odds ratios are Mantel-Haenszel within strata of library, reading and public or private name; intervals resample readings within each library. Folders such as <code>scripts</code> count as code, files today's Python can't parse are skipped, and methods are left out.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>The fence's paths and the yearly counts are drawn from the census itself, run over the libraries' public histories to tips from 2025 and 2026. The other figures are from the note <a href="../notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>, which lists every tip and interval. technosig is not open source, so these runs can't be repeated from here.</p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"repos":[{"repo":"attrs","first":2015,"last":2026,"years":{"2015":{"renamed":5,"swapped":28,"deleted":10,"dropped":2,"moved":13,"folded":1},"2016":{"deleted":2,"swapped":8},"2017":{"swapped":5,"deleted":5,"dropped":1,"renamed":2},"2018":{"deleted":6,"swapped":3},"2019":{"deleted":6,"dropped":2},"2020":{"deleted":4,"moved":1},"2021":{"renamed":1,"deleted":1,"swapped":2},"2022":{"dropped":1,"deleted":18},"2023":{"deleted":4,"module":1,"dropped":1},"2024":{"deleted":8,"swapped":6,"moved":2},"2025":{"deleted":8,"dropped":1,"swapped":11}}},{"repo":"black","first":2018,"last":2026,"years":{"2018":{"deleted":29,"renamed":4,"swapped":24,"dropped":2},"2019":{"dropped":15,"swapped":11,"deleted":52,"moved":1,"module":2,"renamed":1},"2020":{"renamed":1,"swapped":4,"deleted":6,"dropped":1},"2021":{"deleted":2,"renamed":2,"dropped":1},"2022":{"dropped":10,"deleted":26,"module":3,"swapped":10,"moved":2},"2023":{"swapped":12,"dropped":13,"renamed":2,"deleted":10},"2024":{"deleted":7,"dropped":3,"swapped":3,"moved":1},"2025":{"deleted":31,"dropped":1,"swapped":2,"renamed":1},"2026":{"dropped":6,"swapped":10,"deleted":74,"module":5,"renamed":4}}},{"repo":"cattrs","first":2016,"last":2026,"years":{"2016":{"deleted":3},"2017":{"swapped":6,"deleted":28,"module":3,"renamed":5},"2018":{"deleted":2},"2020":{"deleted":4,"module":1},"2021":{"swapped":5,"renamed":4,"deleted":6,"module":1,"dropped":1,"moved":7,"folded":2},"2022":{"moved":10,"renamed":1,"swapped":2},"2023":{"renamed":2,"deleted":12,"moved":2,"swapped":1},"2024":{"swapped":3,"deleted":8,"renamed":2,"moved":4,"folded":1},"2025":{"moved":1,"deleted":3}}},{"repo":"click","first":2014,"last":2026,"years":{"2014":{"dropped":10,"deleted":93,"moved":13,"renamed":9,"swapped":23},"2015":{"deleted":10,"dropped":1},"2016":{"swapped":1},"2017":{"deleted":1},"2018":{"swapped":6,"deleted":1},"2020":{"dropped":1,"moved":3,"folded":1,"deleted":32,"renamed":5,"module":1,"swapped":1},"2021":{"deleted":16,"dropped":1},"2022":{"deleted":2,"module":1},"2023":{"swapped":17,"deleted":12,"renamed":31,"moved":1},"2024":{"dropped":1,"deleted":1},"2025":{"deleted":4,"swapped":2},"2026":{"deleted":27,"dropped":4,"renamed":11,"swapped":2}}},{"repo":"flask","first":2010,"last":2026,"years":{"2010":{"deleted":18,"module":1,"dropped":4,"swapped":1,"renamed":1,"moved":7},"2011":{"deleted":14,"renamed":13,"moved":14,"swapped":1},"2012":{"deleted":7,"swapped":1,"renamed":2,"moved":1},"2013":{"moved":5,"deleted":10,"module":1},"2014":{"renamed":11,"swapped":5,"deleted":34,"dropped":1,"module":4},"2017":{"dropped":2,"swapped":6,"deleted":52,"moved":3,"module":4,"renamed":4},"2018":{"deleted":18,"dropped":1,"module":1},"2019":{"deleted":27,"dropped":5,"module":1},"2020":{"deleted":20,"module":1,"swapped":4,"moved":24},"2021":{"dropped":6,"renamed":1,"deleted":14,"moved":10,"swapped":2},"2022":{"deleted":21,"swapped":1,"dropped":13},"2023":{"dropped":4,"deleted":29,"moved":52},"2024":{"deleted":2},"2025":{"deleted":6,"renamed":2,"swapped":2},"2026":{"deleted":4}}},{"repo":"httpx","first":2019,"last":2026,"years":{"2019":{"moved":158,"deleted":269,"renamed":128,"folded":8,"swapped":130,"dropped":95,"module":15},"2020":{"deleted":254,"dropped":70,"swapped":27,"renamed":60,"moved":33,"module":11,"folded":1},"2021":{"dropped":15,"swapped":78,"deleted":30,"renamed":1,"moved":6},"2022":{"deleted":12,"moved":50,"module":1},"2023":{"deleted":6,"swapped":1},"2024":{"deleted":23,"swapped":22,"renamed":7,"dropped":39}}},{"repo":"jinja","first":2007,"last":2025,"years":{"2007":{"deleted":63,"module":2,"dropped":9,"swapped":33,"moved":3,"renamed":24},"2008":{"dropped":34,"swapped":36,"deleted":135,"module":3,"renamed":14,"moved":25,"folded":2},"2009":{"deleted":7,"module":1},"2010":{"deleted":7,"module":1,"renamed":2,"swapped":4,"dropped":1},"2011":{"renamed":1},"2012":{"deleted":1},"2013":{"deleted":56,"renamed":3,"module":7,"moved":2},"2016":{"deleted":11,"renamed":5,"swapped":2,"dropped":1,"moved":1},"2017":{"renamed":1,"dropped":2,"swapped":2,"deleted":25,"moved":13},"2018":{"deleted":1},"2019":{"deleted":32,"renamed":3,"moved":1,"swapped":3},"2020":{"deleted":97,"moved":2,"module":7,"swapped":1,"dropped":5},"2021":{"swapped":4,"deleted":58,"renamed":3,"moved":12,"module":2},"2024":{"swapped":1,"deleted":2}}},{"repo":"marshmallow","first":2013,"last":2026,"years":{"2013":{"deleted":43,"module":2,"renamed":21,"moved":17,"swapped":4,"dropped":1},"2014":{"dropped":6,"deleted":39,"renamed":33,"swapped":12,"moved":7},"2015":{"swapped":15,"dropped":48,"moved":10,"deleted":58,"renamed":2},"2016":{"dropped":1,"deleted":2},"2017":{"dropped":3,"deleted":18,"module":1},"2018":{"deleted":37,"dropped":8,"swapped":12,"renamed":3,"module":2,"moved":3},"2019":{"deleted":27,"renamed":45,"module":1,"dropped":16,"swapped":15},"2020":{"deleted":3,"dropped":4},"2021":{"dropped":3,"deleted":1},"2022":{"deleted":2,"renamed":4},"2023":{"dropped":2,"deleted":1},"2024":{"deleted":3,"module":1,"swapped":1},"2025":{"deleted":32,"dropped":9,"swapped":15,"moved":6,"renamed":5,"folded":1},"2026":{"deleted":1}}},{"repo":"packaging","first":2014,"last":2026,"years":{"2014":{"deleted":18,"renamed":4,"moved":20},"2019":{"swapped":5,"deleted":28},"2020":{"deleted":3,"swapped":1},"2021":{"deleted":10,"module":2,"moved":9,"renamed":2},"2022":{"deleted":55,"renamed":12,"moved":7,"swapped":5,"module":1,"dropped":1},"2023":{"dropped":1,"swapped":4},"2024":{"deleted":2},"2025":{"swapped":1,"deleted":1},"2026":{"deleted":81,"moved":21,"module":2,"renamed":7,"swapped":5,"dropped":6}}},{"repo":"pip-tools","first":2012,"last":2026,"years":{"2012":{"dropped":2,"moved":8,"deleted":33,"module":5,"renamed":8,"swapped":2,"folded":1},"2014":{"deleted":3,"swapped":8,"module":1},"2015":{"moved":8,"swapped":16,"dropped":8,"deleted":6},"2016":{"swapped":5,"deleted":3,"renamed":8},"2017":{"dropped":3,"deleted":14,"swapped":1,"module":1},"2018":{"deleted":2,"swapped":1},"2019":{"dropped":3,"swapped":4,"deleted":6,"moved":2,"module":1},"2020":{"dropped":8,"deleted":21,"swapped":1,"module":1},"2021":{"deleted":17,"module":1,"dropped":5,"swapped":3},"2022":{"deleted":8,"module":1,"dropped":2,"swapped":2,"renamed":9},"2023":{"deleted":5,"swapped":1,"moved":1},"2025":{"deleted":1},"2026":{"deleted":4,"moved":2,"dropped":2}}},{"repo":"requests","first":2011,"last":2026,"years":{"2011":{"swapped":64,"deleted":38,"dropped":3,"module":2},"2012":{"swapped":23,"dropped":24,"renamed":11,"deleted":88,"moved":14,"folded":1,"module":1},"2013":{"dropped":3,"deleted":16,"module":2,"swapped":2,"moved":4},"2014":{"deleted":12,"swapped":2,"moved":23,"folded":1},"2015":{"swapped":3,"deleted":8,"dropped":1},"2016":{"renamed":1,"swapped":5,"deleted":3,"moved":1},"2017":{"deleted":34,"swapped":28},"2018":{"deleted":1},"2019":{"deleted":1},"2023":{"swapped":2},"2024":{"deleted":4}}},{"repo":"responses","first":2013,"last":2026,"years":{"2014":{"deleted":3,"swapped":2},"2015":{"renamed":1,"swapped":1},"2017":{"swapped":7,"deleted":1,"renamed":1,"dropped":2},"2018":{"swapped":2},"2021":{"deleted":3,"dropped":1},"2022":{"deleted":14},"2024":{"deleted":1},"2025":{"deleted":2}}},{"repo":"rich","first":2019,"last":2026,"years":{"2019":{"deleted":79,"moved":3,"renamed":11,"dropped":12,"module":7,"swapped":17},"2020":{"swapped":41,"dropped":17,"deleted":103,"module":7,"renamed":35,"moved":7},"2021":{"deleted":25,"swapped":27,"dropped":2,"renamed":4},"2022":{"swapped":3,"renamed":2,"deleted":22,"module":2,"dropped":1},"2023":{"swapped":9},"2024":{"deleted":2},"2026":{"swapped":1,"deleted":5,"module":1}}},{"repo":"starlette","first":2018,"last":2026,"years":{"2018":{"deleted":53,"swapped":12,"renamed":51,"module":3,"dropped":4,"moved":23},"2019":{"deleted":134,"renamed":22,"moved":9,"swapped":13,"dropped":7,"module":6},"2020":{"swapped":2,"dropped":1,"deleted":1},"2021":{"deleted":7,"dropped":2,"renamed":1,"swapped":2,"module":1},"2022":{"deleted":13,"module":2,"moved":5,"swapped":5,"renamed":1},"2023":{"dropped":4,"swapped":16,"moved":1,"deleted":5},"2024":{"dropped":10,"deleted":12},"2025":{"deleted":1},"2026":{"dropped":5,"deleted":35,"swapped":6,"moved":9,"renamed":2}}},{"repo":"structlog","first":2013,"last":2026,"years":{"2013":{"moved":32,"renamed":20,"deleted":40,"dropped":6,"swapped":12,"folded":1},"2015":{"deleted":6},"2016":{"deleted":1,"module":1},"2018":{"renamed":1},"2019":{"deleted":2},"2020":{"deleted":11,"moved":4,"renamed":1,"swapped":9},"2021":{"deleted":5,"swapped":1,"module":1},"2022":{"deleted":1,"moved":19},"2023":{"deleted":5,"moved":6},"2024":{"swapped":9,"deleted":1},"2025":{"deleted":2,"dropped":6}}},{"repo":"uvicorn","first":2017,"last":2026,"years":{"2017":{"swapped":5,"deleted":38,"renamed":12,"moved":13,"dropped":5,"module":2},"2018":{"deleted":42,"renamed":2,"moved":7,"module":3,"swapped":19,"dropped":9},"2019":{"swapped":84,"moved":3,"dropped":9,"deleted":47,"module":4,"renamed":3},"2020":{"moved":13,"deleted":13,"module":1,"swapped":2,"renamed":10},"2021":{"moved":14,"swapped":2,"deleted":2,"module":1},"2022":{"deleted":17,"dropped":7,"module":3,"swapped":3},"2023":{"deleted":1,"renamed":1},"2024":{"deleted":9,"swapped":1,"dropped":1,"renamed":1,"module":1},"2025":{"deleted":9,"module":1},"2026":{"deleted":5,"dropped":2}}},{"repo":"werkzeug","first":2007,"last":2026,"years":{"2007":{"deleted":61,"renamed":19,"swapped":17,"dropped":5,"moved":5},"2008":{"dropped":1,"deleted":20,"renamed":27,"swapped":4,"moved":2},"2009":{"deleted":70,"swapped":24,"dropped":4,"moved":126,"renamed":2,"module":3},"2010":{"deleted":3,"swapped":5},"2011":{"moved":4,"deleted":15,"swapped":1,"module":2,"renamed":2},"2013":{"renamed":38,"deleted":206,"moved":31,"dropped":16,"swapped":3,"module":3,"folded":1},"2014":{"deleted":6,"renamed":20,"swapped":3,"moved":2,"dropped":1},"2015":{"dropped":5,"deleted":6},"2016":{"deleted":7,"renamed":1},"2017":{"deleted":14,"module":1,"swapped":2,"dropped":1},"2018":{"deleted":17,"module":3},"2019":{"deleted":271,"swapped":19,"moved":165,"module":11,"folded":2,"dropped":3,"renamed":1},"2020":{"swapped":5,"deleted":67,"dropped":4,"module":3},"2021":{"swapped":27,"dropped":9,"deleted":112,"renamed":8,"moved":129,"module":11},"2022":{"deleted":37,"renamed":2,"moved":73,"swapped":1,"folded":1,"dropped":1},"2023":{"deleted":103,"swapped":14,"renamed":1,"dropped":36,"moved":25},"2024":{"deleted":15,"dropped":2,"swapped":12,"renamed":17},"2026":{"deleted":135,"renamed":55,"dropped":8,"swapped":42,"moved":35}}}]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const groups = [
+  { name: "Six explored first", pct: 81, cap: "of the functions the six libraries explored first deleted were still being called" },
+  { name: "Five held out", pct: 66, cap: "of the functions the five held-out libraries deleted were still being called" },
+  { name: "Six new", pct: 75, cap: "of the functions six libraries no experiment had read deleted were still being called" },
+];
+let current = 1;
+let seed = 20261208;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rank = Array.from({ length: 50 }, (_, i) => [rnd(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+const inUse = (i, pct) => rank.indexOf(i) < pct / 2;
+const jitter = Array.from({ length: 50 }, () => [rnd(), rnd(), rnd()]);
+
+function scene() {
+  const s = $("scene"), W = s.clientWidth, H = s.clientHeight, m = Math.max(10, W * 0.025);
+  const hor = H * 0.5, top = H * 0.3, base = H * 0.72, gap = (W - 2 * m) / 50, pw = gap * 0.62;
+  let o = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--grass)"/><stop offset="1" stop-color="var(--grass2)"/></linearGradient></defs>`;
+  o += `<rect width="${W}" height="${H}" fill="url(#sk)"/><circle cx="${W * 0.86}" cy="${H * 0.15}" r="${H * 0.055}" fill="var(--sun)"/>`;
+  o += `<path d="M0 ${hor} C ${W * 0.18} ${hor - H * 0.12}, ${W * 0.36} ${hor - H * 0.04}, ${W * 0.55} ${hor - H * 0.09} S ${W * 0.86} ${hor - H * 0.02}, ${W} ${hor - H * 0.1} V ${H} H 0 Z" fill="var(--hill)"/>`;
+  o += `<path d="M0 ${hor + H * 0.05} C ${W * 0.3} ${hor - H * 0.01}, ${W * 0.7} ${hor + H * 0.07}, ${W} ${hor + H * 0.02} V ${H} H 0 Z" fill="url(#gr)"/>`;
+  for (const y of [top + (base - top) * 0.28, top + (base - top) * 0.74]) o += `<rect x="${m - gap * 0.3}" y="${y}" width="${W - 2 * m + gap * 0.6}" height="${Math.max(3, H * 0.022)}" fill="var(--woodside)" stroke="var(--outline)" stroke-width="1"/>`;
+  for (let i = 0; i < 50; i++) {
+    const x = m + gap * (i + 0.5), [a, b, c] = jitter[i], h = (base - top) * (0.96 + b * 0.06), y0 = base - h;
+    const sx = pw * 1.6, use = inUse(i, groups[current].pct);
+    o += `<path d="M${x - pw / 2} ${base} l${sx} ${H * 0.06} l${pw} 0 l${-sx} ${-H * 0.06} Z" fill="var(--shadow)"/>`;
+    const lanes = W < 520 ? 4 : 7, k = Math.min(lanes - 1, Math.floor((x / W) * lanes)), ex = (W * (k + 0.5)) / lanes + (a - 0.5) * gap * 2;
+    o += `<g class="p" data-i="${i}" opacity="${use ? 1 : 0}"><path d="M${x} ${base + 1} C ${x} ${base + (H - base) * 0.55}, ${ex} ${H - (H - base) * 0.45}, ${ex} ${H + 4}" fill="none" stroke="var(--path)" stroke-width="${Math.max(2.2, pw * 0.42)}" stroke-linecap="round"/><ellipse cx="${x}" cy="${base + 1}" rx="${pw * 0.95}" ry="${Math.max(2, H * 0.014)}" fill="var(--path)"/></g>`;
+    o += `<path d="M${x - pw / 2} ${base} V ${y0 + pw * 0.55} L ${x} ${y0} L ${x + pw / 2} ${y0 + pw * 0.55} V ${base} Z" fill="var(--wood)" stroke="var(--outline)" stroke-width="1.2" stroke-linejoin="round"/>`;
+    o += `<path d="M${x + pw * 0.12} ${base - 1} V ${y0 + pw * 0.62} L ${x + pw / 2 - 0.6} ${y0 + pw * 0.75} V ${base - 1} Z" fill="var(--woodside)" opacity=".8"/>`;
+    const t = (base - top) * 0.34 * (0.8 + c * 0.5);
+    let tuft = "";
+    for (let k = -2; k <= 2; k++) { const bx = x + k * pw * 0.42; tuft += `M${bx - 2} ${base + 3} Q ${bx + k * 1.5} ${base - t * 0.6} ${bx + k * 2.6 + (c - 0.5) * 4} ${base - t * (1 - Math.abs(k) * 0.15)} Q ${bx + 1} ${base - t * 0.4} ${bx + 2} ${base + 3} Z`; }
+    o += `<path class="t" data-i="${i}" d="${tuft}" fill="var(--tuft)" opacity="${use ? 0 : 1}"/>`;
+  }
+  s.innerHTML = o + "</svg>";
+}
+function setGroup(g) {
+  current = g;
+  [...$("groups").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === g)));
+  $("bigPct").textContent = groups[g].pct + "%";
+  $("bigCap").textContent = groups[g].cap;
+  const svg = $("scene").querySelector("svg");
+  if (!svg) return;
+  svg.querySelectorAll(".p").forEach((p) => p.setAttribute("opacity", inUse(+p.dataset.i, groups[g].pct) ? 1 : 0));
+  svg.querySelectorAll(".t").forEach((p) => p.setAttribute("opacity", inUse(+p.dataset.i, groups[g].pct) ? 0 : 1));
+}
+$("groups").innerHTML = groups.map((g, i) => `<button type="button" data-i="${i}" aria-pressed="false">${g.name} · ${g.pct}%</button>`).join("");
+$("groups").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setGroup(+b.dataset.i); });
+
+// ---- fates, each with a small engraving
+const ink = 'stroke="var(--outline)" stroke-width="1.4" stroke-linejoin="round"';
+const picket = (x, y, w, h, fill = "var(--wood)") => `<path d="M${x} ${y + h} V ${y + w * 0.55} L ${x + w / 2} ${y} L ${x + w} ${y + w * 0.55} V ${y + h} Z" fill="${fill}" ${ink}/>`;
+const ground = `<rect x="0" y="74" width="160" height="18" fill="var(--grass)"/>`;
+const fates = [
+  { name: "Inlined", a: 9, b: 4, text: "Callers took in at least half its code. attrs' <code>_is_slot_cls</code>, in “Simplify slot field detection”.",
+    art: ground + picket(54, 22, 16, 54) + picket(70, 22, 16, 54) + `<path d="M64 46 h12" stroke="var(--outline)" stroke-width="2"/><circle cx="62" cy="46" r="1.6" fill="var(--outline)"/><circle cx="78" cy="46" r="1.6" fill="var(--outline)"/>` + picket(102, 22, 16, 54) + picket(30, 22, 16, 54) },
+  { name: "Renamed", a: 26, b: 19, text: "Callers call a new name holding most of its code: packaging's <code>_intersect_ranges</code> became <code>intersect_ranges</code>.",
+    art: ground + picket(30, 22, 16, 54) + picket(72, 22, 16, 54) + picket(114, 22, 16, 54) + `<rect x="58" y="36" width="44" height="18" rx="2" fill="var(--wood)" ${ink}/><path d="M64 45 h32" stroke="var(--red)" stroke-width="2.4"/>` },
+  { name: "Replaced", a: 34, b: 40, text: "Callers call something else: click's <code>is_bytes</code> gave way to <code>isinstance</code>, its <code>filename_to_ui</code> to <code>os.fsdecode</code>.",
+    art: ground + picket(20, 22, 16, 54) + picket(124, 22, 16, 54) + `<rect x="44" y="30" width="72" height="44" fill="none" ${ink}/><path d="M44 30 L116 74 M44 52 H116" ${ink} fill="none"/><path d="M44 30 h72 v44 h-72 Z" fill="var(--woodside)" opacity=".35"/>` },
+  { name: "Dropped", a: 32, b: 37, text: "Callers make no call they didn't before: they stopped needing it, as with <code>with_metaclass</code> when Python 2 went.",
+    art: ground + picket(30, 22, 16, 54) + picket(114, 22, 16, 54) + `<path d="M66 74 l4 -8 l6 6 l5 -9 l5 11" fill="none" stroke="var(--tuft)" stroke-width="2"/><path d="M58 92 C 66 82, 92 82, 100 92" fill="var(--path)"/>` },
+];
+$("fates").innerHTML = fates.map((f) => `<div class="fate"><svg viewBox="0 0 160 92" aria-hidden="true">${f.art}</svg><h3>${f.name}</h3><div class="pair"><div class="bar"><span>explored</span><i style="--w:${f.a * 2.2}%;--c:var(--ink)"></i><b>${f.a}%</b></div><div class="bar"><span>held out</span><i style="--w:${f.b * 2.2}%;--c:var(--grass)"></i><b>${f.b}%</b></div></div><p>${f.text}</p></div>`).join("");
+
+// ---- odds on a log scale
+const odds = [
+  { name: "Nothing calls it, against in use", rows: [["six explored", 1.65, 0.92, 2.54], ["five held out", 3.92, 1.9, 6.83], ["six new", 4.83, 1.74, 13.85]] },
+  { name: "Called once, against more", rows: [["six explored", 1.44, 1.1, 1.88], ["five held out", 1.46, 1.13, 1.81], ["six new", 1.43, 0.94, 2.28]] },
+  { name: "A pass-through, against its size and calls", rows: [["six explored", 0.62, 0.16, 1.45], ["eleven held out", 2.84, 0.66, 11.33]] },
+];
+function drawOdds() {
+  const s = $("odds"), W = s.clientWidth, H = s.clientHeight, narrow = W < 520, L = narrow ? 10 : 118, Rm = 54, T = 8, B = 30;
+  const lo = Math.log(0.15), hi = Math.log(14), X = (v) => L + ((Math.log(v) - lo) / (hi - lo)) * (W - L - Rm);
+  const n = odds.reduce((k, g) => k + g.rows.length + 1, 0), rh = (H - T - B) / n;
+  let o = `<svg width="${W}" height="${H}">`;
+  for (const v of [0.25, 0.5, 1, 2, 4, 8]) o += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="${v === 1 ? "var(--ink3)" : "var(--line)"}" ${v === 1 ? 'stroke-dasharray="3 4"' : ""}/><text x="${X(v)}" y="${H - 9}" text-anchor="middle">${v}×</text>`;
+  let r = 0;
+  for (const g of odds) {
+    o += `<text x="${narrow ? L : 0}" y="${T + rh * (r + 0.72)}" class="k">${g.name}</text>`; r++;
+    for (const [lab, e, a, b] of g.rows) {
+      const lead = lab === "five held out" || lab === "eleven held out", y = T + rh * (r + 0.55) + (narrow ? 6 : 0);
+      o += (narrow ? `<text x="${L}" y="${y - 8}" style="font-size:12px">${lab}</text>` : `<text x="${L - 12}" y="${y + 4.5}" text-anchor="end">${lab}</text>`) + `<line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="${lead ? "var(--green)" : "var(--ink3)"}" stroke-width="3" stroke-linecap="round"/><circle cx="${X(e)}" cy="${y}" r="5.5" fill="${lead ? "var(--green)" : "var(--ink)"}"/><text x="${X(b) + 8}" y="${y + 4.5}" class="k">${e.toFixed(2)}</text>`;
+      r++;
+    }
+  }
+  s.innerHTML = o + "</svg>";
+}
+
+// ---- bursts: deleted functions per year
+const years = Array.from({ length: 20 }, (_, i) => 2007 + i);
+const order = ["requests", "flask", "click", "attrs", "rich", "black", "werkzeug", "jinja", "httpx", "starlette", "marshmallow", "uvicorn", "structlog", "packaging", "pip-tools", "cattrs", "responses"];
+const sets = [["Six explored first", 0, 6], ["Five held out", 6, 11], ["Six new", 11, 17]];
+const byName = Object.fromEntries(D.repos.map((r) => [r.repo, r]));
+const peak = Math.max(...D.repos.flatMap((r) => Object.values(r.years).map((c) => c.deleted || 0)));
+let heat = `<div class="hrow years"><span></span><span class="cells"><span>2007</span><span>2012</span><span>2017</span><span>2022</span></span><span style="text-align:right">total</span></div>`;
+for (const [label, a, b] of sets) {
+  heat += `<div class="group">${label}</div>`;
+  for (const name of order.slice(a, b)) {
+    const r = byName[name];
+    let total = 0;
+    const cells = years.map((y) => {
+      const n = (r.years[y] || {}).deleted || 0; total += n;
+      if (y < r.first || y > r.last) return `<i class="none"></i>`;
+      return `<i style="--v:${n ? (0.18 + 0.82 * Math.sqrt(n / peak)).toFixed(3) : 0}" title="${name}, ${y}: ${n} deleted"></i>`;
+    }).join("");
+    heat += `<div class="hrow"><span>${name}</span><span class="cells">${cells}</span><b>${total.toLocaleString("en")}</b></div>`;
+  }
+}
+$("heat").innerHTML = heat;
+
+const census = [["Deleted", 4675], ["Moved", 1411], ["Swapped", 1335], ["Renamed", 929], ["Dropped", 768], ["Modules", 218]];
+$("census").innerHTML = census.map(([k, n]) => `<div class="bar"><span>${k}</span><i style="--w:${(n / 4675) * 100}%;--c:${k === "Deleted" ? "var(--path)" : k === "Dropped" ? "var(--red)" : "var(--woodside)"}"></i><b>${n.toLocaleString("en")}</b></div>`).join("");
+$("wNever").innerHTML = Array.from({ length: 52 }, () => "<i></i>").join("");
+$("wPassed").innerHTML = Array.from({ length: 225 }, (_, i) => `<i class="${i < 11 ? "gone" : ""}"></i>`).join("");
+
+const ro = new ResizeObserver(() => { scene(); drawOdds(); });
+ro.observe($("scene")); ro.observe($("odds"));
+setGroup(1);
+}
+</script>
+</body>
+</html>

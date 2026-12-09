@@ -188,7 +188,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <ul>
 <li><strong>The sky map.</strong> Every unit is a star. Left to right is size. Up and down is how far a unit sits from the usual cost for its size, so the horizon is the usual. Click a star to open its code.</li>
 <li><strong>Lone knots</strong> sit high above the horizon. They cost more than their size predicts and borrow little from the rest of the repo: the essential core of something, or a tangle.</li>
-<li><strong>Quiet giants</strong> sit far below it. They are large but cheap to build, such as tables and long runs of similar cases, so a line or branch count overrates them.</li>
+<li><strong>Quiet giants</strong> sit far below it. They are large but compress well for their size, such as tables and long runs of similar cases, so a line or branch count overrates them. They are ranked by zlib, not by the survey&#x27;s assembly measure, because that list was judged better.</li>
 <li><strong>Repeated signals</strong> are runs of 30 or more tokens found in more than one place.</li>
 </ul>
 <h2 id="how-far-the-lists-hold-up">How far the lists hold up</h2>
@@ -202,7 +202,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </table></div>
 <ul>
 <li><strong>Lone knots: about one in five.</strong> A plain count of what no other unit says did nearly as well. Most of the misses are short tests and setup code with an unusual mix of names.</li>
-<li><strong>Quiet giants: compression does better.</strong> The survey&#x27;s misses are large functions that borrow much from the rest of the repo but are not simple, such as black&#x27;s <code>whitespace</code>: cheap to build from parts found elsewhere, and still intricate.</li>
+<li><strong>Quiet giants: compression does better, so the survey now uses it.</strong> The survey&#x27;s misses are large functions that borrow much from the rest of the repo but are not simple, such as black&#x27;s <code>whitespace</code>: cheap to build from parts found elsewhere, and still intricate.</li>
 <li><strong>Repeated signals are exact clone detection.</strong> Compared with pylint&#x27;s <code>duplicate-code</code> check on four repos, they also find repeats inside one file, which pylint does not look for, and copies that differ only in a string or a number. A few were worth a refactor, such as requests&#x27; hash helpers.</li>
 <li><strong>The ranking does not predict trouble.</strong> Followed through four repos&#x27; later history, a function&#x27;s place in the ranking said nothing about whether it was fixed later, once its size was known: a correlation of +0.04 (95% interval −0.03 to +0.11) over 772 functions, against +0.29 for size alone.</li>
 </ul>

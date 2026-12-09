@@ -8,6 +8,7 @@
 <style>
 :root{--c-watchmaker:light-dark(#2f8a38,#7dff8a);--c-fence:light-dark(#3f7a2c,#7cc163);
 --c-life:light-dark(#5a2a90,#bf9bff);--c-demon:#f2da78;--c-sandpile:light-dark(#b4532d,#f08a5c);
+--c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);--c-theseus:light-dark(#1f7a72,#6fd8cc);
 --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 --head:var(--mono);--body:var(--sans);--code:var(--mono);--head-w:700;--head-x:normal;--radius:8px;color-scheme:light dark}
 :root{--bg:light-dark(#fafdf8,#0b0f0c);--panel:light-dark(#eef4ec,#111812);
@@ -29,6 +30,14 @@
 --ink:light-dark(#2b1f16,#f4e7cd);--ink2:light-dark(#584536,#d2c0a0);--line:light-dark(#d9c49a,#33281d);
 --accent:var(--c-sandpile);--link:light-dark(#8a3a1a,#f4a27a);--strong:light-dark(#170f09,#fff6e4);
 --head:Archivo,system-ui,sans-serif;--body:Archivo,system-ui,sans-serif;--head-w:800;--head-x:118%}
+:root[data-lens=kinnebrook]{--bg:light-dark(#fbfaf6,#0d1018);--panel:light-dark(#f1efe6,#151a24);
+--ink:light-dark(#1a1d24,#ecedf3);--ink2:light-dark(#474d5c,#b3b9c9);--line:light-dark(#e2dfd3,#262d3b);
+--accent:var(--c-kinnebrook);--link:light-dark(#2c5aa0,#a9c6ff);--strong:light-dark(#000,#fff);
+--head:Georgia,"Times New Roman",serif;--head-w:600;--radius:2px}
+:root[data-lens=theseus]{--bg:light-dark(#f7fbfb,#0b1414);--panel:light-dark(#e8f2f1,#112020);
+--ink:light-dark(#102020,#e3f2f0);--ink2:light-dark(#3c5654,#9fbdb9);--line:light-dark(#cfe2df,#1e3433);
+--accent:var(--c-theseus);--link:light-dark(#1f6a63,#7fe3d8);--strong:light-dark(#000,#fff);
+--head:Georgia,"Times New Roman",serif;--head-w:600;--radius:6px}
 *{box-sizing:border-box}
 html:root{scroll-padding-top:calc(var(--tsnav-h,0px) + 16px)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -156,7 +165,8 @@ transition:transform .15s,border-color .15s}
 .dp .dp-other:hover{transform:translateY(-2px);border-color:var(--c)}
 .dp-other[data-lens=watchmaker]{--c:var(--c-watchmaker)}.dp-other[data-lens=fence]{--c:var(--c-fence)}
 .dp-other[data-lens=life]{--c:var(--c-life)}.dp-other[data-lens=demon]{--c:var(--c-demon)}
-.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}
+.dp-other[data-lens=sandpile]{--c:var(--c-sandpile)}.dp-other[data-lens=kinnebrook]{--c:var(--c-kinnebrook)}
+.dp-other[data-lens=theseus]{--c:var(--c-theseus)}
 .dp-other-name{display:flex;align-items:center;gap:8px;font:700 12px/1.2 var(--mono);letter-spacing:.1em;
 text-transform:uppercase;color:var(--c)}
 .dp-other-name svg{display:block;width:12px;height:12px;flex:none}
@@ -356,7 +366,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <p>A repo is a workshop that builds many units from the same stock of parts. Read through Simon and assembly theory:</p>
 <ul>
 <li>A unit that takes more joins than other units of its size, and borrows little of what the rest of the repo already built, is made the way Tempus works, from scratch. It is the essential core of something or a tangle. Either way it is a place to look for complexity that could be reduced. The survey calls it a <strong>lone knot</strong>.</li>
-<li>A unit that takes far fewer joins than its size predicts is made of pieces built once and repeated, so a line or branch count overrates it. It is a <strong>quiet giant</strong>, the code counterpart of a large periodic molecule that scores low.</li>
+<li>A unit that takes far fewer joins than its size predicts is made of pieces built once and repeated, so a line or branch count overrates it. That is the idea behind a <strong>quiet giant</strong>, the code counterpart of a large periodic molecule that scores low. Since 2026-12-09 the list itself is ranked by each unit&#x27;s zlib size rather than its assembly, because blind readers found compression&#x27;s list the better one; so this list now owes nothing to assembly beyond the comparison at equal size.</li>
 <li>A fragment built in several places and never given a name is a sub-assembly the workshop makes again and again: duplication. It is a <strong>repeated signal</strong>, and its copies are its copy number.</li>
 </ul>
 <p>The survey departs from the paper in two ways. A find is not good news: in chemistry a high index in many copies means life, while a lone knot may be the one hard thing its repo exists to do, so the survey ranks and does not judge. And the ensemble measure is not used: weighting by <code>e^(a_i)</code> would let the single largest fragment dominate every list, so repeated signals are ranked by the joins that had to be repeated.</p>
@@ -573,7 +583,7 @@ def local_dev(gaps, width):
 <h3 id="7-the-lists">7. The lists</h3>
 <ul>
 <li><strong>Lone knots:</strong> ranked units with <code>dev &gt; 0</code>, highest first, cut to the first 15 of the listed roles.</li>
-<li><strong>Quiet giants:</strong> for each role, its largest tenth of ranked units by tokens (at least one), functions and code outside functions together, keeping those with <code>dev &lt; 0</code>; then all of them lowest <code>dev</code> first, cut to the first 15 of the listed roles.</li>
+<li><strong>Quiet giants:</strong> for each role, its largest tenth of ranked units by tokens (at least one), functions and code outside functions together, keeping those whose zlib size sits below its size trend; then all of them lowest first, cut to the first 15 of the listed roles. The zlib figure (<code>compressed</code>) goes through the same cohorts, trends and windows as <code>share</code> (steps 5 and 6), with each unit&#x27;s zlib size in place of its share. Until 2026-12-09 this list was ranked by <code>dev</code>; judged blind, zlib&#x27;s list was the better one.</li>
 <li><strong>Repeated signals:</strong> every fragment of at least 30 tokens with at least two <em>free</em> copies, places where it sits directly in a residue rather than inside a larger fragment. Its copies are its copy number. Its joins are the distinct fragments in its own derivation, what building it alone from the grammar takes. It ranks by <code>joins × (copies − 1)</code>, the joins repeated, ties going to the first copy&#x27;s path, line and unit name.</li>
 <li><strong>Signatures left out.</strong> A signal whose every copy lies within a function&#x27;s decorators and <code>def</code> line is a repeat the language asks for, such as <code>__exit__</code>&#x27;s parameters. Exactly: each copy is in a function unit, ends at most 3 tokens past the colon that closes the <code>def</code> line (with the layout tokens after it), and at least half of it lies from the <code>def</code> keyword on. Such signals go to the end of the ranking and off the list, and the report counts them.</li>
 </ul>
@@ -825,7 +835,7 @@ idioms(i)    = Σ over fragments F used by i with k(F) &gt; 64 of (k(F) − 1) /
 <li><strong>Fit</strong> the growth lines over the 346 ranked functions of code and tests: <code>alone</code> exponent 0.83 with size explaining 85% and 5 set aside; <code>share</code> 1.23 and 66%; cyclomatic complexity 1.02 and 33%.</li>
 <li><strong>Baselines:</strong> <code>alone ~ zlib</code> 0.92, <code>share ~ rare</code> 0.77, <code>share ~ zlib</code> 0.21, <code>share ~ alone</code> 0.24, <code>share ~ cyclomatic</code> 0.50.</li>
 <li><strong>Cohorts:</strong> test functions (229) and code functions (117) stand alone; code module units widen to all 131 ranked code units, test module units to all 233 ranked tests, and the three others to every ranked unit. The cohort exponents of <code>share</code> are 1.024 for code functions, 1.035 for test functions, 1.037 for code, 1.086 for tests and 1.245 for every ranked unit.</li>
-<li><strong>Lists:</strong> the top lone knot is <code>TestRequests.test_time_elapsed_blank</code>, 64 tokens, at <code>dev</code> +2.8, and 5 of the top 15 are marked for names. <code>HTTPDigestAuth.build_digest_header</code>, 830 tokens, is a quiet giant at −1.4. Among the repeated signals, its hash helpers are 4 copies of 35 tokens, 32 joins each, 96 repeated. 3 signals are signatures.</li>
+<li><strong>Lists:</strong> the top lone knot is <code>TestRequests.test_time_elapsed_blank</code>, 64 tokens, at <code>dev</code> +2.8, and 5 of the top 15 are marked for names. <code>HTTPDigestAuth.build_digest_header</code>, 830 tokens, is a quiet giant at −1.4 (by <code>share</code>, as this walk-through was made; by zlib, the ranking since 2026-12-09, it is at −0.7). Among the repeated signals, its hash helpers are 4 copies of 35 tokens, 32 joins each, 96 repeated. 3 signals are signatures.</li>
 <li><strong>Null,</strong> 10 rounds with seed 0: as above, nothing at <code>q ≤ 0.1</code>.</li>
 <li><strong>Flask</strong> at <code>49943b5</code> checks a second repo: 937 units, 86,122 tokens, 23,262 joins together and 58,020 apart, 60% saved, <code>alone</code> exponent 0.74 with size explaining 77%.</li>
 </ol>
@@ -844,7 +854,6 @@ idioms(i)    = Σ over fragments F used by i with k(F) &gt; 64 of (k(F) − 1) /
 <li><strong>share is never bracketed.</strong> The lower bound covers <code>alone</code>; nothing bounds how far the joint grammar is from the smallest. A &quot;stable&quot; mark, for a lone knot that also ranks high under Sequitur, was proposed and not built.</li>
 <li><strong>The lists always fill.</strong> Without the null test there is no way to say &quot;nothing stands out here&quot;, and with it, nothing has stood out in any repo tried.</li>
 <li><strong>The largest units have nothing larger</strong> to be compared with, and most quiet giants carry that mark.</li>
-<li><strong>Quiet giants are still drawn from <code>share</code>,</strong> though blind they are better drawn from zlib; changing it would change every page.</li>
 <li><strong>Fragments never cross a function boundary,</strong> and code outside functions is one unit per file, whatever it holds.</li>
 <li><strong>Python only.</strong> The reader is one module with a small surface, and nothing else has been tried.</li>
 <li><strong>Judged by a model.</strong> Every judgement of what is worth a look came from an AI reader, not from the people who maintain these repos.</li>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symmetry breaking in code: the weaver's draft</title>
+<meta name="claude:search" content="An illustrated explainer of an experiment that looks for the copy-paste slip in a run of parallel lines of code, read the way assembly theory reads a defect in a symmetric molecule. Each run is drawn as a weaver's draft on point paper, one row a line and one square a token, dyed by the row each value first appears in; the reader guesses which row slipped, then the assembly score, the near-miss rule, the last line and a random guess take their turns, beside the results on 1,498 planted slips and the rarity of real ones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:wght@500;600&family=Karla:wght@400;500;600&display=swap">
+<style>
+/* VOICE a weaver's pattern book: plain, exact about each thread, with the flaws written beside the cloth
+   IDEA a Jacquard draft on point paper: each run of parallel lines a woven band, one row a line and one square a token, one thread left the wrong colour
+   PICTURE the draft of a real run with a slip planted in it, the reader's guess and each score's shuttle beside it; below, the shares of slips each score found, and a bolt of real edits with one slip in it
+   COLOUR undyed cotton by day and indigo cloth by night; indigo, woad, weld, walnut, lichen and sloe for the rows' dyes; madder red for the slip alone
+   TYPE Libre Bodoni for titles, Karla for text, monospace only for code
+   LAYOUT title and three figures across the top; the loom full width beneath, draft and code side by side; results, the bolt, then the reading notes; on a phone, one column */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f3ea,#0f1428);--panel:light-dark(#ece7da,#151b36);--paper:light-dark(#fbfaf5,#0b1022);
+  --ink:light-dark(#1d2340,#eeeadf);--ink2:light-dark(#3e4566,#c5c3d6);--ink3:light-dark(#686e8c,#9195b0);
+  --line:light-dark(#d9d3c3,#2a3157);--warp:light-dark(#e7e2d3,#1f2645);
+  --indigo:light-dark(#233a8a,#8ea2ff);--madder:light-dark(#b7322a,#ff7a66);--post:light-dark(#62657a,#7c80a2);
+  --d0:light-dark(#233a8a,#8ea2ff);--d1:light-dark(#4f7cc0,#6fc3e8);--d2:light-dark(#c9a227,#e8c95a);
+  --d3:light-dark(#7a5a3a,#c9a27c);--d4:light-dark(#5f8a5a,#93c98b);--d5:light-dark(#6a4a8a,#c3a0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Bodoni",Georgia,serif;font-weight:600;line-height:1.06;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:21ch}
+h2{font-size:clamp(25px,3vw,34px);margin-bottom:14px}
+h3{font:600 19px/1.25 Karla,sans-serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+p,li{color:var(--ink2)}
+strong{color:var(--ink);font-weight:600}
+code,.code{font:.88em ui-monospace,"Cascadia Mono",Consolas,monospace}
+code{background:var(--panel);padding:.05em .35em;border-radius:3px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--indigo);text-underline-offset:3px}
+.kicker{color:var(--ink3);font-size:15px;margin-bottom:12px}
+.lede{font-size:18.5px;margin:16px 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{display:grid;gap:14px}
+.fig2{display:grid;grid-template-columns:clamp(5.8rem,9vw,7.6rem) minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
+.fig2 b{font:600 clamp(30px,3.8vw,42px)/.95 "Libre Bodoni",serif;color:var(--tone,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig2 span{font-size:15.5px;color:var(--ink2);padding-top:.2em}
+.loom{margin-top:26px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(12px,2vw,22px)}
+.loomhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
+.where{font-size:14.5px;color:var(--ink3)}
+.ask{font-weight:600;color:var(--ink);margin:10px 0 8px;max-width:none}
+.draft{display:grid;gap:6px;overflow-x:auto;padding-bottom:4px}
+.row{display:grid;grid-template-columns:1.8em max-content minmax(14em,1fr) minmax(8.5em,auto);gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 10px;background:var(--bg);border:1.5px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.row:hover{border-color:var(--ink3)}
+.row:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.row[disabled]{cursor:default}
+.row.guess{border-color:var(--ink)}
+.row.slip{border-color:var(--madder);box-shadow:inset 4px 0 0 var(--madder)}
+.row .n{color:var(--ink3);font-variant-numeric:tabular-nums;font-size:14px}
+.cells{display:flex;gap:2px}
+.cells i{width:15px;height:22px;background:var(--warp);border-radius:1px;flex:none}
+.cells i.v{background:var(--c)}
+.cells i.x{outline:2.5px solid var(--madder);outline-offset:1px}
+.row .code{white-space:pre;color:var(--ink2);padding-bottom:4px}
+.row .code u{text-decoration:none;border-bottom:3px solid var(--c);color:var(--ink)}
+.row .code s{text-decoration:none;color:var(--madder);font-weight:700}
+.picks{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.pick{font-size:12.5px;line-height:1.2;padding:2px 7px;border-radius:999px;border:1.5px solid var(--c);color:var(--ink);white-space:nowrap}
+.pick.you{--c:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button.b{font:600 16px/1.15 Karla,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink3);border-radius:4px;min-height:44px;padding:8px 16px;cursor:pointer}
+button.b:hover{border-color:var(--ink)}
+button.b:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.said{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--madder);background:var(--bg);max-width:none}
+.said:empty{display:none}
+.tally{display:grid;gap:8px;margin-top:16px}
+.bar{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 5.4em;gap:12px;align-items:center;font-size:15.5px}
+.bar .t{height:20px;background:var(--warp);border-radius:2px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--c);transition:width .3s}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px;color:var(--ink2);margin-top:10px}
+.key i{display:inline-block;width:12px;height:16px;margin-right:7px;vertical-align:-3px;background:var(--c);border-radius:1px}
+.tinted{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.lanes{display:grid;gap:2px;margin-top:6px}
+.lane{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 10.6em;gap:10px;align-items:center;font-size:15px;min-height:30px}
+.lane .l{position:relative;height:22px;border-bottom:1px dashed var(--line)}
+.lane .l i{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c)}
+.lane .l i.o{background:var(--bg);border:2px solid var(--c)}
+.lane .l b{position:absolute;top:10px;height:2px;background:var(--c);opacity:.6}
+.lane>span:last-child{color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.lane.set{font-weight:600;color:var(--ink);border-top:1.5px solid var(--ink);padding-top:6px;margin-top:8px;min-height:24px}
+.axis{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 10.6em;gap:10px;font-size:15px;color:var(--ink3)}
+.axis div span{font-size:13px}
+.axis div{position:relative;height:18px}
+.axis div span{position:absolute;transform:translateX(-50%)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font-weight:600;font-size:15px;color:var(--ink);padding:8px 12px 8px 0;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td small,.post{color:var(--post)}
+.bolt{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px}
+.bolt svg{display:block;width:100%;height:auto}
+ol.means{padding-left:1.3em;display:grid;gap:10px}
+ul.care{padding-left:1.2em;display:grid;gap:8px}
+li.post,li.post strong{color:var(--post)}
+.tag{font-size:12.5px;border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
+footer p{font-size:14.5px;color:var(--ink3)}
+@media(max-width:860px){.head,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.row{grid-template-columns:1.4em minmax(0,1fr);gap:4px 10px}.row .cells{grid-column:2}.row .code{grid-column:2;overflow-x:auto;font-size:13px}.picks{grid-column:2;justify-content:flex-start}.bar{grid-template-columns:7.5em minmax(0,1fr) 4.8em;font-size:14.5px}.lane,.axis{grid-template-columns:6em minmax(0,1fr) 6.6em;gap:8px;font-size:13.5px}.axis div span{font-size:12px}table{font-size:14px}.lane>span:last-child small{display:block;line-height:1.1}.lane .pair{display:none}.lane>span{overflow-wrap:anywhere}.lane>span:last-child{white-space:normal}.lane{min-height:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfbf8,#0c1022);--tsnav-panel:light-dark(#f0f1f4,#12182f);
+--tsnav-ink:light-dark(#141a2e,#eceef6);--tsnav-ink2:light-dark(#3c4460,#bcc3da);--tsnav-line:light-dark(#dcdfe8,#262e4d);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Spectral,Georgia,serif;--tsnav-radius:22px;
+--tsnav-rule:light-dark(#9a7424,#c9a24a);--tsnav-rule-h:3px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f4f7fa,#0b2541);--tsnav-panel:light-dark(#e6edf4,#10304f);
+--tsnav-ink:light-dark(#0d2c4f,#eef4fa);--tsnav-ink2:light-dark(#2f4a68,#c4d4e5);--tsnav-line:light-dark(#c9d6e3,#28496e);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 "Barlow Condensed",Barlow,sans-serif;--tsnav-radius:2px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#a8590f,#f2ad5b));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body>
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="watchmaker" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../explainers/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../explainers/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="watchmaker" aria-label="The watchmaker lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Simon&#x27;s two watchmakers</b><span>How much work does each part take to build from what the repo already has?</span></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/assembly-theory-on-code.html">Assembly theory on code</a><a class="tsnav-page" href="../notes/how-to-read-a-survey.html">How to read a survey</a><a class="tsnav-page" href="../notes/discovery-against-production.html">Discovery against production</a><a class="tsnav-page" href="../notes/symmetry-breaking.html">Symmetry breaking</a><a class="tsnav-page" href="../notes/watchmaker-in-depth.html">The measure in depth</a><a class="tsnav-page" href="../notes/watchmaker-history-in-depth.html">The tests in depth</a></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/symmetry.html" aria-current="page">Symmetry explainer</a><a class="tsnav-page" href="../explainers/discovery.html">Discovery explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">surveys</span><a class="tsnav-page" href="../annotated-types.html">annotated-types</a><a class="tsnav-page" href="../anyio.html">anyio</a><a class="tsnav-page" href="../attrs.html">attrs</a><a class="tsnav-page" href="../black.html">black</a><a class="tsnav-page" href="../boto3.html">boto3</a><a class="tsnav-page" href="../botocore.html">botocore</a><a class="tsnav-page" href="../click.html">click</a><a class="tsnav-page" href="../cryptography.html">cryptography</a><a class="tsnav-page" href="../dateutil.html">dateutil</a><a class="tsnav-page" href="../filelock.html">filelock</a><a class="tsnav-page" href="../flask.html">flask</a><a class="tsnav-page" href="../h11.html">h11</a><a class="tsnav-page" href="../httpcore.html">httpcore</a><a class="tsnav-page" href="../httpx.html">httpx</a><a class="tsnav-page" href="../iniconfig.html">iniconfig</a><a class="tsnav-page" href="../jinja.html">jinja</a><a class="tsnav-page" href="../jsonschema.html">jsonschema</a><a class="tsnav-page" href="../markupsafe.html">markupsafe</a><a class="tsnav-page" href="../pluggy.html">pluggy</a><a class="tsnav-page" href="../pycparser.html">pycparser</a><a class="tsnav-page" href="../pyjwt.html">pyjwt</a><a class="tsnav-page" href="../pyrite.html">pyrite</a><a class="tsnav-page" href="../pytest.html">pytest</a><a class="tsnav-page" href="../python-certifi.html">python-certifi</a><a class="tsnav-page" href="../python-dotenv.html">python-dotenv</a><a class="tsnav-page" href="../python-pathspec.html">python-pathspec</a><a class="tsnav-page" href="../pyyaml.html">pyyaml</a><a class="tsnav-page" href="../referencing.html">referencing</a><a class="tsnav-page" href="../requests.html">requests</a><a class="tsnav-page" href="../rich.html">rich</a><a class="tsnav-page" href="../s3transfer.html">s3transfer</a><a class="tsnav-page" href="../six.html">six</a><a class="tsnav-page" href="../starlette.html">starlette</a><a class="tsnav-page" href="../typing-inspection.html">typing-inspection</a><a class="tsnav-page" href="../typing_extensions.html">typing_extensions</a><a class="tsnav-page" href="../urllib3.html">urllib3</a><a class="tsnav-page" href="../uvicorn.html">uvicorn</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">technosig · the watchmaker lens · symmetry breaking</div>
+        <h1>One thread the wrong colour, and the repair that finds it</h1>
+        <p class="lede">A weaver's draft on point paper repeats one figure row after row. Code has such drafts too: three or more lines of the same shape, differing only in names and numbers. A paste that leaves one token unchanged is a thread dyed the colour of the row above. Assembly theory says such a defect costs far more to build than its size suggests, so the row whose repair saves the most joins should be the slip.</p>
+      </div>
+      <div class="figs">
+        <div class="fig2" style="--tone:var(--indigo)"><b id="f-held">65.1%</b><span>of <span id="f-n">920</span> slips planted in five repos held out were ranked first by the joins their repair saves, and <span id="f-asm">66.5%</span> on the four it was shaped on</span></div>
+        <div class="fig2"><b id="f-near">50.1%</b><span>for the plain near-miss rule, which can't tell the slipped row from the row it was copied from</span></div>
+        <div class="fig2" style="--tone:var(--madder)"><b>1</b><span>slip among 6,107 real one-token edits in four histories: real slips are so rare that as a lint the score would almost never fire</span></div>
+      </div>
+    </div>
+
+    <div class="loom" id="loom">
+      <div class="loomhead"><h3 id="roundname">Run 1 of 12</h3><span class="where" id="where"></span></div>
+      <p class="ask" id="ask">One row of this run has a token copied down from the row above and not updated. Which row?</p>
+      <div class="draft" id="draft" role="group" aria-label="The run's rows: pick the one you think slipped"></div>
+      <div class="key"><span><i style="--c:var(--warp)"></i>a token every row shares</span><span><i style="--c:linear-gradient(90deg,var(--d0) 33%,var(--d1) 33% 66%,var(--d2) 66%)"></i>a token that varies, dyed for the row it first appears in</span><span><i style="--c:var(--madder)"></i>the slip, once you have guessed</span></div>
+      <p class="said" id="said" aria-live="polite"></p>
+      <div class="controls"><button type="button" class="b" id="next">Next run</button><button type="button" class="b" id="reveal">Show me</button><span class="where" id="played"></span></div>
+      <div class="tally" id="tally"></div>
+      <p class="kicker" style="margin:10px 0 0">The twelve runs are drawn at random, by the page's own seed, from every planted slip in a run of six rows or fewer and eighteen tokens a row or fewer, so they can be drawn here; they were not picked for how the scores did. A tie counts as a share: a score that points at two rows, one of them the slip, earns half. Twelve runs swing a long way, and the figures below are over all 1,498.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>From the molecule to the loom</h2>
+      <p>Assembly theory measures an object by the fewest joins that build it when anything built once can be reused for free. In <a href="https://doi.org/10.1073/pnas.2619198123">a 2026 paper in PNAS</a>, one atom out of place in a symmetric molecule raises that count far more than it raises the size: coronene's goes from 6 to 10.</p>
+      <p>A run of parallel lines is symmetric in the same way. Its varying columns move together, <code>x y z w</code> beside <code>0 1 2 3</code>, so one set of joins builds them all. Put <code>1</code> where <code>2</code> belongs and the columns no longer share a pattern. Each row is scored by the joins a one-token repair would save in building the run's varying columns together. Where repairing the slip saves a join, making the row it was copied from match the slip never does, and that breaks the tie the plain rule can't. Where the repair saves nothing, the score has no more to go on than the rule.</p>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>On the loom</th><th>In code</th></tr></thead>
+        <tbody>
+          <tr><td>A draft repeated row after row</td><td>Three or more lines in a row with the same tokens but for names and literals, in one function or in a file's top-level code</td></tr>
+          <tr><td>A thread's colour</td><td>A token in a column that varies</td></tr>
+          <tr><td>A thread the colour of the row above</td><td>A slip: one token copied down in a paste and not updated</td></tr>
+          <tr><td>The weaver's eye</td><td>The near-miss rule: two columns that move together in every row but one. It flags the slip and its source alike</td></tr>
+          <tr><td>The cost of the flaw</td><td>The assembly score: the joins a one-token repair saves</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Every slip, not twelve</h2>
+      <p>Slips were planted in runs with no break, taken from each repo's current code: one token of a column that moves with another, copied from the row above, as an unfinished paste leaves it. Each score then ranked the run's rows. The prediction for the five held-out repos, that assembly ranks the slip first more often than the near-miss rule overall and on at least four of the five, was committed before any of them was read. It held on all five.</p>
+      <div class="axis"><span></span><div id="axis"></div><span></span></div>
+      <div class="lanes" id="sets"></div>
+      <div class="key"><span><i style="--c:var(--indigo);border-radius:50%;height:12px;width:12px"></i>assembly</span><span><i style="--c:var(--ink3);border-radius:50%;height:12px;width:12px"></i>near-miss rule</span><span><i style="--c:var(--d2);border-radius:50%;height:12px;width:12px"></i>last line of the run</span><span><i style="--c:var(--d3);border-radius:50%;height:12px;width:12px"></i>random</span></div>
+      <p class="kicker post" style="margin-top:8px" id="ivnote"></p>
+      <h3 style="margin-top:20px">Where the margin comes from</h3>
+      <p id="regimes"></p>
+    </div>
+    <div>
+      <h2>Repo by repo</h2>
+      <p>Each repo planted alone, assembly beside the near-miss rule. The rule sits within a point of 50% everywhere, because it ties the slip with its source. The repair beat it on all nine.</p>
+      <div class="axis"><span></span><div id="axis2"></div><span></span></div>
+      <div class="lanes" id="repos"></div>
+      <h3 style="margin-top:22px">The same test on ten large repos, at three dates</h3>
+      <p>cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip, each read as it stood on 1 December, at most 400 slips each. The script was not changed.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Slips</th><th>Assembly</th><th>Near-miss</th><th>Last line</th><th>Random</th></tr></thead>
+          <tbody>
+            <tr><td>2014</td><td class="n">3,498</td><td class="n"><strong>62.3%</strong></td><td class="n">50.3%</td><td class="n">37.6%</td><td class="n">27.4%</td></tr>
+            <tr><td>2018</td><td class="n">3,700</td><td class="n"><strong>61.1%</strong></td><td class="n">50.2%</td><td class="n">38.6%</td><td class="n">27.6%</td></tr>
+            <tr><td>2022</td><td class="n">3,782</td><td class="n"><strong>62.6%</strong></td><td class="n">50.2%</td><td class="n">38.7%</td><td class="n">27.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="kicker" style="margin-top:8px">Quoted from the note, not recomputed here, and with no intervals: the ten were planted in one run, one repo after another, so they have not been read repo by repo yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap">
+    <h2>A bolt of real edits, and one slip in it</h2>
+    <p>Planted slips are a simulation. To find real ones, every first-parent commit in four histories was read for one-line edits that change exactly one token. Each square below is one of those 6,107 edits. Most edits in a run of parallel lines are data, version numbers, renames and imports. One was a slip.</p>
+    <div class="bolt"><svg id="bolt" role="img" aria-label="6,107 squares, one per one-token line edit in the histories of flask, requests, rich and black: 172 in a run of parallel lines are dyed indigo, and one, the only slip, is madder red"></svg></div>
+    <div class="key"><span><i style="--c:var(--warp)"></i>a one-token edit outside any run</span><span><i style="--c:var(--indigo)"></i>in a run of parallel lines (172)</span><span><i style="--c:var(--madder)"></i>a slip (1)</span><span>where each square sits is drawn for the page; the counts are the note's</span></div>
+    <div class="two" style="margin-top:22px">
+      <div>
+        <h3>Over fifteen histories, three marks, all real slips</h3>
+        <p>Across 28,494 one-token edits in fifteen histories, three edited rows earned a mark from the score, and all three were slips:</p>
+        <ul class="care">
+          <li>rich <a href="https://github.com/Textualize/rich/commit/5ed34b1954"><code>5ed34b1</code></a>: <code>self.caption_style = title_style</code> became <code>caption_style</code>. The repair saves 2 joins.</li>
+          <li>textual <a href="https://github.com/Textualize/textual/commit/08661f952b"><code>08661f9</code></a>: <code>dim=text_style.italic</code> became <code>text_style.dim</code>. It saves 2.</li>
+          <li>werkzeug <a href="https://github.com/pallets/werkzeug/commit/c3f867ef21"><code>c3f867e</code></a>: <code>fragment = url_quote(query, …)</code> became <code>url_quote(fragment, …)</code>. It saves 1.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>And at least seven it missed</h3>
+        <p>In alembic <a href="https://github.com/sqlalchemy/alembic/commit/4b9229b0f8"><code>4b9229b</code></a>, <code>'minute': create_date.month</code> became <code>create_date.minute</code>. The near-miss rule flagged it, but one column holds strings and the other names, so making them agree builds nothing shared and the repair saves nothing. Fifteen histories hold too few real slips to say how often a mark is right; three for three is a count, not a rate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>What it means</h2>
+      <ol class="means">
+        <li><strong>The repair breaks a tie the cheap rule can't.</strong> It wins by 15 to 16 points, on the repos it was shaped on and on five it had not seen. It was the first test in technosig where the assembly step beat the cheap version of the same idea, though on a simulation.</li>
+        <li><strong>As a lint, it would rarely fire, and its precision is not shown.</strong> Every edited row it marked was a slip, but it marked three in fifteen histories and missed at least twice as many, and the rows it marks at a tip, which nobody has edited, have so far all been correct code.</li>
+        <li><strong>One limit is plain, and a next step with it.</strong> A slip where a string should agree with a name builds nothing shared. Comparing a string's text with a name's spelling would catch alembic's.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Read it with care</h2>
+      <ul class="care">
+        <li><strong>The slips are planted.</strong> Each copies a token from the row above, which is one kind of slip among several: a slip from two rows up, or a wrong name nobody pasted, is not tested.</li>
+        <li><strong>The last-line guess is the published rival.</strong> Beller et al. (2017) found that slips cluster in a run's last line. On planted slips it does worse than the rule, because the plant chooses a row below the first at random; on real slips it may do better.</li>
+        <li><strong>Python only.</strong> And only one-line rows of equal shape are read.</li>
+        <li><strong>A mark is not a slip.</strong> At the tips of the first four, 7 of 5,095 rows in runs have a repair that saves a join, and read by hand all seven are correct code: a run can be meant to break its pattern. Seven false marks against three true ones in edited rows means precision is not shown, only that the marks are rare.<span class="tag">read by hand, not blind</span></li>
+        <li><strong>The planted test is easier than the lint.</strong> The 65% counts ties shared and slips whose repair saves nothing; a lint that marks only rows whose repair saves a join would find the <span id="lintshare">31%</span> of planted slips that have one.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap">
+    <h2>How it was tested</h2>
+    <p>Slips were planted with symmetry.py's seed, 4, and at most 400 a repo, the four explored repos in one run and the five held out in another, at these tips: <span id="tips"></span>. The shares on this page are recomputed from clones at those tips and match the note to the last figure; each repo's own share is from a run of that repo alone, and the tests in depth give them for the five held out. How many slips have a repair that saves a join was counted for this page, after the results were read. The real slips were read from the histories of those nine and of jinja, starlette, marshmallow, alembic, arrow and typer; in the last six, edits were judged with their scores hidden.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>The results in brief are in <a href="../notes/symmetry-breaking.html">Symmetry breaking: one slipped token in a run of parallel lines</a>. technosig is not open source, but <a href="../notes/watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them, and <a href="../notes/assembly-theory-on-code.html">What assembly theory finds in code</a> has the rest of the lens. Its companion explainer, <a href="discovery.html">Hora's bench</a>, sets out what a commit copies and what it makes new.</p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"sets":[{"label":"explored","slips":578,"scores":{"assembly":[0.6652,0.6462,0.686],"near misses":[0.5026,0.5,0.5061],"last line":[0.3339,0.2941,0.3737],"random":[0.2603,0.2538,0.2673]},"margin":[0.1626,0.1453,0.1834],"saving":[191,1.0,0.5],"repos":[{"repo":"flask","slug":"pallets/flask","tip":"49943b5","slips":68,"shares":{"assembly":0.625,"near misses":0.5,"last line":0.3529,"random":0.2736}},{"repo":"requests","slug":"psf/requests","tip":"3c7baaa","slips":51,"shares":{"assembly":0.6373,"near misses":0.5,"last line":0.3725,"random":0.2686}},{"repo":"rich","slug":"Textualize/rich","tip":"3a109cc","slips":303,"shares":{"assembly":0.692,"near misses":0.5022,"last line":0.3729,"random":0.2567}},{"repo":"black","slug":"psf/black","tip":"b4f1fca","slips":156,"shares":{"assembly":0.609,"near misses":0.5,"last line":0.3654,"random":0.2588}}]},{"label":"held out","slips":920,"scores":{"assembly":[0.6513,0.6358,0.666],"near misses":[0.501,0.4988,0.5035],"last line":[0.3533,0.3239,0.387],"random":[0.2614,0.2559,0.267]},"margin":[0.1503,0.1345,0.1652],"saving":[278,1.0,0.5003],"repos":[{"repo":"click","slug":"pallets/click","tip":"8abb77a","slips":79,"shares":{"assembly":0.6878,"near misses":0.5042,"last line":0.3165,"random":0.2645}},{"repo":"werkzeug","slug":"pallets/werkzeug","tip":"0f43c6e","slips":206,"shares":{"assembly":0.6517,"near misses":0.498,"last line":0.3981,"random":0.2677}},{"repo":"httpx","slug":"encode/httpx","tip":"b5addb6","slips":164,"shares":{"assembly":0.7348,"near misses":0.499,"last line":0.378,"random":0.2383}},{"repo":"attrs","slug":"python-attrs/attrs","tip":"9d9f94a","slips":71,"shares":{"assembly":0.7183,"near misses":0.5,"last line":0.4225,"random":0.2701}},{"repo":"textual","slug":"Textualize/textual","tip":"5e5b7ef","slips":400,"shares":{"assembly":0.6148,"near misses":0.501,"last line":0.35,"random":0.2617}}]}],"rounds":[{"repo":"requests","slug":"psf/requests","tip":"3c7baaa","path":"tests/test_requests.py","line":2973,"end":2977,"rows":[["handler","=","response_handler",","],["handler","=","close_server",","],["requests_to_handle","=","3",","],["cert_chain","=","\"tests/certs/expired/server/server.pem\"",","],["keyfile","=","\"tests/certs/expired/server/server.key\"",","]],"columns":[0,2],"slip":[1,0],"was":"wait_to_close_event","assembly":[0,0,-1,-1,-1],"near":[2,2,0,0,0]},{"repo":"werkzeug","slug":"pallets/werkzeug","tip":"0f43c6e","path":"src/werkzeug/sansio/request.py","line":143,"end":147,"rows":[["self",".","query_string","=","query_string"],["self",".","headers","=","query_string"],["self",".","remote_addr","=","remote_addr"]],"columns":[2,4],"slip":[1,4],"was":"headers","assembly":[0,2,-1],"near":[2,2,0]},{"repo":"textual","slug":"Textualize/textual","tip":"5e5b7ef","path":"src/textual/_border.py","line":96,"end":98,"rows":[["(","\"\u2594\"",",","\"\u2594\"",",","\"\u2594\"",")",","],["(","\" \"",",","\" \"",",","\" \"",")",","],["(","\"\u2581\"",",","\" \"",",","\"\u2581\"",")",","]],"columns":[1,3,5],"slip":[2,3],"was":"\"\u2581\"","assembly":[-1,-1,0],"near":[0,4,4]},{"repo":"rich","slug":"Textualize/rich","tip":"3a109cc","path":"rich/pretty.py","line":26,"end":30,"rows":[["from",".","_loop","import","loop_last"],["from",".","_pick","import","pick_bool"],["from",".","abc","import","RichRenderable"],["from",".","cells","import","RichRenderable"],["from",".","highlighter","import","ReprHighlighter"]],"columns":[2,4],"slip":[3,4],"was":"cell_len","assembly":[-1,-1,0,0,-1],"near":[0,0,2,2,0]},{"repo":"rich","slug":"Textualize/rich","tip":"3a109cc","path":"rich/console.py","line":742,"end":744,"rows":[["self",".","_record_buffer",":","list","[","Segment","]","=","[","]"],["self",".","_record_buffer",":","list","[","RenderHook","]","=","[","]"],["self",".","_live_stack",":","list","[","Live","]","=","[","]"]],"columns":[2,6],"slip":[1,2],"was":"_render_hooks","assembly":[0,0,-1],"near":[2,2,0]},{"repo":"click","slug":"pallets/click","tip":"8abb77a","path":"tests/test_stream_lifecycle.py","line":425,"end":427,"rows":[["assert","result",".","output","==","\"out1\\nerr1\\nout2\\nerr2\\n\""],["assert","result",".","stdout","==","\"out1\\nerr1\\nout2\\nerr2\\n\""],["assert","result",".","stderr","==","\"err1\\nerr2\\n\""]],"columns":[3,5],"slip":[1,5],"was":"\"out1\\nout2\\n\"","assembly":[0,0,-1],"near":[2,2,0]},{"repo":"werkzeug","slug":"pallets/werkzeug","tip":"0f43c6e","path":"src/werkzeug/datastructures/headers.py","line":8,"end":10,"rows":[["from",".",".","_internal","import","_missing"],["from",".",".","exceptions","import","BadRequestKeyError"],["from",".",".","exceptions","import","dump_options_header"]],"columns":[3,5],"slip":[2,3],"was":"http","assembly":[-1,0,0],"near":[0,2,2]},{"repo":"werkzeug","slug":"pallets/werkzeug","tip":"0f43c6e","path":"src/werkzeug/serving.py","line":1118,"end":1121,"rows":[["extra_files","=","extra_files",","],["exclude_patterns","=","exclude_patterns",","],["exclude_patterns","=","reloader_interval",","],["reloader_type","=","reloader_type",","]],"columns":[0,2],"slip":[2,0],"was":"interval","assembly":[-1,-1,2,-1],"near":[0,2,2,0]},{"repo":"httpx","slug":"encode/httpx","tip":"b5addb6","path":"httpx/_urls.py","line":413,"end":416,"rows":[["raw_scheme","=","self",".","raw_scheme",","],["raw_host","=","self",".","raw_host",","],["port","=","self",".","raw_host",","],["raw_path","=","self",".","raw_path",","]],"columns":[0,4],"slip":[2,4],"was":"port","assembly":[-1,-1,2,-1],"near":[0,2,2,0]},{"repo":"click","slug":"pallets/click","tip":"8abb77a","path":"tests/test_utils/test_echo_via_pager.py","line":160,"end":163,"rows":[["expected_pager","=","test",".","expected_pager"],["expected_stdout","=","test",".","expected_stdout"],["expected_stdout","=","test",".","expected_stderr"],["expected_error","=","test",".","expected_error"]],"columns":[0,4],"slip":[2,0],"was":"expected_stderr","assembly":[-1,-1,2,-1],"near":[0,2,2,0]},{"repo":"attrs","slug":"python-attrs/attrs","tip":"9d9f94a","path":"tests/test_validators.py","line":1224,"end":1226,"rows":[["wrapped","=","in_","(","\"abc\"",")"],["wrapped","=","not_","(","wrapped",")"],["a","=","simple_attr","(","\"test\"",")"]],"columns":[0,2,4],"slip":[1,0],"was":"v","assembly":[1,0,-1],"near":[4,4,0]},{"repo":"black","slug":"psf/black","tip":"b4f1fca","path":"tests/data/cases/context_managers_autodetect_310.py","line":10,"end":12,"rows":[["make_context_manager1","(",")","as","cm1",","],["make_context_manager2","(",")","as","cm2",","],["make_context_manager2","(",")","as","cm3",","]],"columns":[0,4],"slip":[2,0],"was":"make_context_manager3","assembly":[-1,0,0],"near":[0,2,2]}]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pct = (v, d = 1) => (100 * v).toFixed(d) + "%";
+const SCORES = [["assembly", "Assembly", "var(--indigo)"], ["near misses", "Near-miss rule", "var(--ink3)"], ["last line", "Last line", "var(--d2)"], ["random", "Random", "var(--d3)"]];
+const DYES = ["--d0", "--d1", "--d2", "--d3", "--d4", "--d5"];
+
+const H = D.sets[D.sets.length - 1];
+$("f-held").textContent = pct(H.scores.assembly[0]);
+$("f-n").textContent = H.slips.toLocaleString("en");
+$("f-near").textContent = pct(H.scores["near misses"][0]);
+$("f-asm").textContent = pct(D.sets[0].scores.assembly[0]);
+{
+  const all = D.sets.reduce((a, s) => a + s.slips, 0), saving = D.sets.reduce((a, s) => a + s.saving[0], 0);
+  $("lintshare").textContent = pct(saving / all, 0);
+  $("regimes").innerHTML = D.sets.map((s) => `${s.label === "explored" ? "On the four explored" : "On the five held out"}, the slip's repair saves a join in ${s.saving[0]} of ${s.slips} slips (${pct(s.saving[0] / s.slips, 0)}), and there the score ranks it first ${pct(s.saving[1], 0)} of the time. In the other ${s.slips - s.saving[0]} the repair saves nothing, and the score ranks the slip first ${pct(s.saving[2], 0)} of the time, as the rule does.`).join(" ") + " So the score's whole edge is the slips whose repair saves a join: where it has that to go on, it is right; where it hasn't, it ties.";
+}
+
+// Code from tokens: spaces between them, except where Python's style puts none.
+function detok(tokens) {
+  let out = "", prev = null;
+  for (const t of tokens) {
+    let gap = out !== "";
+    if (/^[)\],:]$/.test(t)) gap = false;
+    if ((t === "(" || t === "[") && prev && /[\w)\]"']$/.test(prev) && !/^(in|and|or|not|return|if|else|import|from|lambda)$/.test(prev)) gap = false;
+    if (t === "." && prev !== "from" && prev !== "import") gap = false;
+    if (prev === "(" || prev === "[" || prev === ".") gap = false;
+    out += (gap ? " " : "") + t;
+    prev = t;
+  }
+  return out;
+}
+function spans(tokens, colour, slipAt, shown) {
+  let html = "";
+  const text = detok(tokens);
+  // Walk the text token by token so each varying one can be underlined in its row's dye.
+  let at = 0;
+  tokens.forEach((t, p) => {
+    const i = text.indexOf(t, at);
+    html += esc(text.slice(at, i));
+    const piece = esc(t);
+    if (shown && p === slipAt) html += `<s>${piece}</s>`;
+    else if (colour[p]) html += `<u style="--c:var(${colour[p]})">${piece}</u>`;
+    else html += piece;
+    at = i + t.length;
+  });
+  return html + esc(text.slice(at));
+}
+
+// ---------------------------------------------------------------- the loom
+let at = 0, guessed = null;
+const credit = { you: 0, assembly: 0, "near misses": 0, "last line": 0, random: 0 };
+let played = 0;
+const done = new Set();
+
+function picks(r) {
+  const n = r.rows.length;
+  const top = (v) => { const m = Math.max(...v); return v.map((x, i) => (x === m ? i : -1)).filter((i) => i >= 0); };
+  return {
+    assembly: top(r.assembly),
+    "near misses": top(r.near),
+    "last line": [n - 1],
+    random: [...Array(n).keys()],
+  };
+}
+function draw() {
+  const r = D.rounds[at];
+  const shown = guessed !== null;
+  const [slip, pos] = r.slip;
+  $("roundname").textContent = `Run ${at + 1} of ${D.rounds.length}`;
+  $("where").innerHTML = `${esc(r.repo)} · <a href="https://github.com/${esc(r.slug)}/blob/${esc(r.tip)}/${esc(r.path)}#L${r.line}-L${r.end}">${esc(r.path)}, line ${r.line}</a>, with one slip planted`;
+  // Each varying token is dyed for the first row its value appears in, down its column.
+  const colours = r.rows.map(() => ({}));
+  for (const c of r.columns) {
+    const first = {};
+    r.rows.forEach((row, i) => { if (!(row[c] in first)) first[row[c]] = i; colours[i][c] = DYES[first[row[c]] % DYES.length]; });
+  }
+  const P = shown ? picks(r) : null;
+  $("draft").innerHTML = r.rows.map((row, i) => {
+    const cells = row.map((t, p) => `<i class="${colours[i][p] ? "v" : ""}${shown && i === slip && p === pos ? " x" : ""}"${colours[i][p] ? ` style="--c:var(${colours[i][p]})"` : ""}></i>`).join("");
+    let chips = "";
+    if (shown) {
+      if (i === guessed) chips += `<span class="pick you">your pick</span>`;
+      for (const [key, label, c] of SCORES.slice(0, 3)) if (P[key].includes(i) && P[key].length < r.rows.length) chips += `<span class="pick" style="--c:${c}">${label}${key === "assembly" && r.assembly[i] > 0 ? ` saves ${r.assembly[i]}` : ""}</span>`;
+    }
+    const cls = ["row", shown && i === slip ? "slip" : "", shown && i === guessed ? "guess" : ""].join(" ");
+    return `<button type="button" class="${cls}" data-row="${i}"${shown ? " disabled" : ""} aria-label="Row ${i + 1}: ${esc(detok(row))}"><span class="n">${i + 1}</span><span class="cells" aria-hidden="true">${cells}</span><span class="code" tabindex="-1">${spans(row, colours[i], pos, shown && i === slip)}</span><span class="picks">${chips}</span></button>`;
+  }).join("");
+  $("ask").textContent = shown ? `Row ${slip + 1} slipped: it should read ${r.was}.` : "One row of this run has a token copied down from the row above and not updated. Which row?";
+  if (shown) {
+    const n = r.rows.length, lines = [];
+    for (const [key, label] of SCORES) {
+      const p = P[key], got = p.includes(slip) ? 1 / p.length : 0;
+      const how = key === "random" ? `one row in ${n}` : p.length === n ? "no row above the others" : p.length > 1 ? `a tie of ${p.length} rows${got ? ", the slip among them" : ""}` : got ? "the slip" : `row ${p[0] + 1}`;
+      lines.push(`<strong>${label}</strong> ${how}: ${got === 1 ? "1" : got ? got.toFixed(2) : "0"}`);
+    }
+    $("said").innerHTML = `${guessed < 0 ? "Shown without a guess, so it is not counted below." : guessed === slip ? "You found it." : `You picked row ${guessed + 1}.`} ` + lines.join(" · ") + (r.assembly[slip] > 0 ? `. Repairing row ${slip + 1} saves ${r.assembly[slip]} join${r.assembly[slip] === 1 ? "" : "s"}, and no other repair saves as many${P.assembly.length > 1 ? " but for a tie" : ""}.` : `. Repairing the slip saves no join here, so the score has nothing to break the tie with${P.assembly.includes(slip) ? "" : ", and it points elsewhere"}.`);
+  } else $("said").innerHTML = "";
+  $("reveal").hidden = shown;
+  $("next").textContent = at + 1 < D.rounds.length ? "Next run" : "Start again";
+  $("played").textContent = played ? `After ${played} run${played > 1 ? "s" : ""}:` : "";
+  tally();
+}
+function guess(i) {
+  if (guessed !== null) return;
+  guessed = i;
+  const r = D.rounds[at];
+  if (!done.has(at) && i >= 0) {
+    done.add(at); played++;
+    const P = picks(r), slip = r.slip[0];
+    credit.you += i === slip ? 1 : 0;
+    for (const [key] of SCORES) credit[key] += P[key].includes(slip) ? 1 / P[key].length : 0;
+  }
+  draw();
+}
+function tally() {
+  if (!played) { $("tally").innerHTML = ""; return; }
+  const rows = [["you", "You", "var(--ink)"], ...SCORES];
+  $("tally").innerHTML = rows.map(([key, label, c]) => {
+    const v = credit[key] / played;
+    return `<div class="bar" style="--c:${c}"><span>${label}</span><div class="t"><i style="width:${(100 * v).toFixed(1)}%"></i></div><span>${credit[key].toFixed(credit[key] % 1 ? 1 : 0)} of ${played}</span></div>`;
+  }).join("");
+}
+$("draft").addEventListener("click", (e) => { const b = e.target.closest("button[data-row]"); if (b) guess(+b.dataset.row); });
+$("reveal").addEventListener("click", () => { if (guessed === null) { guessed = -1; draw(); } });
+$("next").addEventListener("click", () => { at = (at + 1) % D.rounds.length; guessed = null; draw(); });
+draw();
+
+// ---------------------------------------------------------------- the shares
+const LO = 0.2, HI = 0.8;
+const x = (v) => (100 * (v - LO)) / (HI - LO);
+function axis(el) { $(el).innerHTML = [0.2, 0.35, 0.5, 0.65, 0.8].map((v) => `<span style="left:${x(v)}%">${Math.round(100 * v)}%</span>`).join(""); }
+axis("axis"); axis("axis2");
+const NAMES = { explored: "flask, requests, rich, black", "held out": "click, werkzeug, httpx, attrs, textual, held out" };
+$("sets").innerHTML = D.sets.map((s) => `<div class="lane set"><span>${esc(NAMES[s.label] || s.label)}</span><span></span><span>${s.slips.toLocaleString("en")} slips</span></div>` +
+  SCORES.map(([key, label, c]) => {
+    const [v, lo, hi] = s.scores[key];
+    return `<div class="lane" style="--c:${c}"><span>${label}</span><div class="l"><b style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></b><i style="left:${x(v)}%"></i></div><span>${pct(v)} <small class="post">[${pct(lo, 1)}, ${pct(hi, 1)}]</small></span></div>`;
+  }).join("") +
+  `<div class="lane"><span>Margin over the rule</span><span class="post pair" style="font-size:14px">paired slip by slip</span><span><strong>+${(100 * s.margin[0]).toFixed(1)} pts</strong> <small class="post">[+${(100 * s.margin[1]).toFixed(1)}, +${(100 * s.margin[2]).toFixed(1)}]</small></span></div>`
+).join("");
+$("ivnote").textContent = "The committed test was the share itself. The intervals in grey are this page's own: 1,000 resamplings of the slips, with the scores drawn together so the margin is paired. Slips planted in the same file are not independent, so read them as a little narrow.";
+$("repos").innerHTML = D.sets.map((s) => `<div class="lane set"><span>${s.label === "explored" ? "Explored" : "Held out"}</span><span></span><span></span></div>` + s.repos.map((r) => {
+  const a = r.shares.assembly, n = r.shares["near misses"];
+  return `<div class="lane" style="--c:var(--indigo)"><span>${esc(r.repo)} <small class="post">${r.slips}</small></span><div class="l"><b style="left:${x(Math.min(a, n))}%;width:${Math.abs(x(a) - x(n))}%"></b><i class="o" style="left:${x(n)}%;--c:var(--ink3)"></i><i style="left:${x(a)}%"></i></div><span>${pct(a)} vs ${pct(n)}</span></div>`;
+}).join("")).join("");
+$("tips").innerHTML = D.sets.flatMap((s) => s.repos.map((r) => `${esc(r.repo)} <a href="https://github.com/${esc(r.slug)}/tree/${esc(r.tip)}"><code>${esc(r.tip)}</code></a>`)).join(", ");
+
+// ---------------------------------------------------------------- the bolt
+{
+  const N = 6107, RUN = 172, COLS = 200, rows = Math.ceil(N / COLS);
+  // Where the dyed squares sit is the page's own scatter, from a fixed seed: the counts are the note's.
+  let s = 20261210; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const picked = new Set(); while (picked.size < RUN) picked.add(Math.floor(rnd() * N));
+  const slip = [...picked][Math.floor(rnd() * RUN)];
+  let svg = `<defs><pattern id="warp" width="1" height="1" patternUnits="userSpaceOnUse"><rect x=".1" y=".1" width=".8" height=".8" fill="var(--warp)"/></pattern></defs>`;
+  svg += `<rect width="${COLS}" height="${rows - 1}" fill="url(#warp)"/><rect y="${rows - 1}" width="${N - (rows - 1) * COLS}" height="1" fill="url(#warp)"/>`;
+  for (const k of picked) if (k !== slip) svg += `<rect x="${(k % COLS) + 0.1}" y="${Math.floor(k / COLS) + 0.1}" width=".8" height=".8" fill="var(--indigo)"/>`;
+  svg += `<rect x="${(slip % COLS) - 0.4}" y="${Math.floor(slip / COLS) - 0.4}" width="1.8" height="1.8" fill="var(--madder)"/><circle cx="${(slip % COLS) + 0.5}" cy="${Math.floor(slip / COLS) + 0.5}" r="3.2" fill="none" stroke="var(--madder)" stroke-width=".45"/>`;
+  $("bolt").setAttribute("viewBox", `-1 -1 ${COLS + 2} ${rows + 2}`);
+  $("bolt").innerHTML = svg;
+}
+}
+</script>
+</body>
+</html>

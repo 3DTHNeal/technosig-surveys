@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ship of Theseus in code</title>
+<meta name="claude:search" content="An illustrated explainer of an experiment that reads ten long-lived Python repos year by year as the ship of Theseus, every plank replaced. A naval architect's lines plan, printed as a blueprint, draws each repo as a strake and each year as a plank shaded by its departure from the repo's own trend, with placebo years and the formatters as rivals, and the dates the yard's tools arrived stamped beneath.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE a shipwright's survey of an old hull: sober, exact, with the doubts written on the drawing
+   IDEA a naval architect's lines plan of the ship of Theseus, printed as a blueprint: white line on blue at night, blue line on white by day
+   PICTURE the hull in profile, ten strakes for ten repos and a plank for each year, shaded by how far that year sits from the repo's own 2013-2022 line; placebo frames and the 2023 bow marked on it
+   COLOUR blueprint blue and white; teal for a plank above its trend, amber for one below; yellow for the yard's stamps
+   TYPE Barlow Condensed for titles and labels on the drawing, Barlow for text
+   LAYOUT title and three figures across the top; the plan full width beneath with its four measures; the station plot of breaks under the keel; on a phone, title, plan, measures, plot */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f7fa,#0b2541);--plate:light-dark(#fbfcfd,#0e2c4d);--panel:light-dark(#e6edf4,#10304f);
+  --ink:light-dark(#0d2c4f,#eef4fa);--ink2:light-dark(#2f4a68,#c4d4e5);--ink3:light-dark(#566e88,#93abc4);
+  --line:light-dark(#c9d6e3,#28496e);--grid:light-dark(#e3eaf1,#123659);
+  --above:light-dark(#1f7a72,#6fd8cc);--below:light-dark(#a8590f,#f2ad5b);--old:light-dark(#d7e0ea,#1c3d60);
+  --stamp:light-dark(#8a5a00,#ffd27a);--accent:light-dark(#1f6b8f,#8ccdf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.04;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,54px);max-width:20ch}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px}
+h3{font:600 20px/1.2 "Barlow Condensed",sans-serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+p,li{color:var(--ink2)}
+strong{color:var(--ink);font-weight:600}
+code{font:.86em ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--panel);padding:.05em .35em;border-radius:3px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:3px}
+.kicker{color:var(--ink3);font-size:15px;margin-bottom:12px}
+.lede{font-size:18.5px;margin:16px 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{display:grid;gap:14px}
+.fig2{display:grid;grid-template-columns:clamp(5.6rem,9vw,7.4rem) minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
+.fig2 b{font:600 clamp(34px,4vw,46px)/.9 "Barlow Condensed",sans-serif;color:var(--tone,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig2 span{font-size:15.5px;color:var(--ink2);padding-top:.2em}
+.plate{margin-top:26px;background-color:var(--plate);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1.5px solid var(--ink);border-radius:2px;padding:14px clamp(10px,2vw,22px) 16px;position:relative}
+.plate::after{content:"";position:absolute;inset:5px;border:.75px solid var(--line);pointer-events:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+button{font:600 16px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.01em;color:var(--ink);background:var(--plate);border:1.5px solid var(--ink3);border-radius:2px;min-height:44px;padding:6px 14px;cursor:pointer;text-align:left}
+button small{display:block;font:500 13px/1.2 Barlow,sans-serif;color:var(--ink3)}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--plate)}
+button[aria-pressed=true] small{color:var(--plate);opacity:.8}
+.about{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:12px 0 0;position:relative;z-index:1}
+.about p{margin:0;font-size:15.5px}
+.verdict{font:600 17px "Barlow Condensed",sans-serif;padding:1px 10px;border:1.5px solid currentColor;border-radius:2px;white-space:nowrap}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hull{height:clamp(360px,44vw,540px)}
+.stations{height:230px;min-height:0;margin-top:6px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--ink2);margin-top:8px;position:relative;z-index:1}
+.key i{display:inline-block;width:22px;height:10px;margin-right:7px;vertical-align:0;background:var(--c)}
+.key i.ramp{width:90px;background:linear-gradient(90deg,var(--below),color-mix(in srgb,var(--below) 15%,var(--plate)) 45%,color-mix(in srgb,var(--above) 15%,var(--plate)) 55%,var(--above))}
+svg text{font:500 13.5px Barlow,sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--plate);stroke-width:4px}
+svg text.k{font:600 15px "Barlow Condensed",sans-serif;fill:var(--ink)}
+svg text.s{fill:var(--stamp);font-weight:600}
+.tinted svg text{stroke:var(--panel)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--plate);font-size:13.5px;line-height:1.35;padding:6px 10px;border-radius:3px;transform:translate(-50%,-100%);white-space:nowrap;display:none;z-index:3}
+.tinted{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font:600 16px "Barlow Condensed",sans-serif;color:var(--ink);padding:8px 14px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:500}
+.marks{height:330px;background:var(--plate);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.chips button{font-size:15px;padding:4px 12px;min-height:40px}
+ol.means{padding-left:1.3em;display:grid;gap:10px}
+ul.care{padding-left:1.2em;display:grid;gap:8px}
+footer p{font-size:14.5px;color:var(--ink3)}
+@media(max-width:820px){.head,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l) ": ";color:var(--ink3);font-weight:400}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfbf8,#0c1022);--tsnav-panel:light-dark(#f0f1f4,#12182f);
+--tsnav-ink:light-dark(#141a2e,#eceef6);--tsnav-ink2:light-dark(#3c4460,#bcc3da);--tsnav-line:light-dark(#dcdfe8,#262e4d);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Spectral,Georgia,serif;--tsnav-radius:22px;
+--tsnav-rule:light-dark(#9a7424,#c9a24a);--tsnav-rule-h:3px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f4f7fa,#0b2541);--tsnav-panel:light-dark(#e6edf4,#10304f);
+--tsnav-ink:light-dark(#0d2c4f,#eef4fa);--tsnav-ink2:light-dark(#2f4a68,#c4d4e5);--tsnav-line:light-dark(#c9d6e3,#28496e);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 "Barlow Condensed",Barlow,sans-serif;--tsnav-radius:2px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#a8590f,#f2ad5b));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body>
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="theseus" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../explainers/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../explainers/theseus.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="theseus" aria-label="The theseus lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>The ship of Theseus</b><span>What changed in a long-lived repo, year by year, and when?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/theseus.html" aria-current="page">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/theseus.html">Ten repos, year by year</a><a class="tsnav-page" href="../notes/theseus-in-depth.html">In depth</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">technosig · the theseus lens</div>
+        <h1>Every plank replaced, and no drift toward uniform code</h1>
+        <p class="lede">The Athenians kept Theseus's ship for centuries, fitting a new timber whenever an old one rotted. A Python repo that has lived twenty years is that ship. Here each of ten such repos is a strake, each year a plank, shaded by how far that year sits from the repo's own trend over 2013 to 2022. If AI assistants made code more uniform, the bow would turn one colour.</p>
+      </div>
+      <div class="figs">
+        <div class="fig2"><b>0 of 3</b><span>measures of more uniform code moved after 2023: not the shape of new functions, not how a file's authors work, not how repetitive added code is</span></div>
+        <div class="fig2" style="--tone:var(--above)"><b id="t3fig">+0.91</b><span>scatters above trend for contributions, about a line larger: the one prediction that held, its estimate above every placebo year's</span></div>
+        <div class="fig2"><b>10</b><span>repos read year by year, from cpython's 1990 to the tips of December 2026</span></div>
+      </div>
+    </div>
+
+    <div class="plate">
+      <div class="tabs" id="tabs" role="group" aria-label="Which measure the planks show"></div>
+      <div class="about"><span class="verdict" id="verdict"></span><p id="about"></p></div>
+      <div class="fig hull" id="hull"><svg role="img" aria-label="The hull in profile: ten strakes, one per repo, oldest at the keel, and a plank for each year from 1990 to 2026, shaded teal above the repo's own 2013 to 2022 trend and amber below it; planks before 2013 are plain"></svg><div class="tip"></div></div>
+      <div class="key">
+        <span><i class="ramp"></i>below trend · above it, up to 3 scatters; a dot marks a plank beyond 3</span>
+        <span><i style="--c:var(--old)"></i>before 2013: not read against the 2013-22 line</span>
+        <span>dashed frames: the placebo breaks, each tested against its own ten years before</span>
+      </div>
+      <div class="fig stations" id="stations"><svg role="img" aria-label="Station plot: the pooled break at 2023 with its interval and each repo's own, against the seven placebo breaks and the break at each repo's first formatter"></svg><div class="tip"></div></div>
+    </div>
+    <p class="kicker" style="margin-top:10px">Tap or point at a plank or a dot to read it. A scatter is the typical distance of a repo's 2013-2022 years from their own straight line. Planks from 2023 are read against that line carried past its last year, so they stray further by chance alone: the planks show where to look, and the plot under the keel, which pools the ten and sets the era beside the placebo years, is the test.</p>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>From the ship to a repo</h2>
+      <p>The puzzle is about identity, but it carries a plainer observation. A plank fitted a century later was cut by other hands with other tools, and its grain shows it. Read in the order they were fitted, the planks date the changes in the yard. The lens never asks whether the repo is still the same repo. It asks whether the yard changed, and when.</p>
+      <p>Each repo's baseline is a straight line through its years 2013 to 2022. A year's departure is how far it sits off that line, in units of the line's own scatter, and the era's departure is the mean over 2023 to 2026. The ten are pooled as a mean, with an interval from resampling repos. All of it was written down before the ten were read.</p>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>On the ship</th><th>In a repo's history</th></tr></thead>
+        <tbody>
+          <tr><td data-l="On the ship">A plank fitted</td><td data-l="In a repo">A year's new functions, and the code each author's week on a file adds</td></tr>
+          <tr><td data-l="On the ship">How it was cut</td><td data-l="In a repo">Shape, method, size and repetition: the four measures above</td></tr>
+          <tr><td data-l="On the ship">The yard's tools</td><td data-l="In a repo">CI, formatters, linters, Dependabot and files written for AI agents</td></tr>
+          <tr><td data-l="On the ship">A new way of building</td><td data-l="In a repo">A break at 2023 against the repo's own 2013-2022 line</td></tr>
+          <tr><td data-l="On the ship">A break that is not one</td><td data-l="In a repo">The same break taken at each year from 2013 to 2019, and at each repo's first black or ruff</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The yard's tools leave dated marks</h2>
+    <p>Each stamp is the year-end at which a tool first shows in a repo's tree, or, for HTTPS, the first year-end at which HTTPS links outnumber HTTP ones in its code. They bunch where the platforms moved: HTTPS in 2018, the year Chrome began marking every HTTP page not secure, GitHub Actions from 2019, ruff in 2023, the year after its first release.</p>
+    <div class="chips" id="chips" role="group" aria-label="Pick a repo to follow its stamps"></div>
+    <div class="fig marks" id="marks"><svg role="img" aria-label="A strip for each tool, years 2010 to 2026 across, with a stamp at the year each of the ten repos first shows it"></svg><div class="tip"></div></div>
+    <p class="kicker" style="margin-top:10px">Vulnerabilities leave no such marks in the code. Commit subjects about TLS and certificates peak in 2013 and 2014, the years of the Snowden disclosures, Heartbleed and Python's move to verify certificates by default, but nothing in the code moves at Log4Shell or the xz backdoor, and disabled certificate checks stay rare throughout.</p>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>What it means</h2>
+      <ol class="means">
+        <li><strong>No drift toward uniform code.</strong> Not in the shape of new functions, not in how a file's authors work, not in how repetitive added code is. On each, the repos split both ways, and django, with no commits naming an agent, moved the most.</li>
+        <li><strong>One flavour shows, weakly: larger contributions.</strong> About a line per visit, beyond the trend and every placebo year.</li>
+        <li><strong>Technology leaves dated traces, and they follow platforms, not vulnerabilities.</strong> HTTPS came with the browsers, CI with GitHub Actions, linting with ruff.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Read it with care</h2>
+      <ul class="care">
+        <li><strong>The step rests partly on cpython.</strong> Its median visit grew 8 lines every year from 2016 to 2022 and 9 from 2023, and because its baseline barely varied, that one line counts as three scatters. Without cpython the pooled break is +0.66 [+0.03, +1.33]; over 2023 to 2025 alone it is +0.71 [−0.03, +1.48].</li>
+        <li><strong>The formatters overlap it.</strong> For five of the ten, the first year with black or ruff is 2023 or later, so the two can't be fully told apart. The rival's own break, +0.61 [−0.09, +1.30], is drawn beside the era's.</li>
+        <li><strong>Uniform text is not uniform structure.</strong> Formatters already make the text of code alike, and these measures read past it, to length, branching, comments and compression. A drift toward the same names, idioms or library calls would not show in them, so the null says structure varies as it did, not that nothing became more alike.</li>
+        <li><strong>The placebo test compares estimates.</strong> T3's +0.91 is above every placebo year's, but its interval reaches down to +0.18, below the largest placebo, +0.35, and the earliest placebos rest on seven or eight repos rather than ten.</li>
+        <li><strong>The step can't be laid on agents.</strong> Commits naming an AI agent are a 2026 event, three years into the era, and cpython's step came two years before its first.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How it was tested</h2>
+    <p>The hypotheses, the series, a timeline of technology events and the ten repos were written down on 2026-12-08, before this lens read any of them. Nine were chosen by a rule: a first commit before 2011, still committing in 2026, Python their main language, and at least ten authors who each share ten or more files and years with another author. They come from the repos screened for the kinnebrook lens, which had already read five of them for its own question. CPython was added outside the rule, as the longest-lived Python code in public. Every commit without merges that changed Python was read, to these tips: <span id="tips"></span>. The planks and breaks on this page are recomputed from that run's yearly series, and match the note to the last figure.</p>
+  </div>
+</section>
+
+<footer class="band tinted">
+  <div class="wrap">
+    <p>The results in brief are in <a href="../notes/theseus.html">Ten long-lived repos, year by year</a>. technosig is not open source, but <a href="../notes/theseus-in-depth.html">Theseus in depth</a> gives every rule, pattern and constant needed to rebuild them, and <a href="../methods/index.html#theseus">Methods, side by side</a> sets its method beside the other lenses'. Its measure of method comes from <a href="../notes/kinnebrook.html">Kinnebrook</a>.</p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"repos":[{"name":"cpython","repo":"python/cpython","tip":"4f2ab51"},{"name":"sympy","repo":"sympy/sympy","tip":"d59109b"},{"name":"matplotlib","repo":"matplotlib/matplotlib","tip":"b643e70"},{"name":"pandas","repo":"pandas-dev/pandas","tip":"6249ca7"},{"name":"django","repo":"django/django","tip":"772fe0a"},{"name":"numpy","repo":"numpy/numpy","tip":"560d551"},{"name":"scipy","repo":"scipy/scipy","tip":"23fcc82"},{"name":"scikit-learn","repo":"scikit-learn/scikit-learn","tip":"0fd88d8"},{"name":"pytest","repo":"pytest-dev/pytest","tip":"26a3e48"},{"name":"pip","repo":"pypa/pip","tip":"0d0a297"}],"base":[2013,2022],"era":[2023,2026],"measures":[{"tag":"T1","series":"shape spread","sign":-1,"pooled":[-0.157,-0.938,0.619,10],"placebos":[[2013,-0.181,7,[0.595,-0.62,-0.58,-0.756,0.178,-1.758,1.676]],[2014,-0.424,7,[0.194,-0.323,-0.921,-1.819,-0.149,-1.339,1.388]],[2015,-0.537,8,[-0.514,-0.831,-0.146,-1.853,-2.907,0.019,0.068,1.866]],[2016,-0.078,10,[-1.738,-0.801,-0.158,-1.68,-3.044,1.17,0.594,3.86,1.651,-0.633]],[2017,-0.279,10,[-0.579,-1.262,0.05,-1.618,-2.283,1.257,1.368,-0.903,1.107,0.074]],[2018,-0.712,10,[-0.81,-1.839,0.274,0.394,-2.107,0.278,1.281,-3.005,-1.541,-0.049]],[2019,-0.615,10,[-1.788,0.681,0.666,0.143,-0.864,-0.765,0.879,-2.913,-1.8,-0.387]]],"repos":{"cpython":{"departure":0.606,"years":[[1992,0.5752,null],[1993,0.5114,null],[1994,0.5659,null],[1995,0.669,null],[1996,0.4309,null],[1997,0.4639,null],[1998,0.8204,null],[1999,0.9351,null],[2000,0.9328,null],[2001,0.8509,null],[2002,0.8152,null],[2003,0.7887,null],[2004,1.0058,null],[2005,0.8163,null],[2006,0.8056,null],[2007,0.9513,null],[2008,0.9656,null],[2009,0.9601,null],[2010,0.9199,null],[2011,0.9842,null],[2012,0.9237,null],[2013,1.0495,-0.246],[2014,1.0068,-0.946],[2015,1.1342,1.745],[2016,0.9834,-1.111],[2017,1.0134,-0.362],[2018,1.0776,1.069],[2019,1.0482,0.633],[2020,1.0288,0.397],[2021,0.9545,-0.933],[2022,0.9813,-0.248],[2023,1.0148,0.571],[2024,0.9724,-0.123],[2025,0.9955,0.486],[2026,1.0383,1.492]]},"sympy":{"departure":0.284,"years":[[2007,0.9143,null],[2008,0.9786,null],[2009,1.1239,null],[2010,0.8285,null],[2011,1.0065,null],[2012,1.0822,null],[2013,1.0055,0.111],[2014,0.9886,-0.02],[2015,1.0008,0.12],[2016,1.0339,0.452],[2017,1.093,1.026],[2018,0.7172,-2.43],[2019,1.0067,0.279],[2020,0.9411,-0.303],[2021,0.9674,-0.034],[2022,1.0544,0.799],[2023,1.0557,0.837],[2024,1.0001,0.347],[2025,0.8501,-1.016],[2026,1.0613,0.967]]},"matplotlib":{"departure":-0.019,"years":[[2004,0.736,null],[2005,0.9081,null],[2006,0.8832,null],[2007,0.9109,null],[2008,0.8977,null],[2009,1.0207,null],[2010,0.801,null],[2011,0.8426,null],[2012,1.0882,null],[2013,0.992,0.604],[2014,0.915,-0.702],[2015,1.0144,0.64],[2016,0.9463,-0.534],[2017,0.9519,-0.6],[2018,0.9653,-0.549],[2019,1.1544,2.139],[2020,0.9597,-0.934],[2021,1.0025,-0.443],[2022,1.0673,0.38],[2023,1.137,1.276],[2024,1.1354,1.102],[2025,0.9907,-1.221],[2026,0.9998,-1.234]]},"pandas":{"departure":-2.058,"years":[[2009,0.8584,null],[2010,0.7354,null],[2011,0.8427,null],[2012,0.8931,null],[2013,0.9391,0.125],[2014,1.0003,0.944],[2015,0.9678,0.033],[2016,0.99,0.132],[2017,0.8644,-2.498],[2018,1.0349,0.336],[2019,1.0535,0.37],[2020,1.0694,0.351],[2021,1.0474,-0.365],[2022,1.1151,0.573],[2023,0.9712,-2.396],[2024,1.0635,-1.003],[2025,0.9503,-3.404],[2026,1.0742,-1.429]]},"django":{"departure":2.939,"years":[[2005,0.9022,null],[2006,1.0445,null],[2007,0.9453,null],[2008,0.9825,null],[2009,1.0367,null],[2010,1.0192,null],[2011,0.9664,null],[2012,1.046,null],[2013,1.0748,0.472],[2014,1.0505,0.414],[2015,1.0085,-0.025],[2016,0.9431,-0.97],[2017,1.0001,0.731],[2018,0.8997,-0.971],[2019,0.8756,-1.023],[2020,0.8957,-0.119],[2021,0.9707,1.973],[2022,0.8356,-0.482],[2023,0.8608,0.533],[2024,0.9064,1.99],[2025,0.9808,4.068],[2026,1.0098,5.164]]},"numpy":{"departure":-0.556,"years":[[2002,1.1379,null],[2005,0.7398,null],[2006,0.7597,null],[2007,0.9861,null],[2008,0.987,null],[2009,0.9699,null],[2010,0.8337,null],[2011,0.6758,null],[2012,0.9413,null],[2013,0.9962,0.52],[2014,0.928,-0.22],[2015,0.7764,-1.791],[2016,0.9891,0.267],[2017,1.0814,1.125],[2018,1.0379,0.63],[2019,0.9256,-0.549],[2020,1.015,0.281],[2021,1.0879,0.946],[2022,0.8776,-1.21],[2023,0.9469,-0.581],[2024,0.953,-0.581],[2025,0.9983,-0.191],[2026,0.9361,-0.872]]},"scipy":{"departure":-0.965,"years":[[2001,0.608,null],[2002,0.7881,null],[2005,0.5874,null],[2006,0.7947,null],[2007,0.8971,null],[2008,1.1644,null],[2009,0.9801,null],[2010,0.8916,null],[2011,0.9368,null],[2012,0.9952,null],[2013,0.9288,0.928],[2014,0.712,-2.32],[2015,0.9895,1.094],[2016,0.9276,-0.067],[2017,1.0067,0.672],[2018,0.9783,-0.036],[2019,1.0026,-0.035],[2020,1.0347,0.072],[2021,1.0305,-0.311],[2022,1.078,0.002],[2023,1.1484,0.624],[2024,1.0501,-1.026],[2025,1.0593,-1.228],[2026,1.0092,-2.229]]},"scikit-learn":{"departure":-0.435,"years":[[2010,0.8447,null],[2011,0.8726,null],[2012,0.9237,null],[2013,0.9214,-0.512],[2014,0.895,-0.985],[2015,0.9604,-0.369],[2016,1.0902,1.014],[2017,1.1839,1.968],[2018,1.0626,0.366],[2019,1.031,-0.17],[2020,0.969,-1.065],[2021,1.0994,0.324],[2022,1.0375,-0.572],[2023,0.9854,-1.351],[2024,1.1475,0.416],[2025,1.0636,-0.741],[2026,1.1341,-0.063]]},"pytest":{"departure":-1.328,"years":[[2007,1.1203,null],[2008,0.7665,null],[2009,0.8369,null],[2010,0.8789,null],[2011,0.8778,null],[2012,0.8454,null],[2013,0.9347,-0.14],[2014,0.8706,-1.454],[2015,0.9536,-0.317],[2016,1.0358,0.806],[2017,1.0958,1.561],[2018,1.0408,0.399],[2019,1.0368,0.085],[2020,1.099,0.877],[2021,0.9935,-1.127],[2022,1.0346,-0.689],[2023,0.9278,-2.714],[2024,1.2433,2.297],[2025,0.9611,-2.65],[2026,1.0002,-2.244]]},"pip":{"departure":-0.036,"years":[[2009,0.8989,null],[2010,0.8074,null],[2012,0.8392,null],[2013,1.3463,2.045],[2014,0.9215,-0.91],[2015,0.9332,-0.708],[2016,0.8223,-1.393],[2017,0.9831,-0.113],[2018,1.0422,0.432],[2019,1.0281,0.448],[2020,0.9217,-0.204],[2021,0.9469,0.095],[2022,0.9602,0.309],[2023,0.8723,-0.21],[2024,0.9101,0.181],[2025,0.8533,-0.113],[2026,0.8524,-0.002]]}},"rival":[-0.205,-0.657,0.274,10]},{"tag":"T2","series":"grow excess between authors","sign":-1,"pooled":[-0.011,-0.853,0.869,10],"placebos":[[2013,0.276,4,[-0.428,0.575,1.22,-0.261]],[2014,0.213,4,[-0.497,1.087,0.514,-0.253]],[2015,0.13,4,[-0.141,1.057,-0.013,-0.384]],[2016,-0.574,7,[-0.232,0.629,-0.413,-1.275,-0.49,-0.787,-1.452]],[2017,0.309,10,[1.614,0.822,-1.644,2.927,-1.473,1.291,1.251,0.007,-0.495,-1.207]],[2018,0.342,10,[0.748,0.177,-1.235,1.773,-0.974,1.502,0.737,0.846,0.768,-0.921]],[2019,0.351,10,[-1.969,0.418,-0.005,2.08,-1.313,0.852,0.984,2.246,1.414,-1.196]]],"repos":{"cpython":{"departure":-0.419,"years":[[2000,0.0133,null],[2001,-0.2257,null],[2006,-0.2216,null],[2007,0.0602,null],[2008,0.1058,null],[2009,0.0131,null],[2010,0.0028,null],[2011,-0.0195,null],[2012,-0.0052,null],[2013,0.0336,0.068],[2014,0.0096,-0.512],[2015,0.0451,0.323],[2016,-0.0066,-0.914],[2017,0.0466,0.34],[2018,0.1089,1.811],[2019,0.053,0.474],[2020,-0.0399,-1.744],[2021,0.0267,-0.17],[2022,0.0479,0.324],[2023,0.003,-0.751],[2024,-0.0026,-0.895],[2025,-0.0166,-1.235],[2026,0.0865,1.205]]},"sympy":{"departure":-1.894,"years":[[2007,0.2246,null],[2008,-0.0192,null],[2009,0.1301,null],[2010,-0.0973,null],[2011,0.0922,null],[2012,0.0505,null],[2013,-0.0234,-1.188],[2014,0.0254,0.29],[2015,0.0778,1.895],[2016,0.0095,-0.884],[2017,0.0459,0.142],[2018,0.0565,0.227],[2019,0.0709,0.452],[2020,0.0411,-0.926],[2021,0.0552,-0.711],[2022,0.1023,0.703],[2023,0.1242,1.199],[2024,0.0368,-2.273],[2025,0.0156,-3.342],[2026,0.0288,-3.159]]},"matplotlib":{"departure":1.481,"years":[[2005,0.1134,null],[2006,0.2138,null],[2007,-0.0631,null],[2008,-0.1493,null],[2009,0.0877,null],[2010,-0.0546,null],[2011,0.0974,null],[2012,-0.0591,null],[2013,0.0965,0.899],[2014,0.0814,0.73],[2015,0.0422,-0.226],[2016,0.035,-0.14],[2017,0.015,-0.471],[2018,-0.0361,-1.817],[2019,-0.0161,-0.838],[2020,-0.0085,-0.268],[2021,0.0255,1.166],[2022,0.0095,0.966],[2023,0.039,2.253],[2024,-0.112,-2.356],[2025,0.0284,2.55],[2026,0.0468,3.475]]},"pandas":{"departure":-1.812,"years":[[2011,0.1286,null],[2012,0.043,null],[2013,0.0403,0.647],[2014,0.0408,0.657],[2015,0.0324,0.143],[2016,0.0002,-1.803],[2017,0.0409,0.619],[2018,0.0141,-1.0],[2019,0.019,-0.72],[2020,0.0348,0.212],[2021,0.0546,1.383],[2022,0.0295,-0.137],[2023,0.0521,1.201],[2024,-0.0413,-4.406],[2025,-0.0163,-2.924],[2026,0.0141,-1.121]]},"django":{"departure":2.62,"years":[[2005,0.1558,null],[2006,-0.3246,null],[2007,-0.0146,null],[2008,-0.097,null],[2009,0.0585,null],[2010,-0.0005,null],[2011,0.0421,null],[2012,0.0426,null],[2013,0.0119,-1.181],[2014,0.0501,0.747],[2015,0.0146,-0.645],[2016,0.0521,1.252],[2017,0.0056,-0.637],[2018,0.045,1.348],[2019,0.0183,0.347],[2020,-0.0169,-1.029],[2021,0.0117,0.466],[2022,-0.018,-0.668],[2023,0.1353,6.454],[2024,-0.0256,-0.595],[2025,0.0554,3.266],[2026,0.0085,1.355]]},"numpy":{"departure":-1.194,"years":[[2010,0.0227,null],[2011,0.148,null],[2013,0.0023,-0.208],[2014,0.0696,1.439],[2015,-0.0311,-1.153],[2016,-0.0054,-0.555],[2017,0.0052,-0.34],[2018,0.0438,0.583],[2019,-0.007,-0.751],[2020,0.0878,1.589],[2021,0.0352,0.211],[2022,-0.0034,-0.814],[2023,0.0544,0.592],[2024,0.1896,3.951],[2025,-0.1898,-5.67],[2026,-0.1076,-3.649]]},"scipy":{"departure":0.652,"years":[[2011,0.177,null],[2012,-0.0241,null],[2013,-0.02,-0.782],[2014,0.0205,0.133],[2015,0.0783,1.428],[2016,-0.0425,-1.214],[2017,0.0366,0.553],[2018,-0.024,-0.762],[2019,0.0217,0.266],[2020,0.0718,1.395],[2021,0.0058,-0.041],[2022,-0.0376,-0.976],[2023,-0.0021,-0.171],[2024,0.0375,0.725],[2025,0.0539,1.107],[2026,0.0457,0.947]]},"scikit-learn":{"departure":-0.307,"years":[[2010,0.0602,null],[2011,0.0147,null],[2012,0.0085,null],[2013,-0.0425,-0.859],[2014,0.0334,0.904],[2015,0.0448,1.058],[2016,0.0105,0.072],[2017,-0.0045,-0.434],[2018,-0.0497,-1.689],[2019,0.0039,-0.483],[2020,0.0753,1.166],[2021,0.062,0.703],[2022,0.0214,-0.438],[2023,0.0822,0.946],[2024,-0.061,-2.753],[2025,0.0617,0.174],[2026,0.0761,0.404]]},"pytest":{"departure":-0.647,"years":[[2009,0.1077,null],[2010,0.0857,null],[2011,0.2056,null],[2013,-0.0213,-0.415],[2014,0.0753,0.546],[2015,0.1306,1.075],[2016,0.0547,0.229],[2017,-0.1002,-1.445],[2018,0.0152,-0.285],[2019,0.0226,-0.259],[2020,0.0976,0.477],[2021,-0.0718,-1.35],[2022,0.1979,1.426],[2023,0.1191,0.55],[2024,0.0789,0.078],[2025,-0.0773,-1.61],[2026,-0.0722,-1.607]]},"pip":{"departure":1.407,"years":[[2010,-0.2317,null],[2011,-0.0816,null],[2012,-0.0809,null],[2013,0.2856,1.674],[2014,0.1516,0.295],[2015,-0.0476,-1.871],[2016,0.041,-0.556],[2017,0.0252,-0.505],[2018,0.0844,0.456],[2019,-0.013,-0.48],[2020,0.0229,0.197],[2021,0.0487,0.753],[2022,-0.0306,0.037],[2023,-0.0834,-0.359],[2024,0.1782,3.048],[2025,-0.0009,1.125],[2026,0.0358,1.813]]}},"rival":[0.24,-0.533,0.975,10]},{"tag":"T3","series":"visit growth, log median","sign":1,"pooled":[0.906,0.175,1.696,10],"placebos":[[2013,-0.14,7,[-2.362,-1.945,0.953,1.506,-0.056,1.528,-0.605]],[2014,-0.293,7,[-2.476,-0.955,0.753,1.066,0.096,-0.093,-0.44]],[2015,0.072,8,[-1.208,0.571,0.785,0.047,0.636,0.741,0.454,-1.449]],[2016,-0.07,10,[-0.999,1.756,0.121,0.428,0.431,0.555,-0.403,-0.677,-1.035,-0.875]],[2017,0.264,10,[0.259,2.221,1.798,0.435,0.043,1.064,-1.785,-0.808,-0.082,-0.51]],[2018,0.265,10,[0.971,1.449,1.933,0.784,-0.058,-0.722,-2.593,0.497,-0.351,0.744]],[2019,0.348,10,[1.442,1.03,1.354,0.938,-0.158,-0.957,-2.508,1.758,0.174,0.406]]],"repos":{"cpython":{"departure":3.085,"years":[[1992,2.0794,null],[1993,2.8315,null],[1994,2.3026,null],[1995,2.0127,null],[1996,2.4849,null],[1997,1.7918,null],[1998,2.4849,null],[1999,2.2499,null],[2000,2.2499,null],[2001,1.9459,null],[2002,2.0794,null],[2003,1.7918,null],[2004,1.7918,null],[2005,2.0794,null],[2006,2.1383,null],[2007,2.3026,null],[2008,2.3026,null],[2009,2.3026,null],[2010,2.3979,null],[2011,2.1972,null],[2012,2.1972,null],[2013,2.3026,1.881],[2014,2.0794,-1.419],[2015,2.1972,0.705],[2016,2.0794,-0.918],[2017,2.0794,-0.668],[2018,2.0794,-0.417],[2019,2.0794,-0.167],[2020,2.0794,0.084],[2021,2.0794,0.334],[2022,2.0794,0.585],[2023,2.1972,2.709],[2024,2.1972,2.959],[2025,2.1972,3.21],[2026,2.1972,3.46]]},"sympy":{"departure":0.261,"years":[[2007,2.5649,null],[2008,2.4849,null],[2009,2.3502,null],[2010,2.8904,null],[2011,2.4849,null],[2012,2.4849,null],[2013,2.3026,0.802],[2014,2.0794,-0.997],[2015,2.0794,-1.144],[2016,2.1972,-0.419],[2017,2.3979,0.918],[2018,2.3979,0.771],[2019,2.4849,1.268],[2020,2.3979,0.477],[2021,2.1972,-1.155],[2022,2.3026,-0.522],[2023,2.6391,1.82],[2024,2.3979,-0.111],[2025,2.3979,-0.258],[2026,2.3979,-0.405]]},"matplotlib":{"departure":-0.653,"years":[[2004,2.7992,null],[2005,2.6391,null],[2006,2.0794,null],[2007,2.3026,null],[2008,2.1972,null],[2009,2.3026,null],[2010,2.1972,null],[2011,1.7918,null],[2012,2.1972,null],[2013,2.0794,1.107],[2014,1.9459,-0.38],[2015,2.0794,0.867],[2016,1.7918,-2.197],[2017,1.9459,-0.739],[2018,2.0794,0.508],[2019,2.0794,0.388],[2020,2.0794,0.268],[2021,2.0794,0.149],[2022,2.0794,0.029],[2023,1.9459,-1.458],[2024,1.9459,-1.578],[2025,2.1972,0.875],[2026,2.0794,-0.451]]},"pandas":{"departure":0.251,"years":[[2009,2.4849,null],[2010,2.1972,null],[2011,2.9957,null],[2012,2.4414,null],[2013,2.3026,1.385],[2014,2.0794,-0.711],[2015,2.0794,-0.631],[2016,2.1972,0.597],[2017,2.0794,-0.472],[2018,2.0794,-0.392],[2019,1.9459,-1.615],[2020,2.1972,0.916],[2021,2.1972,0.996],[2022,2.0794,-0.073],[2023,2.0794,0.006],[2024,1.9459,-1.216],[2025,1.9459,-1.136],[2026,2.3979,3.351]]},"django":{"departure":1.432,"years":[[2005,1.9459,null],[2006,2.0127,null],[2007,1.7918,null],[2008,2.0794,null],[2009,2.0794,null],[2010,1.7918,null],[2011,1.7918,null],[2012,1.7918,null],[2013,1.9459,-0.167],[2014,1.9459,-0.028],[2015,1.9459,0.111],[2016,1.9459,0.25],[2017,1.9459,0.389],[2018,1.8688,-1.001],[2019,1.9459,0.668],[2020,1.9459,0.807],[2021,1.7918,-2.114],[2022,1.9459,1.085],[2023,1.9459,1.224],[2024,1.9459,1.363],[2025,1.9459,1.502],[2026,1.9459,1.641]]},"numpy":{"departure":1.248,"years":[[2001,2.8029,null],[2002,2.2499,null],[2003,2.1242,null],[2004,1.3863,null],[2005,2.3026,null],[2006,1.9459,null],[2007,3.6109,null],[2008,1.9459,null],[2009,2.3026,null],[2010,2.0794,null],[2011,1.9459,null],[2012,1.7918,null],[2013,2.0794,-0.483],[2014,2.0794,-0.351],[2015,2.1972,0.76],[2016,1.9459,-1.196],[2017,2.3026,1.9],[2018,2.1383,0.667],[2019,1.9459,-0.8],[2020,1.9459,-0.668],[2021,2.0794,0.574],[2022,1.9459,-0.404],[2023,2.1972,1.817],[2024,1.9459,-0.14],[2025,2.0794,1.102],[2026,2.1972,2.213]]},"scipy":{"departure":0.231,"years":[[2001,2.1972,null],[2002,1.9356,null],[2003,2.2499,null],[2004,1.9459,null],[2005,2.0794,null],[2006,2.3979,null],[2007,2.0127,null],[2008,1.9459,null],[2009,2.0472,null],[2010,2.1972,null],[2011,2.0794,null],[2012,2.1972,null],[2013,2.4849,1.005],[2014,2.1972,-1.403],[2015,2.3979,0.434],[2016,2.3026,-0.302],[2017,2.3979,0.618],[2018,2.3979,0.711],[2019,2.1383,-1.453],[2020,2.3026,0.067],[2021,2.1972,-0.757],[2022,2.3979,1.08],[2023,2.3026,0.344],[2024,2.3979,1.265],[2025,2.1972,-0.387],[2026,2.1972,-0.295]]},"scikit-learn":{"departure":2.226,"years":[[2010,2.1972,null],[2011,2.1972,null],[2012,2.1972,null],[2013,2.3026,1.351],[2014,2.1972,-0.009],[2015,2.1383,-0.714],[2016,2.1972,0.243],[2017,2.0794,-1.293],[2018,2.0794,-1.166],[2019,2.1972,0.623],[2020,2.1972,0.749],[2021,2.0794,-0.787],[2022,2.1972,1.002],[2023,2.3026,2.616],[2024,2.3026,2.743],[2025,2.1383,0.55],[2026,2.3026,2.995]]},"pytest":{"departure":1.737,"years":[[2007,2.3979,null],[2008,1.4979,null],[2009,2.0794,null],[2010,2.3026,null],[2011,2.0794,null],[2012,2.3026,null],[2013,2.0794,-0.604],[2014,2.4849,1.722],[2015,2.0794,-0.276],[2016,1.7918,-1.645],[2017,2.0127,-0.303],[2018,2.0794,0.217],[2019,2.1972,1.009],[2020,2.0794,0.545],[2021,1.9459,-0.003],[2022,1.7918,-0.661],[2023,2.0794,1.037],[2024,2.0794,1.201],[2025,2.1972,1.993],[2026,2.3026,2.719]]},"pip":{"departure":-0.763,"years":[[2010,2.0794,null],[2011,1.6094,null],[2012,1.9459,null],[2013,2.0794,0.33],[2014,1.9459,-0.636],[2015,2.1972,1.039],[2016,2.0127,-0.277],[2017,1.7918,-1.843],[2018,2.0794,0.081],[2019,2.3026,1.563],[2020,2.1383,0.386],[2021,2.0794,-0.068],[2022,2.0127,-0.576],[2023,1.7918,-2.141],[2024,1.9459,-1.133],[2025,2.1972,0.541],[2026,2.0794,-0.317]]}},"rival":[0.607,-0.094,1.3,10]},{"tag":"T4","series":"added zlib at size","sign":-1,"pooled":[0.027,-0.532,0.681,10],"placebos":[[2013,-0.688,6,[-3.321,0.423,0.338,-0.22,-1.471,0.125]],[2014,0.065,7,[-1.316,1.275,0.521,0.108,0.062,0.227,-0.42]],[2015,0.464,8,[-1.19,2.358,1.172,1.093,-0.099,0.17,0.466,-0.257]],[2016,0.947,10,[0.495,2.332,1.027,1.212,0.417,-0.653,1.41,2.491,1.263,-0.521]],[2017,0.555,10,[0.495,0.501,0.879,0.78,0.544,-0.349,0.783,-0.088,1.382,0.625]],[2018,-0.064,10,[0.271,-1.66,0.299,1.307,-0.59,-1.523,0.751,-1.941,0.732,1.71]],[2019,-0.242,10,[1.788,-3.261,-1.221,0.745,-0.891,-0.462,0.982,-1.707,0.724,0.883]]],"repos":{"cpython":{"departure":-0.054,"years":[[1994,0.09,null],[1995,0.0268,null],[1996,0.0828,null],[1998,0.0109,null],[1999,-0.0056,null],[2000,0.0141,null],[2001,0.0152,null],[2002,0.0227,null],[2003,0.0088,null],[2004,-0.0179,null],[2005,0.0162,null],[2006,0.0119,null],[2007,0.0191,null],[2008,0.0299,null],[2009,0.0391,null],[2010,0.016,null],[2011,0.0498,null],[2012,0.0407,null],[2013,0.0066,-0.239],[2014,0.0248,0.693],[2015,0.0006,-0.963],[2016,0.0344,0.915],[2017,0.0311,0.532],[2018,-0.0021,-1.672],[2019,0.0415,0.806],[2020,0.0362,0.306],[2021,0.0155,-1.138],[2022,0.0496,0.761],[2023,0.0469,0.411],[2024,0.0372,-0.356],[2025,0.044,-0.124],[2026,0.0466,-0.146]]},"sympy":{"departure":-0.993,"years":[[2007,0.061,null],[2008,0.0654,null],[2009,0.0482,null],[2010,0.0455,null],[2011,0.067,null],[2012,0.053,null],[2013,0.0514,-0.422],[2014,0.0491,-0.544],[2015,0.0526,-0.281],[2016,0.0687,0.794],[2017,0.0713,0.999],[2018,0.0706,0.983],[2019,0.0497,-0.337],[2020,0.0491,-0.343],[2021,0.0249,-1.884],[2022,0.0693,1.034],[2023,0.0614,0.553],[2024,0.0067,-2.967],[2025,0.0322,-1.278],[2026,0.0471,-0.282]]},"matplotlib":{"departure":-1.246,"years":[[2004,-0.0156,null],[2005,0.061,null],[2006,0.0743,null],[2007,0.0241,null],[2008,0.0879,null],[2009,0.032,null],[2010,0.0025,null],[2011,-0.0084,null],[2012,0.0531,null],[2013,0.034,-0.815],[2014,0.0458,0.065],[2015,0.0437,-0.192],[2016,0.038,-0.753],[2017,0.0632,1.226],[2018,0.0573,0.653],[2019,0.0646,1.165],[2020,0.0624,0.899],[2021,0.0361,-1.355],[2022,0.0428,-0.892],[2023,0.0387,-1.314],[2024,0.0537,-0.171],[2025,0.0387,-1.495],[2026,0.0336,-2.002]]},"pandas":{"departure":0.09,"years":[[2009,0.1358,null],[2010,0.0188,null],[2011,0.0249,null],[2012,0.0275,null],[2013,0.0518,0.856],[2014,0.0352,-0.423],[2015,0.0299,-0.853],[2016,0.0514,0.742],[2017,0.0175,-1.851],[2018,0.0557,1.0],[2019,0.0472,0.33],[2020,0.0488,0.423],[2021,0.0518,0.621],[2022,0.0328,-0.844],[2023,0.0236,-1.565],[2024,0.0327,-0.91],[2025,0.0602,1.132],[2026,0.0682,1.705]]},"django":{"departure":2.201,"years":[[2005,0.0121,null],[2006,0.0431,null],[2007,0.0959,null],[2008,0.0608,null],[2009,0.0415,null],[2010,0.0238,null],[2011,0.0346,null],[2012,0.0488,null],[2013,0.0296,-1.649],[2014,0.0421,0.924],[2015,0.0392,0.706],[2016,0.0392,1.013],[2017,0.0326,0.128],[2018,0.026,-0.761],[2019,0.0268,-0.3],[2020,0.0294,0.479],[2021,0.0182,-1.23],[2022,0.0271,0.689],[2023,-0.0004,-3.965],[2024,0.0188,-0.201],[2025,0.04,3.925],[2026,0.0666,9.044]]},"numpy":{"departure":0.762,"years":[[2002,-0.0272,null],[2005,0.0421,null],[2006,0.069,null],[2007,0.0703,null],[2008,0.1114,null],[2009,0.0888,null],[2010,0.1165,null],[2011,0.068,null],[2012,0.0812,null],[2013,0.0458,-0.779],[2014,0.061,-0.301],[2015,0.1088,1.001],[2016,0.0798,0.367],[2017,0.0877,0.661],[2018,0.0362,-0.536],[2019,0.0409,-0.322],[2020,0.0882,0.964],[2021,-0.0301,-1.915],[2022,0.0764,0.86],[2023,0.0768,0.967],[2024,0.0031,-0.79],[2025,0.0714,1.026],[2026,0.1001,1.845]]},"scipy":{"departure":-0.678,"years":[[2002,0.0354,null],[2005,0.0533,null],[2006,0.0539,null],[2007,0.1077,null],[2008,0.0921,null],[2009,0.1394,null],[2010,0.0855,null],[2011,0.0368,null],[2012,0.0188,null],[2013,0.0555,0.469],[2014,0.0439,-0.181],[2015,0.03,-0.941],[2016,0.0863,1.603],[2017,0.0544,-0.003],[2018,0.0462,-0.497],[2019,0.0498,-0.435],[2020,0.0272,-1.605],[2021,0.0787,0.714],[2022,0.0844,0.876],[2023,0.0742,0.29],[2024,0.0398,-1.437],[2025,0.0569,-0.736],[2026,0.0572,-0.829]]},"scikit-learn":{"departure":-0.504,"years":[[2010,0.0609,null],[2011,0.0327,null],[2012,0.0263,null],[2013,0.0418,-0.265],[2014,0.0291,-0.785],[2015,0.0458,-0.097],[2016,0.0625,0.596],[2017,0.0889,1.689],[2018,0.0521,0.172],[2019,0.051,0.13],[2020,-0.0,-1.974],[2021,0.0526,0.199],[2022,0.0559,0.337],[2023,0.0672,0.807],[2024,0.0247,-0.944],[2025,0.0407,-0.282],[2026,0.0088,-1.597]]},"pytest":{"departure":0.576,"years":[[2007,0.0312,null],[2009,0.0704,null],[2010,0.0361,null],[2011,0.0591,null],[2012,0.0223,null],[2013,0.0247,0.41],[2014,0.0255,0.493],[2015,-0.0113,-1.777],[2016,0.0098,-0.428],[2017,0.0438,1.725],[2018,0.018,0.146],[2019,0.0163,0.074],[2020,-0.0022,-1.054],[2021,0.0149,0.048],[2022,0.0195,0.363],[2023,0.0048,-0.526],[2024,0.0079,-0.299],[2025,0.0385,1.641],[2026,0.0355,1.488]]},"pip":{"departure":0.114,"years":[[2010,0.0369,null],[2011,0.0732,null],[2012,-0.0017,null],[2013,0.0295,0.43],[2014,0.0565,1.325],[2015,0.0095,-0.216],[2016,-0.0143,-0.994],[2017,-0.0221,-1.246],[2018,0.0382,0.749],[2019,-0.0172,-1.068],[2020,0.0068,-0.273],[2021,0.0145,-0.01],[2022,0.0542,1.303],[2023,-0.0243,-1.277],[2024,0.0458,1.041],[2025,0.0616,1.568],[2026,-0.0128,-0.877]]}},"rival":[0.228,-0.333,0.778,10]}],"stamps":{"cpython":{"travis":2017,"actions":2019,"black":2024,"ruff":2023,"dependabot":2020,"ai files":2026,"https":2022},"sympy":{"travis":2012,"actions":2020,"ruff":2023,"dependabot":2024,"ai files":2026,"https":2018},"matplotlib":{"travis":2012,"actions":2020,"black":2026,"ruff":2023,"dependabot":2020,"https":2018},"pandas":{"travis":2012,"actions":2019,"black":2019,"ruff":2023,"dependabot":2023,"ai files":2025,"https":2018},"django":{"actions":2021,"black":2022,"ai files":2026,"https":2018},"numpy":{"travis":2012,"actions":2020,"ruff":2026,"dependabot":2023,"https":2018},"scipy":{"travis":2013,"actions":2020,"ruff":2023,"https":2018},"scikit-learn":{"travis":2012,"actions":2019,"black":2021,"ruff":2023,"dependabot":2024,"ai files":2025,"https":2018},"pytest":{"travis":2013,"actions":2019,"black":2018,"ruff":2024,"dependabot":2020,"https":2016},"pip":{"travis":2012,"actions":2019,"black":2020,"ruff":2023,"dependabot":2023,"https":2013}}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const sgn = (v, d = 2) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(d);
+const BASE = D.base, ERA = D.era, Y0 = 1990, Y1 = ERA[1];
+
+// A tooltip over its figure: above the point unless that leaves the figure, and never past its sides.
+function place(fig, tip, html, x, y) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight, W = fig.clientWidth;
+  tip.style.left = Math.min(Math.max(x, w / 2 + 2), W - w / 2 - 2) + "px";
+  const below = y - h - 10 < 0;
+  tip.style.top = (below ? y + 14 : y - 10) + "px";
+  tip.style.transform = below ? "translate(-50%,0)" : "translate(-50%,-100%)";
+}
+// Point with a mouse, or tap: a tap shows the tip and leaves it until the next tap.
+function hover(fig, tip, show) {
+  const move = (e) => { if (!show(e)) tip.style.display = "none"; };
+  fig.addEventListener("pointermove", move);
+  fig.addEventListener("pointerdown", move);
+  fig.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") tip.style.display = "none"; });
+}
+
+const ABOUT = {
+  T1: ["Shape", "How far the year's new functions spread in length, branching, comments and docstrings. Uniform code would show as a fall.", (v) => `shape spread ${v.toFixed(2)}`],
+  T2: ["Method", "How much more the authors of a file differ in how they add code than shuffled names give (kinnebrook's K1 excess). Uniform authors would show as a fall.", (v) => `method gap between authors ${sgn(v, 3)}`],
+  T3: ["Size", "The median code lines an author's week of work on a file grows it by. Larger contributions would show as a rise.", (v) => { const n = Math.exp(v); return `median visit grows ${Math.abs(n - Math.round(n)) < 0.05 ? Math.round(n) : n.toFixed(1)} lines`; }],
+  T4: ["Repetition", "How large added code is once compressed, at equal size. More repetitive code compresses better, so it would show as a fall.", (v) => `compressed size at equal size ${sgn(v, 3)} (log)`],
+};
+
+// Strakes in order of each repo's first year, oldest at the keel.
+const firstYear = {};
+for (const m of D.measures) for (const [r, v] of Object.entries(m.repos)) for (const [y] of v.years) firstYear[r] = Math.min(firstYear[r] ?? 9999, y);
+const order = D.repos.map((r) => r.name).sort((a, b) => firstYear[a] - firstYear[b] || a.localeCompare(b));
+let cur = 0;
+
+// ---- the measure tabs
+$("tabs").innerHTML = D.measures.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${i === cur}">${esc(m.tag)} ${esc(ABOUT[m.tag]?.[0] ?? m.series)}<small>${m.sign < 0 ? "predicted to fall" : "predicted to rise"}</small></button>`).join("");
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  cur = +b.dataset.i;
+  for (const x of $("tabs").children) x.setAttribute("aria-pressed", String(x === b));
+  drawAll();
+});
+
+function verdict(m) {
+  const [p, lo, hi] = m.pooled;
+  // Passes when the whole interval lies on the side the hypothesis predicted.
+  const held = m.sign > 0 ? lo > 0 : hi < 0;
+  const placebos = m.placebos.map((x) => x[1]).filter((x) => x !== null);
+  const beats = held && placebos.length >= 3 && placebos.every((x) => m.sign * p > m.sign * x);
+  return { held, beats, text: held ? (beats ? "Passes; estimate above every placebo's" : "Passes") : "Fails" };
+}
+
+function colour(z) {
+  const t = Math.min(Math.abs(z), 3) / 3;
+  return `color-mix(in srgb, var(${z >= 0 ? "--above" : "--below"}) ${Math.round(4 + 96 * t)}%, var(--plate))`;
+}
+
+// ---- the hull
+const hull = $("hull"), hsvg = hull.querySelector("svg"), htip = hull.querySelector(".tip");
+let planks = [];
+function drawHull() {
+  const m = D.measures[cur], W = hull.clientWidth, H = hull.clientHeight, narrow = W < 560;
+  const L = narrow ? 70 : 108, R = narrow ? 22 : 56, T = 46, B = 46;
+  const cols = Y1 - Y0 + 1, cw = (W - L - R) / cols, n = order.length, rh = (H - T - B) / n;
+  const X = (y) => L + (y - Y0) * cw, Ybot = T + n * rh;
+  let s = "";
+  // The outline of the hull: sheer above, keel below, a raked stem past the last plank and a stern before the first.
+  const bowX = W - R + R * 0.75, sternX = L - 10;
+  s += `<path d="M${sternX} ${T - 6} Q${(sternX + bowX) / 2} ${T + 4} ${bowX} ${T - 16} Q${W - R + R * 0.7} ${Ybot - rh} ${W - R + 1} ${Ybot + 7} L${L + cw * 2} ${Ybot + 7} Q${sternX - 4} ${Ybot} ${sternX} ${T - 6}Z" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s += `<line x1="${L + cw * 2}" y1="${Ybot + 12}" x2="${W - R}" y2="${Ybot + 12}" stroke="var(--ink)" stroke-width="3"/>`;
+  // The era, hatched, and the base bracket over the sheer.
+  s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--ink3)" stroke-width="1"/></pattern></defs>`;
+  s += `<rect x="${X(ERA[0])}" y="${T - 4}" width="${cw * (ERA[1] - ERA[0] + 1)}" height="${n * rh + 8}" fill="url(#hatch)" opacity=".35"/>`;
+  planks = [];
+  order.forEach((r, k) => {
+    const y = T + (n - 1 - k) * rh;
+    const years = m.repos[r]?.years ?? [];
+    for (const [yr, v, z] of years) {
+      if (yr < Y0 || yr > Y1) continue;
+      const fill = z === null ? "var(--old)" : colour(z);
+      s += `<rect x="${(X(yr) + 0.75).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${(cw - 1.5).toFixed(1)}" height="${(rh - 2).toFixed(1)}" fill="${fill}"/>`;
+      if (z !== null && Math.abs(z) > 3) s += `<circle cx="${(X(yr) + cw / 2).toFixed(1)}" cy="${(y + rh / 2).toFixed(1)}" r="${Math.max(1.6, Math.min(cw, rh) * 0.14).toFixed(1)}" fill="var(--plate)"/>`;
+      planks.push([X(yr), y, cw, rh, r, yr, v, z]);
+    }
+    s += `<text x="${L - 14}" y="${y + rh / 2 + 5}" text-anchor="end" class="k">${esc(narrow ? r.replace("scikit-learn", "sklearn").replace("matplotlib", "mpl") : r)}</text>`;
+  });
+  // Placebo frames.
+  for (let b = 2013; b <= 2019; b++) s += `<line x1="${X(b)}" y1="${T - 8}" x2="${X(b)}" y2="${Ybot + 4}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>`;
+  s += `<line x1="${X(BASE[0])}" y1="${T - 18}" x2="${X(BASE[1] + 1)}" y2="${T - 18}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${X(BASE[0])}" y1="${T - 23}" x2="${X(BASE[0])}" y2="${T - 13}" stroke="var(--ink)"/><line x1="${X(BASE[1] + 1)}" y1="${T - 23}" x2="${X(BASE[1] + 1)}" y2="${T - 13}" stroke="var(--ink)"/>`;
+  s += `<text x="${X(BASE[0]) - 6}" y="${T - 14}" text-anchor="end">${narrow ? "trend" : "the trend is fitted here"}</text>`;
+  s += `<text x="${X(ERA[0]) + cw * 2}" y="${T - 26}" text-anchor="middle" class="k">${narrow ? "2023 on" : "the era, 2023 on"}</text>`;
+  for (const yr of narrow ? [1990, 2000, 2013, 2023] : [1990, 2000, 2010, 2013, 2023, 2026]) s += `<text x="${X(yr) + cw / 2}" y="${H - 8}" text-anchor="middle">${yr}</text>`;
+  hsvg.innerHTML = s;
+  const v = verdict(m);
+  $("verdict").textContent = v.text;
+  $("verdict").style.color = v.held ? "var(--ink)" : "var(--ink3)";
+  $("about").textContent = ABOUT[m.tag]?.[1] ?? m.series;
+}
+function plankAt(e) {
+  const b = hull.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  return planks.find((p) => x >= p[0] && x < p[0] + p[2] && y >= p[1] && y < p[1] + p[3]);
+}
+hover(hull, htip, (e) => {
+  const p = plankAt(e);
+  if (!p) return false;
+  const m = D.measures[cur], [x, y, w, , r, yr, v, z] = p;
+  const where = z === null ? (yr < BASE[0] ? "before the baseline" : "no baseline: too few years") : `${sgn(z, 1)} scatters ${z >= 0 ? "above" : "below"} its 2013-22 line${yr > BASE[1] ? ", carried forward" : ""}`;
+  place(hull, htip, `<b>${esc(r)} ${yr}</b><br>${esc(ABOUT[m.tag][2](v))}<br>${esc(where)}`, x + w / 2, y);
+  return true;
+});
+
+// ---- the station plot under the keel
+const st = $("stations"), ssvg = st.querySelector("svg"), stip = st.querySelector(".tip");
+let dots = [];
+function drawStations() {
+  const m = D.measures[cur], W = st.clientWidth, H = st.clientHeight, narrow = W < 560;
+  const L = narrow ? 112 : 256, R = 24, lo = -3.5, hi = 3.5;
+  const X = (v) => L + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - L - R);
+  const rows = [52, 122, 182];
+  let s = `<line x1="${X(0)}" y1="22" x2="${X(0)}" y2="${H - 28}" stroke="var(--ink3)"/>`;
+  for (const t of [-3, -2, -1, 1, 2, 3]) s += `<line x1="${X(t)}" y1="22" x2="${X(t)}" y2="${H - 28}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+  for (const t of narrow ? [-3, 0, 3] : [-3, -2, -1, 0, 1, 2, 3]) s += `<text x="${X(t)}" y="${H - 8}" text-anchor="middle">${t === 0 ? "0" : sgn(t, 0)}</text>`;
+  const pl = m.placebos.filter((p) => p[1] !== null);
+  if (pl.length) {
+    const pmin = Math.min(...pl.map((p) => p[1])), pmax = Math.max(...pl.map((p) => p[1]));
+    s += `<rect x="${X(pmin)}" y="22" width="${X(pmax) - X(pmin)}" height="${H - 50}" fill="var(--ink3)" opacity=".12"/>`;
+  }
+  const label = (y, a, b) => `<text x="${L - 14}" y="${y - (narrow ? 2 : 0)}" text-anchor="end" class="k">${esc(a)}</text>` + (narrow ? "" : `<text x="${L - 14}" y="${y + 17}" text-anchor="end">${esc(b)}</text>`);
+  dots = [];
+  // The era: the pooled break with its interval, and each repo's own.
+  const [p, a, b] = m.pooled;
+  s += label(rows[0], narrow ? "2023-26" : "The era, 2023-2026", "each repo, and the ten pooled");
+  for (const r of order) {
+    const d = m.repos[r]?.departure; if (d === null || d === undefined) continue;
+    const off = (order.indexOf(r) % 2 ? -1 : 1) * (3 + (order.indexOf(r) % 3) * 4);
+    s += `<circle cx="${X(d)}" cy="${rows[0] - 18 + off}" r="4" fill="none" stroke="var(--ink2)" stroke-width="1.3"/>`;
+    dots.push([X(d), rows[0] - 18 + off, `${r}: ${sgn(d)} scatters`]);
+  }
+  s += `<line x1="${X(a)}" y1="${rows[0] + 6}" x2="${X(b)}" y2="${rows[0] + 6}" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(p)}" cy="${rows[0] + 6}" r="7" fill="var(${p >= 0 ? "--above" : "--below"})" stroke="var(--ink)" stroke-width="1.5"/>`;
+  dots.push([X(p), rows[0] + 6, `the ten pooled: ${sgn(p)} [${sgn(a)}, ${sgn(b)}]`]);
+  // The placebos.
+  s += label(rows[1], narrow ? "placebos" : "Placebo breaks, 2013-2019", "each repo, and each year's mean");
+  // Each repo's own placebo departures, faint, as the era's are drawn, then each year's mean.
+  pl.forEach(([yr, , , each], k) => (each ?? []).forEach((v, j) => { s += `<circle cx="${X(v).toFixed(1)}" cy="${rows[1] - 18 + ((j * 7 + k * 3) % 13) - 6}" r="2.6" fill="var(--ink3)" opacity=".55"/>`; }));
+  for (const [yr, v, n] of pl) { s += `<circle cx="${X(v)}" cy="${rows[1]}" r="6" fill="var(--plate)" stroke="var(--ink)" stroke-width="1.5"/>`; dots.push([X(v), rows[1], `a break at ${yr}: ${sgn(v)}, the mean of ${n ?? "?"} repos`]); }
+  // The rival.
+  const [q, c, d] = m.rival;
+  s += label(rows[2], narrow ? "formatters" : "First black or ruff", "the rival, named in advance");
+  s += `<line x1="${X(c)}" y1="${rows[2]}" x2="${X(d)}" y2="${rows[2]}" stroke="var(--ink2)" stroke-width="2.5"/><rect x="${X(q) - 6}" y="${rows[2] - 6}" width="12" height="12" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  dots.push([X(q), rows[2], `at each repo's first black or ruff: ${sgn(q)} [${sgn(c)}, ${sgn(d)}]`]);
+  s += `<text x="${W - R}" y="16" text-anchor="end">${W < 760 ? "scatters →" : "departure, in scatters of each repo's own line →"}</text>`;
+  ssvg.innerHTML = s;
+}
+hover(st, stip, (e) => {
+  const b = st.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  let best = null, bd = 14;
+  for (const d of dots) { const dd = Math.hypot(d[0] - x, d[1] - y); if (dd < bd) { bd = dd; best = d; } }
+  if (!best) return false;
+  place(st, stip, esc(best[2]), best[0], best[1]);
+  return true;
+});
+
+// ---- the stamps
+const TOOLS = [["https", "HTTPS links outnumber HTTP"], ["travis", "Travis CI"], ["actions", "GitHub Actions"], ["black", "black"], ["ruff", "ruff"], ["dependabot", "Dependabot"], ["ai files", "Files for AI agents"]];
+const mk = $("marks"), msvg = mk.querySelector("svg"), mtip = mk.querySelector(".tip");
+let pick = null, stamps = [];
+$("chips").innerHTML = `<button type="button" data-r="" aria-pressed="true">All ten</button>` + order.map((r) => `<button type="button" data-r="${esc(r)}" aria-pressed="false">${esc(r)}</button>`).join("");
+$("chips").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  pick = b.dataset.r || null;
+  for (const x of $("chips").children) x.setAttribute("aria-pressed", String(x === b));
+  drawMarks();
+});
+function drawMarks() {
+  const W = mk.clientWidth, H = mk.clientHeight, narrow = W < 560;
+  const L = narrow ? 108 : 190, R = 18, T = 14, B = 34, A = 2010, Z = 2026;
+  const X = (y) => L + ((y - A + 0.5) / (Z - A + 1)) * (W - L - R), rh = (H - T - B) / TOOLS.length;
+  let s = "";
+  for (const yr of narrow ? [2010, 2018, 2026] : [2010, 2013, 2018, 2023, 2026]) s += `<line x1="${X(yr)}" y1="${T}" x2="${X(yr)}" y2="${H - B}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(yr)}" y="${H - 10}" text-anchor="middle">${yr}</text>`;
+  stamps = [];
+  TOOLS.forEach(([key, name], i) => {
+    const y = T + i * rh + rh / 2;
+    s += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--line)"/><text x="${L - 12}" y="${y + 5}" text-anchor="end" class="k">${esc(narrow ? name.replace("HTTPS links outnumber HTTP", "HTTPS > HTTP").replace("Files for AI agents", "AI agent files").replace("GitHub ", "") : name)}</text>`;
+    const at = {};
+    order.forEach((r) => { const yr = D.stamps[r]?.[key]; if (yr) (at[yr] ??= []).push(r); });
+    for (const [yr, rs] of Object.entries(at)) {
+      const x = X(Math.max(A, +yr));
+      rs.forEach((r, j) => {
+        const cy = y + (j - (rs.length - 1) / 2) * Math.min(7, (rh - 10) / Math.max(rs.length - 1, 1));
+        const on = !pick || pick === r;
+        s += `<circle cx="${x}" cy="${cy}" r="${on && pick ? 7 : 5}" fill="${on ? "var(--stamp)" : "none"}" stroke="var(--stamp)" stroke-width="1.3" opacity="${on ? 1 : 0.35}"/>`;
+        stamps.push([x, cy, `${r}: ${name}, ${+yr < A ? "by " + A + " (" + yr + ")" : yr}`]);
+      });
+    }
+  });
+  msvg.innerHTML = s;
+}
+hover(mk, mtip, (e) => {
+  const b = mk.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  let best = null, bd = 10;
+  for (const d of stamps) { const dd = Math.hypot(d[0] - x, d[1] - y); if (dd < bd) { bd = dd; best = d; } }
+  if (!best) return false;
+  place(mk, mtip, esc(best[2]), best[0], best[1]);
+  return true;
+});
+
+$("tips").innerHTML = D.repos.map((r) => `${esc(r.repo)} <code>${esc(r.tip)}</code>`).join(", ");
+const t3 = D.measures.find((m) => m.tag === "T3");
+if (t3) $("t3fig").textContent = sgn(t3.pooled[0]);
+
+function drawAll() { drawHull(); drawStations(); }
+const ro = new ResizeObserver(() => { drawAll(); drawMarks(); });
+ro.observe(hull); ro.observe(st); ro.observe(mk);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { drawAll(); drawMarks(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery against production: Hora's bench</title>
+<meta name="claude:search" content="An illustrated explainer of an experiment that reads each commit the way assembly theory reads chemistry, as part production, copies of what the repo already has, and part discovery, structure built for the first time. On a watchmaker's bench of green baize each of flask's commits is a tray of parts, steel where a line is copied and brass where it is new, with a red tag on each line a later fix blamed; the reader sorts the parts by discovery or by plain size, beside the results over fifteen libraries and the cheap measures that know as much.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE a watchmaker's bench book: careful, plain about which parts were cut new and which came from stock, and about what the sorting did not show
+   IDEA Hora's bench: each commit a tray of parts laid on green baize, reused steel or freshly cut brass, a red tag tied to each part a later repair blamed
+   PICTURE one of flask's commits as a tray, a part for each line it added, sized by its tokens and coloured by how much of it was new; buttons sort the tray by discovery or by size; under it, the results over fifteen libraries
+   COLOUR baize green for the bench in both modes; brass for new structure, steel for copied, a red tag for a blamed line; the page around it cream by day and dark walnut by night
+   TYPE Cormorant for titles, Inter for text, monospace for code
+   LAYOUT title and three figures across the top; the bench full width, tray and readout side by side; then production, the fifteen, and the reading notes; on a phone, one column */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f2e9,#13110d);--panel:light-dark(#ebe6d8,#1c1914);--ink:light-dark(#1f1d17,#efe9db);--ink2:light-dark(#4a463b,#c9c1ae);--ink3:light-dark(#726c5c,#968e7b);
+  --line:light-dark(#d8d1bf,#332e25);--accent:light-dark(#2c6a4f,#7fcca6);--post:light-dark(#6a6452,#8a836f);
+  --baize:#1f4636;--baize2:#163528;--felt:#2c5c47;--cream:#e9efe8;--cream2:#b9cbbf;
+  --brass:#d7a73e;--brass2:#8a6318;--steel:#8d9aa0;--steel2:#4f5b60;--tag:#e0574b;
+  --brassink:light-dark(#8a6318,#e2b452);--tagink:light-dark(#b8372c,#ff7f71)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Cormorant,Georgia,serif;font-weight:700;line-height:1.02;letter-spacing:-.005em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,58px);max-width:20ch}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+h3{font:600 17.5px/1.3 Inter,sans-serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+p,li{color:var(--ink2)}
+strong{color:var(--ink);font-weight:600}
+code{font:.86em ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--panel);padding:.05em .35em;border-radius:3px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:3px}
+.kicker{color:var(--ink3);font-size:14.5px;margin-bottom:12px}
+.lede{font-size:18px;margin:16px 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{display:grid;gap:14px}
+.fig2{display:grid;grid-template-columns:clamp(6.6rem,10.5vw,8.6rem) minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
+.fig2 b{font:700 clamp(34px,4vw,46px)/.9 Cormorant,serif;color:var(--tone,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig2 span{font-size:15px;color:var(--ink2);padding-top:.2em}
+.bench{margin-top:26px;background:radial-gradient(ellipse at 30% 20%,var(--felt),var(--baize) 60%,var(--baize2));border-radius:6px;padding:clamp(12px,2vw,22px);color:var(--cream);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2.5vw,30px)}
+.bench h3{color:#fff}
+.bench p,.bench li{color:var(--cream2)}
+.bench strong{color:#fff}
+.bench a{color:#ffd88a}
+.bench code{background:#0f2a1f;color:var(--cream)}
+.bar1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+button.b{min-width:44px;font:600 15px/1.15 Inter,sans-serif;color:var(--cream);background:#143023;border:1.5px solid #4f7f67;border-radius:4px;min-height:44px;padding:8px 14px;cursor:pointer}
+button.b:hover{border-color:var(--cream)}
+button.b:focus-visible,.part:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
+button.b[aria-pressed=true]{background:var(--cream);color:var(--baize2);border-color:var(--cream)}
+.which{font-size:14.5px;color:var(--cream2)}
+.tray{position:relative;background:#143023;border:2px solid #0d2219;box-shadow:inset 0 2px 8px #0008;border-radius:6px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:180px}
+.part{position:relative;width:var(--s);height:var(--s);border-radius:50%;flex:none;border:3px solid var(--rim);background:var(--fill);cursor:pointer;padding:0;transition:transform .25s}
+.part.new{border-style:dashed}
+.part::after{content:"";position:absolute;inset:28%;border-radius:50%;background:#0003}
+.part .tagged{position:absolute;right:-9px;top:-11px;width:14px;height:18px;background:var(--tag);clip-path:polygon(0 0,100% 20%,100% 80%,0 100%);transform:rotate(18deg);border-radius:2px}
+.part[aria-pressed=true]{outline:2px solid #fff;outline-offset:3px}
+.rank{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:11px;color:var(--cream2);font-variant-numeric:tabular-nums}
+.sorted .tray{padding-bottom:22px}
+.line{margin-top:12px;min-height:3.2em;font-size:14.5px;color:var(--cream2)}
+.line code{display:block;white-space:pre-wrap;word-break:break-word;margin-top:4px;font-size:13.5px;padding:6px 8px}
+.read{display:grid;gap:12px;align-content:start}
+.meter{display:grid;grid-template-columns:7.4em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14.5px}
+.meter .t{position:relative;height:16px;background:#0f2a1f;border-radius:2px}
+.meter .t i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:2px}
+.meter .t b{position:absolute;top:-3px;bottom:-3px;left:50%;width:1.5px;background:var(--cream2)}
+.meter span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--cream2);margin-top:12px}
+.key i{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;border-radius:50%;background:var(--c);border:2px solid var(--r,transparent)}
+.small{font-size:13.5px;color:var(--cream2);margin:0}
+.tinted{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14.5px;color:var(--ink);padding:8px 12px 8px 0;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.stack{display:flex;height:18px;border-radius:2px;overflow:hidden;background:var(--line);min-width:120px}
+.stack i{display:block;height:100%}
+.lanes{display:grid;gap:2px;margin-top:6px}
+.lane{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 9.5em;gap:10px;align-items:center;font-size:15px;min-height:34px}
+.lane .l{position:relative;height:22px;border-bottom:1px dashed var(--line)}
+.lane .l i{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c)}
+.lane .l b{position:absolute;top:10px;height:2px;background:var(--c)}
+.lane .l s{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:var(--ink3)}
+.lane>span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:14px}
+.lane small{display:block;color:var(--ink3);font-size:12.5px;line-height:1.2}
+.lane.post,.lane.post>span,.lane.post small{color:var(--post)}
+.lane.miss>span:first-child::after{content:" · did not hold";color:var(--ink3);font-size:13px}
+.lane.head2>span{text-align:left!important;font-size:15px}.lane.head2{font-weight:600;border-top:1.5px solid var(--ink);margin-top:10px;padding-top:6px;min-height:24px}
+.axis{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 9.5em;gap:10px;font-size:15px;color:var(--ink3)}
+.axis div span{font-size:13px}
+.axis div{position:relative;height:18px}
+.axis div span{position:absolute;transform:translateX(-50%)}
+.dots{position:relative;height:56px;margin:10px 12px 4px;border-bottom:1px solid var(--line)}
+.dots i{position:absolute;bottom:6px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--c);opacity:.9}
+.dots s{position:absolute;top:0;bottom:0;width:1.5px;background:var(--ink3)}
+.dots span{position:absolute;bottom:-20px;transform:translateX(-50%);font-size:12.5px;color:var(--ink3)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:3px;transform:translate(-50%,-120%);white-space:nowrap;display:none;z-index:3}
+ol.means{padding-left:1.3em;display:grid;gap:10px}
+ul.care{padding-left:1.2em;display:grid;gap:8px}
+li.post,li.post strong{color:var(--post)}
+.tag2{font-size:12px;border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
+footer p{font-size:14.5px;color:var(--ink3)}
+@media(max-width:860px){.head,.two,.bench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lane,.axis{grid-template-columns:7.2em minmax(0,1fr) 6.2em;font-size:13.5px;gap:8px}.axis div span{font-size:12px}.lane>span:last-child{white-space:normal}table{font-size:13.5px}.tray{gap:8px;padding:10px}.meter{grid-template-columns:6.4em minmax(0,1fr) 3.2em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfbf8,#0c1022);--tsnav-panel:light-dark(#f0f1f4,#12182f);
+--tsnav-ink:light-dark(#141a2e,#eceef6);--tsnav-ink2:light-dark(#3c4460,#bcc3da);--tsnav-line:light-dark(#dcdfe8,#262e4d);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Spectral,Georgia,serif;--tsnav-radius:22px;
+--tsnav-rule:light-dark(#9a7424,#c9a24a);--tsnav-rule-h:3px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f4f7fa,#0b2541);--tsnav-panel:light-dark(#e6edf4,#10304f);
+--tsnav-ink:light-dark(#0d2c4f,#eef4fa);--tsnav-ink2:light-dark(#2f4a68,#c4d4e5);--tsnav-line:light-dark(#c9d6e3,#28496e);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 "Barlow Condensed",Barlow,sans-serif;--tsnav-radius:2px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#a8590f,#f2ad5b));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body>
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="watchmaker" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../explainers/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../explainers/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="watchmaker" aria-label="The watchmaker lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Simon&#x27;s two watchmakers</b><span>How much work does each part take to build from what the repo already has?</span></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/assembly-theory-on-code.html">Assembly theory on code</a><a class="tsnav-page" href="../notes/how-to-read-a-survey.html">How to read a survey</a><a class="tsnav-page" href="../notes/discovery-against-production.html">Discovery against production</a><a class="tsnav-page" href="../notes/symmetry-breaking.html">Symmetry breaking</a><a class="tsnav-page" href="../notes/watchmaker-in-depth.html">The measure in depth</a><a class="tsnav-page" href="../notes/watchmaker-history-in-depth.html">The tests in depth</a></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/symmetry.html">Symmetry explainer</a><a class="tsnav-page" href="../explainers/discovery.html" aria-current="page">Discovery explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">surveys</span><a class="tsnav-page" href="../annotated-types.html">annotated-types</a><a class="tsnav-page" href="../anyio.html">anyio</a><a class="tsnav-page" href="../attrs.html">attrs</a><a class="tsnav-page" href="../black.html">black</a><a class="tsnav-page" href="../boto3.html">boto3</a><a class="tsnav-page" href="../botocore.html">botocore</a><a class="tsnav-page" href="../click.html">click</a><a class="tsnav-page" href="../cryptography.html">cryptography</a><a class="tsnav-page" href="../dateutil.html">dateutil</a><a class="tsnav-page" href="../filelock.html">filelock</a><a class="tsnav-page" href="../flask.html">flask</a><a class="tsnav-page" href="../h11.html">h11</a><a class="tsnav-page" href="../httpcore.html">httpcore</a><a class="tsnav-page" href="../httpx.html">httpx</a><a class="tsnav-page" href="../iniconfig.html">iniconfig</a><a class="tsnav-page" href="../jinja.html">jinja</a><a class="tsnav-page" href="../jsonschema.html">jsonschema</a><a class="tsnav-page" href="../markupsafe.html">markupsafe</a><a class="tsnav-page" href="../pluggy.html">pluggy</a><a class="tsnav-page" href="../pycparser.html">pycparser</a><a class="tsnav-page" href="../pyjwt.html">pyjwt</a><a class="tsnav-page" href="../pyrite.html">pyrite</a><a class="tsnav-page" href="../pytest.html">pytest</a><a class="tsnav-page" href="../python-certifi.html">python-certifi</a><a class="tsnav-page" href="../python-dotenv.html">python-dotenv</a><a class="tsnav-page" href="../python-pathspec.html">python-pathspec</a><a class="tsnav-page" href="../pyyaml.html">pyyaml</a><a class="tsnav-page" href="../referencing.html">referencing</a><a class="tsnav-page" href="../requests.html">requests</a><a class="tsnav-page" href="../rich.html">rich</a><a class="tsnav-page" href="../s3transfer.html">s3transfer</a><a class="tsnav-page" href="../six.html">six</a><a class="tsnav-page" href="../starlette.html">starlette</a><a class="tsnav-page" href="../typing-inspection.html">typing-inspection</a><a class="tsnav-page" href="../typing_extensions.html">typing_extensions</a><a class="tsnav-page" href="../urllib3.html">urllib3</a><a class="tsnav-page" href="../uvicorn.html">uvicorn</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">technosig · the watchmaker lens · discovery against production</div>
+        <h1>The lines a fix later blames lean new, and cheap measures together know as much</h1>
+        <p class="lede">Simon's Hora built watches from parts he had already made. Read the same way, a commit is part production, copies of what the repo already has, and part discovery, structure built for the first time. Here each of flask's commits is a tray on Hora's bench: a part for each line it added, steel where the line is copied and brass where it is new, and a red tag on each line a later fix changed.</p>
+      </div>
+      <div class="figs">
+        <div class="fig2" style="--tone:var(--brassink)"><b>0.589</b><span>on six libraries held out, the chance a blamed line holds more new structure than an unblamed line of the same commit and the same length [0.570, 0.610]; 0.5 is chance</span></div>
+        <div class="fig2"><b>0.544</b><span>in-sample over all fifteen, with four cheap measures held fixed: line length, new token pairs, new tokens and how repetitive the line is on its own</span></div>
+        <div class="fig2" style="--tone:var(--tagink)"><b>+0.004</b><span>of AUC that discovery adds to those four, fitted on fourteen repos and scored on the fifteenth: the pre-registered test, and it did not hold</span></div>
+      </div>
+    </div>
+
+    <div class="bench" id="bench">
+      <div>
+        <div class="bar1">
+          <button type="button" class="b" id="prev" aria-label="Previous tray">‹</button>
+          <span class="which" id="which"></span>
+          <button type="button" class="b" id="next" aria-label="Next tray">›</button>
+        </div>
+        <div class="bar1" role="group" aria-label="How the parts are laid out">
+          <button type="button" class="b" data-sort="order" aria-pressed="true">As written</button>
+          <button type="button" class="b" data-sort="brass" aria-pressed="false">Sort by discovery</button>
+          <button type="button" class="b" data-sort="size" aria-pressed="false">Sort by size</button>
+        </div>
+        <div class="tray" id="tray" role="group" aria-label="The commit's lines as parts: tap one to read it"></div>
+        <div class="line" id="line" aria-live="polite"></div>
+        <div class="key">
+          <span><i style="--c:var(--steel);--r:var(--steel2)"></i>steel: copied from the repo or from earlier in the commit</span>
+          <span><i style="--c:var(--brass);--r:var(--brass2)"></i>brass: new structure, a part's colour set by its share of it</span>
+          <span><i style="--c:var(--tag);border-radius:2px"></i>a later fix changed this line</span>
+          <span>a part's size is its tokens</span>
+        </div>
+      </div>
+      <div class="read">
+        <h3>Where the red tags fall</h3>
+        <p class="small">For this tray, the chance that a tagged part outranks an untagged one, when the parts are sorted by discovery, the joins a line carries, and when they are sorted by size. Discovery grows with size, so the fair test holds size fixed. 0.5, the line, is chance.</p>
+        <div class="meter" style="--c:var(--brass)"><span>By discovery</span><div class="t"><i id="m-brass"></i><b></b></div><span id="v-brass"></span></div>
+        <div class="meter" style="--c:var(--steel)"><span>By size</span><div class="t"><i id="m-size"></i><b></b></div><span id="v-size"></span></div>
+        <p class="small" id="traysaid"></p>
+        <h3 style="margin-top:6px">Over flask's commits</h3>
+        <div class="meter" style="--c:var(--brass)"><span>By discovery</span><div class="t"><i id="a-brass"></i><b></b></div><span id="w-brass"></span></div>
+        <div class="meter" style="--c:var(--steel)"><span>By size</span><div class="t"><i id="a-size"></i><b></b></div><span id="w-size"></span></div>
+        <div class="meter" style="--c:var(--cream)"><span>Discovery, size held fixed</span><div class="t"><i id="a-held"></i><b></b></div><span id="w-held"></span></div>
+        <p class="small" id="allsaid"></p>
+      </div>
+    </div>
+    <p class="kicker" style="margin-top:10px">Tap or point at a part to read its line. The trays are every one of flask's measured commits that added 40 lines or fewer and has a blamed line and an unblamed one, in the order they were made; larger commits are in the figures but too big to lay out. A part's share of brass is the joins its tokens carry in the commit's parse, divided by its tokens: 1 when every token starts a new phrase, near 0 when the line is one long copy.</p>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>From the watchmaker to a commit</h2>
+      <p>Sharma et al. (<a href="https://doi.org/10.1038/s41586-023-06600-9"><em>Nature</em>, 2023</a>) split what an evolving system makes into <strong>discovery</strong>, objects built for the first time, and <strong>production</strong>, more copies of objects it already has. A repo evolves one commit at a time. The code a commit adds is read as Python tokens and cut by a Lempel-Ziv parse into phrases, each copied wherever it can be from the repo just before the commit or from earlier in the commit. Each phrase is a join the repo could not supply, and a line carries its tokens' share of them.</p>
+      <p>A line counts as blamed when a later fix, found by its subject or a bug label, changed it, and <code>git blame</code> credits it to the commit: the SZZ method of Śliwerski, Zimmermann and Zeller (2005). Comparing lines of one commit with each other cancels who wrote it, when and why.</p>
+    </div>
+    <div>
+      <h2>Production: what a commit copies</h2>
+      <p>In four histories, 39 to 47% of what commits add is copied from the repo in pieces of 8 tokens or more, in three of the four most of it from the file being changed.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Repo</th><th>Tokens added</th><th>Copied</th><th style="min-width:9em">From the same file · folder · elsewhere</th></tr></thead>
+          <tbody id="prod"></tbody>
+        </table>
+      </div>
+      <p class="kicker" style="margin-top:8px">A description, not a test. Code written to show a library off borrows most: flask's tutorial example takes 39% of what it adds from other folders, against 1 to 14% for the main packages.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Fifteen libraries, and the cheap rivals</h2>
+      <p>The per-commit AUC: the chance a blamed line outranks an unblamed line of the same commit, averaged over commits, with a line's tokens held fixed. Brackets are 95% intervals from resampling commits. The six were pre-registered: their predictions were committed before any of them was read.</p>
+      <div class="axis"><span></span><div id="axis"></div><span></span></div>
+      <div class="lanes" id="lanes"></div>
+      <h3 style="margin-top:20px">Held out: AUC gained, fitted on fourteen repos and scored on the fifteenth</h3>
+      <div class="axis"><span></span><div id="axis2"></div><span></span></div>
+      <div class="lanes" id="gains"></div>
+      <p class="kicker" style="margin-top:8px">The line marks chance, 0.5, above, and no gain, 0, below. Grey: a measure or comparison chosen after results were seen, so a check, not a test. “Did not hold”: a pre-registered test that failed, kept here because the path is part of the map.</p>
+    </div>
+    <div>
+      <h2>Above chance in every repo</h2>
+      <p>Each dot is one library's per-commit AUC with tokens held fixed, from 0.55 to 0.65; the note gives no interval for any one repo, and the smallest rest on 31 to 51 commits. Tap one to name it.</p>
+      <div class="dots" id="dots"></div>
+      <p class="kicker" style="margin-top:26px">Brass: the nine the method was shaped on. Cream rimmed: the six held out.</p>
+      <h3 style="margin-top:18px">As a highlighter, it adds nothing</h3>
+      <p>A reviewer who read only each commit's top 10% of lines would see this share of the lines later blamed:</p>
+      <div class="lanes" id="top"></div>
+      <h3 style="margin-top:18px">Between commits, the same story</h3>
+      <p>A commit's discovery goes with a later fix blaming it, at +0.14 [+0.12, +0.16] with size removed, over 8,071 commits, and that held twice on repos it had not seen. But a model with size and seven cheap measures, scored on each of nine repos after fitting on the other eight, gains +0.001 of AUC from it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>What it means</h2>
+      <ol class="means">
+        <li><strong>Discovery is a description, not a risk score.</strong> As one figure for a change, how much of it is new against the repo and how much is copied, it is the best single summary there is, for lines as for commits.</li>
+        <li><strong>It knows nothing the cheap measures don't know between them.</strong> Held out, it adds +0.004 of AUC to four of them, and makes no better highlighter than line length.</li>
+        <li><strong>The repo is what matters.</strong> Of the four rivals, the same parse with no repo behind it takes the most away, yet more than half of the edge over chance survives it: what counts is what a line adds that the repo lacked, not how repetitive it is on its own.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Read it with care</h2>
+      <ul class="care">
+        <li><strong>The first pre-registered form did not hold.</strong> Counting every blamed and unblamed pair once gave 0.471 [0.387, 0.548]: the five largest commits held 60% of the pairs, most likely rewrites SZZ blamed whole. The per-commit figure began as a check after a trial run, then held as the primary on the six new repos.</li>
+        <li><strong>SZZ is a rough judge.</strong> It blames nothing for a fix that only adds lines, and blames a later refactor for a line it rewrote.</li>
+        <li><strong>flask and requests label almost none of their bugs,</strong> so their fixes come from commit subjects, which also catch “fix lint”. The trays here are flask's, read by subject alone.</li>
+        <li><strong>Python only,</strong> commits from 2016 to a year before each tip, leaving out those of more than 20,000 tokens or 50 files.</li>
+        <li><strong>The best single line figure, not new information.</strong> Held out, tokens and discovery beat tokens alone by +0.028 [+0.018, +0.037], higher on all fifteen, a comparison beyond the pre-registered one.</li>
+        <li class="post"><strong>Tokens and discovery beat the four cheap measures together by +0.016 [+0.008, +0.023]</strong> held out, but that comparison was chosen after seeing the results.<span class="tag2">post hoc</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How it was tested</h2>
+    <p id="how"></p>
+  </div>
+</section>
+
+<footer class="band tinted">
+  <div class="wrap">
+    <p>The results in brief are in <a href="../notes/discovery-against-production.html">Discovery against production</a>. technosig is not open source, but <a href="../notes/watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them, and <a href="../notes/assembly-theory-on-code.html">What assembly theory finds in code</a> has the rest of the lens. Its companion explainer, <a href="symmetry.html">the weaver's draft</a>, finds a copy-paste slip by the joins its repair saves.</p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"repo":"pallets/flask","tip":"49943b5","start":"2016-01-01","commits":44,"lines":4328,"auc":{"tokens":0.5478,"discovery":0.5882,"discovery | tokens":0.5871},"ci":{"tokens":[0.4531,0.6357],"discovery":[0.509,0.6649],"discovery | tokens":[0.4993,0.6692]},"trays":[{"sha":"c7f433c","lines":[["\"\"\"Register a function to handle errors by code or exception class.",2,1.0,0],["@setupmethod",4,1.0,0],["'Tried to register a handler for an exception instance {0!r}.'",1,0.17,0],["' Handlers can only be registered for exception classes or'",1,0.17,0],["' HTTP error codes.'.format(code_or_exception)",6,1.07,0],[")",2,0.4,0],["try:",4,0.95,0],["exc_class, code = self._get_exc_class_and_code(code_or_exception)",12,1.25,0],["except KeyError:",5,0.83,0],["raise KeyError(",4,1.17,0],["\"'{0}' is not a recognized HTTP error code. Use a subclass of\"",1,0.11,0],["\" HTTPException with that code instead.\".format(code_or_exception)",6,0.67,0],[")",2,0.22,0],["def test_error_handler_unknown_code(app):",8,2.45,1],["with pytest.raises(KeyError) as exc_info:",12,2.95,1],["app.register_error_handler(999, lambda e: ('999', 999))",17,5.47,0],["assert 'Use a subclass' in exc_info.value.args[0]",13,3.12,0]],"auc":[0.8667,0.8167]},{"sha":"4594602","lines":[["import_name = None",4,2.0,0],["template_folder = None",4,1.33,0],["root_path = None",4,1.67,0],["import_name = None",4,0.31,0],["template_folder = None",4,0.31,0],["root_path = None",4,0.31,0],["import_name = None",5,1.33,0],["template_folder = None",4,0.33,0],["root_path = None",4,0.33,0],["static_folder = property(",5,0.36,1],["_get_static_folder, _set_static_folder,",4,0.29,0],["doc='The absolute path to the configured static folder.'",3,0.21,0],[")",2,0.14,1],["static_url_path = property(",5,0.62,0],["_get_static_url_path, _set_static_url_path,",4,0.54,0],["doc='The URL prefix that the static route will be registered for.'",3,0.5,0],[")",2,0.33,1]],"auc":[0.3095,0.3095]},{"sha":"1e112cc","lines":[["def _get_templates_auto_reload(self):",8,2.29,1],["\"\"\"Reload templates when they are changed. Used by",2,0.12,0],["\"\"\"",1,0.06,0],["rv = self.config['TEMPLATES_AUTO_RELOAD']",9,0.53,0],["return rv if rv is not None else self.debug",12,3.8,0],["def _set_templates_auto_reload(self, value):",10,2.9,1],["self.config['TEMPLATES_AUTO_RELOAD'] = value",10,1.97,0],["templates_auto_reload = property(",5,2.33,1],["_get_templates_auto_reload, _set_templates_auto_reload",3,3.0,1],[")",2,0.67,1],["del _get_templates_auto_reload, _set_templates_auto_reload",5,1.44,1],["options['auto_reload'] = self.templates_auto_reload",10,2.22,0],["def _reconfigure_for_run_debug(self, debug):",10,3.95,0],["\"\"\"The ``run`` commands will set the application's debug flag. Some",2,0.29,0],["\"\"\"",1,0.14,0],["self.debug = debug",6,1.29,0],["self.jinja_env.auto_reload = self.templates_auto_reload",10,2.83,0],["if debug is not None:",8,0.87,0],["self._reconfigure_for_run_debug(bool(debug))",11,2.97,0],["from werkzeug.serving import run_simple",7,1.33,0],["rv._reconfigure_for_run_debug(debug)",8,3.0,0],["import werkzeug.serving",5,1.5,0],["def test_templates_auto_reload_debug_run(app, monkeypatch):",10,3.8,0],["def run_simple_mock(*args, **kwargs):",12,1.12,0],["pass",3,0.75,0],["monkeypatch.setattr(werkzeug.serving, 'run_simple', run_simple_mock)",14,0.98,0],["app.run()",6,0.3,0],["assert app.templates_auto_reload == False",7,3.3,0],["assert app.jinja_env.auto_reload == False",9,1.75,0],["app.run(debug=True)",9,1.75,0],["assert app.templates_auto_reload == True",7,1.5,0],["assert app.jinja_env.auto_reload == True",9,1.75,0]],"auc":[0.6218,0.3205]},{"sha":"d625d41","lines":[["from datetime import date, datetime",7,2.17,0],["if isinstance(o, datetime):",9,2.08,1],["return http_date(o.utctimetuple())",11,2.75,1],["class FixedOffset(datetime.tzinfo):",11,4.27,0],["\"\"\"Fixed offset in hours east from UTC.",2,0.18,0],["\"\"\"",1,0.09,0],["def __init__(self, hours, name):",11,2.08,0],["self.__offset = datetime.timedelta(hours=hours)",14,4.88,0],["self.__name = name",6,2.5,0],["def utcoffset(self, dt):",10,4.43,0],["return self.__offset",6,1.9,0],["def tzname(self, dt):",10,2.3,0],["return self.__name",6,1.7,0],["def dst(self, dt):",10,2.44,0],["return datetime.timedelta()",8,1.38,0],["@pytest.mark.parametrize('tz', (('UTC', 0), ('PST', -8), ('KST', 9)))",33,5.85,0],["def test_jsonify_aware_datetimes(self, tz):",9,4.5,0],["\"\"\"Test if aware datetime.datetime objects are converted into GMT.\"\"\"",3,0.5,0],["tzinfo = FixedOffset(hours=tz[1], name=tz[0])",19,9.0,0],["dt = datetime.datetime(2017, 1, 1, 12, 34, 56, tzinfo=tzinfo)",23,6.0,0],["gmt = FixedOffset(hours=0, name='GMT')",13,4.33,0],["expected = dt.astimezone(gmt).strftime('\"%a, %d %b %Y %H:%M:%S %Z\"')",14,6.67,0],["assert flask.json.JSONEncoder().encode(dt) == expected",16,5.0,0]],"auc":[0.4286,0.5119]},{"sha":"f2cf4d0","lines":[["cli.load_dotenv()",7,3.0,0],["if 'FLASK_ENV' in os.environ:",8,2.4,0],["self.env = get_env()",9,1.6,0],["self.debug = get_debug_flag()",8,2.0,0],["elif 'FLASK_DEBUG' in os.environ:",9,1.7,0],["self.debug = get_debug_flag()",9,1.3,0],["options.setdefault('threaded', True)",9,1.0,0],["cli.show_server_banner(self.env, self.debug, self.name)",17,6.67,0],["def show_server_banner(env, debug, app_import_path):",12,5.11,0],["\"\"\"Show extra startup messages the first time the server is run,",2,0.11,0],["\"\"\"",1,0.05,0],["if os.environ.get('WERKZEUG_RUN_MAIN') == 'true':",13,0.68,0],["return",3,0.55,0],["if app_import_path is not None:",8,1.1,0],["print(' * Serving Flask app \"{0}\"'.format(app_import_path))",11,2.62,0],["print(' * Environment: {0}'.format(env))",11,2.0,0],["if env == 'production':",6,0.67,0],["click.secho(",5,0.28,0],["'   WARNING: Do not use the development server in a production'",1,0.04,0],["' environment.', fg='red')",7,0.29,0],["click.secho('   Use a production WSGI server instead.', dim=True)",11,0.46,1],["if debug is not None:",8,0.68,0],["print(' * Debug mode: {0}'.format('on' if debug else 'off'))",15,4.36,0],["\"\"\"Run a local development server.",2,1.0,0],["reload = debug",5,2.0,0],["debugger = debug",5,1.67,0],["show_server_banner(get_env(), debug, info.app_import_path)",14,4.33,0],["from werkzeug.serving import run_simple",7,1.0,0],["run_simple(host, port, app, use_reloader=reload, use_debugger=debugger,",16,0.76,0],["threaded=with_threads)",5,0.24,0]],"auc":[0.2069,0.7586]},{"sha":"47a0086","lines":[["if path or os.path.exists('.env') or os.path.exists('.flaskenv'):",23,6.13,1],["click.secho(",5,0.33,0],["' * Tip: There are .env files present.'",1,0.07,0],["' Do \"pip install python-dotenv\" to use them',",2,0.13,0],["fg='yellow')",5,0.33,0]],"auc":[1.0,1.0]},{"sha":"d9fa28b","lines":[["port = int(next((p for p in (port, sn_port) if p is not None), _port))",27,14.5,0],["\"host,port,server_name,expect_host,expect_port\",",2,0.45,0],["(None, None, \"pocoo.org:8080\", \"pocoo.org\", 8080),",12,2.1,0],["(\"localhost\", None, \"pocoo.org:8080\", \"localhost\", 8080),",12,1.12,0],["(None, 80, \"pocoo.org:8080\", \"pocoo.org\", 80),",12,1.0,0],["(\"localhost\", 80, \"pocoo.org:8080\", \"localhost\", 80),",12,1.0,0],["(\"localhost\", 0, \"localhost:8080\", \"localhost\", 0),",12,1.21,0],["(None, None, \"localhost:8080\", \"localhost\", 8080),",12,1.12,0],["(None, None, \"localhost:0\", \"localhost\", 0),",12,1.25,0],["def test_run_from_config(monkeypatch, host, port, server_name, expect_h\u2026",19,3.0,1],["app.config[\"SERVER_NAME\"] = server_name",9,3.0,0]],"auc":[0.9,0.9]},{"sha":"d3e1fed","lines":[["return False",4,1.0,0],["if os.path.isfile(path):",12,2.67,0],["return dotenv.load_dotenv(path)",9,1.21,0],["return False",4,1.12,0],["assert load_dotenv()",5,1.8,0],["assert not load_dotenv('non-existent-file')",7,3.2,1]],"auc":[1.0,0.6]},{"sha":"855d59b","lines":[["from .json import jsonify",6,2.0,0],["elif isinstance(rv, dict):",10,2.8,0],["rv = jsonify(rv)",8,3.2,0],["@app.route('/dict')",9,0.9,1],["def from_dict():",6,1.46,0],["return {\"foo\": \"bar\"}, 201",10,0.84,0],["assert client.get('/text').data == u'H\u00e4llo W\u00f6rld'.encode('utf-8')",18,0.97,1],["assert client.get('/bytes').data == u'H\u00e4llo W\u00f6rld'.encode('utf-8')",17,0.49,1],["rv = client.get('/dict')",9,0.26,1],["assert rv.json == {\"foo\": \"bar\"}",11,1.96,0],["assert rv.status_code == 201",7,1.12,0]],"auc":[0.0714,0.7857]},{"sha":"754b729","lines":[["self.static_url_path = static_url_path",6,0.75,0],["self.static_folder = static_folder",6,0.82,0],["self.static_url_path + \"/<path:filename>\",",6,1.43,0],["self.static_url_path + \"/<path:filename>\",",6,0.86,0],["@property",3,0.75,0],["def static_url_path(self):",7,1.88,0],["\"\"\"The URL prefix that the static route will be accessible from.",2,0.25,0],["\"\"\"",1,0.12,0],["basename = os.path.basename(self.static_folder)",14,4.0,0],["return (\"/\" + basename).rstrip(\"/\")",12,4.5,0],["@static_url_path.setter",7,2.17,0],["def static_url_path(self, value):",9,2.05,0],["if value is not None:",8,1.14,0],["value = value.rstrip(\"/\")",10,1.98,0],["self._static_url_path = value",7,1.17,0],["def test_static_url_empty_path(app):",9,2.71,0],["app = flask.Flask(__name__, static_folder='', static_url_path='')",18,3.29,1],["rv = app.test_client().open('/static/index.html', method='GET')",17,0.71,1],["assert rv.status_code == 200",7,0.29,0],["rv.close()",6,0.75,0],["def test_static_url_empty_path_default(app):",8,1.54,0],["app = flask.Flask(__name__, static_folder='')",14,0.77,1],["rv = app.test_client().open('/static/index.html', method='GET')",17,0.53,1],["assert rv.status_code == 200",7,0.22,0],["rv.close()",6,0.19,0]],"auc":[0.4405,0.994]},{"sha":"6665c91","lines":[["\"\"\"A standard Python :class:`~logging.Logger` for the app, with",2,1.0,0],["\"\"\"Get the the Flask apps's logger and configure it if needed.",2,1.0,1],["logger = logging.getLogger(app.name)",11,2.67,0],["logger = logging.getLogger(\"flask_test\")",9,1.0,0],["assert app.logger.name == \"flask_test\"",10,1.0,0],["monkeypatch.setattr(",4,0.2,0],["logging.getLogger(\"blueprintapp\"), \"handlers\", [_TestHandler()]",14,0.7,0],[")",2,0.1,0]],"auc":[0.6429,0.1429]},{"sha":"d091bb0","lines":[["assert issubclass(",4,0.5,0],["exc_class, Exception",3,0.38,0],["), \"Custom exceptions must be subclasses of Exception.\"",4,1.12,0],["class UnacceptableCustomException(BaseException):",8,4.38,1],["pass",3,0.38,1],["with pytest.raises(",6,0.92,1],["AssertionError, match=\"Custom exceptions must be subclasses of Exceptio\u2026",5,0.71,1],["):",3,0.38,1],["app.register_error_handler(UnacceptableCustomException, None)",10,3.25,1]],"auc":[0.6111,0.7222]},{"sha":"f4a2c35","lines":[[") from None",4,1.0,0],[").with_traceback(sys.exc_info()[2]) from None",16,2.0,0],["except TypeError as e:",8,2.0,0],[") from e",4,2.0,0],[") from None",4,0.8,0],[") from None",4,0.95,0],["except AttributeError as e:",7,1.25,0],[") from e",4,1.0,0],["except TypeError as e:",7,0.64,0],[") from e",4,0.36,0],["except ImportError as e:",7,2.0,0],["f\"While importing {module_name!r}, an ImportError was raised.\"",9,0.9,0],[") from e",4,1.1,0],["raise NoAppException(f\"Could not import {module_name!r}.\") from e",17,1.43,0],[") from None",4,0.57,0],["except KeyError as e:",7,2.5,0],["raise DebugFilesKeyError(request, key) from e",11,2.0,0],[") from None",4,0.8,1],[") from None",4,1.0,0]],"auc":[0.1944,0.25]},{"sha":"ce7b884","lines":[["\"\"\"Intercept routing exceptions and possibly do something else.",2,1.0,0],["or request.routing_exception.code in {307, 308}",12,6.0,0],["or request.method in {\"GET\", \"HEAD\", \"OPTIONS\"}",12,2.0,0],["\"\"\"This exception is raised in debug mode if a routing redirect",2,1.0,0],["f\"A request was sent to '{request.url}', but routing issued\"",9,1.0,0],["f\" a redirect to the canonical URL '{exc.new_url}'.\"",9,1.75,0],["if f\"{request.base_url}/\" == exc.new_url.partition(\"?\")[0]:",23,3.25,0],["\" The URL was defined with a trailing slash. Flask\"",1,0.14,0],["\" will redirect to the URL with a trailing slash if it\"",1,0.14,0],["\" was accessed without one.\"",1,0.14,0],["\" Send requests to the canonical URL, or use 307 or 308 for\"",1,0.14,0],["\" routing redirects. Otherwise, browsers will drop form\"",1,0.14,0],["\" data.\\n\\n\"",1,0.14,0],["\"This exception is only raised in debug mode.\"",1,0.14,0],["super().__init__(\"\".join(buf))",14,3.0,0],["\"\"\"Patch ``request.files.__getitem__`` to raise a descriptive error",2,1.0,0],["return super().__getitem__(key)",11,1.83,0],["raise DebugFilesKeyError(request, key).with_traceback(",11,2.17,0],["e.__traceback__",3,2.0,0],[") from None",4,1.0,0],["super()._load_form_data()",9,2.68,0],["def on_json_loading_failed(self, e: ValueError) -> t.Any:",17,2.32,0],["try:",4,0.33,0],["return super().on_json_loading_failed(e)",11,2.77,0],["except BadRequest as e:",7,2.07,1],["if current_app and current_app.debug:",9,1.11,0],["raise",3,0.39,0],["raise BadRequest() from e",8,1.83,1],["from werkzeug.routing import RequestRedirect",7,1.83,0],["def test_routing_redirect_debugging(monkeypatch, app, client):",12,3.0,0],["app.debug = False",7,1.0,0],["rv = client.post(\"/foo\", data={}, follow_redirects=True)",18,0.72,0],["assert rv.data == b\"success\"",7,0.28,0],["app.debug = True",6,1.0,0],["rv = client.get(\"/foo\", data={}, follow_redirects=True)",18,0.69,0],["assert rv.data == b\"success\"",7,0.27,0],["monkeypatch.setattr(RequestRedirect, \"code\", 301)",12,3.04,0],["with client, pytest.raises(AssertionError) as e:",13,2.29,0],["client.post(\"/foo\", data={})",13,0.38,0],["assert \"canonical URL 'http://localhost/foo/'\" in str(e.value)",11,0.32,0]],"auc":[0.6842,0.4737]},{"sha":"1888df3","lines":[["if sys.version_info >= (3, 10):",13,0.54,0],["from importlib import metadata",6,0.25,0],["else:",4,0.17,0],["import importlib_metadata as metadata",6,1.04,1],["try:",3,0.23,0],["import dotenv",4,0.31,0],["except ImportError:",5,0.38,0],["try:",4,0.33,0],["import ssl",4,0.33,0],["except ImportError:",5,0.42,0],[") from None",4,1.0,0],["try:",3,0.23,0],["import ssl",4,0.31,0],["except ImportError:",5,0.38,0],["is_context = False",5,1.74,0],["else:",4,0.53,0],["is_context = isinstance(cert, ssl.SSLContext)",12,0.8,0],["def dotenv_not_available():",8,2.44,0],["try:",4,0.44,0],["import dotenv  # noqa: F401",4,0.44,0],["except ImportError:",5,0.56,0],["return True",4,0.71,0],["return False",4,1.07,0],["need_dotenv = pytest.mark.skipif(",9,1.33,0],["dotenv_not_available(), reason=\"dotenv is not installed\"",7,1.67,0],[")",2,0.33,0],["monkeypatch.setitem(sys.modules, \"dotenv\", None)",14,1.0,0],["monkeypatch.setitem(sys.modules, \"ssl\", None)",14,1.0,0]],"auc":[0.8148,0.7222]},{"sha":"db3187f","lines":[["\"\"\"Subclass this class and override :meth:`dispatch_request` to",2,1.0,0],["methods: t.ClassVar[t.Optional[t.Collection[str]]] = None",21,6.5,0],["provide_automatic_options: t.ClassVar[t.Optional[bool]] = None",16,2.7,0],["decorators: t.ClassVar[t.List[t.Callable]] = []",19,3.8,0],["init_every_request: t.ClassVar[bool] = True",11,4.0,0],["\"\"\"The actual view function behavior. Subclasses must override",2,1.0,0],[") -> ft.ViewCallable:",7,2.5,0],["\"\"\"Convert the class into a view function that can be registered",2,0.5,0],["if cls.init_every_request:",6,2.33,0],["def view(**kwargs: t.Any) -> ft.ResponseReturnValue:",17,1.98,0],["self = view.view_class(  # type: ignore[attr-defined]",7,0.2,0],["*class_args, **class_kwargs",5,0.14,0],[")",2,0.06,0],["return current_app.ensure_sync(self.dispatch_request)(**kwargs)",14,0.95,0],["else:",5,0.93,0],["self = cls(*class_args, **class_kwargs)",12,2.4,1],["def view(**kwargs: t.Any) -> ft.ResponseReturnValue:",16,0.94,0],["return current_app.ensure_sync(self.dispatch_request)(**kwargs)",15,0.93,0],["class MethodView(View):",9,1.72,0],["\"\"\"Dispatches request methods to the corresponding instance methods.",2,0.4,0],["def __init_subclass__(cls, **kwargs: t.Any) -> None:",16,3.69,0],["super().__init_subclass__(**kwargs)",11,2.11,0],["if \"methods\" not in cls.__dict__:",9,4.2,0],["for base in cls.__bases__:",8,3.14,0],["methods.update(base.methods)  # type: ignore[attr-defined]",10,0.71,0],["def dispatch_request(self, **kwargs: t.Any) -> ft.ResponseReturnValue:",21,2.14,0],["return current_app.ensure_sync(meth)(**kwargs)",12,2.0,0],["def test_init_once(app, client):",10,2.88,0],["n = 0",5,2.12,0],["class CountInit(flask.views.View):",11,2.9,0],["init_every_request = False",5,1.53,0],["def __init__(self):",7,1.17,0],["nonlocal n",4,2.4,0],["n += 1",4,1.75,0],["def dispatch_request(self):",8,1.03,0],["return str(n)",7,2.39,0],["app.add_url_rule(\"/\", view_func=CountInit.as_view(\"index\"))",18,2.15,0],["assert client.get(\"/\").data == b\"1\"",12,0.55,0],["assert client.get(\"/\").data == b\"1\"",12,1.14,0]],"auc":[0.7237,0.6974]},{"sha":"cec5f74","lines":[["if not current_app:",6,1.75,0],["app = __ctx.ensure_object(ScriptInfo).load_app()",14,3.25,0],["__ctx.with_resource(app.app_context())",11,4.5,0],["return __ctx.invoke(f, *args, **kwargs)",15,1.5,0],["app = info.load_app()",9,2.2,0],["return None",3,0.6,0],["if not current_app or current_app._get_current_object() is not app:",15,4.0,0],["ctx.with_resource(app.app_context())",12,2.02,0],["return app.cli.get_command(ctx, name)",13,2.18,0],["from flask import _app_ctx_stack",5,1.75,1],["def test_app_cli_has_app_context(app, runner):",12,2.88,0],["def _param_cb(ctx, param, value):",12,3.03,0],["return bool(current_app)",7,3.3,0],["@app.cli.command()",10,1.2,0],["@click.argument(\"value\", callback=_param_cb)",12,5.0,0],["def check(value):",7,1.4,0],["app = click.get_current_context().obj.load_app()",15,4.2,0],["same_app = current_app._get_current_object() is app",10,4.0,0],["stack_size = len(_app_ctx_stack._local.stack)",11,6.67,1],["return same_app, stack_size, value",7,4.08,1],["cli = FlaskGroup(create_app=lambda: app)",12,2.25,0],["result = runner.invoke(cli, [\"check\", \"x\"], standalone_mode=False)",19,2.8,0],["assert result.return_value == (True, 1, True)",13,5.8,1],["def test_appgroup_app_context(runner):",8,2.4,0],["@cli.command()",8,1.0,0],["@subgroup.command()",8,1.5,0],["def test_flaskgroup_app_context(runner):",8,2.5,0]],"auc":[0.788,0.3587]},{"sha":"1626aff","lines":[["def app(self):",7,1.04,0],["app = Flask(__name__)",8,0.11,0],["app.testing = True",6,0.08,0],["@app.route(\"/get_post/<int:x>/<int:y>\", methods=[\"GET\", \"POST\"])",16,0.22,0],["def yyy_get_post(x, y):",9,0.12,0],["pass",3,0.04,0],["@app.route(\"/zzz_post\", methods=[\"POST\"])",15,0.2,0],["def aaa_post():",6,0.08,0],["pass",3,0.04,0],["return app",4,0.05,0],["@pytest.fixture",6,0.51,0],["def invoke(self, app, runner):",11,1.17,0],["cli = FlaskGroup(create_app=lambda: app)",12,1.33,0],["def test_sort(self, app, invoke):",12,3.0,0],["match_order = [r.endpoint for r in app.url_map.iter_rules()]",18,8.5,1],["self.expect_order(match_order, invoke([\"routes\", \"-s\", \"match\"]).output)",20,4.5,0]],"auc":[1.0,0.9333]},{"sha":"5775d1e","lines":[["from .globals import _cv_request",6,2.33,0],["req_ctx = _cv_request.get(None)",9,2.67,0],["environ[\"werkzeug.debug.preserve_context\"](_cv_request.get())",12,2.75,0],["from .globals import _cv_request",6,1.0,0],["ctx = _cv_request.get(None)",9,2.0,0],["ctx = _cv_request.get(None)",9,1.0,0],["return _cv_request.get(None) is not None",11,2.8,1],["self._cv_tokens.append((_cv_request.set(self), app_ctx))",19,3.2,0],["ctx = _cv_request.get()",9,3.0,0],["_cv_request.reset(token)",7,2.0,0],["_cv_request: ContextVar[\"RequestContext\"] = ContextVar(\"flask.request_c\u2026",12,1.65,0],["__request_ctx_stack = _FakeStack(\"request\", _cv_request)",9,2.02,0],["_cv_request, unbound_message=_no_req_msg",5,1.33,0],["_cv_request, \"request\", unbound_message=_no_req_msg",7,2.0,0],["_cv_request, \"session\", unbound_message=_no_req_msg",7,1.0,0],["from .globals import _cv_request",6,0.86,0],["ctx = _cv_request.get(None)",10,2.0,0],["from .globals import _cv_request",6,0.86,0],["reqctx = _cv_request.get(None)",9,1.5,0],["from .globals import _cv_request",6,0.43,0],["outer_reqctx = _cv_request.get(None)",9,2.0,0],["token = _cv_request.set(outer_reqctx)  # type: ignore[arg-type]",10,3.0,0],["_cv_request.reset(token)",8,1.88,0],["from flask.globals import _cv_request",7,2.0,0],["assert _cv_request.get(None) is req_ctx",10,3.0,0]],"auc":[0.8333,0.875]},{"sha":"066a35d","lines":[["def json_encoder(self) -> t.Type[json.JSONEncoder]:",16,1.0,0],["def json_decoder(self) -> t.Type[json.JSONDecoder]:",16,1.0,0],["@property",3,0.5,0],["def json_encoder(",3,0.5,0],["@property",4,0.57,0],["def json_decoder(",3,0.43,0],["request.json_module = app.json",8,1.0,0],["gen.close()",7,0.88,0],["def abort(",4,1.12,0],["filepath = loader.get_filename(import_name)",10,1.0,1],["response.json_module = self.application.json  # type: ignore[assignment]",10,1.0,0],["json_module: t.Any = json",8,2.5,0],["return Response()",6,2.25,0],["return Response()",6,1.0,0]],"auc":[0.4615,0.8077]},{"sha":"704b689","lines":[["if name == \"escape\":",7,0.58,0],["import warnings",4,0.33,0],["from markupsafe import escape",5,1.08,0],["warnings.warn(",4,0.67,0],["\"'flask.escape' is deprecated and will be removed in Flask 2.4. Import\"",1,0.17,0],["\" 'markupsafe.escape' instead.\",",2,0.27,0],["DeprecationWarning,",2,0.2,0],["stacklevel=2,",4,0.4,0],[")",2,0.2,0],["return escape",3,1.1,0],["if name == \"escape\":",7,0.5,0],["import warnings",4,0.29,0],["from markupsafe import Markup",5,1.21,0],["warnings.warn(",4,0.25,0],["\"'flask.Markup' is deprecated and will be removed in Flask 2.4. Import\"",1,0.06,0],["\" 'markupsafe.Markup' instead.\",",2,0.12,0],["DeprecationWarning,",2,0.12,0],["stacklevel=2,",4,0.25,0],[")",2,0.12,0],["return Markup",3,1.06,0],["from markupsafe import Markup",5,1.75,0],["flask.session[\"m\"] = Markup(\"<html>\")",12,1.83,0],["assert type(s[\"m\"]) == Markup",11,1.42,1],["assert s[\"m\"] == Markup(\"<html>\")",11,1.46,0],["flask.flash(Markup(\"<em>Testing<\/em>\"), \"warning\")",12,2.29,0],["Markup(\"<em>Testing<\/em>\"),",5,1.0,0],["(\"warning\", Markup(\"<em>Testing<\/em>\")),",9,2.0,0],["(\"warning\", Markup(\"<em>Testing<\/em>\")),",9,1.0,0],["assert messages[1] == Markup(\"<em>Testing<\/em>\")",11,2.0,0],["from markupsafe import Markup",5,0.83,0],["from markupsafe import Markup",5,0.83,0],["\"escaping_template.html\", text=text, html=Markup(text)",12,2.0,0],["\"non_escaping_template.txt\", text=text, html=Markup(text)",12,1.0,0]],"auc":[0.7812,0.8438]},{"sha":"adedb2a","lines":[["if self._cookies is None:",8,3.0,0],["self._add_cookies_to_wsgi(ctx.request.environ)",11,0.92,0],["self._update_cookies_from_response(",5,0.31,0],["ctx.request.host.partition(\":\")[0],",14,0.78,1],["ctx.request.path,",6,2.0,0],["resp.headers.getlist(\"Set-Cookie\"),",9,1.33,0],[")",2,0.67,0]],"auc":[0.3333,1.0]},{"sha":"90967cc","lines":[["import importlib.metadata",5,1.67,0],["flask_version = importlib.metadata.version(\"flask\")",12,5.33,0],["werkzeug_version = importlib.metadata.version(\"werkzeug\")",11,2.0,0],["f\"Flask {flask_version}\\n\"",7,1.4,0],["f\"Werkzeug {werkzeug_version}\",",7,2.6,0],["import importlib.metadata",5,1.3,0],["_werkzeug_version = \"\"",6,2.95,0],["def _get_werkzeug_version() -> str:",8,2.11,0],["global _werkzeug_version",4,2.48,0],["if not _werkzeug_version:",5,2.33,0],["_werkzeug_version = importlib.metadata.version(\"werkzeug\")",12,2.33,0],["return _werkzeug_version",4,2.0,0],["\"HTTP_USER_AGENT\": f\"Werkzeug/{_get_werkzeug_version()}\",",11,2.33,0],["import importlib.metadata",5,0.56,0],["import platform",3,1.0,0],["assert f\"Python {platform.python_version()}\" in out",14,2.5,0],["assert f\"Flask {importlib.metadata.version('flask')}\" in out",17,1.79,0],["assert f\"Werkzeug {importlib.metadata.version('werkzeug')}\" in out",17,1.71,0],["import importlib.metadata",5,0.62,0],["def test_environ_base_default(app, client):",11,1.62,0],["flask.g.remote_addr = flask.request.remote_addr",13,3.63,0],["flask.g.user_agent = flask.request.user_agent.string",14,4.17,1],["return \"\"",3,0.5,0],["with client:",5,0.58,0],["client.get(\"/\")",8,0.67,0],["assert flask.g.remote_addr == \"127.0.0.1\"",9,1.38,0],["assert flask.g.user_agent == (",8,0.95,0],["f\"Werkzeug/{importlib.metadata.version('werkzeug')}\"",13,1.75,0],[")",2,0.4,0],["def test_environ_base_modified(app, client):",11,1.69,0],["flask.g.remote_addr = flask.request.remote_addr",13,0.38,0],["flask.g.user_agent = flask.request.user_agent.string",14,0.41,1],["return \"\"",3,0.09,0],["client.environ_base[\"REMOTE_ADDR\"] = \"192.168.0.22\"",10,1.03,0],["with client:",4,0.14,0],["client.get(\"/\")",8,0.29,0],["assert flask.g.remote_addr == \"192.168.0.22\"",9,0.32,0],["assert flask.g.user_agent == \"Foo\"",9,1.25,0]],"auc":[0.5694,0.9306]},{"sha":"a8956fe","lines":[["def open_resource(",4,0.27,0],["self, resource: str, mode: str = \"rb\", encoding: str | None = None",19,2.33,0],[") -> t.IO[t.AnyStr]:",12,1.2,0],["\"\"\"Open a resource file relative to :attr:`root_path` for reading.",2,0.2,0],["path = os.path.join(self.root_path, resource)",16,3.33,0],["if mode == \"rb\":",6,1.33,0],["return open(path, mode)",9,3.08,1],["return open(path, mode, encoding=encoding)",13,3.0,0],["def open_instance_resource(",4,0.46,0],["self, resource: str, mode: str = \"rb\", encoding: str | None = \"utf-8\"",19,1.85,0],[") -> t.IO[t.AnyStr]:",12,0.8,0],["\"\"\"Open a resource file relative to the application's instance folder",2,0.13,0],["path = os.path.join(self.instance_path, resource)",15,2.25,0],["if \"b\" in mode:",6,1.79,0],["return open(path, mode)",9,0.39,1],["return open(path, mode, encoding=encoding)",13,0.57,0],["def open_resource(",4,0.18,0],["self, resource: str, mode: str = \"rb\", encoding: str | None = \"utf-8\"",19,0.88,0],[") -> t.IO[t.AnyStr]:",12,0.8,0],["\"\"\"Open a resource file relative to :attr:`root_path` for reading. The",2,0.13,0],["path = os.path.join(self.root_path, resource)",16,0.36,0],["if mode == \"rb\":",6,0.14,0],["return open(path, mode)",9,0.2,1],["return open(path, mode, encoding=encoding)",13,0.3,0],["@pytest.mark.parametrize(\"mode\", (\"r\", \"rb\", \"rt\"))",21,1.37,0],["def test_open_resource(mode):",7,0.19,0],["app = flask.Flask(__name__)",10,0.15,0],["with app.open_resource(\"static/index.html\", mode) as f:",13,0.2,0],["assert \"<h1>Hello World!<\/h1>\" in str(f.read())",13,0.2,0],["@pytest.mark.parametrize(\"mode\", (\"w\", \"x\", \"a\", \"r+\"))",22,0.34,0],["def test_open_resource_exceptions(mode):",7,0.16,0],["app = flask.Flask(__name__)",10,0.29,0],["with pytest.raises(ValueError):",9,0.26,0],["app.open_resource(\"static/index.html\", mode)",10,0.29,0],["@pytest.mark.parametrize(\"encoding\", (\"utf-8\", \"utf-16-le\"))",18,1.0,0],["def test_open_resource_with_encoding(tmp_path, encoding):",9,1.93,0],["app = flask.Flask(__name__, root_path=os.fspath(tmp_path))",19,5.12,0],["(tmp_path / \"test\").write_text(\"test\", encoding=encoding)",15,3.0,0],["with app.open_resource(\"test\", mode=\"rt\", encoding=encoding) as f:",19,2.67,0],["assert f.read() == \"test\"",10,2.33,0]],"auc":[0.5586,0.3243]},{"sha":"ce08bc7","lines":[["\"SESSION_COOKIE_PARTITIONED\": False,",4,1.0,1],["def get_cookie_partitioned(self, app: Flask) -> bool:",14,2.5,0],["\"\"\"Returns True if the cookie should be partitioned. By default, uses",2,0.09,0],["\"\"\"",1,0.05,0],["return app.config[\"SESSION_COOKIE_PARTITIONED\"]  # type: ignore[no-any-\u2026",8,0.36,0],["partitioned = self.get_cookie_partitioned(app)",9,4.0,0],["partitioned=partitioned,",4,3.0,0],["partitioned=partitioned,",4,1.0,0],["SESSION_COOKIE_PARTITIONED=True,",4,2.0,0],["assert \"partitioned\" in cookie",5,0.5,0],["assert \"partitioned\" in cookie",5,0.5,0]],"auc":[0.55,0.35]},{"sha":"a20bcff","lines":[["\"SECRET_KEY_FALLBACKS\": None,",4,1.0,1],["keys: list[str | bytes] = [app.secret_key]",16,6.67,0],["if fallbacks := app.config[\"SECRET_KEY_FALLBACKS\"]:",11,3.22,0],["keys.extend(fallbacks)",8,4.11,0],["keys,  # type: ignore[arg-type]",2,1.33,0],["signer_kwargs={",3,0.92,0],["\"key_derivation\": self.key_derivation,",6,1.75,0],["\"digest_method\": self.digest_method,",6,2.33,0],["},",2,0.67,0],["import typing as t",5,1.5,0],["def test_session_secret_key_fallbacks(app, client) -> None:",13,2.9,0],["@app.post(\"/\")",9,0.99,0],["def set_session() -> str:",8,1.91,0],["flask.session[\"a\"] = 1",10,0.76,0],["return \"\"",3,0.19,0],["@app.get(\"/\")",9,1.08,0],["def get_session() -> dict[str, t.Any]:",15,2.01,0],["return dict(flask.session)",9,2.82,0],["client.post()",7,1.62,0],["assert client.get().json == {\"a\": 1}",15,3.71,0],["app.secret_key = \"new test key\"",6,1.0,0],["assert client.get().json == {}",12,1.4,0],["app.config[\"SECRET_KEY_FALLBACKS\"] = [\"test key\"]",11,2.35,0],["assert client.get().json == {\"a\": 1}",15,1.25,0]],"auc":[0.2609,0.1739]},{"sha":"7b21d43","lines":[["from werkzeug.wsgi import get_host",7,2.5,0],["\"TRUSTED_HOSTS\": None,",4,1.5,1],["if (trusted_hosts := self.config[\"TRUSTED_HOSTS\"]) is not None:",17,5.83,0],["request.trusted_hosts = trusted_hosts",7,4.42,0],["request.host = get_host(request.environ, request.trusted_hosts)  # pyri\u2026",16,5.42,0],["def test_trusted_hosts_config(app: Flask) -> None:",13,3.27,0],["app.config[\"TRUSTED_HOSTS\"] = [\"example.test\", \".other.test\"]",14,1.73,0],["@app.get(\"/\")",8,0.67,0],["def index() -> str:",8,0.78,0],["return \"\"",4,0.44,0],["client = app.test_client()",9,0.47,0],["r = client.get(base_url=\"http://example.test\")",11,0.5,0],["assert r.status_code == 200",7,1.14,0],["r = client.get(base_url=\"http://a.other.test\")",11,0.61,0],["assert r.status_code == 200",7,0.39,0],["r = client.get(base_url=\"http://bad.test\")",11,0.61,0],["assert r.status_code == 400",7,0.39,0]],"auc":[0.625,0.0312]}],"trays_auc":[0.6029,0.6161]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const f3 = (v) => v.toFixed(3);
+
+// ---------------------------------------------------------------- the bench
+let at = 0, sort = "order", picked = null;
+const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+function brass(line) { return Math.max(0, Math.min(1, line[2] / Math.max(line[1], 1))); }
+function order(tray) {
+  const idx = tray.lines.map((_, i) => i);
+  if (sort === "brass") idx.sort((a, b) => tray.lines[b][2] - tray.lines[a][2] || a - b);
+  if (sort === "size") idx.sort((a, b) => tray.lines[b][1] - tray.lines[a][1] || a - b);
+  return idx;
+}
+function show(i) {
+  const tray = D.trays[at];
+  if (i === null) { $("line").innerHTML = `Commit <a href="https://github.com/${esc(D.repo)}/commit/${esc(tray.sha)}"><code style="display:inline">${esc(tray.sha)}</code></a>: ${tray.lines.length} lines, ${tray.lines.filter((l) => l[3]).length} later blamed. Tap a part to read its line.`; return; }
+  const l = tray.lines[i];
+  $("line").innerHTML = `Line ${i + 1} of <a href="https://github.com/${esc(D.repo)}/commit/${esc(tray.sha)}"><code style="display:inline">${esc(tray.sha)}</code></a>: ${l[1]} token${l[1] === 1 ? "" : "s"}, ${l[2].toFixed(2)} joins of discovery, ${Math.round(100 * brass(l))}% brass${l[3] ? ", <strong>blamed by a later fix</strong>" : ""}<code>${esc(l[0])}</code>`;
+}
+function meter(id, v) { $("m-" + id).style.width = 100 * v + "%"; $("v-" + id).textContent = v.toFixed(2); }
+function draw() {
+  const tray = D.trays[at];
+  $("which").textContent = `Tray ${at + 1} of ${D.trays.length}`;
+  const max = Math.max(...tray.lines.map((l) => l[1]));
+  const ranked = order(tray);
+  $("tray").innerHTML = ranked.map((i, k) => {
+    const l = tray.lines[i], t = brass(l), s = 32 + 22 * Math.sqrt(l[1] / Math.max(max, 1));
+    return `<button type="button" class="part${t > 0.5 ? " new" : ""}" data-i="${i}" aria-pressed="${picked === i}" style="--s:${s.toFixed(1)}px;--fill:${mix("#8d9aa0", "#d7a73e", t)};--rim:${mix("#4f5b60", "#8a6318", t)}" aria-label="Line ${i + 1}: ${l[1]} tokens, ${Math.round(100 * t)}% brass${l[3] ? ", blamed" : ""}">${l[3] ? '<span class="tagged"></span>' : ""}${sort !== "order" ? `<span class="rank">${k + 1}</span>` : ""}</button>`;
+  }).join("");
+  $("bench").classList.toggle("sorted", sort !== "order");
+  meter("brass", tray.auc[0]); meter("size", tray.auc[1]);
+  const [b, z] = tray.auc;
+  $("traysaid").textContent = Math.abs(b - z) < 0.02 ? "Here the two sorts tell the same story." : b > z ? "Here discovery puts the red tags nearer the front." : "Here plain size puts the red tags nearer the front. One tray says little.";
+  show(picked);
+}
+$("tray").addEventListener("click", (e) => { const p = e.target.closest(".part"); if (!p) return; const i = +p.dataset.i; picked = picked === i ? null : i; draw(); const again = $("tray").querySelector(`[data-i="${i}"]`); if (again) again.focus(); });
+$("tray").addEventListener("focusin", (e) => { const p = e.target.closest(".part"); if (p) show(+p.dataset.i); });
+$("tray").addEventListener("pointerover", (e) => { const p = e.target.closest(".part"); if (p && e.pointerType === "mouse") show(+p.dataset.i); });
+$("tray").addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") show(picked); });
+$("prev").addEventListener("click", () => { at = (at + D.trays.length - 1) % D.trays.length; picked = null; draw(); });
+$("next").addEventListener("click", () => { at = (at + 1) % D.trays.length; picked = null; draw(); });
+document.querySelectorAll("[data-sort]").forEach((btn) => btn.addEventListener("click", () => {
+  sort = btn.dataset.sort;
+  document.querySelectorAll("[data-sort]").forEach((o) => o.setAttribute("aria-pressed", String(o === btn)));
+  draw();
+}));
+draw();
+for (const [id, v] of [["brass", D.auc.discovery], ["size", D.auc.tokens], ["held", D.auc["discovery | tokens"]]]) { $("a-" + id).style.width = 100 * v + "%"; $("w-" + id).textContent = v.toFixed(3); }
+{
+  const [b, z] = D.trays_auc, ci = D.ci, iv = (k) => `[${ci[k][0].toFixed(3)}, ${ci[k][1].toFixed(3)}]`;
+  const lead = Math.abs(b - z) < 0.01 ? "the two sorts come out level" : b > z ? "discovery leads" : "size leads";
+  $("allsaid").textContent = `Over all ${D.commits} of flask's commits with a blamed line and an unblamed one, ${D.lines.toLocaleString("en")} lines: by discovery ${iv("discovery")}, by size ${iv("tokens")}, size held fixed ${iv("discovery | tokens")}, intervals from resampling commits. On the ${D.trays.length} trays alone, all small commits, ${lead}: ${b.toFixed(2)} by discovery against ${z.toFixed(2)} by size.`;
+}
+// ---------------------------------------------------------------- production
+const PROD = [["flask", 108831, 46.7, 20.8, 19.0, 6.9], ["requests", 87623, 46.7, 37.3, 4.3, 5.1], ["rich", 379900, 45.8, 30.6, 12.7, 2.4], ["black", 399571, 38.9, 23.3, 8.5, 7.1]];
+$("prod").innerHTML = PROD.map(([r, n, c, a, b, o]) => `<tr><td>${r}</td><td class="n">${n.toLocaleString("en")}</td><td class="n">${c}%</td><td><div class="stack" role="img" aria-label="${a}% from the same file, ${b}% the same folder, ${o}% other folders"><i style="width:${a}%;background:var(--steel)"></i><i style="width:${b}%;background:var(--steel2)"></i><i style="width:${o}%;background:var(--brassink)"></i></div><small style="color:var(--ink3);font-size:12.5px">${a} · ${b} · ${o}</small></td></tr>`).join("");
+
+// ---------------------------------------------------------------- the fifteen
+const LO = 0.4, HI = 0.7, x = (v) => (100 * (v - LO)) / (HI - LO);
+$("axis").innerHTML = [0.4, 0.5, 0.6, 0.7].map((v) => `<span style="left:${x(v)}%">${v.toFixed(1)}</span>`).join("");
+const LANES = [
+  ["head", "Within one commit, per-commit AUC at equal length"],
+  ["post", "First nine, where this measure was chosen", 0.574, 0.562, 0.585, "1,892 commits"],
+  ["", "Six, pre-registered", 0.589, 0.570, 0.610, "588 commits"],
+  ["", "All fifteen", 0.577, 0.568, 0.587, "2,480 commits"],
+  ["", "With the four cheap measures held fixed", 0.544, 0.535, 0.553, "all fifteen, in-sample"],
+  ["miss", "Every pair counted once, the first pre-registered form", 0.471, 0.387, 0.548, "first nine"],
+];
+const lane = (kind, label, v, lo, hi, n, X, zero, fmt) => {
+  if (kind === "head") return `<div class="lane head2"><span style="grid-column:1/-1">${esc(label)}</span></div>`;
+  const c = kind === "post" ? "var(--post)" : kind === "miss" ? "var(--ink3)" : "var(--brassink)";
+  return `<div class="lane ${kind}" style="--c:${c}"><span>${esc(label)}<small>${esc(n)}</small></span><div class="l"><s style="left:${X(zero)}%"></s><b style="left:${X(lo)}%;width:${X(hi) - X(lo)}%"></b><i style="left:${X(v)}%"></i></div><span>${fmt(v)} <small>[${fmt(lo)}, ${fmt(hi)}]</small></span></div>`;
+};
+$("lanes").innerHTML = LANES.map(([k, l, v, lo, hi, n]) => lane(k, l, v, lo, hi, n, x, 0.5, f3)).join("");
+{
+  const G0 = -0.02, G1 = 0.04, gx = (v) => (100 * (v - G0)) / (G1 - G0);
+  const sg = (v) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(3);
+  $("axis2").innerHTML = [-0.02, 0, 0.02, 0.04].map((v) => `<span style="left:${gx(v)}%">${v ? sg(v).replace(/0+$/, "").replace(/\.$/, "") : "0"}</span>`).join("");
+  const GAINS = [
+    ["miss", "Discovery added to the four cheap measures, pre-registered", 0.004, -0.001, 0.009, "higher on 8 of 15"],
+    ["", "Tokens and discovery against tokens alone", 0.028, 0.018, 0.037, "beyond the pre-registered test; higher on 15 of 15"],
+    ["post", "Tokens and discovery against the four together", 0.016, 0.008, 0.023, "chosen after seeing the table"],
+  ];
+  $("gains").innerHTML = GAINS.map(([k, l, v, lo, hi, n]) => lane(k, l, v, lo, hi, n, gx, 0, sg)).join("");
+}
+const REPOS = [["flask", 0.58, 0, 50], ["requests", 0.63, 0, 44], ["rich", 0.55, 0, 346], ["black", 0.56, 0, 441], ["click", 0.61, 0, 51], ["werkzeug", 0.60, 0, 94], ["httpx", 0.57, 0, 167], ["attrs", 0.57, 0, 101], ["textual", 0.59, 0, 598], ["jinja", 0.55, 1, 31], ["starlette", 0.57, 1, 164], ["marshmallow", 0.59, 1, 79], ["alembic", 0.60, 1, 211], ["arrow", 0.59, 1, 62], ["typer", 0.65, 1, 41]];
+{
+  const lo = 0.45, hi = 0.7, px = (v) => (100 * (v - lo)) / (hi - lo);
+  const seen = {};
+  let html = `<s style="left:${px(0.5)}%"></s>` + [0.5, 0.6, 0.7].map((v) => `<span style="left:${px(v)}%">${v.toFixed(1)}</span>`).join("");
+  for (const [r, v, held, n] of REPOS) {
+    const k = v.toFixed(2); const up = (seen[k] = (seen[k] || 0) + 1) - 1;
+    html += `<i data-r="${r}" data-n="${n}" data-v="${k}" style="left:${px(v)}%;bottom:${6 + 13 * up}px;--c:${held ? "var(--bg)" : "var(--brassink)"};${held ? "border:2.5px solid var(--accent);" : ""}"></i>`;
+  }
+  $("dots").innerHTML = html + '<div class="tip"></div>';
+  $("dots").style.height = 6 + 13 * Math.max(...Object.values(seen)) + 12 + "px";
+  const tip = $("dots").querySelector(".tip");
+  const near = (e) => {
+    const box = $("dots").getBoundingClientRect();
+    let best = null, d = 22;
+    for (const el of $("dots").querySelectorAll("i")) { const r = el.getBoundingClientRect(); const dd = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (dd < d) { d = dd; best = el; } }
+    if (!best) { if (e.pointerType !== "touch") tip.style.display = "none"; return; }
+    const r = best.getBoundingClientRect();
+    tip.textContent = `${best.dataset.r} ${best.dataset.v}, ${best.dataset.n} commits`; tip.style.display = "block";
+    tip.style.left = Math.min(Math.max(r.x - box.x + r.width / 2, 50), box.width - 50) + "px"; tip.style.top = r.y - box.y + "px";
+  };
+  $("dots").addEventListener("pointermove", near); $("dots").addEventListener("pointerdown", near);
+  $("dots").addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") tip.style.display = "none"; });
+  document.addEventListener("pointerdown", (e) => { if (!$("dots").contains(e.target)) tip.style.display = "none"; });
+}
+$("top").innerHTML = [["By discovery", 13.1, "var(--brassink)"], ["By token count", 12.5, "var(--steel)"], ["At random", 10.0, "var(--ink3)"]].map(([l, v, c]) => `<div class="lane" style="--c:${c}"><span>${l}</span><div class="l"><b style="left:0;width:${(100 * v) / 20}%;height:12px;top:5px"></b></div><span>${v.toFixed(1)}%</span></div>`).join("");
+$("how").innerHTML = `Every first-parent commit that changed Python, from 2016 or the repo's first commit to a year before each tip, so fixes had time to arrive. The fifteen tips and per-repo figures are in the note. The trays and flask's figures on this page are recomputed from a clone of ${esc(D.repo)} at <a href="https://github.com/${esc(D.repo)}/tree/${esc(D.tip)}"><code>${esc(D.tip)}</code></a>, from ${esc(D.start)}, with fixes found by commit subject alone, since bug labels need GitHub's API: that run finds ${D.commits} commits with a blamed line and an unblamed one and ${f3(D.auc["discovery | tokens"])} with tokens held fixed, against the note's 50 commits and 0.58 with labels as well. The fifteen libraries' figures are quoted from the note.`;
+}
+</script>
+</body>
+</html>

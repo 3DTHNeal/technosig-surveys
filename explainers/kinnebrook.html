@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinnebrook's personal equation in code</title>
+<meta name="claude:search" content="An illustrated explainer of an experiment that asks whether the authors of commits have a personal equation, as astronomers timing stars did. Through a transit telescope's eyepiece, each author who changed the same file in the same year is a row of ticks either side of the wire; beside it, every author's first half against their second, with a button that shuffles who is who. Ledgers of the four hypotheses and of hands against habits follow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Source+Sans+3:wght@400;500;600&display=swap">
+<style>
+/* VOICE an observatory's night book: patient, exact, and kind to Kinnebrook, whose steady difference was not an error
+   IDEA the transit telescope at Greenwich: its eyepiece with five vertical wires, and the observing book open beside it
+   PICTURE the eyepiece's field holding one real file and year, each of its authors a row of ticks either side of the centre wire; beside it every author's first half against their second, with a shuffle
+   COLOUR night sky indigo by night, the book's white page by day; brass for the eyepiece, starlight blue for the authors, the observing lamp's red for an author's offset
+   TYPE Spectral for titles, Source Sans 3 for text and labels
+   LAYOUT title and three figures across the top; eyepiece and halves side by side beneath; ledgers below; on a phone, title, eyepiece, halves, ledgers */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfbf8,#0c1022);--panel:light-dark(#f0f1f4,#12182f);--field:light-dark(#ffffff,#060918);
+  --ink:light-dark(#141a2e,#eceef6);--ink2:light-dark(#3c4460,#bcc3da);--ink3:light-dark(#646d88,#8790ad);
+  --line:light-dark(#dcdfe8,#262e4d);--brass:light-dark(#9a7424,#c9a24a);--wire:light-dark(#8c93a8,#c7cbd9);
+  --star:light-dark(#2c5aa0,#8fb6ff);--lamp:light-dark(#c2362a,#ff6b5e);--null:light-dark(#9aa1b5,#5d6685)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.06;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:21ch}
+h2{font-size:clamp(25px,3vw,34px);margin-bottom:14px}
+h3{font:600 20px/1.25 Spectral,serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+p,li{color:var(--ink2)}
+strong{color:var(--ink);font-weight:600}
+code{font:.84em ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--panel);padding:.05em .35em;border-radius:3px;color:var(--ink);overflow-wrap:anywhere}
+a{color:var(--star);text-underline-offset:3px}
+.kicker{color:var(--ink3);font-size:15px;margin-bottom:12px}
+.lede{font-size:18.5px;margin:16px 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{display:grid;gap:14px}
+.fig2{display:grid;grid-template-columns:clamp(5rem,8vw,6.6rem) minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
+.fig2 b{font:600 clamp(32px,3.8vw,44px)/.95 Spectral,serif;color:var(--tone,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig2 span{font-size:15.5px;color:var(--ink2);padding-top:.15em}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:28px;align-items:start}
+.card{background:var(--panel);border-radius:6px;padding:16px clamp(12px,2vw,20px) 18px}
+.card h3{margin-bottom:4px}
+.card .sub{font-size:15px;color:var(--ink3);margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:600 15.5px/1.2 "Source Sans 3",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:22px;min-height:44px;padding:8px 16px;cursor:pointer}
+select{font-size:16px;padding-right:32px}
+button:hover,select:hover{border-color:var(--ink3)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.eye{aspect-ratio:1/1;min-height:0;max-height:560px;margin:12px auto 0;width:100%}
+.halves{aspect-ratio:1/1;min-height:0;max-height:520px;margin-top:12px;width:100%}
+.nullstrip{height:86px;min-height:0;margin-top:8px}
+.readout{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:15.5px;color:var(--ink2)}
+.readout b{font:600 22px Spectral,serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:6px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px;color:var(--ink2);margin-top:10px}
+.key i{display:inline-block;width:3px;height:14px;margin-right:7px;vertical-align:-2px;background:var(--c)}
+.key i.w{width:14px}
+svg text{font:500 13.5px "Source Sans 3",sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg text.k{font-weight:600;fill:var(--ink)}
+svg text.f{stroke:var(--field)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13.5px;line-height:1.35;padding:6px 10px;border-radius:4px;transform:translate(-50%,-125%);white-space:nowrap;display:none;z-index:3}
+.tinted{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font-weight:600;font-size:15px;color:var(--ink);padding:8px 12px 8px 0;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--star);font-weight:600}
+td small{font-size:12.5px;color:var(--ink3);white-space:normal;display:inline-block;line-height:1.3}
+td.post{color:var(--ink3)}
+.no{color:var(--ink3);font-weight:600}
+.dots{display:grid;gap:2px;margin-top:6px}
+.dot{display:grid;grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px;min-height:30px}
+.dot .lane{position:relative;height:22px;border-bottom:1px dashed var(--line)}
+.dot .lane i{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%}
+.dot .lane i.r{background:var(--star)}
+.dot .lane i.s{border:2px solid var(--null);background:var(--bg)}
+.dot .lane b{position:absolute;top:10px;height:2px;background:var(--star);opacity:.5}
+.dot span{color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot.pool{font-weight:600;border-top:1.5px solid var(--ink);padding-top:4px}
+.dot.pool>span:first-child{color:var(--ink)}
+.axis{display:grid;grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) 4.6em;gap:10px;font-size:13.5px;color:var(--ink3)}
+.axis div{position:relative;height:18px}
+.axis div span{position:absolute;transform:translateX(-50%)}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 3.6em;gap:12px;align-items:center;font-size:15.5px}
+.bar .t{height:22px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--c)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+ol.means{padding-left:1.3em;display:grid;gap:10px}
+ul.care{padding-left:1.2em;display:grid;gap:8px}
+footer p{font-size:14.5px;color:var(--ink3)}
+@media(max-width:860px){.head,.two,.bench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 8px 6px 0}.dot,.axis{grid-template-columns:6.4em minmax(0,1fr) 4em;font-size:14px}.bar{grid-template-columns:7.5em minmax(0,1fr) 3.4em;font-size:14.5px}}
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfbf8,#0c1022);--tsnav-panel:light-dark(#f0f1f4,#12182f);
+--tsnav-ink:light-dark(#141a2e,#eceef6);--tsnav-ink2:light-dark(#3c4460,#bcc3da);--tsnav-line:light-dark(#dcdfe8,#262e4d);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Spectral,Georgia,serif;--tsnav-radius:22px;
+--tsnav-rule:light-dark(#9a7424,#c9a24a);--tsnav-rule-h:3px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f4f7fa,#0b2541);--tsnav-panel:light-dark(#e6edf4,#10304f);
+--tsnav-ink:light-dark(#0d2c4f,#eef4fa);--tsnav-ink2:light-dark(#2f4a68,#c4d4e5);--tsnav-line:light-dark(#c9d6e3,#28496e);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 "Barlow Condensed",Barlow,sans-serif;--tsnav-radius:2px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#a8590f,#f2ad5b));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:none;display:flex;align-items:center;gap:6px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+</style><!-- /technosig:nav -->
+</head>
+<body>
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="kinnebrook" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../explainers/kinnebrook.html" aria-current="true"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../explainers/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<nav class="tsnav-sub" data-tsnav="kinnebrook" aria-label="The kinnebrook lens"><div class="tsnav-in tsnav-scroll"><span class="tsnav-title"><b>Maskelyne&#x27;s assistant Kinnebrook</b><span>Does an author have a steady way of adding code?</span></span><span class="tsnav-group"><a class="tsnav-page" href="../explainers/kinnebrook.html" aria-current="page">Explainer</a></span><span class="tsnav-group"><span class="tsnav-kind">notes</span><a class="tsnav-page" href="../notes/kinnebrook.html">A personal equation</a><a class="tsnav-page" href="../notes/kinnebrook-in-depth.html">In depth</a></span></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft=a.offsetLeft-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">technosig · the kinnebrook lens</div>
+        <h1>Where many share files, committers have a personal equation, a small one</h1>
+        <p class="lede">In 1796 the Astronomer Royal dismissed his assistant, David Kinnebrook, whose times for stars crossing the telescope's wire ran later than his own. Bessel later found that every observer differs from the others by a steady amount: the observer is part of the instrument. Here the instrument makes code, and the observers are the authors who changed the same file in the same year.</p>
+      </div>
+      <div class="figs">
+        <div class="fig2"><b id="f-k1">3%</b><span>more of the spread inside a file and year lies between its authors than shuffled names give</span></div>
+        <div class="fig2" style="--tone:var(--star)"><b id="f-k2">+0.27</b><span>between an author's first half and their second: the lean lasts, a little, over <span id="f-n">368</span> authors</span></div>
+        <div class="fig2" style="--tone:var(--lamp)"><b>+0.48</b><span>for how many people wrote a function, against +0.03 for their habits, as a guide to its length</span></div>
+      </div>
+    </div>
+
+    <div class="bench">
+      <div class="card">
+        <h3>Through the eyepiece: one file, one year</h3>
+        <p class="sub">Each row is an author, numbered here by first visit, each tick one of their visits: a week's work on this file. A visit is set against the mean of the other authors' visits to the same file that year, after allowing for its size and whether it was a fix: that mean is the centre wire. Right of it, a visit grew the functions the file already had more than theirs did; left, it wrote new ones beside them. One visit says more about the task than the author.</p>
+        <div class="row"><label for="repo" class="kicker" style="margin:0">Repo</label><select id="repo"></select></div>
+        <p class="kicker" id="eyewhat" style="margin:10px 0 0"></p>
+        <div class="fig eye" id="eye"><svg role="img" aria-label="A transit telescope's field of view with five vertical wires. Each author who changed the chosen file that year is a row of ticks either side of the centre wire, with a longer red tick at their mean"></svg><div class="tip"></div></div>
+        <div class="key"><span><i style="--c:var(--star)"></i>a visit</span><span><i class="w" style="--c:var(--lamp);height:4px;vertical-align:3px"></i>the author's mean, where they made two visits or more</span><span>authors are never named</span></div>
+      </div>
+      <div class="card">
+        <h3>The same equation night after night</h3>
+        <p class="sub">Every author with ten visits or more in shared files, their mean gap over the first half of those visits against the second. A steady lean puts the dots along the diagonal.</p>
+        <div class="row"><button type="button" id="shuffle" aria-pressed="false">Shuffle who is who</button><button type="button" id="real" hidden>Real names</button><button type="button" id="leave" aria-pressed="false">Leave out sympy</button></div>
+        <div class="fig halves" id="halves"><svg role="img" aria-label="A scatter of authors: first-half offset across, second-half offset up"></svg><div class="tip"></div></div>
+        <div class="readout"><span><b id="rho">+0.27</b>rank correlation</span><span id="rhoci"></span></div>
+        <div class="fig nullstrip" id="strip"><svg role="img" aria-label="Two hundred shuffles of who is who, each a tick, against the real figure"></svg></div>
+        <p class="kicker" id="stripnote" style="margin:4px 0 0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>From the transit to a repo</h2>
+      <p>The measure is one habit, <strong>grow</strong>: of the code a visit adds to a file's functions, the share that grows functions the file already had. One author extends what is there, another writes a new function beside it. Each visit's grow is taken less the repo's mean for visits of its size and kind, a fix or not, and its <strong>gap</strong> is what is left less the other authors' mean in that file that year: Kinnebrook against Maskelyne, on the same star. An author's <strong>offset</strong> is the mean of their gaps.</p>
+      <p>A gauge study in manufacturing splits a measurement's spread three ways: between the parts, between the operators, and what is left when one operator measures the same part again. Here the parts are files in a year, the operators are authors, and every comparison is made on the same part.</p>
+    </div>
+    <div>
+      <h3>K1: more of the spread lies between authors than shuffled names give</h3>
+      <p class="kicker" style="margin:0 0 6px">The share of the spread inside each file and year that lies between its authors, and the same with the names shuffled 500 times within each.</p>
+      <div class="axis"><span></span><div id="axis"></div><span></span></div>
+      <div class="dots" id="k1"></div>
+      <div class="key"><span><i class="w" style="--c:var(--star);border-radius:50%;height:12px"></i>the real names</span><span><i class="w" style="--c:transparent;border:2px solid var(--null);border-radius:50%;height:12px"></i>shuffled</span><span>p from 500 shuffles</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Four hypotheses, three designs</h2>
+      <p>Committed before each set of repos was read. The libraries could not show a lasting lean: one or two maintainers change most files there, and across seventeen libraries only 51 authors have the ten gaps the second test asks for. The eight were screened for files many maintainers share, from the commit log alone, before the lens read them.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Six libraries, explored</th><th>Eleven, held out</th><th>The eight, shared files</th><th>Without sympy</th></tr></thead>
+          <tbody>
+            <tr><td>K1 between authors</td><td class="n">p = 0.12</td><td class="n"><span class="ok">p = 0.034</span></td><td class="n"><span class="ok">p = 0.002</span></td><td class="n post">p = 0.002</td></tr>
+            <tr><td>K2 it lasts</td><td class="n">−0.169<br><small>[−0.600,&#32;+0.335]</small></td><td class="n">−0.086<br><small>[−0.487,&#32;+0.336]</small></td><td class="n"><span class="ok">+0.267</span><br><small>[+0.165,&#32;+0.367]</small></td><td class="n post">+0.162<br><small>[+0.025,&#32;+0.289]</small></td></tr>
+            <tr><td>K3 it carries to other files</td><td class="n">−0.173<br><small>[−0.442,&#32;+0.146]</small></td><td class="n">+0.066<br><small>[−0.231,&#32;+0.276]</small></td><td class="n"><span class="ok">+0.156</span><br><small>[+0.064,&#32;+0.230]</small></td><td class="n post">+0.083<br><small>[−0.023,&#32;+0.157]</small></td></tr>
+            <tr><td>K4 it shows in length</td><td class="n">+0.053<br><small>[−0.003,&#32;+0.108]</small></td><td class="n">−0.006<br><small>[−0.075,&#32;+0.050]</small></td><td class="n"><span class="ok">+0.027</span><br><small>[+0.007,&#32;+0.045]</small></td><td class="n post">+0.005<br><small>[−0.016,&#32;+0.026]</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="kicker" style="margin-top:8px">Blue: the test passed as committed, its 95% interval clear of zero or p below 0.05. K2 to K4 are rank correlations. The last column, in grey, was run after the result was read, so it is a check, not a test.</p>
+    </div>
+    <div>
+      <h2>Hands beat habits</h2>
+      <p>The lens hoped the lean would leave a mark: an author who grows functions in place makes long ones. It does, barely, and only with sympy in: +0.027 [+0.007, +0.045], and +0.005 [−0.016, +0.026] without it. Holding the rest fixed within each file, the number of people who wrote a function gives +0.484, eighteen times as much. Part of that is mechanical: a longer function has more lines for more people to have written.</p>
+      <div class="bars">
+        <div class="bar" style="--c:var(--lamp)"><span>How many wrote it</span><div class="t"><i style="width:96.8%"></i></div><span>+0.484</span></div>
+        <div class="bar" style="--c:var(--star)"><span>Their lean to grow in place (K4)</span><div class="t"><i style="width:5.4%"></i></div><span>+0.027</span></div>
+      </div>
+      <p class="kicker" style="margin-top:8px">Partial rank correlations with function length at the tip, within files, over 25,967 functions in the eight, each with the other and the age of its lines held fixed. The bars run from 0 to +0.5.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tinted">
+  <div class="wrap two">
+    <div>
+      <h2>What it means</h2>
+      <ol class="means">
+        <li><strong>A personal equation exists where the design can see it.</strong> Where many maintainers share files, an author's lean toward growing in place or writing beside lasts from the first half of their work to the second.</li>
+        <li><strong>It is small</strong>: about 3% more of the spread than chance, the same size as in the libraries. What changed is that enough authors were measured often enough to see that it lasts.</li>
+        <li><strong>It is not a way to find complexity to reduce.</strong> The lens stays open as a description of authors. <a href="../notes/theseus.html">Ten long-lived repos, year by year</a> follows its first test through time, to see whether authors grew more alike after 2023. They did not.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Read it with care</h2>
+      <ul class="care">
+        <li><strong>Method or role, the gauge can't say.</strong> A maintainer who mostly fixes and extends and a contributor who mostly adds features would both show a lasting lean. Holding fixes apart by their commit subject narrows it, but many don't say which they are.</li>
+        <li><strong>Two of the four lean on sympy.</strong> Without it the habit still lasts, but it no longer carries to other files or shows in the functions left behind.</li>
+        <li><strong>Authors are numbered, never named.</strong> The story's point is that a steady difference is not an error, and a lens that graded people would repeat Maskelyne's mistake.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How it was tested</h2>
+    <p>Every commit without merges that changed Python, in each of the eight, to these tips: <span id="tips"></span>. A visit is an author's touches of one file within seven days, merged, so a pull request's review fixes count once; a commit adding code to more than fifteen files is a sweep and is left out, as are bots. The eyepiece, the halves, K1 and K2 on this page are recomputed from that run's own records and match the note. The 200 shuffles behind the grey strip are this page's own, drawn by dealing each repo's second halves out again among its own authors; the committed test of K2 is its interval.</p>
+  </div>
+</section>
+
+<footer class="band tinted">
+  <div class="wrap">
+    <p>The results in brief are in <a href="../notes/kinnebrook.html">Do committers have a personal equation?</a> technosig is not open source, but <a href="../notes/kinnebrook-in-depth.html">Kinnebrook in depth</a> gives every rule, constant and seed needed to rebuild them, and <a href="../methods/index.html#kinnebrook">Methods, side by side</a> sets its method beside the other lenses'.</p>
+  </div>
+</footer>
+
+<script id="data" type="application/json">{"repos":[{"repo":"optuna/optuna","tip":"a2b99b2","visits":1557,"authors":134,"share":0.5372,"null":0.5165,"p":0.158,"block":{"path":"optuna/storages/_rdb/storage.py","year":2022,"visits":[[6,-0.1171,-0.0042],[7,0.3816,0.5444],[3,0.5066,0.6819],[10,0.0672,0.1985],[1,-0.0469,0.073],[5,-0.6708,-0.6133],[8,-0.4598,-0.3812],[9,0.233,0.3809],[4,-0.6184,-0.5556],[2,-0.4078,-0.3273],[2,-0.1138,-0.0333]]}},{"repo":"scikit-learn/scikit-learn","tip":"0fd88d8","visits":4346,"authors":640,"share":0.735,"null":0.7144,"p":0.036,"block":{"path":"sklearn/utils/estimator_checks.py","year":2019,"visits":[[9,-0.5981,-0.5056],[9,-0.4263,-0.3338],[13,-0.4481,-0.3253],[1,0.1132,0.3314],[1,0.3097,0.528],[1,0.2209,0.4392],[10,-0.4403,-0.3171],[11,-0.8114,-0.7114],[6,-0.5614,-0.4458],[2,-0.2506,-0.1155],[5,0.538,0.7223],[14,-0.382,-0.2552],[4,0.1886,0.3511],[12,-0.2448,-0.1094],[8,-0.1173,0.0261],[7,0.3097,0.4798],[3,0.1886,0.3511]]}},{"repo":"django/django","tip":"772fe0a","visits":6393,"authors":773,"share":0.7809,"null":0.7576,"p":0.002,"block":{"path":"django/contrib/admin/options.py","year":2013,"visits":[[10,0.3685,0.3417],[10,0.63,0.6032],[11,-0.37,-0.4639],[1,0.3685,0.327],[1,0.3507,0.3092],[5,-0.755,-0.8741],[5,0.2585,0.1394],[5,-0.1404,-0.2595],[9,0.3507,0.2928],[14,0.528,0.479],[16,0.245,0.1819],[2,-0.755,-0.8681],[17,-0.3053,-0.396],[12,-0.12,-0.2014],[7,0.245,0.1819],[15,0.3685,0.3116],[13,-0.2543,-0.3424],[8,-0.37,-0.4639],[6,0.245,0.1819],[3,-0.0105,-0.0864],[4,0.63,0.5861]]}},{"repo":"sympy/sympy","tip":"d59109b","visits":8123,"authors":601,"share":0.5937,"null":0.5465,"p":0.002,"block":{"path":"sympy/matrices/matrices.py","year":2018,"visits":[[2,-0.5664,-0.7695],[2,0.0396,-0.1635],[10,-0.6709,-0.8706],[9,0.2349,0.1129],[9,0.3291,0.2071],[9,0.3291,0.2071],[8,0.5079,0.3776],[1,0.0023,-0.1288],[1,0.623,0.4919],[6,0.623,0.4682],[6,-0.377,-0.5318],[4,0.3291,0.1883],[3,0.5079,0.3776],[5,0.3291,0.1883],[12,0.4336,0.3111],[12,0.3291,0.2066],[7,-0.6747,-0.8745],[11,0.3944,0.2574]]}},{"repo":"scipy/scipy","tip":"23fcc82","visits":4040,"authors":471,"share":0.5913,"null":0.5714,"p":0.076,"block":{"path":"scipy/stats/_continuous_distns.py","year":2022,"visits":[[7,-0.5534,-0.2941],[7,-0.7962,-0.5369],[7,-0.1248,0.1346],[7,-0.0377,0.2216],[7,0.0741,0.3334],[7,-0.3649,-0.1056],[7,0.5172,0.7765],[7,-0.5534,-0.2941],[6,-0.3649,-0.1611],[6,-0.3649,-0.1611],[6,-0.7962,-0.5924],[6,-0.5534,-0.3497],[13,-0.3649,-0.1187],[5,-0.2467,0.0041],[3,-0.652,-0.4083],[3,-0.0211,0.2226],[8,-0.7962,-0.5666],[1,-0.652,-0.4045],[1,0.0741,0.3216],[4,0.6351,0.9468],[4,0.3266,0.6383],[4,-0.2467,0.0651],[9,0.348,0.6216],[10,-0.3649,-0.1187],[12,-0.761,-0.53],[11,0.239,0.5084],[2,-0.3649,-0.1187]]}},{"repo":"astropy/astropy","tip":"eebbbf3","visits":4308,"authors":222,"share":0.5148,"null":0.4812,"p":0.006,"block":{"path":"astropy/table/table.py","year":2015,"visits":[[2,0.2294,0.1559],[1,0.2587,0.1557],[1,0.3764,0.2734],[1,-0.5091,-0.6121],[1,0.3764,0.2734],[1,-0.5091,-0.6121],[10,0.2315,0.1581],[7,0.3764,0.3187],[7,0.2587,0.201],[5,0.3764,0.3096],[6,0.0742,0.0546],[6,0.2494,0.2297],[6,0.3764,0.3567],[6,0.4728,0.4532],[6,-0.4981,-0.5178],[6,0.2587,0.239],[6,0.1273,0.1076],[6,0.4909,0.4712],[8,0.2587,0.1622],[8,-0.4377,-0.5341],[3,0.4909,0.4293],[4,-0.7413,-0.8589],[9,-0.7413,-0.8589]]}},{"repo":"Qiskit/qiskit","tip":"a221bfb","visits":3789,"authors":251,"share":0.6183,"null":0.6064,"p":0.188,"block":{"path":"qiskit/circuit/quantumcircuit.py","year":2020,"visits":[[5,0.2235,0.3903],[9,-0.6898,-0.5708],[9,-0.6898,-0.5708],[4,0.0877,0.1883],[4,-0.4494,-0.3487],[4,-0.6898,-0.5891],[4,0.2235,0.3241],[4,-0.5262,-0.4255],[4,-0.5262,-0.4255],[4,-0.4494,-0.3487],[4,-0.5262,-0.4255],[4,0.2235,0.3241],[14,0.3102,0.4798],[17,-0.7765,-0.642],[6,-0.6898,-0.5563],[6,0.1389,0.2723],[6,-0.5262,-0.3927],[2,-0.6653,-0.4823],[2,0.4738,0.6568],[2,0.5506,0.7336],[1,0.5506,0.7497],[1,0.4738,0.6729],[13,-0.3827,-0.2355],[16,-0.7765,-0.642],[12,-0.4494,-0.3043],[18,0.0877,0.2501],[10,-0.5648,-0.4234],[3,0.2097,0.376],[8,0.2694,0.4377],[11,0.2097,0.376],[15,0.0877,0.2501],[7,0.3102,0.4798]]}},{"repo":"numpy/numpy","tip":"560d551","visits":1900,"authors":282,"share":0.728,"null":0.6965,"p":0.05,"block":{"path":"numpy/lib/function_base.py","year":2020,"visits":[[4,-0.4443,-0.6407],[8,-0.5049,-0.7048],[8,0.2224,0.0225],[2,0.1327,-0.0113],[1,0.0536,-0.0976],[7,0.4061,0.3157],[7,0.4061,0.3157],[10,0.2224,0.0865],[9,0.1327,-0.0113],[3,0.4061,0.287],[6,0.4061,0.287],[5,0.2774,0.1466]]}}],"halves":[[0,-0.2136,0.0357],[0,-0.0074,-0.0211],[0,-0.1392,-0.0529],[0,-0.0464,-0.0284],[0,0.0742,-0.0796],[0,-0.1894,-0.0387],[0,-0.0202,0.1197],[0,0.0882,0.0457],[0,-0.0823,-0.01],[0,0.0138,0.0163],[0,0.2232,0.4011],[0,-0.0926,-0.0522],[0,0.1625,0.1024],[0,0.2015,-0.0257],[0,0.2739,-0.3119],[0,0.1553,0.1121],[0,0.2563,0.264],[0,0.2607,-0.1136],[0,0.0884,-0.0813],[0,0.2417,0.4488],[0,-0.0167,0.2252],[0,0.0254,0.0675],[0,-0.0991,0.4031],[0,0.2444,0.4088],[0,-0.379,-0.0937],[1,0.0931,0.0377],[1,-0.119,-0.1261],[1,0.1633,-0.0304],[1,-0.0526,-0.0246],[1,-0.0493,0.0935],[1,0.0552,0.0547],[1,-0.1951,-0.2511],[1,0.0697,0.0675],[1,-0.0586,-0.1917],[1,0.0987,-0.1444],[1,0.294,0.0272],[1,-0.1483,-0.1772],[1,0.0151,-0.1331],[1,0.0209,-0.1319],[1,0.0027,0.0772],[1,-0.1866,-0.0322],[1,0.2496,-0.0919],[1,-0.3165,-0.0599],[1,0.034,0.0607],[1,0.1278,-0.1629],[1,-0.1409,-0.0646],[1,0.141,-0.002],[1,-0.1229,-0.0525],[1,0.068,0.0379],[1,0.0628,-0.0436],[1,0.1701,0.1251],[1,-0.0759,-0.1577],[1,0.1163,-0.1325],[1,-0.085,0.1903],[1,0.203,0.142],[1,0.2184,0.0822],[1,0.0579,0.4205],[1,0.1152,-0.1392],[1,0.1496,0.0787],[1,-0.004,-0.1096],[1,0.7824,-0.1839],[1,0.2518,-0.0157],[1,-0.3081,0.0277],[1,0.1475,0.3471],[1,0.0929,-0.0793],[1,0.1822,-0.1443],[1,0.2134,-0.1341],[1,0.2095,0.0358],[1,-0.0623,0.0662],[1,0.1174,0.0133],[2,-0.0016,-0.0087],[2,0.0322,-0.0498],[2,0.1306,0.1683],[2,0.0468,0.1683],[2,-0.0497,0.0229],[2,-0.0318,0.0387],[2,-0.0644,-0.0257],[2,-0.0619,-0.0085],[2,0.0222,-0.051],[2,-0.1022,-0.1061],[2,-0.1449,-0.0923],[2,0.065,-0.026],[2,0.1591,-0.0575],[2,-0.1084,0.0458],[2,-0.0971,-0.123],[2,0.0483,0.0092],[2,0.1406,-0.2924],[2,-0.0479,-0.0319],[2,-0.0327,0.0507],[2,0.043,0.1315],[2,-0.2119,-0.0317],[2,0.0462,-0.13],[2,-0.0501,-0.0662],[2,-0.0633,0.0269],[2,0.0915,-0.106],[2,0.1587,0.0092],[2,0.0837,0.1664],[2,0.1573,-0.0917],[2,0.1756,0.0496],[2,-0.1136,-0.1876],[2,-0.1491,-0.1158],[2,0.1326,-0.1658],[2,0.0355,0.0161],[2,0.0837,-0.0138],[2,0.0016,0.018],[2,-0.0267,-0.0246],[2,-0.0087,-0.3651],[2,-0.1851,-0.0109],[2,-0.1084,-0.0083],[2,-0.2211,-0.1565],[2,0.0446,0.0074],[2,-0.129,0.1944],[2,0.3741,-0.2893],[2,0.1954,-0.2523],[2,-0.1609,0.1402],[2,-0.0045,-0.1588],[2,0.0118,-0.0181],[2,-0.455,-0.141],[2,0.0993,-0.0746],[2,-0.0838,0.1214],[2,-0.1654,0.041],[2,0.0275,0.0404],[2,-0.5747,-0.4301],[2,0.0906,-0.4303],[2,-0.3971,-0.0335],[2,0.4255,0.2539],[2,-0.1628,0.0558],[2,0.1242,0.3903],[2,0.3506,-0.2792],[2,-0.1406,0.2717],[2,0.2417,-0.0367],[2,-0.2011,0.0038],[2,0.0469,0.1654],[2,-0.1416,-0.0697],[3,0.1925,0.1514],[3,-0.1187,-0.0103],[3,-0.1124,-0.1495],[3,0.0264,-0.1931],[3,0.0462,-0.0034],[3,-0.1526,-0.3328],[3,-0.1293,0.0651],[3,0.0418,0.0055],[3,0.0219,0.0465],[3,-0.0945,0.0008],[3,-0.3361,-0.2044],[3,-0.0595,0.0119],[3,-0.1053,-0.0227],[3,0.1551,0.1926],[3,0.1935,-0.0573],[3,0.008,0.2837],[3,-0.0433,-0.0446],[3,0.1623,-0.0175],[3,0.2253,-0.3111],[3,-0.005,-0.0438],[3,0.1999,0.2025],[3,-0.2313,-0.1531],[3,-0.1418,-0.2364],[3,-0.289,-0.0235],[3,-0.4247,-0.1814],[3,-0.0797,-0.0746],[3,-0.2147,-0.3901],[3,-0.0154,0.0063],[3,-0.268,-0.4495],[3,0.1834,0.2281],[3,0.2888,0.0632],[3,0.0471,0.1865],[3,0.2842,0.1752],[3,-0.1251,0.0651],[3,0.2238,-0.0243],[3,0.2212,0.5408],[3,0.2043,0.2949],[3,0.0202,-0.1282],[3,0.1933,-0.0564],[3,0.4964,-0.0351],[3,0.2907,0.276],[3,-0.1093,0.0755],[3,-0.3465,-0.2461],[3,-0.4238,-0.1302],[3,0.1057,0.3421],[3,-0.1719,-0.4433],[3,0.193,0.308],[3,0.1737,0.172],[3,0.2317,0.0843],[3,-0.029,0.0234],[3,0.5317,-0.0027],[3,-0.3479,0.0744],[3,0.0103,0.1474],[3,0.1474,-0.3672],[3,-0.2529,-0.0484],[3,-0.3314,-0.1125],[3,-0.4533,-0.2583],[3,-0.1997,-0.0821],[3,-0.04,-0.0315],[3,0.3025,-0.0333],[3,0.0081,-0.1462],[3,-0.0346,0.0638],[3,-0.1751,-0.0863],[3,-0.2648,-0.1686],[3,-0.0184,0.1164],[3,0.2142,0.0554],[3,-0.0485,0.1354],[3,-0.419,-0.469],[3,0.6875,0.2911],[3,0.1853,-0.3102],[3,-0.217,-0.1716],[3,-0.0154,-0.1189],[3,0.3663,0.1118],[3,-0.1526,-0.18],[3,-0.0389,0.0041],[3,-0.2436,0.1391],[3,-0.0852,-0.0326],[3,0.5014,0.5785],[3,0.141,-0.1955],[3,-0.1641,0.3414],[3,-0.2359,-0.3417],[3,0.2098,0.1175],[3,-0.4322,-0.0137],[3,0.4072,0.4409],[3,-0.2805,0.0149],[3,0.2169,0.0487],[3,-0.1534,-0.0786],[3,-0.092,-0.0689],[3,-0.3606,0.7015],[3,0.346,0.4017],[3,0.3132,0.3742],[3,-0.1724,0.0394],[3,0.319,-0.1265],[3,0.0029,-0.1819],[3,-0.0607,0.0521],[3,-0.1404,-0.0843],[3,0.2638,-0.2785],[3,-0.2868,-0.2419],[3,0.0446,0.0326],[3,0.3242,0.1018],[4,0.008,-0.0802],[4,-0.0222,-0.0666],[4,0.0371,0.0174],[4,-0.0846,0.1289],[4,-0.011,-0.1043],[4,-0.0059,-0.1674],[4,-0.0684,0.1013],[4,-0.0432,-0.1874],[4,0.1607,0.2126],[4,0.1259,0.3918],[4,0.0092,0.0282],[4,-0.0815,-0.0418],[4,0.1742,0.0792],[4,0.1019,0.1012],[4,0.1499,-0.121],[4,-0.0776,0.1979],[4,0.0211,-0.1504],[4,-0.2323,0.0641],[4,0.3653,-0.0716],[4,0.1249,0.0207],[4,-0.0093,0.1453],[4,-0.1418,-0.1756],[4,-0.3125,-0.0635],[4,-0.0447,0.146],[4,0.001,0.1519],[4,0.5478,0.3983],[4,0.1098,-0.2051],[4,-0.0246,0.1101],[4,-0.0957,-0.0375],[4,0.1855,0.0841],[4,-0.2754,-0.5486],[4,0.3369,0.1789],[4,0.1048,0.2703],[4,0.2947,-0.2229],[4,0.096,0.1931],[4,0.0549,-0.4305],[4,-0.3603,0.1494],[4,-0.1197,0.3722],[4,0.091,0.278],[4,0.1421,-0.0587],[5,0.0322,-0.0146],[5,-0.0937,-0.0756],[5,0.0901,-0.0647],[5,0.0118,-0.0525],[5,-0.0248,-0.0823],[5,0.0259,-0.006],[5,0.1882,0.1935],[5,0.119,0.1218],[5,-0.3486,-0.1869],[5,0.0893,0.1172],[5,0.0016,0.1542],[5,-0.0887,0.0342],[5,0.0107,-0.001],[5,-0.1481,-0.1028],[5,0.0843,0.1829],[5,0.0935,0.1985],[5,0.0336,-0.0848],[5,-0.1168,0.3155],[5,0.2419,0.238],[5,-0.1026,0.0379],[5,-0.067,0.0034],[5,-0.1473,-0.1535],[5,-0.2517,-0.2481],[5,-0.0915,0.1315],[5,0.0243,0.1446],[5,0.2456,0.1188],[5,-0.1218,0.2119],[5,0.1524,-0.1359],[5,-0.1145,0.0875],[5,0.1625,0.5221],[5,0.424,-0.2751],[5,0.1793,0.0784],[5,0.1806,-0.3856],[5,-0.6696,-0.0684],[6,0.0941,0.0874],[6,-0.0062,-0.1259],[6,-0.0793,-0.1289],[6,-0.046,-0.1784],[6,0.0791,0.014],[6,0.0362,-0.0599],[6,-0.0054,0.0595],[6,-0.0549,-0.0999],[6,-0.009,-0.007],[6,-0.0066,0.1105],[6,-0.112,0.0022],[6,0.1318,0.1369],[6,-0.1117,0.0662],[6,-0.0659,0.1292],[6,0.3012,-0.1365],[6,-0.1835,-0.2746],[6,0.0832,-0.0532],[6,-0.1491,-0.0411],[6,-0.1219,0.0066],[6,0.0207,-0.0596],[6,-0.1332,-0.1877],[6,-0.0411,0.2461],[6,-0.1593,-0.0222],[6,-0.035,0.0852],[6,-0.1888,0.3258],[6,0.006,0.1115],[6,-0.3071,0.1381],[6,0.1177,-0.1915],[6,-0.0844,-0.0926],[6,0.1857,0.1452],[6,0.2197,0.223],[6,-0.138,-0.114],[6,-0.2331,-0.0248],[6,-0.1002,-0.0745],[6,-0.0655,0.1616],[6,0.0987,0.144],[6,-0.2176,0.3307],[7,-0.0033,0.0282],[7,0.5369,0.522],[7,0.0465,0.0918],[7,0.057,0.0012],[7,-0.2865,-0.3402],[7,0.0324,0.0586],[7,-0.0971,0.0302],[7,-0.1224,0.0813],[7,0.2576,-0.0689],[7,0.1188,-0.1021],[7,-0.471,-0.3654],[7,0.1568,0.108],[7,0.2079,0.217],[7,-0.0916,0.0327],[7,0.0908,0.1619],[7,-0.0914,-0.0334],[7,-0.1033,0.2027],[7,-0.1179,-0.2886],[7,-0.1087,-0.1207],[7,-0.2053,-0.1198],[7,-0.2232,0.0577],[7,-0.1334,-0.3734],[7,0.2274,0.2801]],"k2":[0.267,0.165,0.367,368],"shuffled":[-0.0733,0.0533,-0.0121,-0.005,-0.0574,-0.0213,0.0608,0.0204,-0.0277,-0.0361,0.0451,-0.0251,-0.0314,0.0302,0.064,0.0436,0.0254,0.0191,-0.0237,0.0672,-0.0259,0.0128,0.0617,0.0012,0.0646,-0.0022,-0.033,0.0833,-0.0911,-0.0719,-0.0167,-0.0026,-0.0426,0.0185,-0.0988,-0.0245,-0.1213,-0.0305,0.0201,0.0643,0.0301,0.0646,-0.0475,0.048,0.0624,0.1244,-0.0013,0.0559,-0.0188,0.0147,-0.055,-0.0232,0.079,-0.0234,0.0387,-0.0121,0.0066,-0.0141,-0.0237,-0.0464,0.0597,-0.0195,-0.03,0.0312,-0.0539,-0.0007,0.0007,0.0309,-0.0159,-0.0529,-0.0367,-0.0081,0.0142,-0.0113,-0.0584,0.0231,0.0883,-0.0582,-0.0488,-0.0166,0.006,-0.0418,0.0251,-0.0091,-0.0343,-0.0574,0.018,-0.0358,-0.0412,-0.114,-0.029,-0.0189,0.1102,-0.0376,-0.0329,0.1131,0.0064,0.0987,-0.0963,-0.06,0.0232,-0.0059,0.0573,-0.0067,0.0011,0.0417,-0.0871,0.014,-0.0473,0.0405,-0.0271,-0.0275,-0.0372,-0.0775,-0.0142,-0.0106,0.0988,-0.0948,0.1214,-0.0335,0.0207,0.0263,-0.0477,-0.1159,0.0071,-0.0299,-0.0563,-0.0056,-0.0704,-0.0028,0.082,0.0422,0.0483,-0.0238,0.0586,0.0624,-0.0187,-0.0223,-0.029,0.0064,-0.0707,-0.0525,-0.0244,-0.0778,-0.0518,0.0645,-0.0054,-0.0723,-0.0431,-0.0279,-0.0644,-0.0266,0.0346,0.0108,0.0035,-0.0527,-0.0319,0.0809,-0.0287,0.0349,-0.0117,-0.0246,-0.0084,-0.0385,0.041,0.048,0.0298,0.0294,0.0839,0.1115,-0.0461,0.0305,0.0305,0.0486,0.0177,0.0097,0.0346,-0.0288,-0.0053,0.0207,0.0072,0.0332,0.0056,0.0043,-0.0248,0.0491,0.0446,-0.0074,0.0388,0.0235,0.0258,-0.0447,-0.001,-0.0484,0.036,0.0587,0.0033,-0.0251,-0.0356,0.0024],"without":{"repo":"sympy","k2":[0.162,0.025,0.289,268],"shuffled":[-0.054,-0.1482,0.034,0.0263,0.0473,-0.1251,0.01,0.025,0.0018,-0.0016,-0.011,-0.0214,0.0565,0.0771,0.073,0.0395,-0.0787,-0.0607,-0.0985,-0.0294,-0.0592,0.0451,0.0609,-0.0782,-0.0263,0.1215,0.0236,0.0638,-0.0238,0.0299,0.0322,0.0252,-0.0043,0.0237,0.0688,0.1046,-0.0559,0.0345,0.0064,-0.0765,-0.0462,0.0249,0.0632,0.0164,0.0185,0.0264,-0.095,-0.0572,-0.0119,-0.0146,0.0728,0.0752,0.0498,0.0889,-0.0328,0.0333,0.0505,0.0315,0.0155,0.01,-0.0041,-0.0555,0.0384,-0.0168,-0.0425,0.0519,0.0635,0.0513,0.0308,-0.0336,0.0337,-0.012,0.0312,-0.0878,0.0713,-0.0105,-0.0677,-0.0818,0.0973,0.0176,0.0179,-0.0257,0.0154,-0.0394,-0.0014,-0.0006,0.0322,0.0895,-0.0645,0.0192,-0.0636,-0.0465,0.0721,0.06,-0.0729,0.0047,-0.0068,-0.0548,-0.1137,-0.1298,-0.0286,-0.0272,0.0124,0.0839,0.0103,0.1436,0.0141,-0.0478,0.0833,0.019,-0.1254,-0.0399,-0.1542,0.1198,0.0235,-0.001,-0.1145,-0.0682,0.0147,-0.0094,0.0421,-0.011,-0.0625,-0.0438,-0.0192,-0.1158,-0.0254,-0.1064,-0.0512,0.0389,-0.1244,0.0168,0.0194,0.128,-0.0339,-0.0192,0.0775,-0.0232,-0.0087,0.0093,0.0092,0.0113,0.0662,0.0171,0.0369,-0.0365,0.0218,0.0397,-0.02,-0.0232,-0.0117,-0.0022,0.09,0.0847,0.1165,-0.0356,-0.0114,-0.0157,-0.079,-0.0112,-0.021,0.1222,-0.0267,-0.011,0.0859,-0.0012,-0.0558,0.0094,-0.0567,0.0836,-0.0385,0.1216,0.0137,0.0863,-0.0557,0.0026,0.005,0.0182,-0.1096,0.0284,-0.0126,0.0158,0.0427,-0.0702,0.0595,0.0709,0.125,-0.0667,0.0354,-0.0355,-0.0223,-0.014,0.017,-0.0894,0.0748,0.0341,-0.0693,0.1058,-0.0395,0.0166]},"k1":[0.6456,0.6167,0.002]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const sgn = (v, d = 3) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(d);
+const short = (r) => r.split("/").pop();
+
+// A tooltip over its figure: above the point unless that leaves the figure, and never past its sides.
+function place(fig, tip, text, x, y) {
+  tip.textContent = text; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight, W = fig.clientWidth;
+  tip.style.left = Math.min(Math.max(x, w / 2 + 2), W - w / 2 - 2) + "px";
+  const below = y - h - 10 < 0;
+  tip.style.top = (below ? y + 12 : y - 8) + "px";
+  tip.style.transform = below ? "translate(-50%,0)" : "translate(-50%,-100%)";
+}
+// Point with a mouse, or tap: a tap shows the tip and leaves it until the next tap.
+function hover(fig, tip, show) {
+  const move = (e) => { if (!show(e)) tip.style.display = "none"; };
+  fig.addEventListener("pointermove", move);
+  fig.addEventListener("pointerdown", move);
+  fig.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") tip.style.display = "none"; });
+}
+
+// ---- figures in the head, from the data
+const [k1s, k1n] = D.k1;
+$("f-k1").textContent = `${Math.round((k1s - k1n) * 100)}%`;
+$("f-k2").textContent = sgn(D.k2[0], 2);
+$("f-n").textContent = D.k2[3];
+$("tips").innerHTML = D.repos.map((r) => `${esc(r.repo)} <code>${esc(r.tip)}</code>`).join(", ");
+
+// ---- the eyepiece
+const eye = $("eye"), esvg = eye.querySelector("svg"), etip = eye.querySelector(".tip");
+let ticks = [];
+$("repo").innerHTML = D.repos.map((r, i) => `<option value="${i}">${esc(short(r.repo))}</option>`).join("");
+// django to start: the most visits, and an author's lean there lasts least (its K2 is about zero).
+$("repo").value = String(Math.max(0, D.repos.findIndex((r) => short(r.repo) === "django")));
+$("repo").addEventListener("change", drawEye);
+function drawEye() {
+  const r = D.repos[+$("repo").value], b = r.block;
+  const W = eye.clientWidth, H = eye.clientHeight, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 10;
+  const by = {};
+  for (const [a, g, gap] of b.visits) (by[a] ??= []).push([g, gap]);
+  const authors = Object.keys(by).map(Number).sort((x, y) => x - y), n = authors.length;
+  const span = R * 0.58, X = (v) => cx + Math.max(-1, Math.min(1, v)) * span;
+  const rowH = Math.min(22, Math.max(14, (R * 1.1) / n), (R * 1.5) / n), top = cy + 6 - (rowH * (n - 1)) / 2;
+  const every = rowH < 14 ? 2 : 1;
+  let s = `<defs><radialGradient id="sky"><stop offset="0" stop-color="var(--field)"/><stop offset="1" stop-color="var(--panel)"/></radialGradient><clipPath id="lens"><circle cx="${cx}" cy="${cy}" r="${R - 6}"/></clipPath></defs>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#sky)" stroke="var(--brass)" stroke-width="10"/><circle cx="${cx}" cy="${cy}" r="${R - 8}" fill="none" stroke="var(--brass)" stroke-width="1" opacity=".6"/>`;
+  s += `<g clip-path="url(#lens)">`;
+  for (const k of [-1, -0.5, 0, 0.5, 1]) s += `<line x1="${X(k)}" y1="${cy - R}" x2="${X(k)}" y2="${cy + R}" stroke="var(--wire)" stroke-width="${k ? 0.8 : 1.6}" opacity="${k ? 0.5 : 0.9}"/>`;
+  ticks = [];
+  authors.forEach((a, i) => {
+    const y = top + i * rowH, items = by[a];
+    for (const [, gap] of items) {
+      s += `<line x1="${X(gap)}" y1="${y - rowH * 0.3}" x2="${X(gap)}" y2="${y + rowH * 0.3}" stroke="var(--star)" stroke-width="2.2" stroke-linecap="round"/>`;
+      ticks.push([X(gap), y, `author ${a} here: a visit ${sgn(gap, 2)} from the others`]);
+    }
+    if (items.length > 1) {
+      const m = items.reduce((t, x) => t + x[1], 0) / items.length;
+      s += `<line x1="${X(m)}" y1="${y - rowH * 0.46}" x2="${X(m)}" y2="${y + rowH * 0.46}" stroke="var(--lamp)" stroke-width="3.4" stroke-linecap="round"/>`;
+      ticks.push([X(m), y, `author ${a} here: mean ${sgn(m, 2)} over ${items.length} visits`]);
+    }
+    if (i % every === 0) {
+      const chord = Math.sqrt(Math.max(0, (R - 8) ** 2 - (y - cy) ** 2));
+      s += `<text x="${Math.max(cx - chord + 6, cx - span - 40)}" y="${y + 4.5}" text-anchor="start" class="f" style="font-size:12.5px">${a}</text>`;
+    }
+  });
+  s += `</g>`;
+  const tight = R < 200;
+  s += `<text x="${cx - 8}" y="${cy + R - 30}" text-anchor="end" class="f">${tight ? "← new" : "← new beside"}</text><text x="${cx + 8}" y="${cy + R - 30}" text-anchor="start" class="f">${tight ? "in place →" : "grows in place →"}</text>`;
+  s += `<text x="${cx}" y="${cy - R + (tight ? 28 : 40)}" text-anchor="middle" class="k f">${esc(b.path.split("/").pop())}, ${b.year}</text>`;
+  esvg.innerHTML = s;
+  esvg.setAttribute("aria-label", `${r.repo}: ${b.path} in ${b.year}, ${b.visits.length} visits by ${n} authors, each a row of ticks either side of the centre wire`);
+  $("eyewhat").textContent = `${r.repo}: ${b.path}, ${b.year}. ${b.visits.length} visits by ${n} authors, the most authors of any file and year in this repo.`;
+}
+hover(eye, etip, (e) => {
+  const bb = eye.getBoundingClientRect(), x = e.clientX - bb.left, y = e.clientY - bb.top;
+  let best = null, bd = 10;
+  for (const t of ticks) { const d = Math.hypot(t[0] - x, (t[1] - y) * 0.6); if (d < bd) { bd = d; best = t; } }
+  if (!best) return false;
+  place(eye, etip, best[2], best[0], best[1] - 6);
+  return true;
+});
+
+// ---- the halves: [repo, first half, second half]
+function ranks(v) {
+  const idx = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]), r = new Array(v.length);
+  for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++; for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j) / 2; i = j + 1; }
+  return r;
+}
+function spearman(x, y) {
+  const a = ranks(x), b = ranks(y), n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n;
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < n; i++) { num += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2; }
+  return num / Math.sqrt(da * db);
+}
+let seed = 20261208;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const leftOut = D.without ? D.repos.findIndex((r) => short(r.repo) === D.without.repo) : -1;
+let shuffled = false, without = false, shown = [];
+if (leftOut < 0) $("leave").hidden = true;
+// Deal each repo's second halves out again among its own authors, as the page's null does.
+function deal() {
+  const rows = D.halves.filter((h) => !without || h[0] !== leftOut).map((h) => h.slice());
+  if (shuffled) {
+    const by = {};
+    rows.forEach((h, i) => (by[h[0]] ??= []).push(i));
+    for (const members of Object.values(by)) {
+      const dealt = members.map((i) => rows[i][2]);
+      for (let i = dealt.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [dealt[i], dealt[j]] = [dealt[j], dealt[i]]; }
+      members.forEach((i, k) => { rows[i][2] = dealt[k]; });
+    }
+  }
+  shown = rows;
+}
+const hv = $("halves"), hsvg = hv.querySelector("svg"), htip = hv.querySelector(".tip");
+const lim = 0.85, P = 40;
+const HX = (v) => P + ((Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim)) * (hv.clientWidth - P - 12);
+const HY = (v) => hv.clientHeight - P - ((Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim)) * (hv.clientHeight - P - 12);
+function drawHalves() {
+  const W = hv.clientWidth, H = hv.clientHeight;
+  let s = `<rect x="${P}" y="12" width="${W - P - 12}" height="${H - P - 12}" fill="var(--bg)" stroke="var(--line)"/>`;
+  s += `<line x1="${HX(-lim)}" y1="${HY(-lim)}" x2="${HX(lim)}" y2="${HY(lim)}" stroke="var(--ink3)" stroke-dasharray="4 5"/>`;
+  s += `<line x1="${HX(0)}" y1="12" x2="${HX(0)}" y2="${H - P}" stroke="var(--line)"/><line x1="${P}" y1="${HY(0)}" x2="${W - 12}" y2="${HY(0)}" stroke="var(--line)"/>`;
+  for (const h of shown) {
+    const pick = leftOut >= 0 && h[0] === leftOut;
+    s += `<circle cx="${HX(h[1]).toFixed(1)}" cy="${HY(h[2]).toFixed(1)}" r="3.6" fill="var(--star)" fill-opacity="${pick ? 0.9 : 0.45}" stroke="${pick ? "var(--ink)" : "none"}" stroke-width=".8"/>`;
+  }
+  s += `<text x="${W - 14}" y="${H - P + 26}" text-anchor="end">first half →</text><text x="${P - 8}" y="26" text-anchor="end" transform="rotate(-90 ${P - 8} 26)">second half →</text>`;
+  s += `<text x="${HX(lim) - 6}" y="${HY(lim) + 18}" text-anchor="end">a steady lean</text>`;
+  if (leftOut >= 0 && !without) s += `<text x="${P + 8}" y="30" text-anchor="start">ringed: ${esc(D.without.repo)}</text>`;
+  hsvg.innerHTML = s;
+  const rho = spearman(shown.map((h) => h[1]), shown.map((h) => h[2]));
+  $("rho").textContent = sgn(rho, 3);
+  const k2 = without ? D.without.k2 : D.k2;
+  $("rhoci").textContent = shuffled ? `this shuffle, over ${shown.length} authors` : `95% interval ${sgn(k2[1])} to ${sgn(k2[2])}, over ${k2[3]} authors`;
+  drawStrip(rho);
+}
+hover(hv, htip, (e) => {
+  const bb = hv.getBoundingClientRect(), x = e.clientX - bb.left, y = e.clientY - bb.top;
+  let best = null, bd = 8;
+  for (const h of shown) { const d = Math.hypot(HX(h[1]) - x, HY(h[2]) - y); if (d < bd) { bd = d; best = h; } }
+  if (!best) return false;
+  place(hv, htip, `an author in ${short(D.repos[best[0]].repo)}: ${sgn(best[1], 2)} then ${sgn(best[2], 2)}${shuffled ? " (shuffled)" : ""}`, HX(best[1]), HY(best[2]) - 4);
+  return true;
+});
+function setShuffled(on) {
+  shuffled = on;
+  $("shuffle").setAttribute("aria-pressed", String(on));
+  $("shuffle").textContent = on ? "Shuffle again" : "Shuffle who is who";
+  if (!on && document.activeElement === $("real")) $("shuffle").focus();
+  $("real").hidden = !on;
+  deal(); drawHalves();
+}
+$("shuffle").addEventListener("click", () => setShuffled(true));
+$("real").addEventListener("click", () => setShuffled(false));
+$("leave").addEventListener("click", (e) => { without = !without; e.currentTarget.setAttribute("aria-pressed", String(without)); deal(); drawHalves(); });
+
+// ---- the null strip: 200 shuffles drawn for this page, within each repo, against the real figure
+const sp = $("strip"), ssvg = sp.querySelector("svg");
+function drawStrip(live) {
+  const W = sp.clientWidth, L = 10, R = 10, lo = -0.3, hi = 0.45;
+  const X = (v) => L + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - L - R);
+  const nulls = without ? D.without.shuffled : D.shuffled, real = (without ? D.without.k2 : D.k2)[0];
+  let s = `<line x1="${L}" y1="40" x2="${W - R}" y2="40" stroke="var(--line)"/>`;
+  for (const v of nulls) s += `<line x1="${X(v).toFixed(1)}" y1="30" x2="${X(v).toFixed(1)}" y2="50" stroke="var(--null)" stroke-width="1.2" opacity=".55"/>`;
+  s += `<line x1="${X(real)}" y1="20" x2="${X(real)}" y2="58" stroke="var(--star)" stroke-width="3"/><text x="${X(real)}" y="14" text-anchor="middle" class="k">${sgn(real, 3)}</text>`;
+  if (shuffled) s += `<circle cx="${X(live)}" cy="40" r="5" fill="var(--lamp)"/>`;
+  for (const t of [-0.2, 0, 0.2, 0.4]) s += `<text x="${X(t)}" y="74" text-anchor="middle">${t === 0 ? "0" : sgn(t, 1)}</text>`;
+  const above = nulls.filter((v) => v >= real).length;
+  ssvg.innerHTML = s;
+  ssvg.setAttribute("aria-label", `${nulls.length} shuffles of who is who; ${above} reach the real ${sgn(real, 3)}`);
+  $("stripnote").textContent = `Grey: ${nulls.length} shuffles of who is who within each repo, drawn for this page (not one of the committed tests); ${above} reach the real figure.${shuffled ? " Red: the shuffle shown above." : ""}`;
+}
+
+// ---- K1, repo by repo
+const lo1 = 0.45, hi1 = 0.8, at = (v) => ((v - lo1) / (hi1 - lo1)) * 100;
+$("axis").innerHTML = [0.5, 0.6, 0.7, 0.8].map((t) => `<span style="left:${at(t)}%">${t.toFixed(1)}</span>`).join("");
+const row = (name, s, n, p, pool) => `<div class="dot${pool ? " pool" : ""}"><span>${esc(name)}</span><div class="lane"><b style="left:${at(Math.min(s, n))}%;width:${Math.abs(at(s) - at(n))}%"></b><i class="s" style="left:${at(n)}%"></i><i class="r" style="left:${at(s)}%"></i></div><span>p ${p.toFixed(3)}</span></div>`;
+$("k1").innerHTML = D.repos.map((r) => row(short(r.repo), r.share, r.null, r.p)).join("") + row("The eight", D.k1[0], D.k1[1], D.k1[2], true);
+
+deal();
+const ro = new ResizeObserver(() => { drawEye(); drawHalves(); });
+ro.observe(eye); ro.observe(hv); ro.observe(sp);
+}
+</script>
+</body>
+</html>

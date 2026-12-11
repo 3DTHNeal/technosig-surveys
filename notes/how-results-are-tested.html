@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How results are tested &middot; technosig</title>
+<meta name="description" content="Every lens on this site is a guess, and most guesses are wrong, so each one faces the same four checks before the site says it held. This page explains those checks in plain terms, works one result through all four, and says what the checks cannot catch.">
+<style>
+:root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
+  --dim: #7f9982; --glow: #7dff8a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 16px 64px; }
+p { margin: 0 0 14px; }
+a { color: var(--glow); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+footer { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px;
+  margin-top: 32px; }
+
+main { max-width: 760px; }
+h1 { font-size: 22px; line-height: 1.3; color: var(--glow); margin: 0 0 18px; }
+article > p:first-of-type { color: var(--dim); }
+.deeper { margin: 0 0 22px; padding: 10px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-left: 3px solid var(--glow); border-radius: 6px;
+  font-size: 14px; }
+.deeper span { color: var(--dim); }
+
+.prose h2 { font-size: 17px; letter-spacing: normal; color: var(--glow); font-weight: bold;
+  margin: 36px 0 12px; }
+.prose h3 { font-size: 15px; margin: 24px 0 10px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 0 0 6px; }
+.prose strong { color: #e8f5e9; }
+.prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
+  font: inherit; overflow-wrap: anywhere; }
+.prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
+.prose pre code { padding: 0; }
+.prose .table { overflow-x: auto; margin: 0 0 18px; }
+.prose table { border-collapse: collapse; font-size: 13px; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 5px 12px 5px 0;
+  text-align: left; vertical-align: top; }
+.prose th { color: var(--dim); font-weight: normal; }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+<!-- technosig:nav --><style>
+:root{--tsnav-h:48px}html{scroll-padding-top:calc(var(--tsnav-h) + 8px)}
+.tsnav-bar,.tsnav-sub,.tsnav-cards{--tsnav-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--tsnav-c-watchmaker:light-dark(#2f8a38,#7dff8a);--tsnav-c-fence:light-dark(#3f7a2c,#7cc163);
+--tsnav-c-life:light-dark(#5a2a90,#bf9bff);--tsnav-c-demon:light-dark(#7d6300,#f2da78);
+--tsnav-c-sandpile:light-dark(#b4532d,#f08a5c);--tsnav-c-kinnebrook:light-dark(#2c5aa0,#8fb6ff);
+--tsnav-c-theseus:light-dark(#1f7a72,#6fd8cc)}
+[data-tsnav]{--tsnav-title:700 15px/1.15 var(--tsnav-mono);--tsnav-radius:4px;--tsnav-rule:var(--tsnav-line);--tsnav-rule-h:1px}
+[data-tsnav=home]{color-scheme:dark;--tsnav-bg:#0b0f0c;--tsnav-panel:#111812;--tsnav-ink:#e8f5e9;--tsnav-ink2:#8fab92;
+--tsnav-line:#1f2b21;--tsnav-accent:#7dff8a}
+[data-tsnav=watchmaker]{--tsnav-bg:light-dark(#fafdf8,#0b0f0c);--tsnav-panel:light-dark(#e6eee3,#111812);
+--tsnav-ink:light-dark(#0b190f,#e8f5e9);--tsnav-ink2:light-dark(#364c3c,#8fab92);--tsnav-line:light-dark(#cfdbcb,#1f2b21);
+--tsnav-accent:var(--tsnav-c-watchmaker)}
+[data-tsnav=fence]{--tsnav-bg:light-dark(#ffffff,#0e120e);--tsnav-panel:light-dark(#f3f6ef,#151b14);
+--tsnav-ink:light-dark(#1f1c17,#eee9de);--tsnav-ink2:light-dark(#4a453c,#c4bdae);--tsnav-line:light-dark(#e6e1d6,#263024);
+--tsnav-accent:var(--tsnav-c-fence);--tsnav-title:400 19px/1.1 "Libre Caslon Display",Georgia,serif;--tsnav-radius:3px;
+--tsnav-rule:linear-gradient(var(--tsnav-line) 0 1px,transparent 1px 3px,var(--tsnav-line) 3px 4px);--tsnav-rule-h:4px}
+[data-tsnav=life]{--tsnav-bg:light-dark(#ffffff,#110e17);--tsnav-panel:light-dark(#f7f4fa,#18141f);
+--tsnav-ink:light-dark(#1b1622,#f0ebf7);--tsnav-ink2:light-dark(#4b4356,#bdb3cb);--tsnav-line:light-dark(#e7e2ed,#2b2538);
+--tsnav-accent:var(--tsnav-c-life);--tsnav-title:600 18px/1.1 "IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+--tsnav-radius:999px;--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-life),light-dark(#c8336a,#ff7fa9));--tsnav-rule-h:2px}
+[data-tsnav=demon]{color-scheme:dark;--tsnav-bg:#1e2326;--tsnav-panel:#272d30;--tsnav-ink:#efeee7;--tsnav-ink2:#cfcec6;
+--tsnav-line:#3a4144;--tsnav-accent:#f2da78;--tsnav-title:700 19px/1.1 Alegreya,Georgia,serif;--tsnav-radius:6px;
+--tsnav-rule:#7a5636;--tsnav-rule-h:4px}
+[data-tsnav=sandpile]{--tsnav-bg:light-dark(#efdfba,#16110c);--tsnav-panel:light-dark(#f6ead0,#1e1711);
+--tsnav-ink:light-dark(#2b1f16,#f4e7cd);--tsnav-ink2:light-dark(#584536,#d2c0a0);--tsnav-line:light-dark(#d9c49a,#33281d);
+--tsnav-accent:var(--tsnav-c-sandpile);--tsnav-title:800 18px/1.1 Archivo,system-ui,sans-serif;--tsnav-radius:999px;
+--tsnav-rule:linear-gradient(90deg,#2e2119,#9a5532,#d8964a,#f5dfae);--tsnav-rule-h:3px}
+[data-tsnav=kinnebrook]{--tsnav-bg:light-dark(#fbfbf8,#0c1022);--tsnav-panel:light-dark(#f0f1f4,#12182f);
+--tsnav-ink:light-dark(#141a2e,#eceef6);--tsnav-ink2:light-dark(#3c4460,#bcc3da);--tsnav-line:light-dark(#dcdfe8,#262e4d);
+--tsnav-accent:var(--tsnav-c-kinnebrook);--tsnav-title:600 18px/1.1 Spectral,Georgia,serif;--tsnav-radius:22px;
+--tsnav-rule:light-dark(#9a7424,#c9a24a);--tsnav-rule-h:3px}
+[data-tsnav=theseus]{--tsnav-bg:light-dark(#f4f7fa,#0b2541);--tsnav-panel:light-dark(#e6edf4,#10304f);
+--tsnav-ink:light-dark(#0d2c4f,#eef4fa);--tsnav-ink2:light-dark(#2f4a68,#c4d4e5);--tsnav-line:light-dark(#c9d6e3,#28496e);
+--tsnav-accent:var(--tsnav-c-theseus);--tsnav-title:600 18px/1.1 "Barlow Condensed",Barlow,sans-serif;--tsnav-radius:2px;
+--tsnav-rule:linear-gradient(90deg,var(--tsnav-c-theseus),light-dark(#a8590f,#f2ad5b));--tsnav-rule-h:2px}
+
+.tsnav-bar{position:sticky;top:0;z-index:30;box-sizing:border-box;height:var(--tsnav-h);margin:0;padding:0;
+background:color-mix(in srgb,var(--tsnav-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+backdrop-filter:blur(12px) saturate(1.3);color:var(--tsnav-ink);font:500 13px/1 var(--tsnav-mono);letter-spacing:.02em;
+text-align:left}
+.tsnav-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--tsnav-rule-h);
+background:var(--tsnav-rule);pointer-events:none}
+.tsnav-in{box-sizing:border-box;display:flex;align-items:stretch;gap:clamp(6px,2vw,18px);height:100%;margin:0;
+padding:0 clamp(10px,3vw,24px)}
+.tsnav-bar a,.tsnav-sub a,.tsnav-cards a{text-decoration:none;margin:0;background-image:none}
+.tsnav-bar .tsnav-home{flex:none;display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--tsnav-accent);
+font-weight:700;letter-spacing:.2em}
+.tsnav-saucer{display:block;width:21px;height:12px;flex:none}
+.tsnav-lenses{position:relative;display:flex;align-items:stretch;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;
+overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsnav-lenses::-webkit-scrollbar,.tsnav-sub .tsnav-in::-webkit-scrollbar{display:none}
+.tsnav-bar .tsnav-lens{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:7px;
+padding:0 11px;color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-bar .tsnav-lens:hover,.tsnav-bar .tsnav-lens[aria-current]{color:var(--tsnav-ink)}
+.tsnav-mark{display:block;width:12px;height:12px;flex:none}
+.tsnav-lens[data-mark=watchmaker] .tsnav-mark{color:var(--tsnav-c-watchmaker)}
+.tsnav-lens[data-mark=fence] .tsnav-mark{color:var(--tsnav-c-fence)}
+.tsnav-lens[data-mark=life] .tsnav-mark{color:var(--tsnav-c-life)}
+.tsnav-lens[data-mark=demon] .tsnav-mark{color:var(--tsnav-c-demon)}
+.tsnav-lens[data-mark=sandpile] .tsnav-mark{color:var(--tsnav-c-sandpile)}
+.tsnav-lens[data-mark=kinnebrook] .tsnav-mark{color:var(--tsnav-c-kinnebrook)}
+.tsnav-lens[data-mark=theseus] .tsnav-mark{color:var(--tsnav-c-theseus)}
+.tsnav-lens[aria-current]::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:2px;
+background:var(--tsnav-accent);z-index:1}
+[data-tsnav=watchmaker] .tsnav-lens[aria-current]::after{box-shadow:0 0 10px var(--tsnav-accent),0 0 2px var(--tsnav-accent)}
+[data-tsnav=fence] .tsnav-lens[aria-current]::after{height:4px}
+[data-tsnav=life] .tsnav-lens[aria-current]::after{height:3px;
+background:repeating-linear-gradient(90deg,var(--tsnav-accent) 0 3px,transparent 3px 5px)}
+[data-tsnav=demon] .tsnav-lens[aria-current]::after{height:3px;bottom:7px;border-radius:2px;opacity:.9}
+[data-tsnav=sandpile] .tsnav-lens[aria-current]::after{top:10px;bottom:10px;left:3px;right:3px;height:auto;
+border-radius:999px;background:color-mix(in srgb,var(--tsnav-accent) 22%,transparent);z-index:-1}
+.tsnav-bar .tsnav-methods{position:relative;flex:none;display:flex;align-items:center;gap:7px;padding:0 6px 0 14px;
+color:var(--tsnav-ink2);white-space:nowrap;transition:color .15s}
+.tsnav-methods::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--tsnav-line)}
+.tsnav-bar .tsnav-methods:hover,.tsnav-bar .tsnav-methods[aria-current]{color:var(--tsnav-ink)}
+.tsnav-methods .tsnav-mark{color:var(--tsnav-accent)}
+.tsnav-methods[aria-current]::after{content:"";position:absolute;left:14px;right:6px;bottom:0;height:2px;
+background:var(--tsnav-accent)}
+.tsnav-bar a:focus-visible,.tsnav-sub a:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:-5px;
+border-radius:6px}
+
+.tsnav-sub{position:relative;z-index:2;display:block;margin:0;padding:0;background:var(--tsnav-panel);
+color:var(--tsnav-ink);font:13px/1.3 var(--tsnav-mono);border-bottom:1px solid var(--tsnav-line);text-align:left}
+.tsnav-sub .tsnav-in{position:relative;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:56px;
+padding-top:9px;padding-bottom:9px}
+.tsnav-title{flex:none;display:flex;flex-direction:column;gap:3px;max-width:50ch;margin-right:4px}
+.tsnav-title b{font:var(--tsnav-title);color:var(--tsnav-ink);letter-spacing:0}
+[data-tsnav=sandpile] .tsnav-title b,[data-tsnav=sandpile] .tsnav-card-title{font-stretch:118%}
+.tsnav-title span{font-size:12px;color:var(--tsnav-ink2)}
+.tsnav-group{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;
+scrollbar-width:thin;overscroll-behavior-x:contain;padding-bottom:2px}
+.tsnav-kind{margin-right:2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tsnav-ink2)}
+.tsnav-sub a.tsnav-page{display:inline-flex;align-items:center;box-sizing:border-box;min-height:32px;padding:4px 11px;
+border:1px solid var(--tsnav-line);border-radius:var(--tsnav-radius);background:var(--tsnav-bg);color:var(--tsnav-ink);
+font:inherit;white-space:nowrap;transition:border-color .15s}
+.tsnav-sub a.tsnav-page:hover{border-color:var(--tsnav-accent)}
+.tsnav-sub a.tsnav-page[aria-current]{border-color:var(--tsnav-accent);
+background:color-mix(in srgb,var(--tsnav-accent) 20%,var(--tsnav-bg))}
+
+.tsnav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 30px}
+.tsnav-cards a.tsnav-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;background:var(--tsnav-bg);
+color:var(--tsnav-ink);border:1px solid var(--tsnav-line);border-top:3px solid var(--tsnav-accent);border-radius:8px;
+transition:transform .15s,border-color .15s}
+.tsnav-cards a.tsnav-card:hover{border-color:var(--tsnav-accent);transform:translateY(-2px);text-decoration:none}
+.tsnav-cards a.tsnav-card:focus-visible{outline:2px solid var(--tsnav-accent);outline-offset:3px}
+.tsnav-card-name{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--tsnav-mono);letter-spacing:.14em;
+text-transform:uppercase;color:var(--tsnav-accent)}
+.tsnav-card-title{font:var(--tsnav-title);font-size:20px;color:var(--tsnav-ink)}
+.tsnav-card-q{font-size:13.5px;line-height:1.45;color:var(--tsnav-ink2)}
+.tsnav-card-has{margin-top:auto;padding-top:4px;font:12px/1.3 var(--tsnav-mono);color:var(--tsnav-ink2)}
+
+.shell .topbar{top:var(--tsnav-h)}
+@media (min-width:761px){.shell>.rail{top:var(--tsnav-h);height:calc(100vh - var(--tsnav-h))}}
+@media (min-width:1101px){.shell .detail{top:calc(76px + var(--tsnav-h));max-height:calc(100vh - 96px - var(--tsnav-h))}}
+
+@media (max-width:480px){
+.tsnav-methods-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-bar .tsnav-methods{padding:0 4px 0 12px}}
+@media (max-width:640px){
+.tsnav-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tsnav-lenses{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tsnav-sub .tsnav-in{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:52px}
+.tsnav-group{flex:none;overflow:visible;padding-bottom:0}
+.tsnav-title span{display:none}.tsnav-title b{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
+@media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
+</style><!-- /technosig:nav -->
+</head>
+<body>
+<!-- technosig:nav -->
+<nav class="tsnav-bar" data-tsnav="home" aria-label="technosig"><div class="tsnav-in"><a class="tsnav-home" href="../index.html"><svg class="tsnav-saucer" viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v1H0zM1 3h1v1H1zM3 3h1v1H3zM5 3h1v1H5z" fill="currentColor"/></svg><span class="tsnav-word">TECHNOSIG</span></a><div class="tsnav-lenses tsnav-scroll"><a class="tsnav-lens" data-mark="watchmaker" href="../notes/assembly-theory-on-code.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</a><a class="tsnav-lens" data-mark="fence" href="../explainers/fence.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</a><a class="tsnav-lens" data-mark="life" href="../explainers/life.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</a><a class="tsnav-lens" data-mark="demon" href="../explainers/demon.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</a><a class="tsnav-lens" data-mark="sandpile" href="../explainers/sandpile.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg>sandpile</a><a class="tsnav-lens" data-mark="kinnebrook" href="../explainers/kinnebrook.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 1.3v9.4" stroke="currentColor" stroke-width="1.1"/><circle cx="8.2" cy="5" r="1.2" fill="currentColor"/></svg>kinnebrook</a><a class="tsnav-lens" data-mark="theseus" href="../explainers/theseus.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</a></div><a class="tsnav-methods" href="../methods/index.html"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10v9H1zM1 4.5h10M1 7.5h10M4.5 1.5v9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="tsnav-methods-word">methods</span></a></div></nav>
+<script>for(const s of document.querySelectorAll(".tsnav-scroll")){const a=s.querySelector("[aria-current]");if(a&&s.scrollWidth>s.clientWidth)s.scrollLeft+=a.getBoundingClientRect().left-s.getBoundingClientRect().left-(s.clientWidth-a.offsetWidth)/2}</script>
+<!-- /technosig:nav -->
+<main>
+<article class="prose">
+<h1>How results are tested</h1>
+<p>Every <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> on this site is a guess, and most guesses are wrong, so each one faces the same four checks before the site says it held. This page explains those checks in plain terms, works one result through all four, and says what the checks cannot catch.</p>
+<p>The words in it are defined in the <a href="glossary.html">glossary</a>.</p>
+<h2 id="the-four-checks">The four checks</h2>
+<ol>
+<li><strong>Beat the cheap answer.</strong> Every lens has a rival: the simplest figure that might answer its question as well, such as a line count, how often the code changed, or what a <a class="term" href="glossary.html#compressor" title="A program that shrinks data by finding repetition, here zlib, the method inside gzip; a unit&#x27;s compressed size is a cheap measure of how much it repeats.">compressor</a> like zlib makes of it. A lens that its rival matches has found nothing worth its cost, however interesting the idea.</li>
+<li><strong>Write the prediction down first.</strong> Before reading the data that will judge it, each test&#x27;s prediction, repos, settings and pass marks are committed to git, so a test can&#x27;t be bent to fit what it found. Each write-up names that commit. technosig&#x27;s repository is private, so a reader takes the order on trust.</li>
+<li><strong>Hold repos out.</strong> An idea is shaped on a few repos and then judged on others it has never seen. A result that only holds where it was tuned is fitting, not finding.</li>
+<li><strong>Compare with nothing.</strong> Each figure is set beside what the same test scores when the signal is taken out: data shuffled many times, a figure built from size alone, or a fake date. That is its <a class="term" href="glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> or <a class="term" href="glossary.html#placebo" title="A version of the test with the real signal taken out, such as a figure built from size alone or a fake break year, run to see what the test scores when nothing is there.">placebo</a>, and the real figure has to clear it, not a round number.</li>
+</ol>
+<p>On top of these, figures come with a <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">95% interval</a>, size is taken out of anything that grows with size, and a pooled result is rerun with each repo left out to see whether one repo carries it.</p>
+<h2 id="one-result-through-all-four">One result, through all four</h2>
+<p>The watchmaker&#x27;s symmetry test shows each check at work, and also where passing them stops short of a useful tool.</p>
+<p><strong>The question.</strong> In a run of parallel lines, such as <code>x = p.x</code> then <code>y = p.y</code> then <code>z = p.z</code>, someone pastes a line and forgets to change one token: <code>z = p.y</code>. Can the watchmaker's score tell which line is the <a class="term" href="glossary.html#copy-paste-slip" title="A token copied from a neighbouring line and left unedited in a run of parallel lines, such as x = p.x followed by y = p.x; not a bug that slipped through review.">copy-paste slip</a>? The slips are planted by a script, so this is a simulation: the test knows the right answer for every run.</p>
+<p><strong>The cheap answer.</strong> The <a class="term" href="glossary.html#near-miss-rule" title="The cheap way to find a copy-paste slip: two columns that vary together in every line but one.">near-miss rule</a> sees that one line breaks the pattern, but it can't tell the slipped line from the line it was copied from, so it is right half the time: 50%.</p>
+<p><strong>Shaped, then <a class="term" href="glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held out</a>.</strong> Slips were planted at known commits of four libraries (flask, requests, rich and black) while the score was developed. The prediction, that the score beats the rule overall and on at least four of five new libraries, was committed before click, werkzeug, httpx, attrs and textual were read. It held on all five.</p>
+<p><strong>Against the rival, with an interval.</strong> On 30 of the libraries this site <a class="term" href="glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">surveys</a>, read later with the prediction again committed first, the score picked the slipped line 63.5% of the time against 50.0%. The margin was +13.5 points, with an interval of [+10.1, +17.4]: the whole range is above zero, so chance alone is an unlikely explanation. On the 22 libraries never used before, it was 60.8%. Leaving out any one repo gave a margin between +12.6 and +15.1, so no repo carries it. A second reading, how many repos the score wins in, passed at exactly its threshold on the 30 and failed on the 22 (16 where 18 were needed).</p>
+<p><strong>What it does not show.</strong> The near-miss rule is a weak rival. A rule that always picks the lower of the two flagged lines scores 99.8%, because every planted slip copies from the line above, so the score beats the rule it was set against, not every cheap rule. And real slips are rare: at the tips of those libraries, 38 lines had a repair the score liked, and read by hand, all 38 were intended code. So this is a result about telling two lines apart in a simulation, not a working slip finder. The full account is in <a href="symmetry-breaking.html">Symmetry breaking</a>.</p>
+<p>That last part is the point of the method. A result is reported with the checks it passed and the ones that limit it, side by side.</p>
+<h2 id="what-a-verdict-means">What a verdict means</h2>
+<p>Each result on the site ends in one of four places. On the home page, each lens leads with the label of its main result, and its row gives the rest.</p>
+<ul>
+<li><strong>Held.</strong> It beat its rival and its null on repos held out for it, by the prediction written down first.</li>
+<li><strong>Held, but adds nothing.</strong> It held on its own, but a model already holding the <a class="term" href="glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap measures</a> knows as much, so it would not change what a team does. Several watchmaker results end here.</li>
+<li><strong>Did not hold.</strong> The prediction failed the pass mark written down for it.</li>
+<li><strong>Too little data.</strong> The repos had too few of the events the test needs, such as deletions, moves or authors, to say either way. This is not a failure of the idea, and not a success.</li>
+</ul>
+<h2 id="what-the-checks-cannot-catch">What the checks cannot catch</h2>
+<ul>
+<li><strong>Fixes are found from commit messages.</strong> When a test asks which code a later fix blamed, a fix is a commit whose subject says so. Fixes that don&#x27;t say so are missed, and some that say so aren&#x27;t. See <a href="glossary.html#fix-and-blame">fix and blame</a>.</li>
+<li><strong>Python only, public libraries only.</strong> Every repo is a public Python project, most of them well-kept libraries. Results may not carry over to applications, other languages or private code.</li>
+<li><strong>The code is not public.</strong> technosig is not open source, so these results can&#x27;t be rerun from this site. Each lens&#x27;s page in depth gives every rule, constant and random seed needed to rebuild it, and every figure names the repos and commits it came from.</li>
+<li><strong>One person chose the lenses.</strong> The checks guard each test, but not the choice of which ideas to try. The site publishes every lens it tried, failures included, so the denominator is visible.</li>
+</ul>
+</article>
+<footer>
+<p>Code and names quoted here belong to the repos they come from, under their own licences.
+technosig itself is not open source.</p>
+</footer>
+</main>
+<script id="note" type="application/json">{"title": "How results are tested", "summary": "Every lens on this site is a guess, and most guesses are wrong, so each one faces the same four checks before the site says it held. This page explains those checks in plain terms, works one result through all four, and says what the checks cannot catch."}</script>
+</body>
+</html>

@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -186,8 +187,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <h1>theseus on boto/s3transfer</h1>
 <p>s3transfer was read year by year over 2016-2026: 422 commits that change Python and 134 visits. Its departures in 2023-2026 from its own trend over the years to 2022 (from 2013 at the earliest, and only the years it has), in units of that trend&#x27;s year-to-year scatter: the code a visit adds −0.66. One repo&#x27;s departure is not a test: the tests pool the repos that have one. It first configured GitHub Actions in 2021, black in 2022, ruff in 2024. No commit names a coding agent. The AWS SDK automation account that the bot rule misses makes 8 to 13 of its commits a year from 2023, when the repo had 12 to 46 a year, and 6 of its 134 visits.</p>
 <p>Read in <a href="https://github.com/boto/s3transfer">boto/s3transfer</a> over its whole history to <a href="https://github.com/boto/s3transfer/commit/f6d040a3df06bd06819f8bb74666b5b8358ecbfe"><code>f6d040a</code></a>, its last commit before 2026-12-01.</p>
+<p><strong>What you&#x27;re looking at.</strong> The theseus <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks what changed in a long-lived repo, year by year. Here: did new functions grow more alike in shape in 2023 to 2026, the years since AI assistants became common, beyond each repo's trend? This page describes what it found in one repo, s3transfer; one repo can't test it. Its prediction was written down first and tested on the site's repos with enough history for each test, three of them for this one, and it did not hold: new functions were not shown to grow more alike, the larger contributions seen in ten older repos did not carry over, and one secondary test that passed on three repos is not shown to belong to those years. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="what-it-lists-here">What it lists here</h2>
-<p>The year each tool first appears in the repo&#x27;s year-end snapshot:</p>
+<p>The year each tool first appears in the repo's year-end <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">snapshot</a>:</p>
 <div class="table"><table>
 <thead><tr><th>Tool</th><th class="num">First year</th></tr></thead>
 <tbody>
@@ -229,7 +231,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </table></div>
 <h2 id="how-to-read-it">How to read it</h2>
 <p>The repo read year by year, each year&#x27;s figure set against its own 2013-2022 trend. T1 to T4 are the departures in 2023-2026, in units of that trend&#x27;s scatter: new functions&#x27; shapes, authors&#x27; ways of working, the code a visit adds, and repetition in added code (blank where the repo lacks the years or the volume). <em>Agent</em> counts commits that name a coding agent and <em>2026</em> their share that year; the other columns give the first year of GitHub Actions, black and ruff, of files or guide text for AI, and when half the repo&#x27;s URLs became HTTPS. Agent counts are of commits that change Python and are estimates. In boto3 and botocore an AWS SDK automation account makes most commits from 2018, so their commit and author figures describe it more than people, and it makes some of s3transfer&#x27;s from 2023.</p>
-<p>Across the repos, the larger contributions seen in ten long-lived repos did not carry over (+0.13 [−0.80, +0.87] on 19), and the one test that passed rests on three repos and is not shown to belong to the AI era. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<p>Across the repos, the larger contributions seen in ten long-lived repos did not carry over (+0.13 [−0.80, +0.87] on 19), and the one test that passed rests on three repos and is not shown to belong to the AI <a class="term" href="../notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">era</a>. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
 <h2 id="s3transfer-through-the-other-lenses">s3transfer through the other lenses</h2>
 <p><a href="../s3transfer.html">watchmaker</a>, <a href="../fence/s3transfer.html">fence</a>, <a href="../demon/s3transfer.html">demon</a>, <a href="../sandpile/s3transfer.html">sandpile</a>, <a href="../life/s3transfer.html">life</a>, <a href="../kinnebrook/s3transfer.html">kinnebrook</a>.</p>
 </article>

@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -194,18 +195,18 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>grow</strong>: of the code a commit adds to a file&#x27;s functions, the share that grows functions the file already had. One author extends what is there, another writes a new function beside it. A line changed in place is not growth.</li>
 </ul>
 <p>Grow is a habit that leaves something behind. An author who grows functions in place makes long ones, and one who adds beside them makes many small ones.</p>
-<p>Authors are compared only with others who changed the same file in the same year, and the unit is a visit: an author&#x27;s changes to one file within a week, so a pull request&#x27;s review fixes count once. Each visit&#x27;s grow is taken less the repo&#x27;s mean for visits of its size and kind (a fix or not), and its <em>gap</em> is what is left less the other authors&#x27; mean in that file that year. An author&#x27;s <em>offset</em> is the mean of their gaps: Kinnebrook against Maskelyne, on the same star. Authors are numbered, never named. The story&#x27;s point is that a steady difference is not an error, and a lens that graded people would repeat Maskelyne&#x27;s mistake.</p>
+<p>Authors are compared only with others who changed the same file in the same year, and the <a class="term" href="glossary.html#unit" title="What the watchmaker scores: one function or method, or the code of a file outside its functions.">unit</a> is a visit: an author's changes to one file within a week, so a pull request's review fixes count once. Each visit's grow is taken less the repo's mean for visits of its size and kind (a fix or not), and its <em>gap</em> is what is left less the other authors&#x27; mean in that file that year. An author&#x27;s <em>offset</em> is the mean of their gaps: Kinnebrook against Maskelyne, on the same star. Authors are numbered, never named. The story's point is that a steady difference is not an error, and a <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> that graded people would repeat Maskelyne's mistake.</p>
 <h2 id="the-four-hypotheses">The four hypotheses</h2>
 <div class="table"><table>
 <thead><tr><th></th><th>Hypothesis</th><th>Test</th></tr></thead>
 <tbody>
 <tr><td>K1, primary</td><td><strong>Reproducibility.</strong> More of the spread of grow lies between authors, within a file and year, than when the labels are shuffled</td><td>p below 0.05 over 500 shuffles, pooled over repos</td></tr>
-<tr><td>K2</td><td><strong>Repeatability.</strong> An author&#x27;s offset over the first half of their gaps predicts the second half</td><td>Spearman over authors with ten gaps or more, interval above 0</td></tr>
+<tr><td>K2</td><td><strong>Repeatability.</strong> An author&#x27;s offset over the first half of their gaps predicts the second half</td><td>Spearman over authors with ten gaps or more, <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> above 0</td></tr>
 <tr><td>K3</td><td><strong>Across parts.</strong> An author&#x27;s offset from other files predicts their mean gap in this one</td><td>Spearman over author and file pairs, interval above 0</td></tr>
-<tr><td>K4, the lens</td><td><strong>A function is longer when its lines&#x27; authors grow in place elsewhere</strong>, within files, holding fixed its number of authors and the age of its lines</td><td>Partial Spearman at the tip, interval above 0</td></tr>
+<tr><td>K4, the lens</td><td><strong>A function is longer when its lines&#x27; authors grow in place elsewhere</strong>, within files, holding fixed its number of authors and the age of its lines</td><td><a class="term" href="glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">Partial Spearman</a> at the <a class="term" href="glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a>, interval above 0</td></tr>
 </tbody>
 </table></div>
-<p>K1 alone could be a division of work: one author takes a file&#x27;s features this year, another its fixes. K2 and K3 tell a method from that. An offset that does not last, or does not show in an author&#x27;s other files, was the year&#x27;s work and not the worker. The cheap rival for K4 is the number of hands: a function many people grew is long, whoever they were.</p>
+<p>K1 alone could be a division of work: one author takes a file's features this year, another its fixes. K2 and K3 tell a method from that. An offset that does not last, or does not show in an author's other files, was the year's work and not the worker. The <a class="term" href="glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap rival</a> for K4 is the number of hands: a function many people grew is long, whoever they were.</p>
 <h2 id="libraries-a-small-difference-that-does-not-last">Libraries: a small difference that does not last</h2>
 <p>The hypotheses were written down while the lens was explored on six libraries (requests, flask, click, attrs, rich and black), then committed before eleven more were read: werkzeug, jinja, httpx, starlette, marshmallow, uvicorn, structlog, packaging, pip-tools, cattrs and responses.</p>
 <div class="table"><table>
@@ -260,7 +261,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>It is not a way to find complexity to reduce.</strong> For a function&#x27;s length, the number of people who wrote it counts for eighteen times as much as their habits. The lens stays open as a description of authors. <a href="theseus.html">Ten repos year by year</a> follows its K1 through time, to see whether authors grew more alike after 2023. They did not.</li>
 </ol>
 <h2 id="on-the-site-s-31-repos">On the site&#x27;s 31 repos</h2>
-<p>The four hypotheses were run again on the 31 public libraries the site surveys, with twenty that this lens had not read as the test, and predictions committed first. None passed on the twenty: authors&#x27; share of the spread was 0.506 against 0.496 shuffled, p = 0.248. This is the libraries&#x27; finding again. Those twenty give 39 authors with enough work to compare, against 368 in the eight repos above, so a habit of that size could hide inside their intervals. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
+<p>The four hypotheses were run again on the 31 public libraries the site <a class="term" href="glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">surveys</a>, with twenty that this lens had not read as the test, and predictions committed first. None passed on the twenty: authors' share of the spread was 0.506 against 0.496 shuffled, p = 0.248. This is the libraries' finding again. Those twenty give 39 authors with enough work to compare, against 368 in the eight repos above, so a habit of that size could hide inside their intervals. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
 <h2 id="how-it-was-tested">How it was tested</h2>
 <ul>
 <li><strong>Committed before reading.</strong> The hypotheses were fixed on the six explored libraries, then committed before the eleven were read, and again before the eight.</li>

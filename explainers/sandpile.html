@@ -203,6 +203,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -213,7 +214,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <!-- /technosig:nav -->
 <section class="band">
   <div class="wrap">
-    <div class="kicker">technosig · the sandpile lens</div>
+    <div class="kicker">technosig · the sandpile <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
     <h1>Change comes in runs, mostly by season, and the runs predict nothing reliable</h1>
     <p class="lede">Drop grains on a sandpile one at a time: most do nothing, and a few set off an avalanche. In a library's history a commit is a grain, and a function touched again within ten commits has toppled. Touches do come in runs. But most of that is a function's busy season, and how often it was touched says nearly everything its runs do.</p>
     <div class="hero">
@@ -248,7 +249,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
           <tr><td>The cell it lands on</td><td>Each function the commit touched</td></tr>
           <tr><td>A cell that topples onto its neighbours</td><td>A follow-up: the same function touched again within the next 10 commits</td></tr>
           <tr><td>An avalanche</td><td>A run of touches, each within 10 commits of the one before</td></tr>
-          <tr><td>The pile</td><td>The functions of the call graph at a snapshot near 2022-01-01, followed to late 2026</td></tr>
+          <tr><td>The pile</td><td>The functions of the call graph at a <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">snapshot</a> near 2022-01-01, followed to late 2026</td></tr>
         </tbody>
       </table>
     </div>
@@ -270,13 +271,13 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap two">
     <div>
       <h2>In six libraries, the season explains the runs</h2>
-      <p>Follow-ups beat a random order in all six libraries, clearly in click and black. Against the blocks of 50, only rich and black show more than their seasons explain. Each null is 200 draws; p is the share of draws with as many follow-ups or more.</p>
+      <p>Follow-ups beat a random order in all six libraries, clearly in click and black. Against the blocks of 50, only rich and black show more than their seasons explain. Each <a class="term" href="../notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> is 200 draws; p is the share of draws with as many follow-ups or more.</p>
       <div class="key" style="margin-bottom:4px"><span><i class="d" style="--c:var(--accent)"></i>as it happened</span><span><i class="d" style="--c:var(--ink3)"></i>any order</span><span><i class="d" style="--c:var(--fall)"></i>blocks of 50</span></div>
       <div class="fig chart" id="six" role="img" aria-label="Follow-ups per touch for six libraries, as they happened and under two nulls"></div>
     </div>
     <div>
       <h2>And the runs predict nothing reliable that churn doesn't</h2>
-      <p>The followed commits were cut in half. A function's excess is its first-half follow-ups less what the block null gives it. With first-half touches and its size held fixed, excess predicts neither touches nor fixing touches in the second half. Churn alone, how often a function was touched, carries over.</p>
+      <p>The followed commits were cut in half. A function's excess is its first-half follow-ups less what the block null gives it. With first-half touches and its size held fixed, excess predicts neither touches nor fixing touches in the second half. <a class="term" href="../notes/glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">Churn</a> alone, how often a function was touched, carries over.</p>
       <div class="fig chart short" id="forest" role="img" aria-label="Partial correlations with 95% intervals: excess against later touches and fixes, both crossing zero, and churn against later touches, well above it"></div>
     </div>
   </div>
@@ -294,7 +295,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     </div>
     <div>
       <h2>How it was tested</h2>
-      <p>Six libraries, snapshots near 2022-01-01 to tips in late 2026: requests <code>17e6e27</code>, flask <code>660994e</code>, click <code>051d57c</code>, attrs <code>c162c78</code>, rich <code>aa4546a</code>, black <code>4f5268a</code>. Both hypotheses were written into the script before the history was read, though not committed first, and all six had been read by earlier experiments, so this is exploratory. Correlations are partial Spearman, functions resampled within library, pooled by function count; fixes are read from commit subjects, in the four libraries with at least five fixed functions.</p>
+      <p>Six libraries, snapshots near 2022-01-01 to tips in late 2026: requests <code>17e6e27</code>, flask <code>660994e</code>, click <code>051d57c</code>, attrs <code>c162c78</code>, rich <code>aa4546a</code>, black <code>4f5268a</code>. Both hypotheses were written into the script before the history was read, though not committed first, and all six had been read by earlier experiments, so this is exploratory. Correlations are <a class="term" href="../notes/glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">partial Spearman</a>, functions resampled within library, pooled by function count; fixes are read from commit subjects, in the four libraries with at least five fixed functions.</p>
     </div>
   </div>
 </section>

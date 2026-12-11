@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -186,12 +187,13 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <h1>fence on annotated-types/annotated-types</h1>
 <p>fence could read no call of a function with a defaulted parameter in annotated-types, so it has nothing to list here.</p>
 <p>Read in <a href="https://github.com/annotated-types/annotated-types">annotated-types/annotated-types</a> from <a href="https://github.com/annotated-types/annotated-types/commit/03b79a51d10610d93b9c081e024d935e372e33bb"><code>03b79a5</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/annotated-types/annotated-types/commit/96eef3cb9a8f06804d2f61f465d20212af6ee90e"><code>96eef3c</code></a>, its last before 2026-12-01.</p>
+<p><strong>What you&#x27;re looking at.</strong> The fence <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks whether code nobody uses is what a library takes down. Here it reads defaulted parameters: is one that no call passes removed more often than one that code passes? This page describes what it found in one repo, annotated-types; one repo can't test it. Its prediction was written down first and tested on 30 of the site's repos, and it was not supported: only two parameters nobody passed were removed, too few to judge. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="the-figures">The figures</h2>
 <h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>annotated-types</th></tr></thead>
 <tbody>
-<tr><td>Tip</td><td><code>96eef3c</code></td></tr>
+<tr><td><a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">Tip</a></td><td><code>96eef3c</code></td></tr>
 <tr><td>Funcs</td><td>0</td></tr>
 <tr><td>never</td><td>0</td></tr>
 <tr><td>tests</td><td>0</td></tr>
@@ -203,7 +205,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </tbody>
 </table></div>
 <h2 id="how-to-read-it">How to read it</h2>
-<p>Each function&#x27;s parameters that have a default, at the snapshot and at the tip, sorted by how the repo&#x27;s own calls use them: <code>never</code> (no call passes it), <code>same</code> (every call passes the same value), <code>varied</code>, and <code>tests</code> (only tests pass it). The parameters nobody passes at the tip are the lens&#x27;s list: candidates for a maintainer&#x27;s look, not fences to take down, since a public parameter is often there for the library&#x27;s users. A function counts as private when any part of its path starts with an underscore, so the private count is an upper bound: pytest and httpx re-export such modules as their public API.</p>
+<p>Each function&#x27;s parameters that have a default, at the snapshot and at the tip, sorted by how the repo&#x27;s own calls use them: <code>never</code> (no call passes it), <code>same</code> (every call passes the same value), <code>varied</code>, and <code>tests</code> (only tests pass it). The parameters nobody passes at the tip are the lens's list: <a class="term" href="../notes/glossary.html#candidate" title="A unit a survey lists because it stands out among units of its size in the same repo: a place to start reading, not a finding.">candidates</a> for a maintainer's look, not fences to take down, since a public parameter is often there for the library's users. A function counts as private when any part of its path starts with an underscore, so the private count is an upper bound: pytest and httpx re-export such modules as their public API.</p>
 <p>Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
 <h2 id="annotated-types-through-the-other-lenses">annotated-types through the other lenses</h2>
 <p><a href="../annotated-types.html">watchmaker</a>, <a href="../demon/annotated-types.html">demon</a>, <a href="../kinnebrook/annotated-types.html">kinnebrook</a>, <a href="../theseus/annotated-types.html">theseus</a>.</p>

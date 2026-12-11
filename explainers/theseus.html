@@ -211,6 +211,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -223,13 +224,13 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="kicker">technosig · the theseus lens</div>
+        <div class="kicker">technosig · the theseus <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
         <h1>Every plank replaced, and no drift toward uniform code</h1>
         <p class="lede">The Athenians kept Theseus's ship for centuries, fitting a new timber whenever an old one rotted. A Python repo that has lived twenty years is that ship. Here each of ten such repos is a strake, each year a plank, shaded by how far that year sits from the repo's own trend over 2013 to 2022. If AI assistants made code more uniform, the bow would turn one colour.</p>
       </div>
       <div class="figs">
         <div class="fig2"><b>0 of 3</b><span>measures of more uniform code moved after 2023: not the shape of new functions, not how a file's authors work, not how repetitive added code is</span></div>
-        <div class="fig2" style="--tone:var(--above)"><b id="t3fig">+0.91</b><span>scatters above trend for contributions, about a line larger: the one prediction that held, its estimate above every placebo year's</span></div>
+        <div class="fig2" style="--tone:var(--above)"><b id="t3fig">+0.91</b><span>scatters above trend for contributions, about a line larger: the one prediction that held, its estimate above every <a class="term" href="../notes/glossary.html#placebo" title="A version of the test with the real signal taken out, such as a figure built from size alone or a fake break year, run to see what the test scores when nothing is there.">placebo</a> year's</span></div>
         <div class="fig2"><b>10</b><span>repos read year by year, from cpython's 1990 to the tips of December 2026</span></div>
       </div>
     </div>
@@ -245,7 +246,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
       </div>
       <div class="fig stations" id="stations"><svg role="img" aria-label="Station plot: the pooled break at 2023 with its interval and each repo's own, against the seven placebo breaks and the break at each repo's first formatter"></svg><div class="tip"></div></div>
     </div>
-    <p class="kicker" style="margin-top:10px">Tap or point at a plank or a dot to read it. A scatter is the typical distance of a repo's 2013-2022 years from their own straight line. Planks from 2023 are read against that line carried past its last year, so they stray further by chance alone: the planks show where to look, and the plot under the keel, which pools the ten and sets the era beside the placebo years, is the test.</p>
+    <p class="kicker" style="margin-top:10px">Tap or point at a plank or a dot to read it. A scatter is the typical distance of a repo's 2013-2022 years from their own straight line. Planks from 2023 are read against that line carried past its last year, so they stray further by chance alone: the planks show where to look, and the plot under the keel, which pools the ten and sets the <a class="term" href="../notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">era</a> beside the placebo years, is the test.</p>
   </div>
 </section>
 
@@ -254,7 +255,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     <div>
       <h2>From the ship to a repo</h2>
       <p>The puzzle is about identity, but it carries a plainer observation. A plank fitted a century later was cut by other hands with other tools, and its grain shows it. Read in the order they were fitted, the planks date the changes in the yard. The lens never asks whether the repo is still the same repo. It asks whether the yard changed, and when.</p>
-      <p>Each repo's baseline is a straight line through its years 2013 to 2022. A year's departure is how far it sits off that line, in units of the line's own scatter, and the era's departure is the mean over 2023 to 2026. The ten are pooled as a mean, with an interval from resampling repos. All of it was written down before the ten were read.</p>
+      <p>Each repo's baseline is a straight line through its years 2013 to 2022. A year's departure is how far it sits off that line, in units of the line's own scatter, and the era's departure is the mean over 2023 to 2026. The ten are pooled as a mean, with an <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> from resampling repos. All of it was written down before the ten were read.</p>
     </div>
     <div class="scroll">
       <table class="stack">
@@ -296,7 +297,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
       <ul class="care">
         <li><strong>The step rests partly on cpython.</strong> Its median visit grew 8 lines every year from 2016 to 2022 and 9 from 2023, and because its baseline barely varied, that one line counts as three scatters. Without cpython the pooled break is +0.66 [+0.03, +1.33]; over 2023 to 2025 alone it is +0.71 [−0.03, +1.48].</li>
         <li><strong>The formatters overlap it.</strong> For five of the ten, the first year with black or ruff is 2023 or later, so the two can't be fully told apart. The rival's own break, +0.61 [−0.09, +1.30], is drawn beside the era's.</li>
-        <li><strong>Uniform text is not uniform structure.</strong> Formatters already make the text of code alike, and these measures read past it, to length, branching, comments and compression. A drift toward the same names, idioms or library calls would not show in them, so the null says structure varies as it did, not that nothing became more alike.</li>
+        <li><strong>Uniform text is not uniform structure.</strong> Formatters already make the text of code alike, and these measures read past it, to length, branching, comments and compression. A drift toward the same names, idioms or library calls would not show in them, so the <a class="term" href="../notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> says structure varies as it did, not that nothing became more alike.</li>
         <li><strong>The placebo test compares estimates.</strong> T3's +0.91 is above every placebo year's, but its interval reaches down to +0.18, below the largest placebo, +0.35, and the earliest placebos rest on seven or eight repos rather than ten.</li>
         <li><strong>The step can't be laid on agents.</strong> Commits naming an AI agent are a 2026 event, three years into the era, and cpython's step came two years before its first.</li>
       </ul>

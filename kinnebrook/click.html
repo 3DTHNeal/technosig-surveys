@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -184,8 +185,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>kinnebrook on pallets/click</h1>
-<p>click has 1,319 commits that change Python, 321 author visits and 119 authors, and 221 of the visits share a file and year with another author; it was read by this lens before this run. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.703 vs 0.710, p = 0.595; one repo&#x27;s p is not a test, which pools the twenty. 3 authors have the ten gaps needed to compare halves, and 2 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A2 −0.045 (26); A3 +0.042 (27). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): +0.151 (15).</p>
+<p>click has 1,319 commits that change Python, 321 author visits and 119 authors, and 221 of the visits share a file and year with another author; it was read by this <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> before this run. Authors' share of the spread in how they grow code, against shuffled labels (K1): 0.703 vs 0.710, p = 0.595; one repo's p is not a test, which pools the twenty. 3 authors have the ten gaps needed to compare halves, and 2 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A2 −0.045 (26); A3 +0.042 (27). These are measured offsets, not shown to be habits. Within files, function length against its authors' leans (K4): +0.151 (15).</p>
 <p>Read in <a href="https://github.com/pallets/click">pallets/click</a> over its whole history to <a href="https://github.com/pallets/click/commit/08b803cf32ceb2ae6a772c62d5da42757a897d44"><code>08b803c</code></a>, its last commit before 2026-12-01.</p>
+<p><strong>What you&#x27;re looking at.</strong> The kinnebrook lens asks whether each author has a steady way of adding code, growing the functions a file already has or writing new ones beside them. Here: do authors differ in this more than shuffling who wrote what gives? This page describes what it found in one repo, click; one repo can&#x27;t test it. Its prediction was written down first and tested on the 20 of the site&#x27;s repos it had not read before, and none of its four predictions held there: those repos have too few authors with enough work to see a habit. Across all 31, including repos it had read before, its first test does pass, which describes them but tests nothing. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="the-figures">The figures</h2>
 <h3 id="the-survey-what-the-lens-lists-for-each-repo">The survey: what the lens lists for each repo</h3>
 <div class="table"><table>

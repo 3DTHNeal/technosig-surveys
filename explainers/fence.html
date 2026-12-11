@@ -228,6 +228,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -240,11 +241,11 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="kicker">technosig · the fence lens</div>
+        <div class="kicker">technosig · the fence <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
         <h1>Most of what a library deletes was still in use</h1>
         <p class="lede">Chesterton's fence says: don't take a fence down until you know why it was put up. In the full histories of 17 Python libraries, between two thirds and four fifths of the functions deleted still had a reason on record. Something in the library called them the commit before.</p>
       </div>
-      <div class="big" aria-live="polite"><b id="bigPct">66%</b><span id="bigCap">of the functions the five held-out libraries deleted were still being called</span></div>
+      <div class="big" aria-live="polite"><b id="bigPct">66%</b><span id="bigCap">of the functions the five <a class="term" href="../notes/glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held-out</a> libraries deleted were still being called</span></div>
     </div>
     <div class="fig scene" id="scene" role="img" aria-label="A picket fence of fifty pickets across a meadow. Worn paths lead to the pickets whose functions were still called; grass grows round the rest."></div>
     <div class="toggles" role="group" aria-label="Which libraries" id="groups"></div>
@@ -329,14 +330,14 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     <div>
       <h2>How it was tested</h2>
       <p>Hypotheses and scripts were committed before the five held-out libraries were read (werkzeug, jinja, httpx, starlette, marshmallow), and again before six no experiment had read (uvicorn, structlog, packaging, pip-tools, cattrs, responses). A deleted function is judged in the commit just before it went, when it sits at module level, its name is defined once and it has no decorator: about half of the deletions.</p>
-      <p>Odds ratios are Mantel-Haenszel within strata of library, reading and public or private name; intervals resample readings within each library. Folders such as <code>scripts</code> count as code, files today's Python can't parse are skipped, and methods are left out.</p>
+      <p>Odds ratios are Mantel-Haenszel within strata of library, reading and public or private name; <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">intervals</a> resample readings within each library. Folders such as <code>scripts</code> count as code, files today's Python can't parse are skipped, and methods are left out.</p>
     </div>
   </div>
 </section>
 
 <footer class="band">
   <div class="wrap">
-    <p>The fence's paths and the yearly counts are drawn from the census itself, run over the libraries' public histories to tips from 2025 and 2026. The other figures are from the note <a href="../notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>, which lists every tip and interval. technosig is not open source, but <a href="../notes/fence-in-depth.html">Fence in depth</a> gives every rule, constant and seed needed to rebuild these runs, and <a href="../methods/index.html#fence">Methods, side by side</a> sets its method beside the other lenses'.</p>
+    <p>The fence's paths and the yearly counts are drawn from the census itself, run over the libraries' public histories to tips from 2025 and 2026. The other figures are from the note <a href="../notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>, which lists every <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a> and interval. technosig is not open source, but <a href="../notes/fence-in-depth.html">Fence in depth</a> gives every rule, constant and seed needed to rebuild these runs, and <a href="../methods/index.html#fence">Methods, side by side</a> sets its method beside the other lenses'.</p>
   </div>
 </footer>
 

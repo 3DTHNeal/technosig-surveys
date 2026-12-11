@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -191,7 +192,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <p>Plutarch&#x27;s ship of Theseus was kept in Athens, and as its timbers rotted each was replaced, until the philosophers argued whether it was still the same ship. A repo that has lived twenty years is that ship: every plank replaced, by different hands, with different tools. Read year by year, a change in how the planks are cut can be dated.</p>
 <p>The question was put this way: at some point in recent years AI became the norm in writing code. Does the transition show, as a drift toward more uniform implementations, or toward uniform flavours, such as larger contributions? And outside that window, do other drifts line up with large changes in technology or with vulnerabilities: HTTPS everywhere, OAuth, the end of the thumb drive?</p>
 <h2 id="what-was-read">What was read</h2>
-<p>Every commit without merges that changed Python, in each of ten repos, up to the tip of 2026-12-08:</p>
+<p>Every commit without merges that changed Python, in each of ten repos, up to the <a class="term" href="glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a> of 2026-12-08:</p>
 <div class="table"><table>
 <thead><tr><th>Repo</th><th>Tip</th><th>Years</th><th>Commits</th><th class="num">Touches measured</th></tr></thead>
 <tbody>
@@ -218,7 +219,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </ul>
 <p>At each year&#x27;s end, the code as it stood is read for HTTP and HTTPS links, OAuth, certificate checks turned off, weak and strong hashes, unsafe loads, Python 2 idioms, new syntax and the like, and the files for the tools in use: CI services, formatters and linters, Dependabot, a security policy, files written for AI agents, and contributing guides that mention AI. Before 2013 a large share of these repos&#x27; Python was Python 2, which gives no figures from its syntax, so the early years are thin.</p>
 <h2 id="the-hypotheses">The hypotheses</h2>
-<p>Written down before the ten were read. The AI era is 2023 to 2026, the first full years after ChatGPT and Copilot&#x27;s general release. For each repo, a series&#x27; baseline is a straight line fitted to 2013-2022, and its <em>departure</em> is the mean over 2023-2026 of what is left after the line, in units of the baseline&#x27;s own scatter. Departures are pooled as a mean over the ten, with an interval from resampling repos.</p>
+<p>Written down before the ten were read. The AI <a class="term" href="glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">era</a> is 2023 to 2026, the first full years after ChatGPT and Copilot's general release. For each repo, a series' baseline is a straight line fitted to 2013-2022, and its <em>departure</em> is the mean over 2023-2026 of what is left after the line, in units of the baseline's own scatter. Departures are pooled as a mean over the ten, with an <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> from resampling repos.</p>
 <div class="table"><table>
 <thead><tr><th></th><th>Prediction</th><th>Pooled departure</th><th></th></tr></thead>
 <tbody>
@@ -226,7 +227,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td><strong>T2</strong></td><td>Authors who share a file grow more alike in method</td><td>−0.01 [−0.85, +0.87]</td><td><strong>Fails</strong></td></tr>
 <tr><td><strong>T3</strong></td><td>Contributions grow larger: a visit adds more code lines</td><td><strong>+0.91 [+0.18, +1.70]</strong></td><td><strong>Passes</strong></td></tr>
 <tr><td><strong>T4</strong></td><td>Added code repeats itself more</td><td>+0.03 [−0.53, +0.68]</td><td><strong>Fails</strong></td></tr>
-<tr><td><strong>T5</strong></td><td>The break is the AI era&#x27;s: larger than every placebo break from 2013 to 2019</td><td>T3&#x27;s +0.91 against placebos from −0.29 to +0.35</td><td><strong>Passes</strong>, for T3</td></tr>
+<tr><td><strong>T5</strong></td><td>The break is the AI era's: larger than every <a class="term" href="glossary.html#placebo" title="A version of the test with the real signal taken out, such as a figure built from size alone or a fake break year, run to see what the test scores when nothing is there.">placebo</a> break from 2013 to 2019</td><td>T3&#x27;s +0.91 against placebos from −0.29 to +0.35</td><td><strong>Passes</strong>, for T3</td></tr>
 </tbody>
 </table></div>
 <p>The rival, named in advance, was the formatters: black from 2018 and ruff from 2022 make code more uniform with no AI in the loop. Departures taken at each repo&#x27;s first year with black or ruff give +0.61 [−0.09, +1.30] for T3, and none that clears zero for the others.</p>
@@ -260,7 +261,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>Vulnerabilities show in what commits talk about, not in the code.</strong> Commit subjects about SSL, TLS, HTTPS or certificates peak in 2013-2014, the years of the Snowden disclosures, Heartbleed and Python&#x27;s move to verify certificates by default: 6% of pip&#x27;s commits in 2013, about 2% of cpython&#x27;s. The code shows no break: strong hashes overtook weak ones at different times in each repo, disabled certificate checks stay rare, and nothing moves at Log4Shell or the xz backdoor.</li>
 <li><strong>Security in commit subjects is django&#x27;s alone</strong>: from 0.2% in 2017 to 9.5% in 2026, against under half a percent in the other nine.</li>
 <li><strong>OAuth is not something these libraries do.</strong> It shows in pandas and pytest for some years and hardly anywhere else.</li>
-<li><strong>The thumb drive leaves no trace, as expected.</strong> Code that fetches data over the network holds steady from 2004 to 2026. These libraries never read removable media, so the null says nothing about the thumb drive&#x27;s decline.</li>
+<li><strong>The thumb drive leaves no trace, as expected.</strong> Code that fetches data over the network holds steady from 2004 to 2026. These libraries never read removable media, so the <a class="term" href="glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> says nothing about the thumb drive's decline.</li>
 <li><strong>Around 2013 is the other turning point</strong>: the number of authors, the effective number of authors and the share of code that parses as Python 3 break between 2011 and 2015, most often at 2013, and commits per year peaked in 2013.</li>
 </ul>
 <h2 id="what-this-says">What this says</h2>
@@ -271,7 +272,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>The agents&#x27; own effect is the next measure.</strong> With 2026&#x27;s named agent commits, six repos have enough to compare with the same authors&#x27; other work, and another year will show whether the step grows.</li>
 </ol>
 <h2 id="on-the-site-s-31-repos">On the site&#x27;s 31 repos</h2>
-<p>The same tests were run on the 31 public libraries the site surveys, with predictions committed first. The ten&#x27;s one pass did not carry over: contributions departed from trend by +0.13 [−0.80, +0.87] on 19 repos, and every placebo year departed more. One test passed as written, authors&#x27; ways of working growing more alike, but on three repos only, and a placebo year measured on pytest alone fell further, so it is not shown to belong to the era. Most of these libraries are too small for the yearly minimums, and only three or four have the volume for the tests on structure. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
+<p>The same tests were run on the 31 public libraries the site <a class="term" href="glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">surveys</a>, with predictions committed first. The ten's one pass did not carry over: contributions departed from trend by +0.13 [−0.80, +0.87] on 19 repos, and every placebo year departed more. One test passed as written, authors' ways of working growing more alike, but on three repos only, and a placebo year measured on pytest alone fell further, so it is not shown to belong to the era. Most of these libraries are too small for the yearly minimums, and only three or four have the volume for the tests on structure. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
 <h2 id="how-it-was-tested">How it was tested</h2>
 <ul>
 <li><strong>Committed before reading.</strong> The hypotheses, the series, the timeline of technology events and the ten repos were written down before the code read any of them, and the results were added below them without changing them.</li>

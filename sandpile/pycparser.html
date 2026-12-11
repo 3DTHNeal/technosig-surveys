@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -184,8 +185,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>sandpile on eliben/pycparser</h1>
-<p>Over the window, the functions sandpile follows in pycparser were touched 1,391 times, and 55 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.395: the shuffle finds no runs beyond what the season gives, so the list below may rank noise around the null. The file with the most follow-ups over the null is <code>pycparser/c_parser.py</code> +5.4 (254) (in brackets, its touches); the function with the most is <code>CParser.p_decl_body</code> +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
+<p>Over the window, the functions sandpile follows in pycparser were touched 1,391 times, and 55 had enough touches to test. Against a shuffle that keeps the season, its <a class="term" href="../notes/glossary.html#p-value" title="The chance of a figure at least this large if only the null were at work; a block p is one from shuffling in blocks that keep the season.">block p</a> is 0.395: the shuffle finds no runs beyond what the season gives, so the list below may rank noise around the <a class="term" href="../notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a>. The file with the most follow-ups over the null is <code>pycparser/c_parser.py</code> +5.4 (254) (in brackets, its touches); the function with the most is <code>CParser.p_decl_body</code> +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
 <p>Read in <a href="https://github.com/eliben/pycparser">eliben/pycparser</a> from <a href="https://github.com/eliben/pycparser/commit/f5ca0284e2c1c9ac2a5be45735735f2f287073cc"><code>f5ca028</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/eliben/pycparser/commit/c1f7fe5a5902d8d1d23bb9151f50712e885fd50e"><code>c1f7fe5</code></a>, its last before 2026-12-01.</p>
+<p><strong>What you&#x27;re looking at.</strong> The sandpile <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks whether a change settles or sets off more. Here: do a function's runs of follow-up changes predict how often it is touched later, beyond <a class="term" href="../notes/glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">churn</a>? This page describes what it found in one repo, pycparser; one repo can't test it. Its prediction was written down first and tested on the 11 of the site's repos with 20 or more functions to test, and it did not hold: the runs were not shown to predict later touches beyond churn. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="what-it-lists-here">What it lists here</h2>
 <p>The functions with the most follow-ups over the block null:</p>
 <div class="table"><table>

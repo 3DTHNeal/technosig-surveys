@@ -311,6 +311,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body class="dp">
@@ -324,7 +325,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <div class="dp-grid"><div class="dp-headin">
 <p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="3.2" r="1.3" fill="currentColor"/><circle cx="4.4" cy="6" r="1.3" fill="currentColor"/><circle cx="7.6" cy="6" r="1.3" fill="currentColor"/><circle cx="2.8" cy="8.8" r="1.3" fill="currentColor"/><circle cx="6" cy="8.8" r="1.3" fill="currentColor"/><circle cx="9.2" cy="8.8" r="1.3" fill="currentColor"/></svg><span>Bak&#x27;s sandpile</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
 <h1>Sandpile in depth: avalanches of change, rebuilt from the commits up</h1>
-<p class="dp-summary">The sandpile lens reads a function touched again within ten commits as a grain that set off an avalanche, and asks whether those runs say where change will come next; this page gives every rule, constant and statistic needed to rebuild it and get the same figures. Touches do come in runs, but mostly by season, and where there is more than the season it adds little or nothing to what a plain count of touches predicts.</p>
+<p class="dp-summary">The sandpile <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> reads a function touched again within ten commits as a grain that set off an avalanche, and asks whether those runs say where change will come next; this page gives every rule, constant and statistic needed to rebuild it and get the same figures. Touches do come in runs, but mostly by season, and where there is more than the season it adds little or nothing to what a plain count of touches predicts.</p>
 <p class="dp-facts"><span>36 min read</span><span>10 sections</span><span>12 code blocks</span><span>14 tables</span></p>
 <nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-the-theory-breaks-down">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../explainers/sandpile.html">The explainer</a><a class="dp-out" href="../methods/index.html#sandpile">Methods compared</a></nav>
 </div></div>
@@ -379,7 +380,7 @@ a quieter pile     the same grain               after 1 toppling
 <div class="table"><table>
 <thead><tr><th>On the sand table</th><th>In a library&#x27;s history</th></tr></thead>
 <tbody>
-<tr><td>The grid</td><td>The functions of the library&#x27;s call graph at a snapshot, followed forward</td></tr>
+<tr><td>The grid</td><td>The functions of the library's call graph at a <a class="term" href="glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">snapshot</a>, followed forward</td></tr>
 <tr><td>A grain dropped</td><td>A first-parent commit after the snapshot that changed a <code>.py</code> file</td></tr>
 <tr><td>The cell it lands on</td><td>Each followed function whose lines the commit&#x27;s diff overlaps: a touch</td></tr>
 <tr><td>A toppling</td><td>A follow-up: the same function touched again within the next 10 commits</td></tr>
@@ -504,7 +505,7 @@ s.end = max(s.start, new_line(s.end, hunks, True))</code></pre>
 </table></div>
 <p>A merge&#x27;s subject is often <code>Merge pull request #… from &lt;branch&gt;</code>, so the word can come from the branch&#x27;s name. Of rich&#x27;s 77 fixing commits, 63 are merges matched that way. Flask&#x27;s merges rarely are: 2 of its 15.</p>
 <h2 id="the-computation-step-by-step">The computation, step by step</h2>
-<p>The constants are a window W = 10 commits, blocks of B = 50 commits, 200 draws per null, 500 bootstrap rounds, and one random generator seeded with 20261118.</p>
+<p>The constants are a window W = 10 commits, blocks of B = 50 commits, 200 draws per <a class="term" href="glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a>, 500 <a class="term" href="glossary.html#bootstrap" title="A way to get an interval by redrawing the data at random with replacement, such as a repo&#x27;s commits, many times and recomputing the figure on each draw.">bootstrap</a> rounds, and one random generator seeded with 20261118.</p>
 <ol>
 <li>Build the followed functions at the snapshot and their touch times, as above.</li>
 <li>Count each function&#x27;s follow-ups and runs, and sum them over the repo.</li>
@@ -514,7 +515,7 @@ s.end = max(s.start, new_line(s.end, hunks, True))</code></pre>
 <li>Bootstrap each correlation 500 times, functions resampled within the repo, and pool the six repos with weights by the number of functions.</li>
 <li>Rank files by their functions&#x27; follow-ups over the block null: the lens&#x27;s finding.</li>
 </ol>
-<p>All six repos share one generator, used in this order: requests, flask, click, attrs, rich, black. Within a repo, the 200 draws come first, each drawing <em>any order</em> then <em>blocks</em>; then the bootstrap for the first hypothesis, then for churn, then for the second hypothesis where it runs. The figures below are exact for that order with Python&#x27;s <code>random</code> module. Another order or generator gives other draws and figures within their Monte Carlo error.</p>
+<p>All six repos share one generator, used in this order: requests, flask, click, attrs, rich, black. Within a repo, the 200 draws come first, each drawing <em>any order</em> then <em>blocks</em>; then the bootstrap for the first hypothesis, then for <a class="term" href="glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">churn</a>, then for the second hypothesis where it runs. The figures below are exact for that order with Python's <code>random</code> module. Another order or generator gives other draws and figures within their Monte Carlo error.</p>
 <pre data-lang="python"><code>import random
 
 W, B, DRAWS, SEED = 10, 50, 200, 20261118
@@ -602,10 +603,10 @@ p         = #{ d : drawn_d ≥ seen } / D</code></pre>
 <pre><code>first(f)  = its touches at places &lt; h        later(f) = its touches at places ≥ h
 null(f)   = (1/D) Σ_d follow-ups( first-half part of f&#x27;s touches under block draw d )
 excess(f) = follow-ups(first(f)) − null(f)</code></pre>
-<p>Since no block crosses h, a block draw moves first-half touches only within the first half, and null(f) is the season&#x27;s own expectation for that function. The block draws are the same 200 that give the block p. Only functions with at least 2 first-half touches are tested, since a function touched once has no follow-up to count.</p>
+<p>Since no block crosses h, a block draw moves first-half touches only within the first half, and null(f) is the season's own expectation for that function. The block draws are the same 200 that give the <a class="term" href="glossary.html#p-value" title="The chance of a figure at least this large if only the null were at work; a block p is one from shuffling in blocks that keep the season.">block p</a>. Only functions with at least 2 first-half touches are tested, since a function touched once has no follow-up to count.</p>
 <p>The outcomes are <code>again(f)</code>, the number of touches in <code>later(f)</code>, and <code>fixed(f)</code>, the number of touches in <code>later(f)</code> made by fixing commits. A follow-up whose two touches straddle h is not counted in the excess.</p>
 <h3 id="partial-spearman">Partial Spearman</h3>
-<p>The rival held fixed is churn, the number of first-half touches, together with the function&#x27;s size, <code>log(last line − first line + 1)</code> at the snapshot. Each figure is a partial Spearman correlation:</p>
+<p>The rival held fixed is churn, the number of first-half touches, together with the function&#x27;s size, <code>log(last line − first line + 1)</code> at the snapshot. Each figure is a <a class="term" href="glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">partial Spearman</a> correlation:</p>
 <pre><code>r_x, r_y, r_1, r_2 = ranks of x, y, churn and log lines   (ties share the mean rank)
 e_x = r_x − (least-squares fit of r_x on 1, r_1, r_2)
 e_y = r_y − (least-squares fit of r_y on 1, r_1, r_2)
@@ -627,7 +628,7 @@ e_y = r_y − (least-squares fit of r_y on 1, r_1, r_2)
 round b:   ρ_pool,b = Σ_r n_r ρ_r,b / Σ_r n_r          for b = 1 … 500
 interval:  sort the K rounds that are defined; take the values at 0-based
            index ⌊0.025 K⌋ and ⌊0.975 K⌋ − 1</code></pre>
-<p>This is a percentile interval over a weighted mean of per-repo bootstraps, with the weights fixed at each repo&#x27;s n. Repos are not resampled, so the interval says how sure the figure is for these six, not for libraries in general. If any repo&#x27;s round is undefined, the pooled round is undefined and dropped. Requests, with 7 tested functions, has 157 undefined rounds of 500 for S1 and 53 for churn, so the pooled S1 interval rests on 343 rounds and churn&#x27;s on 447. Those dropped rounds are not a random subset.</p>
+<p>This is a percentile <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> over a weighted mean of per-repo bootstraps, with the weights fixed at each repo's n. Repos are not resampled, so the interval says how sure the figure is for these six, not for libraries in general. If any repo's round is undefined, the pooled round is undefined and dropped. Requests, with 7 tested functions, has 157 undefined rounds of 500 for S1 and 53 for churn, so the pooled S1 interval rests on 343 rounds and churn's on 447. Those dropped rounds are not a random subset.</p>
 <h3 id="the-lens-s-finding">The lens&#x27;s finding</h3>
 <p>For each file at the snapshot, the lens sums <code>follow-ups(f) − (block-null mean of follow-ups(f))</code> over its functions, over the whole history, and lists the three files with the largest sums. That is where change settles least, beyond its season.</p>
 <h2 id="a-worked-example">A worked example</h2>
@@ -668,9 +669,9 @@ interval:  sort the K rounds that are defined; take the values at 0-based
 <ul>
 <li><strong>S1:</strong> excess predicts touches in the second half. It passes if the pooled figure is above 0 and its interval excludes 0.</li>
 <li><strong>S2:</strong> excess predicts touches by fixing commits in the second half, over the repos with at least five such functions. It passes on the same terms.</li>
-<li><strong>The cheap rival</strong> is churn, the count of first-half touches, held fixed in both. Its own figure is reported for scale.</li>
+<li><strong>The <a class="term" href="glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap rival</a></strong> is churn, the count of first-half touches, held fixed in both. Its own figure is reported for scale.</li>
 </ul>
-<p>The two nulls were descriptive, with no pass mark. All six repos had been read by every earlier technosig experiment, so the run is exploratory. werkzeug, jinja, httpx, starlette and marshmallow were left unread for tests committed in advance. Since both hypotheses failed here, no held-out test of the sandpile was written, and those five were never read by this lens.</p>
+<p>The two nulls were descriptive, with no pass mark. All six repos had been read by every earlier technosig experiment, so the run is exploratory. werkzeug, jinja, httpx, starlette and marshmallow were left unread for tests committed in advance. Since both hypotheses failed here, no <a class="term" href="glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held-out</a> test of the sandpile was written, and those five were never read by this lens.</p>
 <h3 id="runs-against-the-nulls">Runs against the nulls</h3>
 <div class="table"><table>
 <thead><tr><th>Repo</th><th class="num">Functions touched</th><th class="num">Touches</th><th class="num">Follow-ups</th><th class="num">Longest run</th></tr></thead>
@@ -745,7 +746,7 @@ interval:  sort the K rounds that are defined; take the values at 0-based
 </table></div>
 <p>black&#x27;s next two are <code>src/blib2to3/pgen2/tokenize.py</code> (+8.8 over 62 touches) and <code>src/black/trans.py</code> (+4.2 over 118). These are the files a reader of the lens would be sent to. The second test, run on functions, says the pointer adds little or nothing to a ranking by touches.</p>
 <h3 id="on-ten-large-repos">On ten large repos</h3>
-<p>The same reading, unchanged, was run on ten long-lived, busy repos (cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip), each read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year era, the last ending at the tips in December 2026, with the design written down before the runs. The excess predicts second-half touches at +0.015 [−0.007, +0.039] in 2014-2018, +0.022 [+0.004, +0.043] in 2018-2022, which passes, and −0.045 [−0.068, −0.023] in 2022-2026, the opposite way. Fixing touches give −0.007, −0.001 and +0.010, every interval across 0. Churn alone gives +0.199, +0.224 and +0.165. The excess is near zero beside churn in every era, and its sign changes from one era to the next; one reversal in three is not a trend. <a href="three-starter-lenses.html">Three starter lenses</a> has the table.</p>
+<p>The same reading, unchanged, was run on ten long-lived, busy repos (cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip), each read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year <a class="term" href="glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">era</a>, the last ending at the tips in December 2026, with the design written down before the runs. The excess predicts second-half touches at +0.015 [−0.007, +0.039] in 2014-2018, +0.022 [+0.004, +0.043] in 2018-2022, which passes, and −0.045 [−0.068, −0.023] in 2022-2026, the opposite way. Fixing touches give −0.007, −0.001 and +0.010, every interval across 0. Churn alone gives +0.199, +0.224 and +0.165. The excess is near zero beside churn in every era, and its sign changes from one era to the next; one reversal in three is not a trend. <a href="three-starter-lenses.html">Three starter lenses</a> has the table.</p>
 <h2 id="where-the-theory-breaks-down">Where the theory breaks down</h2>
 <h3 id="no-threshold-so-a-follow-up-measures-recurrence">No threshold, so a follow-up measures recurrence</h3>
 <p>In the pile, a grain changes nothing until a cell reaches 4, and the avalanche releases load that built up over many grains. A function holds no load the lens can see. Nothing accumulates between touches, and whether a touch topples depends only on whether another commit touches the function within 10 commits. So a follow-up is recurrence: it measures that a function was worked on again soon, which is real and easy to count, but it is not a release of anything. The lens measured something real. It is not the thing the pile is about.</p>

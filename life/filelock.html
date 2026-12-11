@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -184,8 +185,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>life on tox-dev/filelock</h1>
-<p>At the tip, filelock&#x27;s call graph has 704 functions, and the 90th percentile of the probe&#x27;s reach is 0.655, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. 13 functions share the top figure beyond what degree predicts.</p>
+<p>At the <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a>, filelock's call graph has 704 functions, and the 90th percentile of the probe's reach is 0.655, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. 13 functions share the top figure beyond what degree predicts.</p>
 <p>Read in <a href="https://github.com/tox-dev/filelock">tox-dev/filelock</a> from <a href="https://github.com/tox-dev/filelock/commit/b693fe1350f1fcf8035ee40d738e8ab77dbf6c02"><code>b693fe1</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/tox-dev/filelock/commit/92bfb6f6209447985f922484c9b80f339d9593c0"><code>92bfb6f</code></a>, its last before 2026-12-01.</p>
+<p><strong>What you&#x27;re looking at.</strong> The life <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks how far a change could spread along a repo's calls. Here: does a function's reach along its calls predict how widely later change spreads from it? This page describes what it found in one repo, filelock; one repo can't test it. Its prediction was written down first and tested on 9 of the site's repos, seven of them read by this lens before, and it did not hold: reach was not shown to predict later change, and the probe spread through almost the whole call graph in 8 of the 9. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="what-it-lists-here">What it lists here</h2>
 <p>The functions with the most reach beyond what their degree predicts, at the tip:</p>
 <div class="table"><table>
@@ -218,7 +220,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </tbody>
 </table></div>
 <h2 id="how-to-read-it">How to read it</h2>
-<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. The history table&#x27;s figures are from the graph at the snapshot and the survey list&#x27;s from the graph at the tip, so the two can differ in functions and in whether the graph floods. Nothing here shows the list marks complexity that could be reduced.</p>
+<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. The history table's figures are from the graph at the snapshot and the <a class="term" href="../notes/glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">survey</a> list's from the graph at the tip, so the two can differ in functions and in whether the graph floods. Nothing here shows the list marks complexity that could be reduced.</p>
 <p>Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, where the top of the list marks where a flood starts. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
 <h2 id="filelock-through-the-other-lenses">filelock through the other lenses</h2>
 <p><a href="../filelock.html">watchmaker</a>, <a href="../fence/filelock.html">fence</a>, <a href="../demon/filelock.html">demon</a>, <a href="../kinnebrook/filelock.html">kinnebrook</a>, <a href="../theseus/filelock.html">theseus</a>.</p>

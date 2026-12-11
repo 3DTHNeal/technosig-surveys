@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -186,6 +187,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <h1>kinnebrook on pydantic/typing-inspection</h1>
 <p>typing-inspection has 33 commits that change Python, 6 author visits and 2 authors, and 2 of the visits share a file and year with another author; it was one of the twenty held for the test. With only 2 of its visits shared, too few for authors&#x27; share of the spread (K1) to say anything here. No author has the ten gaps needed to compare halves.</p>
 <p>Read in <a href="https://github.com/pydantic/typing-inspection">pydantic/typing-inspection</a> over its whole history to <a href="https://github.com/pydantic/typing-inspection/commit/b59baaf1a52f426b3db62f8b1ebe872c313c4074"><code>b59baaf</code></a>, its last commit before 2026-12-01.</p>
+<p><strong>What you&#x27;re looking at.</strong> The kinnebrook <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks whether each author has a steady way of adding code, growing the functions a file already has or writing new ones beside them. Here: do authors differ in this more than shuffling who wrote what gives? This page describes what it found in one repo, typing-inspection; one repo can't test it. Its prediction was written down first and tested on the 20 of the site's repos it had not read before, and none of its four predictions held there: those repos have too few authors with enough work to see a habit. Across all 31, including repos it had read before, its first test does pass, which describes them but tests nothing. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="the-figures">The figures</h2>
 <h3 id="the-survey-what-the-lens-lists-for-each-repo">The survey: what the lens lists for each repo</h3>
 <div class="table"><table>

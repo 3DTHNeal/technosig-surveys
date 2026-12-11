@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -184,15 +185,15 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>How to read a survey</h1>
-<p>Each survey lists candidates: units whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings.</p>
+<p>Each <a class="term" href="glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">survey</a> lists candidates: <a class="term" href="glossary.html#unit" title="What the watchmaker scores: one function or method, or the code of a file outside its functions.">units</a> whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings.</p>
 <p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="watchmaker-in-depth.html">The measure in depth</a> &middot; <a href="watchmaker-history-in-depth.html">The tests in depth</a></p>
 <h2 id="what-a-page-shows">What a page shows</h2>
 <p>A survey reads one repo at one commit and splits it into units: each function, and the code of each file outside its functions. It asks how much work each unit takes to build from parts the rest of the repo already has. Nearly every measure of code grows with size, so it compares each unit only with units of about the same size in the same repo.</p>
 <ul>
 <li><strong>The sky map.</strong> Every unit is a star. Left to right is size. Up and down is how far a unit sits from the usual cost for its size, so the horizon is the usual. Click a star to open its code.</li>
-<li><strong>Lone knots</strong> sit high above the horizon. They cost more than their size predicts and borrow little from the rest of the repo: the essential core of something, or a tangle.</li>
-<li><strong>Quiet giants</strong> are large but compress well for their size, such as tables and long runs of similar cases, so a line or branch count overrates them. They are ranked by zlib, not by the survey&#x27;s assembly measure, because that list was judged better. The sky map places stars by the assembly measure, so a quiet giant is not always below the horizon there.</li>
-<li><strong>Repeated signals</strong> are runs of 30 or more tokens found in more than one place.</li>
+<li><strong><a class="term" href="glossary.html#lone-knot" title="A survey&#x27;s name for a unit that takes more joins than others of its size and borrows little of what the rest of the repo built.">Lone knots</a></strong> sit high above the horizon. They cost more than their size predicts and borrow little from the rest of the repo: the essential core of something, or a tangle.</li>
+<li><strong><a class="term" href="glossary.html#quiet-giant" title="A survey&#x27;s name for a unit far simpler than its size suggests, because it is made of pieces repeated many times.">Quiet giants</a></strong> are large but compress well for their size, such as tables and long runs of similar cases, so a line or branch count overrates them. They are ranked by <a class="term" href="glossary.html#compressor" title="A program that shrinks data by finding repetition, here zlib, the method inside gzip; a unit&#x27;s compressed size is a cheap measure of how much it repeats.">zlib</a>, not by the survey's assembly measure, because that list was judged better. The sky map places stars by the assembly measure, so a quiet giant is not always below the horizon there.</li>
+<li><strong><a class="term" href="glossary.html#repeated-signal" title="A fragment of code built in several places and never given a name of its own: duplication.">Repeated signals</a></strong> are runs of 30 or more tokens found in more than one place.</li>
 </ul>
 <h2 id="how-far-the-lists-hold-up">How far the lists hold up</h2>
 <p>The lists were tested on four of the repos here, <a href="../pyrite.html">pyrite</a>, <a href="../requests.html">requests</a>, <a href="../rich.html">rich</a> and <a href="../black.html">black</a>, at or near the commits shown. For lone knots and quiet giants, the top 15 of each list was pooled with the top 15 that a cheaper measure draws through the same comparison. The pool was shuffled, and a reader judged one unit at a time from its path, name and code alone: no score, no rank, no source.</p>
@@ -207,7 +208,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>Lone knots: about one in five.</strong> A plain count of what no other unit says did nearly as well. Most of the misses are short tests and setup code with an unusual mix of names.</li>
 <li><strong>Quiet giants: compression does better, so the survey now uses it.</strong> The survey&#x27;s misses are large functions that borrow much from the rest of the repo but are not simple, such as black&#x27;s <code>whitespace</code>: cheap to build from parts found elsewhere, and still intricate.</li>
 <li><strong>Repeated signals are exact clone detection.</strong> Compared with pylint&#x27;s <code>duplicate-code</code> check on four repos, they also find repeats inside one file, which pylint does not look for, and copies that differ only in a string or a number. A few were worth a refactor, such as requests&#x27; hash helpers.</li>
-<li><strong>The ranking does not predict trouble.</strong> Followed through four repos&#x27; later history, a function&#x27;s place in the ranking said nothing about whether it was fixed later, once its size was known: a correlation of +0.04 (95% interval −0.03 to +0.11) over 772 functions, against +0.29 for size alone.</li>
+<li><strong>The ranking does not predict trouble.</strong> Followed through four repos' later history, a function's place in the ranking said nothing about whether it was fixed later, once its size was known: a correlation of +0.04 (<a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">95% interval</a> −0.03 to +0.11) over 772 functions, against +0.29 for size alone.</li>
 </ul>
 <p>The reader was an AI model (Claude), not a maintainer of these repos. A second round with a fresh reader agreed with the first on 92 of 98 units, which says the judging was consistent, not that it was right. With 15 units a list in each of four repos, only the large gaps above mean anything.</p>
 <h2 id="reading-one">Reading one</h2>
@@ -215,7 +216,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>Start with the lone knots not marked <em>names</em>.</strong> That mark means a unit stands out for names no other unit uses, not for how it is built. Ranked with every name made alike, 19 of 60 lone knots were judged worth a look, against 12 or 13 as the lists stand. That gap is not significant on its own, and a plain count of unshared token pairs, with names made alike too, was not told apart from the survey by count; the survey&#x27;s picks were more often library code, the pair count&#x27;s more often tests.</li>
 <li><strong>A list fills whatever the repo.</strong> A tidy repo still has a top 15; a list is short or empty only when the repo has too few units of that kind, as python-certifi has no quiet giant.</li>
 <li><strong>The largest units have nothing larger to be compared with.</strong> The page marks such a unit &quot;against smaller units only&quot;, and most quiet giants carry that mark.</li>
-<li><strong>A candidate may be the one hard thing its repo exists to do.</strong> A survey is a map, not a verdict.</li>
+<li><strong>A <a class="term" href="glossary.html#candidate" title="A unit a survey lists because it stands out among units of its size in the same repo: a place to start reading, not a finding.">candidate</a> may be the one hard thing its repo exists to do.</strong> A survey is a map, not a verdict.</li>
 </ul>
 </article>
 <footer>

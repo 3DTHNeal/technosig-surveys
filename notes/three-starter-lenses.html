@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -184,11 +185,11 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>Three starter lenses, and too little simplification to test them</h1>
-<p>Three thought experiments, Chesterton&#x27;s fence, Maxwell&#x27;s demon and Bak&#x27;s sandpile, became ways of reading six Python libraries, and all four hypotheses they gave, written down before the libraries&#x27; later history was read, failed. The clearest result was about the test itself: between snapshots about five years apart, these libraries removed and moved too little code to judge a lens by.</p>
+<p>Three thought experiments, Chesterton's fence, Maxwell's demon and Bak's sandpile, became ways of reading six Python libraries, and all four hypotheses they gave, written down before the libraries' later history was read, failed. The clearest result was about the test itself: between snapshots about five years apart, these libraries removed and moved too little code to judge a <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> by.</p>
 <p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="demon-in-depth.html">The demon lens in depth</a> &middot; <a href="sandpile-in-depth.html">The sandpile lens in depth</a></p>
 <p>Two of them have an illustrated explainer: <a href="../explainers/demon.html">the demon at a door between two of black&#x27;s files</a>, and <a href="../explainers/sandpile.html">a live sandpile beside black&#x27;s history</a>.</p>
 <h2 id="three-lenses">Three lenses</h2>
-<p>Earlier tests of technosig&#x27;s readings asked whether a function was later fixed or touched. Fence and demon ask instead whether code was later simplified, and each finding is an edit: fence says which parameter to drop, demon which function to move and where. Each lens named a cheap rival alongside its hypothesis.</p>
+<p>Earlier tests of technosig's readings asked whether a function was later fixed or touched. Fence and demon ask instead whether code was later simplified, and each finding is an edit: fence says which parameter to drop, demon which function to move and where. Each lens named a <a class="term" href="glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap rival</a> alongside its hypothesis.</p>
 <div class="table"><table>
 <thead><tr><th>Lens</th><th>Thought experiment</th><th>What it finds</th></tr></thead>
 <tbody>
@@ -197,7 +198,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>sandpile</td><td>Bak&#x27;s sandpile, where a grain sometimes sets off an avalanche</td><td>The places where touches come in runs</td></tr>
 </tbody>
 </table></div>
-<p>Each library was read at a snapshot from around the start of 2022 and compared with its tip in late 2026.</p>
+<p>Each library was read at a <a class="term" href="glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">snapshot</a> from around the start of 2022 and compared with its tip in late 2026.</p>
 <h2 id="fence-the-parameter-nobody-passes">Fence: the parameter nobody passes</h2>
 <p>A parameter with a default that no caller passes may be a fence whose reason has gone. Fence judges one only where every call to its function can be read, its name defined once in the repo&#x27;s code, which left 166 functions. Each of their defaulted parameters is one of:</p>
 <ul>
@@ -207,12 +208,12 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <li><strong>varied</strong>: code passes it, with more than one value or only once.</li>
 </ul>
 <p><strong>Hypothesis:</strong> a <code>never</code> parameter is gone by the tip more often than one code passes (<code>same</code> or <code>varied</code>).</p>
-<p><strong>It fails:</strong> 0 of 52 against 11 of 225. With no removal on one side, the Mantel-Haenszel odds are 0 and the interval says nothing: eleven removals can show only that <code>never</code> parameters are not removed more often.</p>
+<p><strong>It fails:</strong> 0 of 52 against 11 of 225. With no removal on one side, the Mantel-Haenszel odds are 0 and the <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> says nothing: eleven removals can show only that <code>never</code> parameters are not removed more often.</p>
 <p>A parameter nobody in the repo passes is mostly public surface. Of the 55 <code>never</code> parameters at the snapshots, 50 are in public functions, 37 of them in rich, such as <code>Table.add_column(min_width=...)</code>. Their callers are the library&#x27;s users.</p>
 <p>One lead came after the fact. Ten of the eleven removals are in black, and five of those were <code>same</code>: 5 of 14, against 5 of 27 for <code>varied</code>. One repo and ten events make a lead, not a result.</p>
 <h2 id="demon-functions-filed-away-from-their-ties">Demon: functions filed away from their ties</h2>
 <p>A function&#x27;s ties are the functions it calls or is called by. One with at least two is <strong>pulled</strong> when at least two of its ties go to one other file and more go there than stay home. The cheap rival, <strong>leaving</strong>, has at least half its ties outside its file.</p>
-<p>Files do sort functions, loosely. The map equation (Rosvall and Bergstrom, 2008) counts the bits needed to describe a random walk over the ties, and by it the files beat a single group in all six libraries, while the same files with their functions dealt at random do worse than no grouping. But the files save only 13% to 44% of what communities fitted to the ties by label propagation save, which is a ceiling rather than a target.</p>
+<p>Files do sort functions, loosely. The <a class="term" href="glossary.html#map-equation" title="A score, in bits, of how well a grouping of a graph describes a random walk over it: the better the groups keep the walk inside them, the fewer bits (Rosvall and Bergstrom, 2008).">map equation</a> (Rosvall and Bergstrom, 2008) counts the bits needed to describe a random walk over the ties, and by it the files beat a single group in all six libraries, while the same files with their functions dealt at random do worse than no grouping. But the files save only 13% to 44% of what communities fitted to the ties by <a class="term" href="glossary.html#label-propagation" title="A quick way to find groups in a graph: each function repeatedly takes the group most of its neighbours have, until no one changes.">label propagation</a> save, which is a ceiling rather than a target.</p>
 <p><strong>Hypothesis:</strong> a pulled function is in a different file by the tip more often than the other judged functions.</p>
 <p><strong>It fails:</strong> 5 of 160 against 9 of 589, for odds of 5.56 [0.00, 15.12], an interval that includes 1. The rival gives 1.40 [0.18, 13.64], and pulled with the rival held fixed 8.71 [0.00, 52.00]. Ten of the fourteen moves were flask&#x27;s one split of <code>app.py</code> and <code>blueprints.py</code> into <code>sansio/</code>, and of the five pulled functions that moved, one went to the file that pulled it.</p>
 <p>The strongest pulls are helpers that live with their subject and are used from one place. black&#x27;s <code>is_lpar_token</code>, <code>is_rpar_token</code> and <code>wrap_in_parentheses</code> sit in <code>nodes.py</code>, and each is tied to 9 to 11 functions in <code>linegen.py</code>. A count of ties cannot tell them from a function in the wrong file.</p>
@@ -230,17 +231,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </tbody>
 </table></div>
 <p>Follow-ups beat a random order in all six, clearly in click and black, but most of that is the season: against the blocks, only rich and black have more than their seasons explain.</p>
-<p>The followed commits were then cut in half, and a function&#x27;s excess is its first-half follow-ups less what the block null gives it. As partial Spearman correlations over the functions touched at least twice in the first half, with first-half touches and the log of their lines held fixed:</p>
+<p>The followed commits were then cut in half, and a function's excess is its first-half follow-ups less what the block <a class="term" href="glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> gives it. As <a class="term" href="glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">partial Spearman</a> correlations over the functions touched at least twice in the first half, with first-half touches and the log of their lines held fixed:</p>
 <ul>
 <li><strong>Excess predicts touches in the second half:</strong> +0.097 [−0.027, +0.201] over six libraries. <strong>It fails.</strong></li>
 <li><strong>Excess predicts touches by fixing commits in the second half:</strong> −0.011 [−0.127, +0.091] over four libraries. <strong>It fails.</strong></li>
 </ul>
-<p>Churn alone gives +0.286 [+0.167, +0.391]. How often a function was touched carries over. Whether those touches came in runs adds nothing reliable to it: rerun with other seeds for the shuffles and the bootstrap, the first test passes or fails by about a hundredth, at about a third of churn&#x27;s size, and the second stays at nothing.</p>
+<p><a class="term" href="glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">Churn</a> alone gives +0.286 [+0.167, +0.391]. How often a function was touched carries over. Whether those touches came in runs adds nothing reliable to it: rerun with other seeds for the shuffles and the <a class="term" href="glossary.html#bootstrap" title="A way to get an interval by redrawing the data at random with replacement, such as a repo&#x27;s commits, many times and recomputing the figure on each draw.">bootstrap</a>, the first test passes or fails by about a hundredth, at about a third of churn's size, and the second stays at nothing.</p>
 <h2 id="simplification-was-too-rare-to-test-against">Simplification was too rare to test against</h2>
 <p>In about five years, the six libraries removed 11 of the 296 parameters found at the tips and moved 14 of the 749 judged functions found there, ten of the removals in black and ten of the moves in flask. A lens whose finding is an edit can only be tested where such edits happen, and a few years of a settled library see almost none.</p>
 <p>So the next experiment counted simplifying edits in every commit of each library&#x27;s history: <a href="what-libraries-delete.html">Most of what a library deletes is still in use</a>. Against that count, fence held for functions: on libraries it had not seen, a function nothing calls was four or five times likelier to be deleted than one in use, though such functions are a fifth or less of what goes. For parameters, black&#x27;s lead failed, and seventeen histories still gave too few dropped parameters to test the one nobody passes.</p>
 <h2 id="again-on-ten-large-repos-in-three-eras">Again, on ten large repos in three eras</h2>
-<p>The same three scripts, unchanged, were later run on ten long-lived, busy repos: cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip. Each was read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year era (E1, E2 and E3, the last ending at the tips in December 2026). The design was written down before the runs. There, the outcome is no longer the bottleneck: 400 defaulted parameters removed where the six libraries had 11, and 2,795 functions moved where they had 14.</p>
+<p>The same three scripts, unchanged, were later run on ten long-lived, busy repos: cpython, django, numpy, scipy, sympy, matplotlib, pandas, scikit-learn, pytest and pip. Each was read from a snapshot at 1 December 2014, 2018 and 2022 to the end of that four-year <a class="term" href="glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">era</a> (E1, E2 and E3, the last ending at the tips in December 2026). The design was written down before the runs. There, the outcome is no longer the bottleneck: 400 defaulted parameters removed where the six libraries had 11, and 2,795 functions moved where they had 14.</p>
 <div class="table"><table>
 <thead><tr><th></th><th>Hypothesis</th><th>The six libraries</th><th>E1, 2014-2018</th><th>E2, 2018-2022</th><th>E3, 2022-2026</th></tr></thead>
 <tbody>
@@ -272,7 +273,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </tbody>
 </table></div>
 <h2 id="on-the-site-s-31-repos">On the site&#x27;s 31 repos</h2>
-<p>Fence, demon and sandpile were run again on the 31 public libraries the site surveys, from December 2022 to December 2026, each with its predictions committed first. None held. Fence had two parameter removals to stand on, odds of 2.26 [0.00, 10.89]. Demon&#x27;s pulled functions moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point that is pytest&#x27;s alone. Sandpile&#x27;s excess predicted later touches at +0.021 [−0.042, +0.084] beyond churn, while churn alone gave +0.164 [+0.102, +0.221]. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
+<p>Fence, demon and sandpile were run again on the 31 public libraries the site <a class="term" href="glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">surveys</a>, from December 2022 to December 2026, each with its predictions committed first. None held. Fence had two parameter removals to stand on, odds of 2.26 [0.00, 10.89]. Demon's pulled functions moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point that is pytest's alone. Sandpile's excess predicted later touches at +0.021 [−0.042, +0.084] beyond churn, while churn alone gave +0.164 [+0.102, +0.221]. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
 <h2 id="how-it-was-tested">How it was tested</h2>
 <p>The six libraries had been read by every earlier technosig experiment, so these runs are exploratory, though each hypothesis was written into its script before the history was read. werkzeug, jinja, httpx, starlette and marshmallow were deliberately left unread, kept for a test committed before it runs. The census and fence&#x27;s committed tests later used them.</p>
 <div class="table"><table>

@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -184,7 +185,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>Discovery against production: the lines a fix later blames are the new ones</h1>
-<p>Read the way assembly theory reads chemistry, a commit is part production, copies of what the repo already has, and part discovery, structure built for the first time. Within one commit, the lines a later fix blames are the more discovered ones, at a per-commit AUC of 0.577 over 2,480 commits in fifteen public Python libraries, though cheap measures taken together know as much.</p>
+<p>Read the way <a class="term" href="glossary.html#assembly-theory" title="A theory from chemistry that measures how much building an object took by the fewest joins that make it, when any part built once can be reused for free.">assembly theory</a> reads chemistry, a commit is part production, copies of what the repo already has, and part <a class="term" href="glossary.html#discovery-and-production" title="A commit&#x27;s discovery is the structure it builds for the first time; its production is what it copies from what the repo already had.">discovery</a>, structure built for the first time. Within one commit, the lines a later fix <a class="term" href="glossary.html#fix-and-blame" title="A fix is a commit whose subject says it fixes something (fix, bug, regression, crash, broken); the commits it blames are the ones that last touched the lines it changed, found with git blame.">blames</a> are the more discovered ones, at a per-commit <a class="term" href="glossary.html#auc" title="How often a score ranks a true case above a false one, from 0 to 1: 0.5 is a coin toss, 1 always right, and below 0.5 the score ranks backwards.">AUC</a> of 0.577 over 2,480 commits in fifteen public Python libraries, though <a class="term" href="glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap measures</a> taken together know as much.</p>
 <p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="watchmaker-in-depth.html">The measure in depth</a> &middot; <a href="watchmaker-history-in-depth.html">The tests in depth</a></p>
 <p><a href="../explainers/discovery.html">An illustrated explainer</a> lays flask&#x27;s commits out as trays of parts on Hora&#x27;s bench, steel where a line is copied and brass where it is new, with a red tag on each line a later fix blamed, and sorts them by brass or by size.</p>
 <h2 id="the-thought-experiment">The thought experiment</h2>
@@ -192,9 +193,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <h2 id="measuring-it">Measuring it</h2>
 <ul>
 <li><strong>Tokens.</strong> The code a commit adds is read as Python tokens, every string literal one token and every number another.</li>
-<li><strong>Discovery.</strong> A Lempel-Ziv parse cuts those tokens into phrases, each copied wherever it can be from the repo just before the commit or from earlier in the commit. Each phrase is at least one join the repo could not supply, so a commit&#x27;s discovery is its count of phrases.</li>
+<li><strong>Discovery.</strong> A Lempel-Ziv parse cuts those tokens into phrases, each copied wherever it can be from the repo just before the commit or from earlier in the commit. Each phrase is at least <a class="term" href="glossary.html#join" title="One step that puts two pieces already built side by side to make a larger piece.">one join</a> the repo could not supply, so a commit's discovery is its count of phrases.</li>
 <li><strong>A line&#x27;s share.</strong> Each token carries its phrase&#x27;s join split evenly over the phrase&#x27;s tokens. A line copied whole from the repo scores a fraction of one; a line of new tokens scores one a token.</li>
-<li><strong>Cheap stand-ins.</strong> A line&#x27;s tokens; its novel pairs, the token pairs the repo never had; its tokens the repo never had; and the same parse with no repo behind it, which measures only how repetitive the line is.</li>
+<li><strong>Cheap stand-ins.</strong> A line's tokens; its <a class="term" href="glossary.html#novel-pairs" title="The adjacent pairs of tokens a commit adds that the repo never had before; rare token pairs are the same idea for one unit against its repo.">novel pairs</a>, the token pairs the repo never had; its tokens the repo never had; and the same parse with no repo behind it, which measures only how repetitive the line is.</li>
 </ul>
 <h2 id="production-how-much-a-commit-copies">Production: how much a commit copies</h2>
 <p>In the histories of four libraries, 39 to 47% of what commits add is copied from the repo in pieces of 8 tokens or more:</p>
@@ -214,11 +215,11 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <thead><tr><th>Repos</th><th class="num">Commits</th><th class="num">Per-commit AUC</th></tr></thead>
 <tbody>
 <tr><td>flask, requests, rich, black, click, werkzeug, httpx, attrs, textual</td><td class="num">1,892</td><td class="num">0.574 [0.562, 0.585]</td></tr>
-<tr><td>jinja, starlette, marshmallow, alembic, arrow, typer, pre-registered</td><td class="num">588</td><td class="num">0.589 [0.570, 0.610]</td></tr>
+<tr><td>jinja, starlette, marshmallow, alembic, arrow, typer, <a class="term" href="glossary.html#pre-registration" title="Writing down a test&#x27;s predictions, repos, settings and pass marks, and committing them to git, before reading the data that will judge them.">pre-registered</a></td><td class="num">588</td><td class="num">0.589 [0.570, 0.610]</td></tr>
 <tr><td>All fifteen</td><td class="num">2,480</td><td class="num">0.577 [0.568, 0.587]</td></tr>
 </tbody>
 </table></div>
-<p>Brackets are 95% intervals, from resampling commits.</p>
+<p>Brackets are <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">95% intervals</a>, from resampling commits.</p>
 <ul>
 <li><strong>It is above chance in every repo</strong>, from 0.55 to 0.65 (the table at the end).</li>
 <li><strong>It is more than the cheap stand-ins.</strong> With all four held fixed, it is 0.544 [0.535, 0.553] over the fifteen. Novel pairs, the cheap version of discovery, add nothing once discovery is known: 0.484 on the first nine and 0.498 on the six.</li>
@@ -227,12 +228,20 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <h2 id="what-it-does-not-do">What it does not do</h2>
 <ul>
 <li><strong>The first pre-registered form failed.</strong> Counting every blamed and unblamed pair of lines once gave 0.471 [0.387, 0.548]. The five largest commits held 60% of the pairs, most likely rewrites that SZZ blamed whole. The per-commit figure began as a check added after a trial run, then held as the primary on the six new repos.</li>
-<li><strong>Held out, it adds nothing reliable.</strong> Fitted on fourteen repos and scored on the fifteenth, discovery adds +0.004 of AUC [−0.001, +0.009] to the four cheap figures: that pre-registered test failed. With token count alone, it does beat the four together, by +0.016 [+0.008, +0.023], in a comparison chosen after seeing the results.</li>
+<li><strong><a class="term" href="glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">Held out</a>, it adds nothing reliable.</strong> Fitted on fourteen repos and scored on the fifteenth, discovery adds +0.004 of AUC [−0.001, +0.009] to the four cheap figures: that pre-registered test failed. With token count alone, it does beat the four together, by +0.016 [+0.008, +0.023], in a comparison chosen after seeing the results.</li>
 <li><strong>It makes no highlighter.</strong> A commit&#x27;s top 10% of lines by discovery hold 13.1% of the lines later blamed, against 12.5% by token count and 10% at random.</li>
 <li><strong>Between commits, the same story.</strong> A commit&#x27;s discovery goes with a later fix blaming it, at +0.14 [+0.12, +0.16] with size removed over 8,071 commits in the fifteen repos, and that held twice on repos it had not seen. But a model with size and seven cheap measures, scored on each of nine repos after fitting on the other eight, gains +0.001 of AUC from it.</li>
 </ul>
+<h2 id="rerun-in-december-2026">Rerun in December 2026</h2>
+<p>Three of these results were run again from new pre-registrations, with fixes found by commit subject alone (the rerun could not reach GitHub&#x27;s labels), and every figure was checked against its output. They held with narrower claims, and the reruns found a flaw in how two of the figures above are read.</p>
+<ul>
+<li><strong>Between commits, it holds beyond the standard measures but rests on one repo per set.</strong> With Kamei's four <a class="term" href="glossary.html#kamei-s-measures" title="Four of the standard cheap figures for predicting which commits bring bugs: lines added and deleted, files touched, and how the change spreads across them (from Kamei and colleagues, 2013).">just-in-time measures</a> held fixed, discovery still goes with a later fix at a partial rank correlation of +0.07 [+0.04, +0.10], pooled over the five repos added later; with those five repos as the sample it is +0.05 [−0.03, +0.13], and only all nine together clear zero. Its edge over novel pairs is <a class="term" href="glossary.html#leave-one-out" title="Rerunning a result with each repo left out in turn, to see whether one repo carries it.">carried by one repo</a> in each set: without rich, the first set's figure is +0.04 [−0.01, +0.08], and without textual, the second's is −0.01 [−0.04, +0.03]. With all seven cheap measures held, it adds nothing that clears zero, +0.02 [−0.01, +0.04] in sample, as the pre-registration predicted. Verdict: partly.</li>
+<li><strong>Within a commit, the line result holds again, on the same fifteen repos.</strong> The per-commit AUC is 0.582 [0.569, 0.593] on the first nine and 0.600 [0.576, 0.627] on the six, and 0.549 [0.538, 0.560] over the fifteen with all four cheap figures held. It survives leaving out each repo and leaving out merge commits. This is a robustness check, not a replication: same repos, same tips.</li>
+<li><strong>0.5 is the wrong bar for figures with size held fixed.</strong> Checking which file of a commit a fix blames, the rerun found that the way size is held fixed leaves some of size's order behind: a figure built from size alone, a <a class="term" href="glossary.html#placebo" title="A version of the test with the real signal taken out, such as a figure built from size alone or a fake break year, run to see what the test scores when nothing is there.">placebo</a>, already scores about 0.59. The file figure is 0.637, 0.137 above 0.5, but against that placebo discovery's edge beyond a file's size is about +0.05 of AUC. Every size-controlled figure on this page, for commits and for lines, was read against 0 or 0.5 and has not yet been read against such a placebo, so each may be smaller than it looks.</li>
+<li><strong>The file result replicates, but it isn&#x27;t the repo&#x27;s.</strong> On four repos nobody in this project had read (urllib3, websockets, isort and quart), the file a later fix blames is again the more discovered one beyond its size, by +0.040 [+0.014, +0.068] of AUC over a size-only placebo, with no repo carrying it. But the parse with no repo history does as well (+0.041 [+0.017, +0.064]). What replicates is that blamed files compress worse than their size predicts. Nothing shows the repo&#x27;s history adds to that, though the interval on the difference is too wide to rule it out.</li>
+</ul>
 <h2 id="what-it-means">What it means</h2>
-<p>Discovery is a description, not a risk score. As one figure for a change, how much of it is new against the repo and how much is copied, it is the best single summary there is, for lines as for commits. It knows nothing that the cheap measures don&#x27;t know between them.</p>
+<p>Discovery is a description, not a risk score. As one figure for a change, how much of it is new against the repo and how much is copied, it is a compact summary, for lines as for commits. It knows nothing that the cheap measures don&#x27;t know between them.</p>
 <h2 id="how-it-was-tested">How it was tested</h2>
 <div class="table"><table>
 <thead><tr><th>Repo</th><th>Tip</th><th class="num">Commits</th><th class="num">Per-commit AUC</th></tr></thead>
@@ -256,10 +265,10 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 </table></div>
 <p><em>Commits</em> are those a later fix blamed that also added a line it did not blame. The AUC is the mean over a repo&#x27;s commits, with tokens held fixed.</p>
 <ul>
-<li><strong>Which commits.</strong> Every first-parent commit that changed Python, from 2016 or the repo&#x27;s first commit to a year before each tip, so that fixes had time to arrive. Commits adding more than 20,000 tokens or touching more than 50 files, such as reformats and vendored code, are left out.</li>
+<li><strong>Which commits.</strong> Every first-parent commit that changed Python, from 2016 or the repo's first commit to a year before each <a class="term" href="glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a>, so that fixes had time to arrive. Commits adding more than 20,000 tokens or touching more than 50 files, such as reformats and vendored code, are left out.</li>
 <li><strong>Pre-registered.</strong> The predictions for the six were written and committed before any of them was read, and so was the held-out model test. The copying figures are a description, not a test.</li>
 <li><strong>Known flaws.</strong> SZZ blames nothing for a fix that only adds lines, and blames a later refactor for a line it rewrote. flask and requests label almost none of their bugs, so their fixes come from commit subjects. Python only.</li>
-<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so they can be checked another way, and <a href="watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them. The rest of the assembly lens is in <a href="assembly-theory-on-code.html">What assembly theory finds in code</a>.</li>
+<li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so they can be checked another way, and <a href="watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them. The rest of the assembly <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> is in <a href="assembly-theory-on-code.html">What assembly theory finds in code</a>.</li>
 </ul>
 </article>
 <footer>

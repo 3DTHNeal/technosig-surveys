@@ -311,6 +311,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body class="dp">
@@ -324,7 +325,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <div class="dp-grid"><div class="dp-headin">
 <p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg><span>Conway&#x27;s Game of Life</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
 <h1>Life in depth: a Game of Life on a call graph, rebuilt from the parse up</h1>
-<p class="dp-summary">Every definition, constant and statistic behind the life lens, which runs a degree-normalised Game of Life along the calls of eleven public Python libraries, with a worked example small enough to do by hand and a checklist for getting the same numbers. Real code holds the spread in against every kind of rewired copy tried, and where a seed spreads says nothing about later change that a three-step random walk doesn&#x27;t already say.</p>
+<p class="dp-summary">Every definition, constant and statistic behind the life <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a>, which runs a degree-normalised Game of Life along the calls of eleven public Python libraries, with a worked example small enough to do by hand and a checklist for getting the same numbers. Real code holds the spread in against every kind of <a class="term" href="glossary.html#rewired-copy" title="A copy of a call graph with its links shuffled while keeping some of its shape, such as how many links each function has, its files or its communities.">rewired copy</a> tried, and where a seed spreads says nothing about later change that a three-step random walk doesn't already say.</p>
 <p class="dp-facts"><span>47 min read</span><span>10 sections</span><span>12 code blocks</span><span>17 tables</span></p>
 <nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-the-theory-breaks-down">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../explainers/life.html">The explainer</a><a class="dp-out" href="../methods/index.html#life">Methods compared</a></nav>
 </div></div>
@@ -361,7 +362,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <pre><code>a dead cell with exactly 3 live neighbours is born
 a live cell with 2 or 3 live neighbours survives
 every other cell is dead in the next generation</code></pre>
-<p>This is written B3/S23: born on 3, survives on 2 or 3. From it come still lifes that never change, oscillators that repeat, gliders that walk across the board, and a few small seeds, such as the five-cell R-pentomino, that churn for a long time before they settle. Most small seeds die or settle within a few generations. Which fate a seed meets depends on its shape alone: the grid is the same everywhere, so a pattern placed at one cell behaves exactly as it does at any other.</p>
+<p>This is written B3/S23: born on 3, survives on 2 or 3. From it come still lifes that never change, oscillators that repeat, gliders that walk across the board, and a few small seeds, such as the five-cell R-pentomino, that <a class="term" href="glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">churn</a> for a long time before they settle. Most small seeds die or settle within a few generations. Which fate a seed meets depends on its shape alone: the grid is the same everywhere, so a pattern placed at one cell behaves exactly as it does at any other.</p>
 <p>The lens turns that last property round. A repo is not the same everywhere. Some functions are hubs and some are leaves, some sit in tight clusters and some at the end of long chains. Put the same seed at different functions and let a Life-like rule spread along the calls, and ask:</p>
 <ol>
 <li>Does where a seed starts decide how far it goes, beyond what a function&#x27;s degree and neighbourhood already say?</li>
@@ -376,7 +377,7 @@ every other cell is dead in the next generation</code></pre>
 <tr><td>A cell</td><td>A function or method in the library&#x27;s code</td></tr>
 <tr><td>Its eight neighbours</td><td>The functions it calls or is called by, through a name defined at most three times in the repo</td></tr>
 <tr><td>The number of live neighbours</td><td>The fraction of its neighbours alive</td></tr>
-<tr><td>B3/S23</td><td>Born when that fraction lies in a birth interval, survives when it lies in a survival interval, both ends included</td></tr>
+<tr><td>B3/S23</td><td>Born when that fraction lies in a birth interval, survives when it lies in a survival <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a>, both ends included</td></tr>
 <tr><td>A generation</td><td>One synchronous update of every function</td></tr>
 <tr><td>A pattern placed on the board</td><td>A seed shape placed at an anchor function: dot, pair, ring or ball</td></tr>
 <tr><td>How the pattern ends</td><td>Dies, settles (a fixed point), cycles (a period of 2 or more), or runs (still changing at step 300)</td></tr>
@@ -399,8 +400,8 @@ every other cell is dead in the next generation</code></pre>
 <p>On the graph itself, two functions with exactly the same neighbours can be swapped without changing anything, so they must behave alike. They did: 0 disagreements in 2,268 checks, which are the 189 such pairs at the tips of the six repos explored first, run in four seed shapes under three rules.</p>
 <h2 id="what-is-read">What is read</h2>
 <h3 id="the-repos">The repos</h3>
-<p>Eleven public libraries in two groups. The six explored first are psf/requests, pallets/flask, pallets/click, python-attrs/attrs, Textualize/rich and psf/black. The five held out, which none of this work read until the last tests, are pallets/werkzeug, pallets/jinja, encode/httpx, encode/starlette and marshmallow-code/marshmallow.</p>
-<p>The experiments on the graph alone (the rule sweep, the probe, the grid and the nulls) read each repo at a tip from late 2026. The experiments on history read the graph at a snapshot from around 2022-01-01 and follow it forward to a tip.</p>
+<p>Eleven public libraries in two groups. The six explored first are psf/requests, pallets/flask, pallets/click, python-attrs/attrs, Textualize/rich and psf/black. The five <a class="term" href="glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held out</a>, which none of this work read until the last tests, are pallets/werkzeug, pallets/jinja, encode/httpx, encode/starlette and marshmallow-code/marshmallow.</p>
+<p>The experiments on the graph alone (the rule sweep, the probe, the grid and the nulls) read each repo at a <a class="term" href="glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a> from late 2026. The experiments on history read the graph at a snapshot from around 2022-01-01 and follow it forward to a tip.</p>
 <div class="table"><table>
 <thead><tr><th>Repo</th><th>Tip</th><th>Snapshot</th><th>Snapshot date</th></tr></thead>
 <tbody>
@@ -514,7 +515,7 @@ every other cell is dead in the next generation</code></pre>
 </ol>
 <p>A single stream, Python&#x27;s <code>random.Random(20261118)</code>, makes both copies and then every anchor draw, rule after rule, so each rule sees different anchors.</p>
 <h3 id="the-degree-preserving-copy">The degree-preserving copy</h3>
-<p>The basic null keeps every function&#x27;s degree and shuffles everything else, by double edge swaps:</p>
+<p>The basic <a class="term" href="glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> keeps every function's degree and shuffles everything else, by double edge swaps:</p>
 <pre><code>rewire(edges, rng, rounds = 10):
     repeat rounds × len(edges) times:
         pick two edges uniformly at random, (a, b) and (c, d)      # possibly the same one
@@ -528,7 +529,7 @@ every other cell is dead in the next generation</code></pre>
 <ol>
 <li>Anchors: 300 functions drawn by <code>random.Random(20261118).sample</code> and sorted, or every function when the graph has 300 or fewer (requests, flask and attrs).</li>
 <li>For each rule, run all four shapes from each anchor, and record fate, transient and reach.</li>
-<li>For each anchor, four cheap stand-ins: its degree, the number of functions within two steps of it (itself, its neighbours and theirs), its mean distance to every other function, and its neighbours&#x27; mean degree.</li>
+<li>For each anchor, four <a class="term" href="glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap stand-ins</a>: its degree, the number of functions within two steps of it (itself, its neighbours and theirs), its mean distance to every other function, and its neighbours' mean degree.</li>
 <li>Q1, placement: the share of the rank variance of reach that the stand-ins leave unexplained (under The math).</li>
 <li>Q2, shape: Spearman correlations between shapes&#x27; reach over the anchors.</li>
 <li>Q3, the null: three degree-preserving copies. The same anchor numbers are seeded in each, and the real graph&#x27;s mean reach for dot and ball is set against the copies&#x27; range.</li>
@@ -564,7 +565,7 @@ every other cell is dead in the next generation</code></pre>
 <ol>
 <li>For every function in the snapshot graph, not a sample, run four probes: the ball under each of the three rules, and the dot under the main rule. Keep each reach, and for the primary probe, the ball under the main rule, the set of functions it lit.</li>
 <li>Five cheap figures per function: the natural log of its lines (<code>end − start + 1</code>), its degree, the functions within two steps, its mean distance to every other, and its neighbours&#x27; mean degree.</li>
-<li>Per repo, per outcome and per probe: the partial Spearman correlation of reach with the outcome, all five cheap figures held, and its bootstrap interval. Breadth uses touched functions only; touches and fixes use all; fixes only in repos with at least five fixed functions, which all six had.</li>
+<li>Per repo, per outcome and per probe: the <a class="term" href="glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">partial Spearman</a> correlation of reach with the outcome, all five cheap figures held, and its bootstrap interval. Breadth uses touched functions only; touches and fixes use all; fixes only in repos with at least five fixed functions, which all six had.</li>
 <li>Pool the repos, weighting each by its number of functions in the test.</li>
 <li>Pairs, for H4. For each touched function <code>f</code>, every other touched function <code>g</code> at graph distance 2 or more: the outcome is whether some commit touched both, and the exposure is whether <code>g</code> was in the lit set of <code>f</code>&#x27;s primary probe. Distance 1 drops out by design, since a ball seeds every neighbour. Count the pairs in strata of repo and distance (2, 3, 4, and 5 or more) and pool them as a Mantel-Haenszel odds ratio. An exploratory version adds whether <code>f</code> and <code>g</code> share a file.</li>
 </ol>
@@ -572,7 +573,7 @@ every other cell is dead in the next generation</code></pre>
 <p>On all eleven at their tips:</p>
 <ol>
 <li>Anchors: 200, drawn by <code>random.Random(20261118).sample</code> and sorted, or all functions when there are 200 or fewer.</li>
-<li>Groups: each function&#x27;s file; and communities found by label propagation (under The math).</li>
+<li>Groups: each function's file; and communities found by <a class="term" href="glossary.html#label-propagation" title="A quick way to find groups in a graph: each function repeatedly takes the group most of its neighbours have, until no one changes.">label propagation</a> (under The math).</li>
 <li>Five kinds of copy, three of each, from the seeds 20261118, 20261119 and 20261120. All are double edge swaps as above, ten attempts per edge, each kind with one more condition (the table below).</li>
 <li><em>Contained</em>: the mean reach of a ball over the 200 anchors, in the real graph and in each copy, under each rule.</li>
 <li><strong>A cell</strong> is one repo under one rule. It counts when the real graph&#x27;s contained figure is below every one of the three copies of a kind. Eleven repos and three rules make 33 cells per kind, 15 of them on the five held out.</li>
@@ -625,7 +626,7 @@ share left by c       1 − R² = Σ e(rank x)² / Σ (rank x − mean rank x)²
 <h3 id="mantel-haenszel-odds">Mantel-Haenszel odds</h3>
 <p>In each stratum <code>s</code>, a 2×2 table: <code>a</code> lit and with the outcome, <code>b</code> lit without it, <code>c</code> unlit with it, <code>d</code> unlit without it, <code>n = a + b + c + d</code>. Then</p>
 <pre><code>OR_MH = Σ_s (a_s d_s / n_s) / Σ_s (b_s c_s / n_s)</code></pre>
-<p>summed over strata with <code>n_s &gt; 0</code>, and undefined when the bottom is 0. There is no continuity correction. A stratum with only lit or only unlit functions adds 0 to both sums, so only strata with a contrast count. The interval resamples the units (anchor functions for H4, commits for the change test) with replacement within each repo, as many as the repo has, 500 times from one <code>random.Random(20261118)</code> stream; it takes the same percentiles of <code>ln OR_MH</code> and turns them back with <code>exp</code>.</p>
+<p>summed over strata with <code>n_s &gt; 0</code>, and undefined when the bottom is 0. There is no continuity correction. A stratum with only lit or only unlit functions adds 0 to both sums, so only strata with a contrast count. The interval resamples the <a class="term" href="glossary.html#unit" title="What the watchmaker scores: one function or method, or the code of a file outside its functions.">units</a> (anchor functions for H4, commits for the change test) with replacement within each repo, as many as the repo has, 500 times from one <code>random.Random(20261118)</code> stream; it takes the same percentiles of <code>ln OR_MH</code> and turns them back with <code>exp</code>.</p>
 <h3 id="communities-modularity-and-the-shape-figures">Communities, modularity and the shape figures</h3>
 <p>Label propagation: every function starts with its own number as its label. In each of up to 100 passes, visit the functions in an order shuffled by <code>random.Random(20261118)</code>. A function keeps its label if it is among the most common labels of its neighbours, and otherwise takes the smallest of the most common. Labels change in place, and the passes stop after one with no change.</p>
 <pre><code>modularity     Q = Σ_g [ m_g / m − (D_g / 2m)² ]
@@ -844,7 +845,7 @@ bands: read 2, tokenize 2, parse 4, load 4, main 4</code></pre>
 <tr><td>seed and its neighbours, <code>B0.2–0.34/S0.2–0.4</code></td><td class="num">1.38 [1.30, 1.48]</td><td class="num">1.03 [0.94, 1.17]</td></tr>
 </tbody>
 </table></div>
-<p>Once the walk is held, three of the four fall to 1. The quiet rule rose to 1.27 once those two strata were added, one probe in four after a control the first run lacked. So it alone was pre-registered on 2026-11-19, before any of the five held-out repos was read, and tested once:</p>
+<p>Once the walk is held, three of the four fall to 1. The quiet rule rose to 1.27 once those two strata were added, one probe in four after a control the first run lacked. So it alone was <a class="term" href="glossary.html#pre-registration" title="Writing down a test&#x27;s predictions, repos, settings and pass marks, and committing them to git, before reading the data that will judge them.">pre-registered</a> on 2026-11-19, before any of the five held-out repos was read, and tested once:</p>
 <div class="table"><table>
 <thead><tr><th></th><th>Hypothesis</th><th class="num">Result</th><th>Verdict</th></tr></thead>
 <tbody>
@@ -921,7 +922,7 @@ bands: read 2, tokenize 2, parse 4, load 4, main 4</code></pre>
 <li><strong>Check the sampled figures.</strong> With 200 anchors from Python&#x27;s <code>random.Random(20261118).sample</code>, the mean path lengths are those in the table under Containment against five nulls, and a ball&#x27;s mean reach under the main rule is 0.228 on click and 0.076 on werkzeug. Another random generator draws other anchors, and because a ball either ignites or doesn&#x27;t, the sample moves the mean. On click it hardly matters: 0.228, 0.086 and 0.035 from the 200 under the three rules, against 0.225, 0.091 and 0.037 from all 344. On rich, the main rule gives 0.099 from the 200 and 0.126 from all 619; on starlette, 0.154 and 0.173. Whether every cell count would survive a different sample was not tested.</li>
 <li><strong>Make the copies and count cells.</strong> Three copies per kind, ten swap attempts per edge. Your copies will differ from these unless you use Python&#x27;s generator with the seeds given; expect ranges like click&#x27;s above, and the cell counts in the table of nulls.</li>
 <li><strong>Follow history from the snapshot hashes.</strong> Don&#x27;t resolve &quot;before 2022-01-01&quot; yourself. Git reads a bare date as that day at the current time of day, so the answer depends on when you run it: at midnight attrs gives <code>7cfa3b6</code>, not <code>c162c78</code>, and late in the day black, starlette and marshmallow give <code>8a84beb</code>, <code>9a55ac8</code> and <code>0ffca9b</code>, commits made on 2022-01-01. Then check the commits, touched and fixed counts in the history table.</li>
-<li><strong>Compute H1 to H4 and the change test</strong> with 500 bootstrap rounds. The points should match to the digits given; the intervals&#x27; ends move with the random stream, by an amount that was not measured.</li>
+<li><strong>Compute H1 to H4 and the change test</strong> with 500 <a class="term" href="glossary.html#bootstrap" title="A way to get an interval by redrawing the data at random with replacement, such as a repo&#x27;s commits, many times and recomputing the figure on each draw.">bootstrap</a> rounds. The points should match to the digits given; the intervals' ends move with the random stream, by an amount that was not measured.</li>
 </ol>
 <p>What can differ in a re-implementation, and how much it matters where that is known:</p>
 <ul>

@@ -33,7 +33,7 @@ article > p:first-of-type { color: var(--dim); }
 .prose li { margin: 0 0 6px; }
 .prose strong { color: #e8f5e9; }
 .prose code { color: #e8f5e9; background: var(--panel); border-radius: 3px; padding: 0 3px;
-  font: inherit; }
+  font: inherit; overflow-wrap: anywhere; }
 .prose pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   padding: 12px 14px; overflow-x: auto; margin: 0 0 14px; }
 .prose pre code { padding: 0; }
@@ -173,6 +173,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -184,8 +185,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on pytest-dev/pytest</h1>
-<p>At the snapshot the demon judged 691 functions in pytest (those with at least two ties) and found 88 pulled, tied more to another file than to their own. By the tip, 0 of the pulled and 22 of the others had moved file. 105 pulled functions stand at the tip; the strongest pull is <code>compat.legacy_path</code> → <code>legacypath.py</code> (23, 0). Its files save 47% of what communities found by label propagation save in describing the ties. What moved them: 12 comparison helpers out of <code>assertion/util.py</code> into new files (<a href="https://github.com/pytest-dev/pytest/commit/58d8b55be">58d8b55be</a>, 2026-05-25); <code>running_on_ci</code> from <code>assertion/util.py</code> to <code>compat.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/082a27e30">082a27e30</a>, 2025-09-30); 9 fixture-display functions from <code>python.py</code> to <code>fixtures.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/b63bea952">b63bea952</a>, 2024-04-02).</p>
+<p>At the <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">snapshot</a> the demon judged 691 functions in pytest (those with at least two ties) and found 88 pulled, tied more to another file than to their own. By the tip, 0 of the pulled and 22 of the others had moved file. 105 pulled functions stand at the tip; the strongest pull is <code>compat.legacy_path</code> → <code>legacypath.py</code> (23, 0). Its files save 47% of what communities found by <a class="term" href="../notes/glossary.html#label-propagation" title="A quick way to find groups in a graph: each function repeatedly takes the group most of its neighbours have, until no one changes.">label propagation</a> save in describing the ties. What moved them: 12 comparison helpers out of <code>assertion/util.py</code> into new files (<a href="https://github.com/pytest-dev/pytest/commit/58d8b55be">58d8b55be</a>, 2026-05-25); <code>running_on_ci</code> from <code>assertion/util.py</code> to <code>compat.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/082a27e30">082a27e30</a>, 2025-09-30); 9 fixture-display functions from <code>python.py</code> to <code>fixtures.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/b63bea952">b63bea952</a>, 2024-04-02).</p>
 <p>Read in <a href="https://github.com/pytest-dev/pytest">pytest-dev/pytest</a> from <a href="https://github.com/pytest-dev/pytest/commit/314e623304f32e7e9e31c49d63e58bc73b54dcd0"><code>314e623</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pytest-dev/pytest/commit/f0b067d1921ab1fcb96aa484aa9ce0574e1fe8c0"><code>f0b067d</code></a>, its last before 2026-12-01.</p>
+<p><strong>What you&#x27;re looking at.</strong> The demon <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks whether a repo's functions sit in the right files. Here: does a function tied more to another file than to its own later move to a different file? This page describes what it found in one repo, pytest; one repo can't test it. Its prediction was written down first and tested on 26 of the site's repos, and it did not hold: those functions were not shown to move more often than the rest. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="what-it-lists-here">What it lists here</h2>
 <p>The pulled functions standing at the tip, strongest first (the first 15):</p>
 <div class="table"><table>

@@ -207,6 +207,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -219,7 +220,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="kicker">technosig · the demon lens</div>
+        <div class="kicker">technosig · the demon <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
         <h1>Files sort a library's functions, loosely. Almost none ever move.</h1>
         <p class="lede">Maxwell's demon guards a door between two chambers and sorts the molecules. Here the chambers are files, the molecules are functions, and each pulls on the functions it calls or is called by. One tied more to another file than to its own is one the demon would move. These are two of black's files at <code>c0e143e</code>.</p>
       </div>
@@ -242,7 +243,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     <div>
       <h2>The demon, and the sorting it stands for</h2>
       <p>In Maxwell's thought experiment, a being at a trapdoor lets fast molecules one way and slow ones the other, and so lowers the gas's entropy without doing work. A repo's functions were sorted into files by hand. If the sorting is good, most of a function's ties stay inside its own file, and the demon has little to do.</p>
-      <p>The demon's finding is an edit: move this function to that file. Its cheap rival names no file at all: a function with at least half its ties outside its own.</p>
+      <p>The demon's finding is an edit: move this function to that file. Its <a class="term" href="../notes/glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap rival</a> names no file at all: a function with at least half its ties outside its own.</p>
       <p>Pick a molecule on the board to see its ties. The strongest pulls here are helpers that live with their subject and are used from one place: <code>is_lpar_token</code>, <code>is_rpar_token</code> and <code>wrap_in_parentheses</code> sit in nodes.py, each tied to 9 to 11 functions in linegen.py and to none at home. A count of ties cannot tell them from a function in the wrong file.</p>
     </div>
     <div class="scroll">
@@ -253,7 +254,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
           <tr><td>The molecules</td><td>Its functions</td></tr>
           <tr><td>Which side a molecule belongs on</td><td>Where its ties go: the functions it calls or is called by, by a name defined once</td></tr>
           <tr><td>The demon at the door</td><td>A move: a function with at least two ties to one other file, and more there than at home, is <em>pulled</em> there</td></tr>
-          <tr><td>Entropy lowered by sorting</td><td>Bits saved in describing a random walk over the ties, file by file: the map equation</td></tr>
+          <tr><td>Entropy lowered by sorting</td><td>Bits saved in describing a random walk over the ties, file by file: the <a class="term" href="../notes/glossary.html#map-equation" title="A score, in bits, of how well a grouping of a graph describes a random walk over it: the better the groups keep the walk inside them, the fewer bits (Rosvall and Bergstrom, 2008).">map equation</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -265,7 +266,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     <div>
       <h2>Files sort the ties better than chance, and far from the best</h2>
       <p>The map equation (Rosvall and Bergstrom, 2008) prices a random walk over the ties in bits per step. With every function in one group, it costs the entropy of where the walk is. Groups that keep the walk inside them cost less. In all six libraries the real files beat one group, and the same files with their functions dealt out at random do worse than no grouping at all.</p>
-      <p>But communities fitted to the ties alone, by label propagation, save far more. The files capture only a part of that, which is a ceiling rather than a target: a file also groups by meaning, which the ties don't see.</p>
+      <p>But communities fitted to the ties alone, by <a class="term" href="../notes/glossary.html#label-propagation" title="A quick way to find groups in a graph: each function repeatedly takes the group most of its neighbours have, until no one changes.">label propagation</a>, save far more. The files capture only a part of that, which is a ceiling rather than a target: a file also groups by meaning, which the ties don't see.</p>
     </div>
     <div>
       <div class="key" style="margin:0 0 6px"><span><i class="f" style="--c:var(--yellow)"></i>the real files</span><span><i style="--c:var(--ink2)"></i>one group</span><span><i class="f" style="--c:var(--coral)"></i>files dealt at random</span><span><i class="f" style="--c:var(--blue)"></i>communities</span></div>
@@ -278,9 +279,9 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap two">
     <div>
       <h2>The demon's test failed: too few functions moved</h2>
-      <p>The hypothesis, written before the history was read: a pulled function is in a different file five years later more often than the other judged functions. Of 160 pulled functions in requests, flask, click, attrs, rich and black, 5 had moved; of 589 others, 9. The odds of 5.56 have an interval of 0.00 to 15.12, which includes 1. The rival does no better, at 1.40 [0.18, 13.64].</p>
+      <p>The hypothesis, written before the history was read: a pulled function is in a different file five years later more often than the other judged functions. Of 160 pulled functions in requests, flask, click, attrs, rich and black, 5 had moved; of 589 others, 9. The odds of 5.56 have an <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> of 0.00 to 15.12, which includes 1. The rival does no better, at 1.40 [0.18, 13.64].</p>
       <p>Ten of the fourteen moves were one event, flask splitting <code>app.py</code> and <code>blueprints.py</code> into <code>sansio/</code>. Of the five pulled functions that moved, one went to the file that pulled it. In about five years, the six libraries moved 14 of 749 judged functions: a lens whose finding is a move can only be tested where moves happen.</p>
-      <div class="jars"><div><div class="jar" style="--cols:10" id="jarP"></div><p class="jcap"><b>5 of 160</b>pulled, moved by the tip</p></div><div><div class="jar" style="--cols:31" id="jarO"></div><p class="jcap"><b>9 of 589</b>others, moved</p></div></div>
+      <div class="jars"><div><div class="jar" style="--cols:10" id="jarP"></div><p class="jcap"><b>5 of 160</b>pulled, moved by the <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a></p></div><div><div class="jar" style="--cols:31" id="jarO"></div><p class="jcap"><b>9 of 589</b>others, moved</p></div></div>
     </div>
     <div>
       <h2>What it means</h2>

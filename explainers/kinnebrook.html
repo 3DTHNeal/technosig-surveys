@@ -230,6 +230,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -242,7 +243,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="kicker">technosig · the kinnebrook lens</div>
+        <div class="kicker">technosig · the kinnebrook <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
         <h1>Where many share files, committers have a personal equation, a small one</h1>
         <p class="lede">In 1796 the Astronomer Royal dismissed his assistant, David Kinnebrook, whose times for stars crossing the telescope's wire ran later than his own. Bessel later found that every observer differs from the others by a steady amount: the observer is part of the instrument. Here the instrument makes code, and the observers are the authors who changed the same file in the same year.</p>
       </div>
@@ -308,7 +309,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
           </tbody>
         </table>
       </div>
-      <p class="kicker" style="margin-top:8px">Blue: the test passed as committed, its 95% interval clear of zero or p below 0.05. K2 to K4 are rank correlations. The last column, in grey, was run after the result was read, so it is a check, not a test.</p>
+      <p class="kicker" style="margin-top:8px">Blue: the test passed as committed, its <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">95% interval</a> clear of zero or p below 0.05. K2 to K4 are rank correlations. The last column, in grey, was run after the result was read, so it is a check, not a test.</p>
     </div>
     <div>
       <h2>Hands beat habits</h2>
@@ -317,7 +318,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
         <div class="bar" style="--c:var(--lamp)"><span>How many wrote it</span><div class="t"><i style="width:96.8%"></i></div><span>+0.484</span></div>
         <div class="bar" style="--c:var(--star)"><span>Their lean to grow in place (K4)</span><div class="t"><i style="width:5.4%"></i></div><span>+0.027</span></div>
       </div>
-      <p class="kicker" style="margin-top:8px">Partial rank correlations with function length at the tip, within files, over 25,967 functions in the eight, each with the other and the age of its lines held fixed. The bars run from 0 to +0.5.</p>
+      <p class="kicker" style="margin-top:8px">Partial rank correlations with function length at the <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a>, within files, over 25,967 functions in the eight, each with the other and the age of its lines held fixed. The bars run from 0 to +0.5.</p>
     </div>
   </div>
 </section>

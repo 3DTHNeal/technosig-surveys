@@ -227,6 +227,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -240,13 +241,13 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <section class="band">
   <div class="wrap">
     <div class="top">
-      <div class="brand"><svg viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1" fill="var(--violet)"/><rect x="2" y="1" width="1" height="1" fill="var(--violet)"/><rect x="0" y="2" width="3" height="1" fill="var(--violet)"/></svg>technosig · the life lens</div>
+      <div class="brand"><svg viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1" fill="var(--violet)"/><rect x="2" y="1" width="1" height="1" fill="var(--violet)"/><rect x="0" y="2" width="3" height="1" fill="var(--violet)"/></svg>technosig · the life <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
       <h1>Real code holds a spreading seed in. Where it spreads predicts nothing.</h1>
       <div class="sub">
         <p class="lede">Seed a function, let a rule modelled on Conway's Game of Life spread along its calls, and grow the same seed on a copy of the graph rewired so every function keeps its number of calls. This is click, at <code>08b803c</code>.</p>
         <div class="figs" aria-live="polite">
         <div class="stat real"><b id="meanReal">22%</b><span>of click a seed reaches, averaged over all <span id="nAll">344</span> seeds</span></div>
-          <div class="stat null"><b id="meanNull">43%</b><span>of the rewired copy the same seeds reach</span></div>
+          <div class="stat null"><b id="meanNull">43%</b><span>of the <a class="term" href="../notes/glossary.html#rewired-copy" title="A copy of a call graph with its links shuffled while keeping some of its shape, such as how many links each function has, its files or its communities.">rewired copy</a> the same seeds reach</span></div>
         </div>
       </div>
     </div>
@@ -305,7 +306,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap two">
     <div>
       <h2>Containment held on almost every library, against every kind of copy</h2>
-      <p>A cell is one library under one rule: 33 in all. It counts when a seed reaches less of the real library than of all three rewired copies of a kind. Each kind of copy keeps more of the real structure, and none closes the gap. On the five libraries held out from the start, real code held the spread in 15 times in 15, for every kind.</p>
+      <p>A cell is one library under one rule: 33 in all. It counts when a seed reaches less of the real library than of all three rewired copies of a kind. Each kind of copy keeps more of the real structure, and none closes the gap. On the five libraries <a class="term" href="../notes/glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held out</a> from the start, real code held the spread in 15 times in 15, for every kind.</p>
       <div class="tally" id="tally"></div>
     </div>
     <div>
@@ -364,7 +365,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 
 <footer class="band tinted">
   <div class="wrap read">
-    <p>The dishes run the experiment's own rule, in this page, on click's graph at <code>08b803c</code> and on one degree-preserving rewiring of it; the averages above are over every function as a seed. The other figures are from the note <a href="../notes/life-on-a-call-graph.html">Life on a call graph</a>, which has every interval and the known flaws. technosig is not open source, but <a href="../notes/life-in-depth.html">Life in depth</a> gives every rule, constant and seed needed to rebuild these runs, and <a href="../methods/index.html#life">Methods, side by side</a> sets its method beside the other lenses'.</p>
+    <p>The dishes run the experiment's own rule, in this page, on click's graph at <code>08b803c</code> and on one degree-preserving rewiring of it; the averages above are over every function as a seed. The other figures are from the note <a href="../notes/life-on-a-call-graph.html">Life on a call graph</a>, which has every <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> and the known flaws. technosig is not open source, but <a href="../notes/life-in-depth.html">Life in depth</a> gives every rule, constant and seed needed to rebuild these runs, and <a href="../methods/index.html#life">Methods, side by side</a> sets its method beside the other lenses'.</p>
   </div>
 </footer>
 

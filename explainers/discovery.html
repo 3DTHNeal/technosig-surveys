@@ -241,6 +241,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body>
@@ -253,14 +254,14 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="kicker">technosig · the watchmaker lens · discovery against production</div>
+        <div class="kicker">technosig · the watchmaker <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> · <a class="term" href="../notes/glossary.html#discovery-and-production" title="A commit&#x27;s discovery is the structure it builds for the first time; its production is what it copies from what the repo already had.">discovery</a> against production</div>
         <h1>The lines a fix later blames lean new, and cheap measures together know as much</h1>
         <p class="lede">Simon's Hora built watches from parts he had already made. Read the same way, a commit is part production, copies of what the repo already has, and part discovery, structure built for the first time. Here each of flask's commits is a tray on Hora's bench: a part for each line it added, steel where the line is copied and brass where it is new, and a red tag on each line a later fix changed.</p>
       </div>
       <div class="figs">
-        <div class="fig2" style="--tone:var(--brassink)"><b>0.589</b><span>on six libraries held out, the chance a blamed line holds more new structure than an unblamed line of the same commit and the same length [0.570, 0.610]; 0.5 is chance</span></div>
-        <div class="fig2"><b>0.544</b><span>in-sample over all fifteen, with four cheap measures held fixed: line length, new token pairs, new tokens and how repetitive the line is on its own</span></div>
-        <div class="fig2" style="--tone:var(--tagink)"><b>+0.004</b><span>of AUC that discovery adds to those four, fitted on fourteen repos and scored on the fifteenth: the pre-registered test, and it did not hold</span></div>
+        <div class="fig2" style="--tone:var(--brassink)"><b>0.589</b><span>on six libraries <a class="term" href="../notes/glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held out</a>, the chance a <a class="term" href="../notes/glossary.html#fix-and-blame" title="A fix is a commit whose subject says it fixes something (fix, bug, regression, crash, broken); the commits it blames are the ones that last touched the lines it changed, found with git blame.">blamed</a> line holds more new structure than an unblamed line of the same commit and the same length [0.570, 0.610]; 0.5 is chance</span></div>
+        <div class="fig2"><b>0.544</b><span>in-sample over all fifteen, with four <a class="term" href="../notes/glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap measures</a> held fixed: line length, new token pairs, new tokens and how repetitive the line is on its own</span></div>
+        <div class="fig2" style="--tone:var(--tagink)"><b>+0.004</b><span>of <a class="term" href="../notes/glossary.html#auc" title="How often a score ranks a true case above a false one, from 0 to 1: 0.5 is a coin toss, 1 always right, and below 0.5 the score ranks backwards.">AUC</a> that discovery adds to those four, fitted on fourteen repos and scored on the fifteenth: the <a class="term" href="../notes/glossary.html#pre-registration" title="Writing down a test&#x27;s predictions, repos, settings and pass marks, and committing them to git, before reading the data that will judge them.">pre-registered</a> test, and it did not hold</span></div>
       </div>
     </div>
 
@@ -287,7 +288,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
       </div>
       <div class="read">
         <h3>Where the red tags fall</h3>
-        <p class="small">For this tray, the chance that a tagged part outranks an untagged one, when the parts are sorted by discovery, the joins a line carries, and when they are sorted by size. Discovery grows with size, so the fair test holds size fixed. 0.5, the line, is chance.</p>
+        <p class="small">For this tray, the chance that a tagged part outranks an untagged one, when the parts are sorted by discovery, <a class="term" href="../notes/glossary.html#join" title="One step that puts two pieces already built side by side to make a larger piece.">the joins</a> a line carries, and when they are sorted by size. Discovery grows with size, so the fair test holds size fixed. 0.5, the line, is chance.</p>
         <div class="meter" style="--c:var(--brass)"><span>By discovery</span><div class="t"><i id="m-brass"></i><b></b></div><span id="v-brass"></span></div>
         <div class="meter" style="--c:var(--steel)"><span>By size</span><div class="t"><i id="m-size"></i><b></b></div><span id="v-size"></span></div>
         <p class="small" id="traysaid"></p>
@@ -327,7 +328,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap two">
     <div>
       <h2>Fifteen libraries, and the cheap rivals</h2>
-      <p>The per-commit AUC: the chance a blamed line outranks an unblamed line of the same commit, averaged over commits, with a line's tokens held fixed. Brackets are 95% intervals from resampling commits. The six were pre-registered: their predictions were committed before any of them was read.</p>
+      <p>The per-commit AUC: the chance a blamed line outranks an unblamed line of the same commit, averaged over commits, with a line's tokens held fixed. Brackets are <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">95% intervals</a> from resampling commits. The six were pre-registered: their predictions were committed before any of them was read.</p>
       <div class="axis"><span></span><div id="axis"></div><span></span></div>
       <div class="lanes" id="lanes"></div>
       <h3 style="margin-top:20px">Held out: AUC gained, fitted on fourteen repos and scored on the fifteenth</h3>
@@ -365,7 +366,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
         <li><strong>The first pre-registered form did not hold.</strong> Counting every blamed and unblamed pair once gave 0.471 [0.387, 0.548]: the five largest commits held 60% of the pairs, most likely rewrites SZZ blamed whole. The per-commit figure began as a check after a trial run, then held as the primary on the six new repos.</li>
         <li><strong>SZZ is a rough judge.</strong> It blames nothing for a fix that only adds lines, and blames a later refactor for a line it rewrote.</li>
         <li><strong>flask and requests label almost none of their bugs,</strong> so their fixes come from commit subjects, which also catch “fix lint”. The trays here are flask's, read by subject alone.</li>
-        <li><strong>Python only,</strong> commits from 2016 to a year before each tip, leaving out those of more than 20,000 tokens or 50 files.</li>
+        <li><strong>Python only,</strong> commits from 2016 to a year before each <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a>, leaving out those of more than 20,000 tokens or 50 files.</li>
         <li><strong>The best single line figure, not new information.</strong> Held out, tokens and discovery beat tokens alone by +0.028 [+0.018, +0.037], higher on all fifteen, a comparison beyond the pre-registered one.</li>
         <li class="post"><strong>Tokens and discovery beat the four cheap measures together by +0.016 [+0.008, +0.023]</strong> held out, but that comparison was chosen after seeing the results.<span class="tag2">post hoc</span></li>
       </ul>
@@ -382,7 +383,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 
 <footer class="band tinted">
   <div class="wrap">
-    <p>The results in brief are in <a href="../notes/discovery-against-production.html">Discovery against production</a>. technosig is not open source, but <a href="../notes/watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them, and <a href="../notes/assembly-theory-on-code.html">What assembly theory finds in code</a> has the rest of the lens. Its companion explainer, <a href="symmetry.html">One atom out of place</a>, finds a copy-paste slip by the joins its repair saves.</p>
+    <p>The results in brief are in <a href="../notes/discovery-against-production.html">Discovery against production</a>. technosig is not open source, but <a href="../notes/watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them, and <a href="../notes/assembly-theory-on-code.html">What assembly theory finds in code</a> has the rest of the lens. Its companion explainer, <a href="symmetry.html">One atom out of place</a>, finds a <a class="term" href="../notes/glossary.html#copy-paste-slip" title="A token copied from a neighbouring line and left unedited in a run of parallel lines, such as x = p.x followed by y = p.x; not a bug that slipped through review.">copy-paste slip</a> by the joins its repair saves.</p>
   </div>
 </footer>
 

@@ -308,6 +308,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 }
 @media (prefers-reduced-motion:reduce){.tsnav-bar *,.tsnav-sub *,.tsnav-cards *{transition:none}}
 @media print{.tsnav-bar,.tsnav-sub{display:none}}
+a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}a.term:hover{text-decoration-style:solid}
 </style><!-- /technosig:nav -->
 </head>
 <body class="dp">
@@ -321,7 +322,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <div class="dp-grid"><div class="dp-headin">
 <p class="dp-kicker"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg><span>The ship of Theseus</span><span class="dp-dot">&middot;</span><span>in depth</span></p>
 <h1>Theseus in depth: ten long-lived repos, rebuilt year by year</h1>
-<p class="dp-summary">The theseus lens reads ten Python repos that have lived since 2010 or earlier one year at a time, and asks whether the AI era, 2023 to 2026, breaks from each repo&#x27;s own trend toward more uniform code; this page gives every rule, pattern, constant and statistic needed to rebuild it and reach the same figures. Code grew no more uniform on any of the three measures tested, contributions grew by about a line per visit beyond the trend, and the technology in the code moved with platforms rather than with vulnerabilities.</p>
+<p class="dp-summary">The theseus <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> reads ten Python repos that have lived since 2010 or earlier one year at a time, and asks whether the AI <a class="term" href="glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">era</a>, 2023 to 2026, breaks from each repo's own trend toward more uniform code; this page gives every rule, pattern, constant and statistic needed to rebuild it and reach the same figures. Code grew no more uniform on any of the three measures tested, contributions grew by about a line per visit beyond the trend, and the technology in the code moved with platforms rather than with vulnerabilities.</p>
 <p class="dp-facts"><span>47 min read</span><span>10 sections</span><span>19 code blocks</span><span>12 tables</span></p>
 <nav class="dp-jump" aria-label="Jump to"><a href="#a-worked-example">Worked example</a><a href="#where-the-thought-experiment-stops-fitting">Where it breaks down</a><a href="#reproducing-it">Rebuild it</a><a class="dp-out" href="../explainers/theseus.html">The explainer</a><a class="dp-out" href="../methods/index.html#theseus">Methods compared</a></nav>
 </div></div>
@@ -364,7 +365,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <div class="table"><table>
 <thead><tr><th>On the ship</th><th>In a repo&#x27;s history</th></tr></thead>
 <tbody>
-<tr><td>The ship</td><td>One repo, from its first commit to a tip in late 2026</td></tr>
+<tr><td>The ship</td><td>One repo, from its first commit to a <a class="term" href="glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a> in late 2026</td></tr>
 <tr><td>A year in the yard</td><td>A calendar year of commits, by author date in UTC</td></tr>
 <tr><td>A plank fitted</td><td>A function a commit adds; the code lines an author&#x27;s week of work grows a file by; the code lines a commit adds to one file</td></tr>
 <tr><td>The shipwrights</td><td>The authors of commits without merges, bots left out</td></tr>
@@ -427,7 +428,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <p>For each code file of a commit that is neither a bot&#x27;s nor a sweep, unless the commit deleted the file:</p>
 <ol>
 <li><strong>Read it.</strong> Parse the new blob, and the old one if the file existed. If the new side does not decode or parse, or the old side existed and does not, the change is <strong>unread</strong>. It counts toward the parsed share in the results and gives nothing else. Otherwise it is <strong>read</strong>.</li>
-<li><strong>Repetition.</strong> Take the added lines that are code lines of the new file, strip each of leading and trailing white space, and join them with <code>\n</code>. If the UTF-8 bytes come to 200 or more, record the year, that raw size, and the size <code>zlib</code> compresses them to at level 9, in the zlib format with its 2-byte header and 4-byte checksum. New files count here.</li>
+<li><strong>Repetition.</strong> Take the added lines that are code lines of the new file, strip each of leading and trailing white space, and join them with <code>\n</code>. If the UTF-8 bytes come to 200 or more, record the year, that raw size, and the size <code>zlib</code> compresses them to at level 9, in the <a class="term" href="glossary.html#compressor" title="A program that shrinks data by finding repetition, here zlib, the method inside gzip; a unit&#x27;s compressed size is a cheap measure of how much it repeats.">zlib</a> format with its 2-byte header and 4-byte checksum. New files count here.</li>
 <li><strong>New functions.</strong> A function of the new file is <strong>new</strong> when the old file had no function of that name (for a new file, none had) and at least one added code line lies in its span. A function renamed or moved from another file is therefore new. Each gives a shape: its code lines, its decision points, its comment lines (lines in its span whose text starts with <code>#</code> once stripped), whether it has a docstring, and its annotated share. The annotated share counts its positional-only, positional and keyword-only parameters, without a first one named <code>self</code> or <code>cls</code>, plus one slot for the return, and divides the annotated slots by all of them. <code>*args</code> and <code>**kwargs</code> are not counted.</li>
 <li><strong>The touch.</strong> Only if the file existed before. For each function of the new file that holds added code lines: if the old file had a function of the same name, its growth is its added code lines, but no more than its code lines now less its code lines then, and no less than 0. A function the old file did not have grows by all its added code lines. The touch&#x27;s <em>lines</em> is the sum over functions, and its <em>grown</em> the part from functions the file already had. A change with fewer than 3 lines is not a touch. This is kinnebrook&#x27;s rule: a line changed in place is not growth.</li>
 </ol>
@@ -488,14 +489,14 @@ ai files         AGENTS.md, CLAUDE.md, .cursorrules or copilot-instructions.md i
 <tbody>
 <tr><td>The AI era, the window</td><td>2023 to 2026</td></tr>
 <tr><td>The baseline</td><td>2013 to 2022, ten years</td></tr>
-<tr><td>Placebo breaks</td><td>each year b from 2013 to 2019: baseline b − 10 to b − 1, window b to b + 3</td></tr>
+<tr><td><a class="term" href="glossary.html#placebo" title="A version of the test with the real signal taken out, such as a figure built from size alone or a fake break year, run to see what the test scores when nothing is there.">Placebo</a> breaks</td><td>each year b from 2013 to 2019: baseline b − 10 to b − 1, window b to b + 3</td></tr>
 <tr><td>Baseline years a departure needs</td><td>at least 6 with a value</td></tr>
 <tr><td>Window years a departure needs</td><td>at least 1 with a value</td></tr>
 <tr><td>Added code before its repetition is read</td><td>200 bytes, zlib level 9</td></tr>
 <tr><td>New functions, or repetition records, in a year before its value is read</td><td>30, and 30 over the whole history</td></tr>
 <tr><td>Visits in a year before its method figure is read</td><td>20, with at least 5 shared blocks</td></tr>
 <tr><td>Label shuffles per year</td><td>500</td></tr>
-<tr><td>Bootstrap rounds</td><td>1,000</td></tr>
+<tr><td><a class="term" href="glossary.html#bootstrap" title="A way to get an interval by redrawing the data at random with replacement, such as a repo&#x27;s commits, many times and recomputing the figure on each draw.">Bootstrap</a> rounds</td><td>1,000</td></tr>
 <tr><td>Seed</td><td>20261208, for Python&#x27;s <code>random.Random</code></td></tr>
 <tr><td>From kinnebrook</td><td>touches of 3 code lines or more; sweeps above 15 code files; visits of 7 days; size bands from 3, 6, 11, 21 and 51 lines</td></tr>
 <tr><td>Best split</td><td>at least 6 years with a value, at least 2 on each side, years 2000 to 2026</td></tr>
@@ -525,7 +526,7 @@ ai files         AGENTS.md, CLAUDE.md, .cursorrules or copilot-instructions.md i
         if the file existed and its growth &gt;= 3: keep the touch
 visits = the touches merged by author and file within 7 days, grow centred by kind
 snapshots = for each year end: marker counts and lines over code files, tools present</code></pre>
-<p>Two generators are used, both <code>random.Random(20261208)</code>. A fresh one per repo draws the label shuffles of the method measure, year by year in ascending order, block by block. The blocks of a year come in the order of their first visit, with visits ordered by author rank, then file path, then time. A single one for the whole report draws the bootstrap rounds, in this order: T1, T2, T3 and T4 for the era, then T1, T2, T3 and T4 for the rival. Placebos draw nothing. The repos are taken in the order the run gave them: cpython, sympy, matplotlib, pandas, django, numpy, scipy, scikit-learn, pytest, pip, the order of the results tables below. Which values a round draws depends on that order, so it matters for the exact ends of the intervals and for nothing else. Taken in another order, the same generator moves the ends by a few hundredths.</p>
+<p>Two generators are used, both <code>random.Random(20261208)</code>. A fresh one per repo draws the label shuffles of the method measure, year by year in ascending order, block by block. The blocks of a year come in the order of their first visit, with visits ordered by author rank, then file path, then time. A single one for the whole report draws the bootstrap rounds, in this order: T1, T2, T3 and T4 for the era, then T1, T2, T3 and T4 for the rival. Placebos draw nothing. The repos are taken in the order the run gave them: cpython, sympy, matplotlib, pandas, django, numpy, scipy, scikit-learn, pytest, pip, the order of the results tables below. Which values a round draws depends on that order, so it matters for the exact ends of the <a class="term" href="glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">intervals</a> and for nothing else. Taken in another order, the same generator moves the ends by a few hundredths.</p>
 <h2 id="the-math">The math</h2>
 <h3 id="people">People</h3>
 <p>For year y, over the commits the walk lists (those that changed a <code>.py</code> file, tests included), bots&#x27; left out and sweeps kept:</p>
@@ -550,7 +551,7 @@ format     the whole word black, ruff, flake8, pep8 or pep 8, or a word starting
 within_k   = Σ (g − ḡ_k)²
 between_k  = Σ_a S_ka² / n_ka  −  S_k² / n_k         S: sum of g, n: number of visits,
                                                      by author a and in all</code></pre>
-<p>Summed over the year&#x27;s blocks, <code>W_y = Σ within_k</code> is the spread inside files, and <code>O_y = Σ between_k</code> the part of it that lies between authors. The null shuffles the author labels inside each block, 500 times, and recomputes the sum:</p>
+<p>Summed over the year&#x27;s blocks, <code>W_y = Σ within_k</code> is the spread inside files, and <code>O_y = Σ between_k</code> the part of it that lies between authors. The <a class="term" href="glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> shuffles the author labels inside each block, 500 times, and recomputes the sum:</p>
 <pre><code>N_y      = mean over the 500 shuffles of Σ_k between_k
 excess_y = (O_y − N_y) / W_y                  read when W_y &gt; 0 and there are 5 blocks or more</code></pre>
 <p>This is kinnebrook&#x27;s K1 in one year: how much more of the spread inside files lies between authors than chance labels give. Kinnebrook pooled it over all years and tested it with a p value. Theseus keeps the excess itself as a yearly series. T2 predicts it falls.</p>
@@ -573,7 +574,7 @@ z_i  = ln(zlib bytes / raw bytes)
 β    = Σ (x_i − x̄)(z_i − z̄) / Σ (x_i − x̄)²       least squares over the repo&#x27;s whole history
 e_i  = z_i − z̄ − β (x_i − x̄)                      (the repo needs 30 records in all)
 rep_y = median of e_i over the year&#x27;s records      (years with at least 30)</code></pre>
-<p>Larger text compresses better, so z falls with x. The residual e says how much better or worse than its size predicts a change compresses. T4 predicts it falls: added code that repeats itself compresses better.</p>
+<p>Larger text compresses better, so z falls with x. The <a class="term" href="glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">residual</a> e says how much better or worse than its size predicts a change compresses. T4 predicts it falls: added code that repeats itself compresses better.</p>
 <h3 id="the-ship-s-markers">The ship&#x27;s markers</h3>
 <p>At the snapshot of year y, summed over the code files:</p>
 <pre><code>rate_y(marker)   = 1000 × matches / non-blank lines
@@ -591,7 +592,7 @@ b  = Σ (t − t̄)(v_t − v̄) / Σ (t − t̄)²                   over B&#x2
 fit(t) = v̄ + b (t − t̄)
 s  = √( Σ_B&#x27; (v_t − fit(t))² / (n − 2) )                no value if s &lt; 10⁻¹²
 D  = (1/|W&#x27;|) Σ_W&#x27; (v_t − fit(t)) / s</code></pre>
-<p>The departure is the mean gap, over the window, between the series and its baseline trend carried forward, in units of the baseline&#x27;s own residual standard error. It does not depend on the series&#x27; units or level: multiply a series by a positive constant or add one, and D is unchanged. A series that is flat in its baseline has s = 0 and no departure.</p>
+<p>The departure is the mean gap, over the window, between the series and its baseline trend carried forward, in units of the baseline's own residual standard error. It does not depend on the series' <a class="term" href="glossary.html#unit" title="What the watchmaker scores: one function or method, or the code of a file outside its functions.">units</a> or level: multiply a series by a positive constant or add one, and D is unchanged. A series that is flat in its baseline has s = 0 and no departure.</p>
 <h3 id="pooling-and-the-interval">Pooling and the interval</h3>
 <pre><code>D̄ = (1/R) Σ_r D_r                    over the R repos with a value
 round k = 1 … 1000:  draw R values from the R, with replacement;  m_k = their mean

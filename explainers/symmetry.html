@@ -3,78 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Symmetry breaking in code: the weaver's draft</title>
-<meta name="claude:search" content="An illustrated explainer of an experiment that looks for the copy-paste slip in a run of parallel lines of code, read the way assembly theory reads a defect in a symmetric molecule. Each run is drawn as a weaver's draft on point paper, one row a line and one square a token, dyed by the row each value first appears in; the reader guesses which row slipped, then the assembly score, the near-miss rule, the last line and a random guess take their turns, beside the results on 1,498 planted slips and the rarity of real ones.">
+<title>Symmetry breaking in code: one atom out of place</title>
+<meta name="claude:search" content="An illustrated explainer of an experiment that looks for the copy-paste slip in a run of parallel lines of code, read the way assembly theory reads a defect in a symmetric molecule. Each run is drawn as the survey pages draw a find, in phosphor on deep space, one row a line and one square a token, each value lit in the colour of the row it first appears in; the reader guesses which row slipped, then the assembly score, the near-miss rule, the last line and a random guess take their turns, beside the results on 1,498 planted slips and the rarity of real ones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:wght@500;600&family=Karla:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* VOICE a weaver's pattern book: plain, exact about each thread, with the flaws written beside the cloth
-   IDEA a Jacquard draft on point paper: each run of parallel lines a woven band, one row a line and one square a token, one thread left the wrong colour
-   PICTURE the draft of a real run with a slip planted in it, the reader's guess and each score's shuttle beside it; below, the shares of slips each score found, and a bolt of real edits with one slip in it
-   COLOUR undyed cotton by day and indigo cloth by night; indigo, woad, weld, walnut, lichen and sloe for the rows' dyes; madder red for the slip alone
-   TYPE Libre Bodoni for titles, Karla for text, monospace only for code
-   LAYOUT title and three figures across the top; the loom full width beneath, draft and code side by side; results, the bolt, then the reading notes; on a phone, one column */
+/* VOICE a probe's log: plain, exact about each reading, with its doubts logged beside it
+   IDEA the paper's own case, a symmetric molecule with one atom out of place, read in code: each run of parallel lines a small crystal, one row a line and one square a token, one atom wrong
+   PICTURE a real run with a slip planted in it, the reader's guess and each score's pick beside it; below, the shares of slips each score found, and a sky of real edits with one slip in it
+   COLOUR the survey pages' own (report.css): deep space by night and pale lab paper by day; phosphor green for the assembly score, steel for what every row shares, lime, the sprites' cyan and violet, rose, blue and olive for each row's values, amber for the defect alone; the alien, the crystal and the dish are sprites.py's
+   TYPE Space Grotesk for titles, IBM Plex Sans for text, monospace for code
+   LAYOUT the alien, title and three figures across the top; the scan full width beneath, pixels and code side by side; results, the sky, then the reading notes; on a phone, one column */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6f3ea,#0f1428);--panel:light-dark(#ece7da,#151b36);--paper:light-dark(#fbfaf5,#0b1022);
-  --ink:light-dark(#1d2340,#eeeadf);--ink2:light-dark(#3e4566,#c5c3d6);--ink3:light-dark(#686e8c,#9195b0);
-  --line:light-dark(#d9d3c3,#2a3157);--warp:light-dark(#e7e2d3,#1f2645);
-  --indigo:light-dark(#233a8a,#8ea2ff);--madder:light-dark(#b7322a,#ff7a66);--post:light-dark(#62657a,#7c80a2);
-  --d0:light-dark(#233a8a,#8ea2ff);--d1:light-dark(#4f7cc0,#6fc3e8);--d2:light-dark(#c9a227,#e8c95a);
-  --d3:light-dark(#7a5a3a,#c9a27c);--d4:light-dark(#5f8a5a,#93c98b);--d5:light-dark(#6a4a8a,#c3a0ea)}
+  --bg:light-dark(#eef3ec,#060a08);--panel:light-dark(#e6eee3,#0c120e);--paper:light-dark(#fafdf8,#0c120e);
+  --ink:light-dark(#0b190f,#e4f4e7);--ink2:light-dark(#364c3c,#b4cbb8);--ink3:light-dark(#4f6555,#89a490);
+  --line:light-dark(#cfdbcb,#1f2d24);--lattice:light-dark(#b9c9b4,#2a3d30);--sky:light-dark(#dfe9dc,#081210);--star:light-dark(#9fb2a4,#3c5244);
+  --accent:light-dark(#2f8a38,#78d667);--defect:light-dark(#9a5200,#efa04a);--post:light-dark(#5a6f5f,#7f9a86);
+  --d0:light-dark(#3d7a1c,#b8e986);--d1:light-dark(#17707a,#73c9c5);--d2:light-dark(#6a45a0,#b597da);
+  --d3:light-dark(#a3456e,#f0a0c0);--d4:light-dark(#3f5f8a,#9fbbe0);--d5:light-dark(#6b6b2a,#cfd08a);--link:light-dark(#1d6a2c,#9be68a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-family:"Libre Bodoni",Georgia,serif;font-weight:600;line-height:1.06;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.06;letter-spacing:-.02em;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,4.6vw,52px);max-width:21ch}
 h2{font-size:clamp(25px,3vw,34px);margin-bottom:14px}
-h3{font:600 19px/1.25 Karla,sans-serif;margin:0 0 6px}
+h3{font:600 19px/1.25 "IBM Plex Sans",sans-serif;margin:0 0 6px}
 p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
 p,li{color:var(--ink2)}
 strong{color:var(--ink);font-weight:600}
 code,.code{font:.88em ui-monospace,"Cascadia Mono",Consolas,monospace}
 code{background:var(--panel);padding:.05em .35em;border-radius:3px;color:var(--ink);overflow-wrap:anywhere}
-a{color:var(--indigo);text-underline-offset:3px}
+a{color:var(--link);text-underline-offset:3px}
 .kicker{color:var(--ink3);font-size:15px;margin-bottom:12px}
 .lede{font-size:18.5px;margin:16px 0 0}
 .head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
 .figs{display:grid;gap:14px}
-.fig2{display:grid;grid-template-columns:clamp(5.8rem,9vw,7.6rem) minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
-.fig2 b{font:600 clamp(30px,3.8vw,42px)/.95 "Libre Bodoni",serif;color:var(--tone,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig2{display:grid;grid-template-columns:clamp(6.6rem,10.5vw,8.8rem) minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
+.fig2 b{font:600 clamp(30px,3.8vw,42px)/.95 "IBM Plex Sans",sans-serif;color:var(--tone,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig2 span{font-size:15.5px;color:var(--ink2);padding-top:.2em}
-.loom{margin-top:26px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(12px,2vw,22px)}
-.loomhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
+.scan{margin-top:26px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(12px,2vw,22px)}
+.scanhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
 .where{font-size:14.5px;color:var(--ink3)}
 .ask{font-weight:600;color:var(--ink);margin:10px 0 8px;max-width:none}
-.draft{display:grid;gap:6px;overflow-x:auto;padding-bottom:4px}
+.lattice{display:grid;gap:6px;overflow-x:auto;padding-bottom:4px}
 .row{display:grid;grid-template-columns:1.8em max-content minmax(14em,1fr) minmax(8.5em,auto);gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 10px;background:var(--bg);border:1.5px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .row:hover{border-color:var(--ink3)}
-.row:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row[disabled]{cursor:default}
 .row.guess{border-color:var(--ink)}
-.row.slip{border-color:var(--madder);box-shadow:inset 4px 0 0 var(--madder)}
+.row.slip{border-color:var(--defect);box-shadow:inset 4px 0 0 var(--defect)}
 .row .n{color:var(--ink3);font-variant-numeric:tabular-nums;font-size:14px}
 .cells{display:flex;gap:2px}
-.cells i{width:15px;height:22px;background:var(--warp);border-radius:1px;flex:none}
-.cells i.v{background:var(--c)}
-.cells i.x{outline:2.5px solid var(--madder);outline-offset:1px}
+.cells i{width:16px;height:16px;background:var(--lattice);flex:none}
+.cells i.v{background:var(--c);box-shadow:0 0 6px color-mix(in srgb,var(--c) 45%,transparent)}
+.cells i.x{outline:2.5px solid var(--defect);outline-offset:1px}
 .row .code{white-space:pre;color:var(--ink2);padding-bottom:4px}
 .row .code u{text-decoration:none;border-bottom:3px solid var(--c);color:var(--ink)}
-.row .code s{text-decoration:none;color:var(--madder);font-weight:700}
+.row .code s{text-decoration:none;color:var(--defect);font-weight:700}
 .picks{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 .pick{font-size:12.5px;line-height:1.2;padding:2px 7px;border-radius:999px;border:1.5px solid var(--c);color:var(--ink);white-space:nowrap}
 .pick.you{--c:var(--ink)}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-button.b{font:600 16px/1.15 Karla,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink3);border-radius:4px;min-height:44px;padding:8px 16px;cursor:pointer}
+button.b{font:600 16px/1.15 "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink3);border-radius:4px;min-height:44px;padding:8px 16px;cursor:pointer}
 button.b:hover{border-color:var(--ink)}
-button.b:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
-.said{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--madder);background:var(--bg);max-width:none}
+button.b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.said{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--defect);background:var(--bg);max-width:none}
 .said:empty{display:none}
 .tally{display:grid;gap:8px;margin-top:16px}
 .bar{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 5.4em;gap:12px;align-items:center;font-size:15.5px}
-.bar .t{height:20px;background:var(--warp);border-radius:2px;overflow:hidden}
+.bar .t{height:20px;background:var(--lattice);border-radius:2px;overflow:hidden}
 .bar .t i{display:block;height:100%;background:var(--c);transition:width .3s}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px;color:var(--ink2);margin-top:10px}
@@ -100,11 +100,13 @@ td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top
 td:first-child{color:var(--ink);font-weight:600}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 td small,.post{color:var(--post)}
-.bolt{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px}
-.bolt svg{display:block;width:100%;height:auto}
+.sky{margin-top:10px;background:var(--sky);border:1px solid var(--line);border-radius:4px;padding:10px}
+.sky svg{display:block;width:100%;height:auto}
 ol.means{padding-left:1.3em;display:grid;gap:10px}
 ul.care{padding-left:1.2em;display:grid;gap:8px}
 li.post,li.post strong{color:var(--post)}
+.hail{display:flex;align-items:center;gap:14px;margin-bottom:6px}.hail svg{flex:none}.hail .kicker{margin:0}
+.withsprite{display:flex;align-items:center;gap:14px;margin-bottom:14px}.withsprite h2{margin:0}.withsprite svg{flex:none}
 .tag{font-size:12.5px;border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
 footer p{font-size:14.5px;color:var(--ink3)}
 @media(max-width:860px){.head,.two{grid-template-columns:minmax(0,1fr)}}
@@ -252,22 +254,22 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="kicker">technosig · the watchmaker lens · symmetry breaking</div>
-        <h1>One thread the wrong colour, and the repair that finds it</h1>
-        <p class="lede">A weaver's draft on point paper repeats one figure row after row. Code has such drafts too: three or more lines of the same shape, differing only in names and numbers. A paste that leaves one token unchanged is a thread dyed the colour of the row above. Assembly theory says such a defect costs far more to build than its size suggests, so the row whose repair saves the most joins should be the slip.</p>
+        <div class="hail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="72" height="72" shape-rendering="crispEdges" aria-hidden="true"><path fill="#020604" d="M19 4h10v1h-10zM17 5h2v1h-2zM29 5h2v1h-2zM15 6h2v1h-2zM31 6h2v1h-2zM14 7h1v1h-1zM33 7h1v1h-1zM13 8h1v1h-1zM34 8h1v1h-1zM12 9h1v1h-1zM35 9h1v1h-1zM11 10h1v1h-1zM36 10h1v1h-1zM10 11h1v1h-1zM37 11h1v1h-1zM10 12h1v1h-1zM37 12h1v1h-1zM9 13h1v1h-1zM38 13h1v1h-1zM9 14h1v1h-1zM38 14h1v1h-1zM8 15h1v1h-1zM39 15h1v1h-1zM8 16h1v1h-1zM39 16h1v1h-1zM8 17h1v1h-1zM39 17h1v1h-1zM8 18h1v1h-1zM39 18h1v1h-1zM8 19h1v1h-1zM39 19h1v1h-1zM8 20h1v1h-1zM39 20h1v1h-1zM8 21h1v1h-1zM39 21h1v1h-1zM8 22h1v1h-1zM39 22h1v1h-1zM8 23h1v1h-1zM17 23h5v1h-5zM26 23h5v1h-5zM39 23h1v1h-1zM8 24h1v1h-1zM15 24h7v1h-7zM26 24h7v1h-7zM39 24h1v1h-1zM9 25h1v1h-1zM14 25h1v1h-1zM16 25h6v1h-6zM26 25h2v1h-2zM29 25h5v1h-5zM38 25h1v1h-1zM9 26h1v1h-1zM13 26h9v1h-9zM26 26h9v1h-9zM38 26h1v1h-1zM9 27h1v1h-1zM13 27h8v1h-8zM27 27h8v1h-8zM38 27h1v1h-1zM10 28h1v1h-1zM13 28h7v1h-7zM28 28h7v1h-7zM37 28h1v1h-1zM11 29h1v1h-1zM14 29h4v1h-4zM30 29h4v1h-4zM36 29h1v1h-1zM12 30h1v1h-1zM35 30h1v1h-1zM13 31h1v1h-1zM34 31h1v1h-1zM14 32h1v1h-1zM33 32h1v1h-1zM14 33h1v1h-1zM33 33h1v1h-1zM15 34h1v1h-1zM32 34h1v1h-1zM16 35h1v1h-1zM31 35h1v1h-1zM16 36h1v1h-1zM31 36h1v1h-1zM17 37h1v1h-1zM30 37h1v1h-1zM17 38h1v1h-1zM30 38h1v1h-1zM18 39h1v1h-1zM29 39h1v1h-1zM19 40h1v1h-1zM28 40h1v1h-1zM19 41h1v1h-1zM28 41h1v1h-1zM20 42h1v1h-1zM27 42h1v1h-1zM21 43h6v1h-6z"/><path fill="#08200f" d="M38 15h1v1h-1zM38 16h1v1h-1zM38 17h1v1h-1zM38 18h1v1h-1zM38 19h1v1h-1zM38 20h1v1h-1zM38 21h1v1h-1zM38 22h1v1h-1zM37 23h2v1h-2zM37 24h2v1h-2zM37 25h1v1h-1zM36 26h2v1h-2zM36 27h2v1h-2zM35 28h2v1h-2zM35 29h1v1h-1zM34 30h1v1h-1zM33 31h1v1h-1zM32 33h1v1h-1zM31 34h1v1h-1zM30 35h1v1h-1zM29 36h2v1h-2zM28 37h2v1h-2zM26 38h4v1h-4zM25 39h4v1h-4zM23 40h5v1h-5zM20 41h8v1h-8zM21 42h6v1h-6z"/><path fill="#0e3618" d="M36 11h1v1h-1zM37 13h1v1h-1zM37 14h1v1h-1zM37 15h1v1h-1zM37 16h1v1h-1zM37 17h1v1h-1zM37 18h1v1h-1zM37 19h1v1h-1zM37 20h1v1h-1zM36 21h2v1h-2zM36 22h2v1h-2zM36 23h1v1h-1zM35 24h2v1h-2zM35 25h2v1h-2zM35 26h1v1h-1zM35 27h1v1h-1zM34 29h1v1h-1zM31 30h3v1h-3zM31 31h2v1h-2zM30 32h3v1h-3zM29 33h3v1h-3zM28 34h3v1h-3zM26 35h4v1h-4zM25 36h4v1h-4zM23 37h5v1h-5zM21 38h5v1h-5zM19 39h6v1h-6zM20 40h3v1h-3z"/><path fill="#154e22" d="M35 10h1v1h-1zM35 11h1v1h-1zM36 12h1v1h-1zM36 13h1v1h-1zM36 14h1v1h-1zM36 15h1v1h-1zM36 16h1v1h-1zM35 17h2v1h-2zM35 18h2v1h-2zM35 19h2v1h-2zM34 20h3v1h-3zM34 21h2v1h-2zM34 22h2v1h-2zM33 23h3v1h-3zM33 24h2v1h-2zM34 25h1v1h-1zM29 29h1v1h-1zM28 30h3v1h-3zM27 31h4v1h-4zM26 32h4v1h-4zM25 33h4v1h-4zM23 34h5v1h-5zM22 35h4v1h-4zM19 36h6v1h-6zM18 37h5v1h-5zM18 38h3v1h-3z"/><path fill="#1d6a2c" d="M33 8h1v1h-1zM34 9h1v1h-1zM34 10h1v1h-1zM34 11h1v1h-1zM34 12h2v1h-2zM34 13h2v1h-2zM34 14h2v1h-2zM34 15h2v1h-2zM33 16h3v1h-3zM33 17h2v1h-2zM33 18h2v1h-2zM32 19h3v1h-3zM32 20h2v1h-2zM31 21h3v1h-3zM31 22h3v1h-3zM31 23h2v1h-2zM26 28h2v1h-2zM25 29h4v1h-4zM24 30h4v1h-4zM22 31h5v1h-5zM21 32h5v1h-5zM19 33h6v1h-6zM16 34h7v1h-7zM17 35h5v1h-5zM17 36h2v1h-2z"/><path fill="#288a36" d="M31 7h2v1h-2zM31 8h2v1h-2zM32 9h2v1h-2zM32 10h2v1h-2zM32 11h2v1h-2zM32 12h2v1h-2zM31 13h3v1h-3zM31 14h3v1h-3zM31 15h3v1h-3zM30 16h3v1h-3zM30 17h3v1h-3zM30 18h3v1h-3zM29 19h3v1h-3zM28 20h4v1h-4zM28 21h3v1h-3zM27 22h4v1h-4zM25 25h1v1h-1zM24 26h2v1h-2zM22 27h5v1h-5zM21 28h5v1h-5zM19 29h6v1h-6zM17 30h7v1h-7zM14 31h8v1h-8zM15 32h6v1h-6zM15 33h4v1h-4z"/><path fill="#3fae45" d="M28 5h1v1h-1zM28 6h3v1h-3zM29 7h2v1h-2zM29 8h2v1h-2zM29 9h3v1h-3zM29 10h3v1h-3zM29 11h3v1h-3zM28 12h4v1h-4zM28 13h3v1h-3zM28 14h3v1h-3zM27 15h4v1h-4zM27 16h3v1h-3zM26 17h4v1h-4zM26 18h4v1h-4zM25 19h4v1h-4zM24 20h4v1h-4zM23 21h5v1h-5zM22 22h5v1h-5zM22 23h4v1h-4zM9 24h1v1h-1zM22 24h4v1h-4zM22 25h3v1h-3zM10 26h2v1h-2zM22 26h2v1h-2zM10 27h3v1h-3zM21 27h1v1h-1zM11 28h2v1h-2zM20 28h1v1h-1zM12 29h2v1h-2zM18 29h1v1h-1zM13 30h4v1h-4z"/><path fill="#78d667" d="M24 5h4v1h-4zM25 6h3v1h-3zM25 7h4v1h-4zM25 8h4v1h-4zM25 9h4v1h-4zM12 10h1v1h-1zM25 10h4v1h-4zM11 11h1v1h-1zM25 11h4v1h-4zM24 12h4v1h-4zM10 13h1v1h-1zM24 13h4v1h-4zM10 14h1v1h-1zM23 14h5v1h-5zM9 15h1v1h-1zM23 15h4v1h-4zM9 16h1v1h-1zM22 16h5v1h-5zM9 17h1v1h-1zM21 17h5v1h-5zM9 18h1v1h-1zM20 18h6v1h-6zM9 19h1v1h-1zM19 19h6v1h-6zM9 20h2v1h-2zM18 20h6v1h-6zM9 21h3v1h-3zM16 21h7v1h-7zM9 22h13v1h-13zM9 23h8v1h-8zM10 24h5v1h-5zM10 25h4v1h-4zM12 26h1v1h-1z"/><path fill="#c9f7b0" d="M19 5h5v1h-5zM17 6h8v1h-8zM15 7h10v1h-10zM14 8h11v1h-11zM13 9h12v1h-12zM13 10h12v1h-12zM12 11h13v1h-13zM11 12h13v1h-13zM11 13h13v1h-13zM11 14h12v1h-12zM10 15h13v1h-13zM10 16h12v1h-12zM10 17h11v1h-11zM10 18h10v1h-10zM10 19h9v1h-9zM11 20h7v1h-7zM12 21h4v1h-4zM15 25h1v1h-1zM28 25h1v1h-1z"/></svg><div class="kicker">technosig · the watchmaker lens · symmetry breaking</div></div>
+        <h1>One atom out of place, and the repair that finds it</h1>
+        <p class="lede">A 2026 paper in PNAS proposes assembly as a sign of life: a molecule found in many copies that takes more joins to build than chemistry without life reaches at its size. Above anything nature makes, it calls them molecular technosignatures, which is where this site gets its name. One of its examples is coronene, a symmetric molecule: put one atom out of place and its assembly index rises from 6 to 10, far more than its size. Code has symmetric runs too, three or more lines of the same shape, differing only in names and numbers. Copy one, forget to edit one token, and an atom is out of place. This page calls that a slip: a copy-paste error, one token in a column that varies, copied from another row and left unedited. It is not a bug that slipped past review into a release, though a slip can become one. The page borrows the paper's arithmetic, not its verdict: here a high count marks a mistake, not a maker. So the row whose repair saves the most joins should be the slip.</p>
       </div>
       <div class="figs">
-        <div class="fig2" style="--tone:var(--indigo)"><b id="f-held">65.1%</b><span>of <span id="f-n">920</span> slips planted in five repos held out were ranked first by the joins their repair saves, and <span id="f-asm">66.5%</span> on the four it was shaped on</span></div>
+        <div class="fig2" style="--tone:var(--accent)"><b id="f-held">65.1%</b><span>of <span id="f-n">920</span> slips planted in five repos held out were ranked first by the joins their repair saves, and <span id="f-asm">66.5%</span> on the four it was shaped on</span></div>
         <div class="fig2"><b id="f-near">50.1%</b><span>for the plain near-miss rule, which can't tell the slipped row from the row it was copied from</span></div>
-        <div class="fig2" style="--tone:var(--madder)"><b>1</b><span>slip among 6,107 real one-token edits in four histories: real slips are so rare that as a lint the score would almost never fire</span></div>
+        <div class="fig2" style="--tone:var(--defect)"><b>1</b><span>slip among 6,107 real one-token edits in four histories: real slips are so rare that as a lint the score would almost never fire</span></div>
       </div>
     </div>
 
-    <div class="loom" id="loom">
-      <div class="loomhead"><h3 id="roundname">Run 1 of 12</h3><span class="where" id="where"></span></div>
-      <p class="ask" id="ask">One row of this run has a token pasted from a neighbouring row and not updated. Which row?</p>
-      <div class="draft" id="draft" role="group" aria-label="The run's rows: pick the one you think slipped"></div>
-      <div class="key"><span><i style="--c:var(--warp)"></i>a token every row shares</span><span><i style="--c:var(--ink3)"></i>a token that varies, left undyed until you guess</span><span><i style="--c:linear-gradient(90deg,var(--d0) 33%,var(--d1) 33% 66%,var(--d2) 66%)"></i>then dyed for the row it first appears in</span><span><i style="--c:var(--madder)"></i>the slip, once you have guessed</span></div>
+    <div class="scan" id="scan">
+      <div class="scanhead"><h3 id="roundname">Run 1 of 12</h3><span class="where" id="where"></span></div>
+      <p class="ask" id="ask">One row of this run has a token pasted from a neighbouring row and left unedited. Which row?</p>
+      <div class="lattice" id="lattice" role="group" aria-label="The run's rows: pick the one you think slipped"></div>
+      <div class="key"><span><i style="--c:var(--lattice)"></i>a token every row shares</span><span><i style="--c:var(--ink3)"></i>a token that varies, left grey until you guess</span><span><i style="--c:linear-gradient(90deg,var(--d0) 33%,var(--d1) 33% 66%,var(--d2) 66%)"></i>then lit in the colour of the row it first appears in</span><span><i style="--c:var(--defect)"></i>the slip, once you have guessed</span></div>
       <p class="said" id="said" aria-live="polite"></p>
       <div class="controls"><button type="button" class="b" id="next">Next run</button><button type="button" class="b" id="reveal">Show me</button><span class="where" id="played"></span></div>
       <div class="tally" id="tally"></div>
@@ -279,19 +281,19 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <section class="band tinted">
   <div class="wrap two">
     <div>
-      <h2>From the molecule to the loom</h2>
-      <p>Assembly theory measures an object by the fewest joins that build it when anything built once can be reused for free. In <a href="https://doi.org/10.1073/pnas.2619198123">a 2026 paper in PNAS</a>, one atom out of place in a symmetric molecule raises that count far more than it raises the size: coronene's goes from 6 to 10.</p>
+      <div class="withsprite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="64" height="64" shape-rendering="crispEdges" aria-hidden="true"><path fill="#020604" d="M24 1h1v1h-1zM23 2h1v1h-1zM25 2h1v1h-1zM22 3h1v1h-1zM25 3h1v1h-1zM22 4h1v1h-1zM26 4h1v1h-1zM21 5h1v1h-1zM26 5h1v1h-1zM21 6h1v1h-1zM27 6h1v1h-1zM20 7h1v1h-1zM27 7h1v1h-1zM20 8h1v1h-1zM28 8h1v1h-1zM19 9h1v1h-1zM28 9h1v1h-1zM19 10h1v1h-1zM28 10h1v1h-1zM19 11h1v1h-1zM29 11h1v1h-1zM18 12h1v1h-1zM29 12h1v1h-1zM18 13h1v1h-1zM30 13h1v1h-1zM17 14h1v1h-1zM30 14h1v1h-1zM17 15h1v1h-1zM31 15h1v1h-1zM16 16h1v1h-1zM31 16h1v1h-1zM16 17h1v1h-1zM32 17h1v1h-1zM16 18h1v1h-1zM32 18h1v1h-1zM15 19h1v1h-1zM33 19h1v1h-1zM15 20h1v1h-1zM33 20h1v1h-1zM14 21h1v1h-1zM34 21h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM34 22h1v1h-1zM13 23h1v1h-1zM34 23h1v1h-1zM13 24h1v1h-1zM34 24h1v1h-1zM13 25h1v1h-1zM34 25h1v1h-1zM12 26h1v1h-1zM33 26h1v1h-1zM13 27h1v1h-1zM33 27h1v1h-1zM14 28h1v1h-1zM32 28h1v1h-1zM14 29h1v1h-1zM32 29h1v1h-1zM15 30h1v1h-1zM31 30h1v1h-1zM15 31h1v1h-1zM31 31h1v1h-1zM16 32h1v1h-1zM30 32h1v1h-1zM16 33h1v1h-1zM30 33h1v1h-1zM17 34h1v1h-1zM29 34h1v1h-1zM17 35h1v1h-1zM29 35h1v1h-1zM18 36h1v1h-1zM28 36h1v1h-1zM19 37h1v1h-1zM28 37h1v1h-1zM19 38h1v1h-1zM28 38h1v1h-1zM20 39h1v1h-1zM27 39h1v1h-1zM20 40h1v1h-1zM27 40h1v1h-1zM21 41h1v1h-1zM26 41h1v1h-1zM21 42h1v1h-1zM26 42h1v1h-1zM22 43h1v1h-1zM25 43h1v1h-1zM23 44h1v1h-1zM25 44h1v1h-1zM24 45h1v1h-1z"/><path fill="#1d6a2c" d="M18 23h14v1h-14zM19 24h15v1h-15zM19 25h15v1h-15zM19 26h14v1h-14zM19 27h14v1h-14zM20 28h12v1h-12zM20 29h12v1h-12zM20 30h11v1h-11zM20 31h11v1h-11zM21 32h9v1h-9zM21 33h9v1h-9zM21 34h8v1h-8zM21 35h8v1h-8zM22 36h6v1h-6zM22 37h6v1h-6zM22 38h6v1h-6zM22 39h5v1h-5zM23 40h4v1h-4zM23 41h3v1h-3zM23 42h3v1h-3zM23 43h2v1h-2zM24 44h1v1h-1z"/><path fill="#288a36" d="M17 23h1v1h-1zM16 24h3v1h-3zM14 25h5v1h-5zM13 26h6v1h-6zM14 27h5v1h-5zM15 28h5v1h-5zM15 29h5v1h-5zM16 30h4v1h-4zM16 31h4v1h-4zM17 32h4v1h-4zM17 33h4v1h-4zM18 34h3v1h-3zM18 35h3v1h-3zM19 36h3v1h-3zM20 37h2v1h-2zM20 38h2v1h-2zM21 39h1v1h-1zM21 40h2v1h-2zM22 41h1v1h-1zM22 42h1v1h-1z"/><path fill="#3fae45" d="M24 2h1v1h-1zM23 3h2v1h-2zM23 4h3v1h-3zM23 5h3v1h-3zM23 6h4v1h-4zM22 7h5v1h-5zM22 8h6v1h-6zM22 9h6v1h-6zM22 10h6v1h-6zM21 11h8v1h-8zM21 12h8v1h-8zM21 13h9v1h-9zM20 14h10v1h-10zM20 15h11v1h-11zM20 16h11v1h-11zM20 17h12v1h-12zM19 18h13v1h-13zM19 19h14v1h-14zM19 20h14v1h-14zM19 21h15v1h-15zM19 22h15v1h-15zM32 23h2v1h-2zM9 37h1v1h-1z"/><path fill="#78d667" d="M40 17h1v1h-1z"/><path fill="#c9f7b0" d="M22 5h1v1h-1zM22 6h1v1h-1zM21 7h1v1h-1zM21 8h1v1h-1zM8 9h1v1h-1zM20 9h2v1h-2zM20 10h2v1h-2zM20 11h1v1h-1zM19 12h2v1h-2zM19 13h2v1h-2zM18 14h2v1h-2zM18 15h2v1h-2zM17 16h3v1h-3zM17 17h3v1h-3zM17 18h2v1h-2zM16 19h3v1h-3zM16 20h3v1h-3zM15 21h4v1h-4zM15 22h3v1h-3zM14 23h3v1h-3zM14 24h2v1h-2zM41 40h1v1h-1z"/></svg><h2>From the molecule to the code</h2></div>
+      <p>Assembly theory measures an object by the fewest joins that build it when anything built once can be reused for free. That is why, in <a href="https://doi.org/10.1073/pnas.2619198123">the paper</a>, one atom out of place in a symmetric molecule raises the count far more than the size: it breaks the reuse that built the rest.</p>
       <p>A run of parallel lines is symmetric in the same way. Its varying columns move together, <code>x y z w</code> beside <code>0 1 2 3</code>, so one set of joins builds them all. Put <code>1</code> where <code>2</code> belongs and the columns no longer share a pattern. Each row is scored by the joins a one-token repair would save in building the run's varying columns together. Where repairing the slip saves a join, making the row it was copied from match the slip never does, and that breaks the tie the plain rule can't. Where the repair saves nothing, the score has no more to go on than the rule.</p>
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th>On the loom</th><th>In code</th></tr></thead>
+        <thead><tr><th>In the molecule</th><th>In code</th></tr></thead>
         <tbody>
-          <tr><td>A draft repeated row after row</td><td>Three or more lines in a row with the same tokens but for names and literals, in one function or in a file's top-level code</td></tr>
-          <tr><td>A thread's colour</td><td>A token in a column that varies</td></tr>
-          <tr><td>A thread the colour of the row above</td><td>A slip: one token copied down in a paste and not updated</td></tr>
-          <tr><td>The weaver's eye</td><td>The near-miss rule: two columns that move together in every row but one. It flags the slip and its source alike</td></tr>
-          <tr><td>The cost of the flaw</td><td>The assembly score: the joins a one-token repair saves</td></tr>
+          <tr><td>One unit repeated around a symmetric molecule</td><td>Three or more lines in a row with the same tokens but for names and literals, in one function or in a file's top-level code</td></tr>
+          <tr><td>An atom in a repeated position</td><td>A token in a column that varies</td></tr>
+          <tr><td>An atom out of place</td><td>A slip: one token copied from a neighbouring row in a paste and left unedited</td></tr>
+          <tr><td>A chemist's eye for the odd atom</td><td>The near-miss rule: two columns that move together in every row but one. It flags the slip and its source alike</td></tr>
+          <tr><td>How far the defect lifts the assembly index</td><td>The assembly score: the joins a one-token repair saves</td></tr>
         </tbody>
       </table>
     </div>
@@ -301,11 +303,11 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <section class="band">
   <div class="wrap two">
     <div>
-      <h2>Every slip, not twelve</h2>
-      <p>Slips were planted in runs with no break, taken from each repo's current code: one token of a column that moves with another, copied from the row above, as an unfinished paste leaves it. Each score then ranked the run's rows. The prediction for the five held-out repos, that assembly ranks the slip first more often than the near-miss rule overall and on at least four of the five, was committed before any of them was read. It held on all five.</p>
+      <h2>Every planted slip, not twelve</h2>
+      <p>The slips here were made, not found. In runs with no break, taken from each repo's current code, a script overwrote one token of a column that moves with another with the token in the row above, as an unfinished paste leaves it. Each score then ranked the run's rows. The prediction for the five held-out repos, that assembly ranks the slip first more often than the near-miss rule overall and on at least four of the five, was committed before any of them was read. It held on all five.</p>
       <div class="axis"><span></span><div id="axis"></div><span></span></div>
       <div class="lanes" id="sets"></div>
-      <div class="key"><span><i style="--c:var(--indigo);border-radius:50%;height:12px;width:12px"></i>assembly</span><span><i style="--c:var(--ink3);border-radius:50%;height:12px;width:12px"></i>near-miss rule</span><span><i style="--c:var(--d2);border-radius:50%;height:12px;width:12px"></i>last line of the run</span><span><i style="--c:var(--d3);border-radius:50%;height:12px;width:12px"></i>random</span></div>
+      <div class="key"><span><i style="--c:var(--accent);border-radius:50%;height:12px;width:12px"></i>assembly</span><span><i style="--c:var(--ink3);border-radius:50%;height:12px;width:12px"></i>near-miss rule</span><span><i style="--c:var(--d2);border-radius:50%;height:12px;width:12px"></i>last line of the run</span><span><i style="--c:var(--d3);border-radius:50%;height:12px;width:12px"></i>random</span></div>
       <p class="kicker post" style="margin-top:8px" id="ivnote"></p>
       <h3 style="margin-top:20px">Where the margin comes from</h3>
       <p id="regimes"></p>
@@ -334,10 +336,10 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 
 <section class="band tinted">
   <div class="wrap">
-    <h2>A bolt of real edits, and one slip in it</h2>
-    <p>Planted slips are a simulation. To find real ones, every first-parent commit in four histories was read for one-line edits that change exactly one token. Each square below is one of those 6,107 edits. Most edits in a run of parallel lines are data, version numbers, renames and imports. One was a slip.</p>
-    <div class="bolt"><svg id="bolt" role="img" aria-label="6,107 squares, one per one-token line edit in the histories of flask, requests, rich and black: 172 in a run of parallel lines are dyed indigo, and one, the only slip, is madder red"></svg></div>
-    <div class="key"><span><i style="--c:var(--warp)"></i>a one-token edit outside any run</span><span><i style="--c:var(--indigo)"></i>in a run of parallel lines (172)</span><span><i style="--c:var(--madder)"></i>a slip (1)</span><span>where each square sits is drawn for the page; the counts are the note's</span></div>
+    <div class="withsprite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="64" height="64" shape-rendering="crispEdges" aria-hidden="true"><path fill="#020604" d="M33 5h5v1h-5zM11 6h1v1h-1zM32 6h1v1h-1zM38 6h1v1h-1zM7 7h4v1h-4zM12 7h5v1h-5zM32 7h1v1h-1zM39 7h1v1h-1zM6 8h1v1h-1zM17 8h3v1h-3zM31 8h1v1h-1zM39 8h1v1h-1zM5 9h1v1h-1zM20 9h2v1h-2zM31 9h1v1h-1zM39 9h1v1h-1zM4 10h1v1h-1zM22 10h2v1h-2zM31 10h1v1h-1zM39 10h1v1h-1zM4 11h1v1h-1zM24 11h2v1h-2zM30 11h1v1h-1zM38 11h1v1h-1zM3 12h1v1h-1zM26 12h1v1h-1zM30 12h1v1h-1zM34 12h1v1h-1zM36 12h2v1h-2zM3 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM33 13h1v1h-1zM35 13h1v1h-1zM3 14h1v1h-1zM28 14h1v1h-1zM32 14h1v1h-1zM4 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM31 16h1v1h-1zM4 17h1v1h-1zM32 17h1v1h-1zM5 18h1v1h-1zM33 18h1v1h-1zM5 19h1v1h-1zM34 19h1v1h-1zM6 20h1v1h-1zM34 20h1v1h-1zM7 21h1v1h-1zM35 21h1v1h-1zM8 22h1v1h-1zM36 22h1v1h-1zM8 23h1v1h-1zM36 23h1v1h-1zM9 24h1v1h-1zM37 24h1v1h-1zM10 25h1v1h-1zM37 25h1v1h-1zM11 26h1v1h-1zM37 26h1v1h-1zM12 27h2v1h-2zM38 27h1v1h-1zM14 28h1v1h-1zM38 28h1v1h-1zM15 29h1v1h-1zM38 29h1v1h-1zM16 30h2v1h-2zM38 30h1v1h-1zM18 31h2v1h-2zM37 31h1v1h-1zM20 32h1v1h-1zM37 32h1v1h-1zM20 33h1v1h-1zM35 33h2v1h-2zM20 34h1v1h-1zM27 34h1v1h-1zM33 34h2v1h-2zM20 35h1v1h-1zM27 35h6v1h-6zM20 36h1v1h-1zM27 36h1v1h-1zM18 37h3v1h-3zM27 37h3v1h-3zM17 38h1v1h-1zM30 38h1v1h-1zM16 39h1v1h-1zM31 39h1v1h-1zM15 40h1v1h-1zM32 40h1v1h-1zM15 41h1v1h-1zM32 41h1v1h-1zM14 42h1v1h-1zM33 42h1v1h-1zM13 43h1v1h-1zM34 43h1v1h-1zM12 44h1v1h-1zM35 44h1v1h-1zM11 45h1v1h-1zM36 45h1v1h-1zM12 46h24v1h-24z"/><path fill="#08200f" d="M38 9h1v1h-1zM37 10h2v1h-2zM36 11h2v1h-2zM35 12h1v1h-1z"/><path fill="#0e3618" d="M38 7h1v1h-1zM38 8h1v1h-1zM35 11h1v1h-1z"/><path fill="#11171b" d="M11 7h1v1h-1zM7 8h10v1h-10zM6 9h14v1h-14zM5 10h17v1h-17zM5 11h9v1h-9zM22 11h2v1h-2zM4 12h7v1h-7zM25 12h1v1h-1zM4 13h6v1h-6zM4 14h5v1h-5zM5 15h3v1h-3zM5 16h2v1h-2zM5 17h2v1h-2zM6 18h1v1h-1zM6 19h1v1h-1z"/><path fill="#154e22" d="M37 9h1v1h-1zM36 10h1v1h-1zM33 11h2v1h-2z"/><path fill="#1d262b" d="M14 11h8v1h-8zM11 12h14v1h-14zM10 13h5v1h-5zM25 13h2v1h-2zM9 14h3v1h-3zM8 15h3v1h-3zM7 16h3v1h-3zM7 17h2v1h-2zM7 18h2v1h-2zM7 19h2v1h-2zM7 20h2v1h-2zM8 21h1v1h-1zM9 23h1v1h-1z"/><path fill="#1d6a2c" d="M37 6h1v1h-1zM37 8h1v1h-1zM36 9h1v1h-1zM32 10h1v1h-1zM35 10h1v1h-1z"/><path fill="#288a36" d="M37 7h1v1h-1zM35 9h1v1h-1zM33 10h2v1h-2z"/><path fill="#2b373d" d="M15 13h10v1h-10zM12 14h16v1h-16zM11 15h5v1h-5zM27 15h1v1h-1zM10 16h4v1h-4zM30 16h1v1h-1zM9 17h4v1h-4zM31 17h1v1h-1zM9 18h3v1h-3zM9 19h2v1h-2zM9 20h2v1h-2zM9 21h2v1h-2zM9 22h2v1h-2zM10 23h1v1h-1zM10 24h1v1h-1zM11 25h1v1h-1zM12 26h1v1h-1z"/><path fill="#3c4a50" d="M16 15h11v1h-11zM14 16h13v1h-13zM13 17h5v1h-5zM29 17h2v1h-2zM12 18h4v1h-4zM31 18h2v1h-2zM11 19h4v1h-4zM33 19h1v1h-1zM11 20h3v1h-3zM11 21h3v1h-3zM11 22h2v1h-2zM11 23h2v1h-2zM11 24h2v1h-2zM12 25h1v1h-1zM13 26h1v1h-1zM18 38h3v1h-3zM27 38h3v1h-3zM17 39h14v1h-14zM16 40h16v1h-16zM16 41h16v1h-16zM15 42h18v1h-18zM14 43h20v1h-20zM13 44h22v1h-22zM12 45h24v1h-24z"/><path fill="#3fae45" d="M36 7h1v1h-1zM36 8h1v1h-1zM32 9h1v1h-1zM34 9h1v1h-1z"/><path fill="#536368" d="M18 17h8v1h-8zM16 18h9v1h-9zM28 18h3v1h-3zM15 19h7v1h-7zM29 19h4v1h-4zM14 20h5v1h-5zM32 20h2v1h-2zM14 21h4v1h-4zM34 21h1v1h-1zM13 22h4v1h-4zM35 22h1v1h-1zM13 23h3v1h-3zM13 24h3v1h-3zM13 25h3v1h-3zM14 26h2v1h-2zM14 27h2v1h-2zM15 28h2v1h-2zM16 29h1v1h-1zM21 32h1v1h-1zM21 33h3v1h-3zM21 34h6v1h-6zM21 35h6v1h-6zM21 36h6v1h-6zM21 37h6v1h-6zM21 38h6v1h-6z"/><path fill="#6f8186" d="M22 19h2v1h-2zM28 19h1v1h-1zM19 20h4v1h-4zM27 20h5v1h-5zM18 21h5v1h-5zM26 21h8v1h-8zM17 22h5v1h-5zM32 22h3v1h-3zM16 23h5v1h-5zM34 23h2v1h-2zM16 24h4v1h-4zM36 24h1v1h-1zM16 25h3v1h-3zM16 26h3v1h-3zM16 27h3v1h-3zM17 28h2v1h-2zM17 29h3v1h-3zM18 30h2v1h-2zM20 31h1v1h-1z"/><path fill="#78d667" d="M44 1h1v1h-1zM36 6h1v1h-1zM35 7h1v1h-1zM32 8h1v1h-1zM34 8h2v1h-2zM33 9h1v1h-1z"/><path fill="#97a8aa" d="M31 11h2v1h-2zM31 12h3v1h-3zM30 13h3v1h-3zM29 14h3v1h-3zM28 15h3v1h-3zM27 16h3v1h-3zM26 17h3v1h-3zM25 18h3v1h-3zM24 19h4v1h-4zM23 20h4v1h-4zM23 21h3v1h-3zM22 22h10v1h-10zM21 23h13v1h-13zM20 24h16v1h-16zM19 25h7v1h-7zM33 25h4v1h-4zM19 26h6v1h-6zM35 26h2v1h-2zM19 27h5v1h-5zM36 27h2v1h-2zM19 28h4v1h-4zM37 28h1v1h-1zM20 29h3v1h-3zM37 29h1v1h-1zM20 30h3v1h-3zM37 30h1v1h-1zM21 31h3v1h-3zM22 32h3v1h-3zM24 33h2v1h-2zM28 34h1v1h-1z"/><path fill="#c9f7b0" d="M41 4h1v1h-1zM33 6h3v1h-3zM33 7h2v1h-2zM33 8h1v1h-1z"/><path fill="#d3dedd" d="M26 25h7v1h-7zM25 26h10v1h-10zM24 27h12v1h-12zM23 28h14v1h-14zM23 29h14v1h-14zM23 30h14v1h-14zM24 31h13v1h-13zM25 32h12v1h-12zM26 33h9v1h-9zM29 34h4v1h-4z"/></svg><h2>A sky of real edits, and one slip in it</h2></div>
+    <p>Planted slips are a simulation. To find real ones, every first-parent commit in four histories was read for one-line edits that change exactly one token. Each point below is one of those 6,107 edits. Most edits in a run of parallel lines are data, version numbers, renames and imports. One was a slip.</p>
+    <div class="sky"><svg id="sky" role="img" aria-label="6,107 points, one per one-token line edit in the histories of flask, requests, rich and black: 172 in a run of parallel lines glow green, and one, the only slip, is amber"></svg></div>
+    <div class="key"><span><i style="--c:var(--star);border-radius:50%;height:10px;width:10px"></i>a one-token edit outside any run</span><span><i style="--c:var(--accent);border-radius:50%;height:10px;width:10px"></i>in a run of parallel lines (172)</span><span><i style="--c:var(--defect);border-radius:50%;height:10px;width:10px"></i>a slip (1)</span><span>where each point sits is drawn for the page; the counts are the note's</span></div>
     <div class="two" style="margin-top:22px">
       <div>
         <h3>Over fifteen histories, three marks, all real slips</h3>
@@ -388,7 +390,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 
 <footer class="band">
   <div class="wrap">
-    <p>The results in brief are in <a href="../notes/symmetry-breaking.html">Symmetry breaking: one slipped token in a run of parallel lines</a>. technosig is not open source, but <a href="../notes/watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them, and <a href="../notes/assembly-theory-on-code.html">What assembly theory finds in code</a> has the rest of the lens. Its companion explainer, <a href="discovery.html">Hora's bench</a>, sets out what a commit copies and what it makes new.</p>
+    <p>The results in brief are in <a href="../notes/symmetry-breaking.html">Symmetry breaking: a copy-paste slip in a run of parallel lines</a>. technosig is not open source, but <a href="../notes/watchmaker-history-in-depth.html">the tests in depth</a> give every rule, constant and seed needed to rebuild them, and <a href="../notes/assembly-theory-on-code.html">What assembly theory finds in code</a> has the rest of the lens. Its companion explainer, <a href="discovery.html">Hora's bench</a>, sets out what a commit copies and what it makes new.</p>
   </div>
 </footer>
 
@@ -399,8 +401,8 @@ const D = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (v, d = 1) => (100 * v).toFixed(d) + "%";
-const SCORES = [["assembly", "Assembly", "var(--indigo)"], ["near misses", "Near-miss rule", "var(--ink3)"], ["last line", "Last line", "var(--d2)"], ["random", "Random", "var(--d3)"]];
-const DYES = ["--d0", "--d1", "--d2", "--d3", "--d4", "--d5"];
+const SCORES = [["assembly", "Assembly", "var(--accent)"], ["near misses", "Near-miss rule", "var(--ink3)"], ["last line", "Last line", "var(--d2)"], ["random", "Random", "var(--d3)"]];
+const HUES = ["--d0", "--d1", "--d2", "--d3", "--d4", "--d5"];
 
 const H = D.sets[D.sets.length - 1];
 $("f-held").textContent = pct(H.scores.assembly[0]);
@@ -430,7 +432,7 @@ function detok(tokens) {
 function spans(tokens, colour, slipAt, shown) {
   let html = "";
   const text = detok(tokens);
-  // Walk the text token by token so each varying one can be underlined in its row's dye.
+  // Walk the text token by token so each varying one can be underlined in its row's colour.
   let at = 0;
   tokens.forEach((t, p) => {
     const i = text.indexOf(t, at);
@@ -444,7 +446,7 @@ function spans(tokens, colour, slipAt, shown) {
   return html + esc(text.slice(at));
 }
 
-// ---------------------------------------------------------------- the loom
+// ---------------------------------------------------------------- the scan
 let at = 0, guessed = null;
 const credit = { you: 0, assembly: 0, "near misses": 0, "last line": 0, random: 0 };
 let played = 0;
@@ -466,16 +468,16 @@ function draw() {
   const [slip, pos] = r.slip;
   $("roundname").textContent = `Run ${at + 1} of ${D.rounds.length}`;
   $("where").innerHTML = `${esc(r.repo)} · <a href="https://github.com/${esc(r.slug)}/blob/${esc(r.tip)}/${esc(r.path)}#L${r.line}-L${r.end}">${esc(r.path)}, line ${r.line}</a>, with one slip planted`;
-  // Each varying token is dyed for the first row its value appears in, down its column, but only
-  // once the guess is in: before it, that dye would mark the slip as the one row wearing an
-  // earlier row's colour. Until then every varying token is the same undyed grey.
+  // Each varying token is lit in the colour of the first row its value appears in, down its column,
+  // but only once the guess is in: before it, that colour would mark the slip as the one row wearing
+  // an earlier row's colour. Until then every varying token is the same grey.
   const colours = r.rows.map(() => ({}));
   for (const c of r.columns) {
     const first = {};
-    r.rows.forEach((row, i) => { if (!(row[c] in first)) first[row[c]] = i; colours[i][c] = shown ? DYES[first[row[c]] % DYES.length] : "--ink3"; });
+    r.rows.forEach((row, i) => { if (!(row[c] in first)) first[row[c]] = i; colours[i][c] = shown ? HUES[first[row[c]] % HUES.length] : "--ink3"; });
   }
   const P = shown ? picks(r) : null;
-  $("draft").innerHTML = r.rows.map((row, i) => {
+  $("lattice").innerHTML = r.rows.map((row, i) => {
     const cells = row.map((t, p) => `<i class="${colours[i][p] ? "v" : ""}${shown && i === slip && p === pos ? " x" : ""}"${colours[i][p] ? ` style="--c:var(${colours[i][p]})"` : ""}></i>`).join("");
     let chips = "";
     if (shown) {
@@ -485,7 +487,7 @@ function draw() {
     const cls = ["row", shown && i === slip ? "slip" : "", shown && i === guessed ? "guess" : ""].join(" ");
     return `<button type="button" class="${cls}" data-row="${i}"${shown ? " disabled" : ""} aria-label="Row ${i + 1}: ${esc(detok(row))}"><span class="n">${i + 1}</span><span class="cells" aria-hidden="true">${cells}</span><span class="code" tabindex="-1">${spans(row, colours[i], pos, shown && i === slip)}</span><span class="picks">${chips}</span></button>`;
   }).join("");
-  $("ask").textContent = shown ? `Row ${slip + 1} slipped: it should read ${r.was}.` : "One row of this run has a token pasted from a neighbouring row and not updated. Which row?";
+  $("ask").textContent = shown ? `Row ${slip + 1} slipped: it should read ${r.was}.` : "One row of this run has a token pasted from a neighbouring row and left unedited. Which row?";
   if (shown) {
     const n = r.rows.length, lines = [];
     for (const [key, label] of SCORES) {
@@ -520,7 +522,7 @@ function tally() {
     return `<div class="bar" style="--c:${c}"><span>${label}</span><div class="t"><i style="width:${(100 * v).toFixed(1)}%"></i></div><span>${credit[key].toFixed(credit[key] % 1 ? 1 : 0)} of ${played}</span></div>`;
   }).join("");
 }
-$("draft").addEventListener("click", (e) => { const b = e.target.closest("button[data-row]"); if (b) guess(+b.dataset.row); });
+$("lattice").addEventListener("click", (e) => { const b = e.target.closest("button[data-row]"); if (b) guess(+b.dataset.row); });
 $("reveal").addEventListener("click", () => { if (guessed === null) { guessed = -1; draw(); } });
 $("next").addEventListener("click", () => { at = (at + 1) % D.rounds.length; guessed = null; draw(); });
 draw();
@@ -541,23 +543,23 @@ $("sets").innerHTML = D.sets.map((s) => `<div class="lane set"><span>${esc(NAMES
 $("ivnote").textContent = "The committed test was the share itself. The intervals in grey are this page's own: 1,000 resamplings of the slips, with the scores drawn together so the margin is paired. Slips planted in the same file are not independent, so read them as a little narrow.";
 $("repos").innerHTML = D.sets.map((s) => `<div class="lane set"><span>${s.label === "explored" ? "Explored" : "Held out"}</span><span></span><span></span></div>` + s.repos.map((r) => {
   const a = r.shares.assembly, n = r.shares["near misses"];
-  return `<div class="lane" style="--c:var(--indigo)"><span>${esc(r.repo)} <small class="post">${r.slips}</small></span><div class="l"><b style="left:${x(Math.min(a, n))}%;width:${Math.abs(x(a) - x(n))}%"></b><i class="o" style="left:${x(n)}%;--c:var(--ink3)"></i><i style="left:${x(a)}%"></i></div><span>${pct(a)} vs ${pct(n)}</span></div>`;
+  return `<div class="lane" style="--c:var(--accent)"><span>${esc(r.repo)} <small class="post">${r.slips}</small></span><div class="l"><b style="left:${x(Math.min(a, n))}%;width:${Math.abs(x(a) - x(n))}%"></b><i class="o" style="left:${x(n)}%;--c:var(--ink3)"></i><i style="left:${x(a)}%"></i></div><span>${pct(a)} vs ${pct(n)}</span></div>`;
 }).join("")).join("");
 $("tips").innerHTML = D.sets.flatMap((s) => s.repos.map((r) => `${esc(r.repo)} <a href="https://github.com/${esc(r.slug)}/tree/${esc(r.tip)}"><code>${esc(r.tip)}</code></a>`)).join(", ");
 
-// ---------------------------------------------------------------- the bolt
+// ---------------------------------------------------------------- the sky
 {
   const N = 6107, RUN = 172, COLS = 200, rows = Math.ceil(N / COLS);
-  // Where the dyed squares sit is the page's own scatter, from a fixed seed: the counts are the note's.
+  // Where the lit points sit is the page's own scatter, from a fixed seed: the counts are the note's.
   let s = 20261210; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const picked = new Set(); while (picked.size < RUN) picked.add(Math.floor(rnd() * N));
   const slip = [...picked][Math.floor(rnd() * RUN)];
-  let svg = `<defs><pattern id="warp" width="1" height="1" patternUnits="userSpaceOnUse"><rect x=".1" y=".1" width=".8" height=".8" fill="var(--warp)"/></pattern></defs>`;
-  svg += `<rect width="${COLS}" height="${rows - 1}" fill="url(#warp)"/><rect y="${rows - 1}" width="${N - (rows - 1) * COLS}" height="1" fill="url(#warp)"/>`;
-  for (const k of picked) if (k !== slip) svg += `<rect x="${(k % COLS) + 0.1}" y="${Math.floor(k / COLS) + 0.1}" width=".8" height=".8" fill="var(--indigo)"/>`;
-  svg += `<rect x="${(slip % COLS) - 0.4}" y="${Math.floor(slip / COLS) - 0.4}" width="1.8" height="1.8" fill="var(--madder)"/><circle cx="${(slip % COLS) + 0.5}" cy="${Math.floor(slip / COLS) + 0.5}" r="3.2" fill="none" stroke="var(--madder)" stroke-width=".45"/>`;
-  $("bolt").setAttribute("viewBox", `-1 -1 ${COLS + 2} ${rows + 2}`);
-  $("bolt").innerHTML = svg;
+  let svg = `<defs><pattern id="stars" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".22" fill="var(--star)"/></pattern></defs>`;
+  svg += `<rect width="${COLS}" height="${rows - 1}" fill="url(#stars)"/><rect y="${rows - 1}" width="${N - (rows - 1) * COLS}" height="1" fill="url(#stars)"/>`;
+  for (const k of picked) if (k !== slip) svg += `<circle cx="${(k % COLS) + 0.5}" cy="${Math.floor(k / COLS) + 0.5}" r=".45" fill="var(--accent)"/>`;
+  svg += `<circle cx="${(slip % COLS) + 0.5}" cy="${Math.floor(slip / COLS) + 0.5}" r="1" fill="var(--defect)"/><circle cx="${(slip % COLS) + 0.5}" cy="${Math.floor(slip / COLS) + 0.5}" r="3.2" fill="none" stroke="var(--defect)" stroke-width=".45"/>`;
+  $("sky").setAttribute("viewBox", `-1 -1 ${COLS + 2} ${rows + 2}`);
+  $("sky").innerHTML = svg;
 }
 }
 </script>

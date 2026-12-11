@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Symmetry breaking: one slipped token in a run of parallel lines &middot; technosig</title>
-<meta name="description" content="In a run of parallel lines where a paste left one token unchanged, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it would almost never fire, and whether its marks are mostly slips is not yet shown.">
+<title>Symmetry breaking: a copy-paste slip in a run of parallel lines &middot; technosig</title>
+<meta name="description" content="A slip, here, is a copy-paste error: in a run of lines of the same shape, one token in a column that varies, copied from another row and left unedited. The slips planted below all copy from the row above; the real ones found later were judged by their fix, not by where the token came from. It is not a bug that slipped past review into a release, though a slip can become one.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -183,13 +183,14 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <!-- /technosig:nav -->
 <main>
 <article class="prose">
-<h1>Symmetry breaking: one slipped token in a run of parallel lines</h1>
-<p>In a run of parallel lines where a paste left one token unchanged, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it would almost never fire, and whether its marks are mostly slips is not yet shown.</p>
+<h1>Symmetry breaking: a copy-paste slip in a run of parallel lines</h1>
+<p>A slip, here, is a copy-paste error: in a run of lines of the same shape, one token in a column that varies, copied from another row and left unedited. The slips planted below all copy from the row above; the real ones found later were judged by their fix, not by where the token came from. It is not a bug that slipped past review into a release, though a slip can become one.</p>
 <p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="watchmaker-in-depth.html">The measure in depth</a> &middot; <a href="watchmaker-history-in-depth.html">The tests in depth</a></p>
-<p><a href="../explainers/symmetry.html">An illustrated explainer</a> draws each run as a weaver&#x27;s draft, one row a line and one square a token, and lets the reader guess the slipped row before each score takes its turn.</p>
+<p>In a run of parallel lines where a paste left one token unedited, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it would almost never fire, and whether its marks are mostly slips is not yet shown.</p>
+<p><a href="../explainers/symmetry.html">An illustrated explainer</a> draws each run as the paper draws a symmetric molecule with one atom out of place, one row a line and one square a token, in the survey pages&#x27; phosphor, and lets the reader guess the slipped row before each score takes its turn.</p>
 <h2 id="the-thought-experiment">The thought experiment</h2>
 <p>Assembly theory measures an object by its assembly index: the fewest joins that build it when anything built once can be reused for free. In <a href="https://doi.org/10.1073/pnas.2619198123">a 2026 paper in PNAS</a>, one defect atom in a symmetric molecule raises the index far more than it raises the size: in the paper&#x27;s example, coronene&#x27;s index goes from 6 to 10.</p>
-<p>Code has symmetric runs too: three or more lines in a row of the same shape, differing only in names and literals. Its defect atom is the copy-paste slip, one token not updated after a paste:</p>
+<p>Code has symmetric runs too: three or more lines in a row of the same shape, differing only in names and literals. Its defect atom is the copy-paste slip, one token left unedited after a paste:</p>
 <pre><code>x = a[0] + b[0]
 y = a[1] + b[1]
 z = a[2] + b[1]
@@ -255,6 +256,6 @@ w = a[3] + b[3]</code></pre>
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "Symmetry breaking: one slipped token in a run of parallel lines", "summary": "In a run of parallel lines where a paste left one token unchanged, the joins that repairing a row would save pick out the slipped row 65 to 67% of the time, against 50% for the plain near-miss rule, over 1,498 slips planted in nine public Python libraries. Real slips are rare, one in about 6,100 one-token edits, so as a lint it would almost never fire, and whether its marks are mostly slips is not yet shown."}</script>
+<script id="note" type="application/json">{"title": "Symmetry breaking: a copy-paste slip in a run of parallel lines", "summary": "A slip, here, is a copy-paste error: in a run of lines of the same shape, one token in a column that varies, copied from another row and left unedited. The slips planted below all copy from the row above; the real ones found later were judged by their fix, not by where the token came from. It is not a bug that slipped past review into a release, though a slip can become one."}</script>
 </body>
 </html>

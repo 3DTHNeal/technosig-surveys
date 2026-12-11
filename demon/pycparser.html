@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demon on eliben/pycparser &middot; technosig</title>
-<meta name="description" content="What the demon lens found in eliben/pycparser, read from f5ca028, its last commit before 2022-12-01, to c1f7fe5, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.">
+<meta name="description" content="At the snapshot the demon judged 114 functions in pycparser (each with at least two ties) and found 15 pulled, tied more to another file than to its own. By the tip, 1 of the pulled and 0 of the others had moved file. 1 pulled function stands at the tip; the strongest pull is __init__.parse_file → utils/internal/memprofiling.py (2, 1). Its files save 36% of what communities found by label propagation save in describing the ties. What moved them: PLYParser._parse_error to c_parser.py, a hit, when plyparser.py was deleted with the PLY dependency (58a302b, 2026-01-17).">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,25 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on eliben/pycparser</h1>
-<p>What the demon lens found in <a href="https://github.com/eliben/pycparser">eliben/pycparser</a>, read from <a href="https://github.com/eliben/pycparser/commit/f5ca0284e2c1c9ac2a5be45735735f2f287073cc"><code>f5ca028</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/eliben/pycparser/commit/c1f7fe5a5902d8d1d23bb9151f50712e885fd50e"><code>c1f7fe5</code></a>, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At the snapshot the demon judged 114 functions in pycparser (each with at least two ties) and found 15 pulled, tied more to another file than to its own. By the tip, 1 of the pulled and 0 of the others had moved file. 1 pulled function stands at the tip; the strongest pull is <code>__init__.parse_file</code> → <code>utils/internal/memprofiling.py</code> (2, 1). Its files save 36% of what communities found by label propagation save in describing the ties. What moved them: <code>PLYParser._parse_error</code> to <code>c_parser.py</code>, a hit, when <code>plyparser.py</code> was deleted with the PLY dependency (58a302b, 2026-01-17).</p>
+<p>Read in <a href="https://github.com/eliben/pycparser">eliben/pycparser</a> from <a href="https://github.com/eliben/pycparser/commit/f5ca0284e2c1c9ac2a5be45735735f2f287073cc"><code>f5ca028</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/eliben/pycparser/commit/c1f7fe5a5902d8d1d23bb9151f50712e885fd50e"><code>c1f7fe5</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The pulled functions standing at the tip, strongest first:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Function</th><th>Pulled toward</th><th>Ties there, at home</th></tr></thead>
+<tbody>
+<tr><td><code>pycparser/__init__.py</code></td><td><code>parse_file</code></td><td><code>utils/internal/memprofiling.py</code></td><td>2, 1</td></tr>
+</tbody>
+</table></div>
+<p>The judged functions that moved file:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th>From</th><th>To</th><th>Pulled</th><th>To where it was pulled</th></tr></thead>
+<tbody>
+<tr><td><code>PLYParser._parse_error</code></td><td><code>pycparser/plyparser.py</code></td><td><code>pycparser/c_parser.py</code></td><td>yes</td><td>yes</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>pycparser</th></tr></thead>
 <tbody>
@@ -197,7 +212,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Files save</td><td>36%</td></tr>
 </tbody>
 </table></div>
-<h2 id="the-moves">The moves</h2>
+<h3 id="the-moves">The moves</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>pycparser</th></tr></thead>
 <tbody>
@@ -206,14 +221,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>What moved them</td><td><code>PLYParser._parse_error</code> to <code>c_parser.py</code>, a hit, when <code>plyparser.py</code> was deleted with the PLY dependency (58a302b, 2026-01-17)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../pycparser.html">pycparser</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
+<p>Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="pycparser-through-the-other-lenses">pycparser through the other lenses</h2>
+<p><a href="../pycparser.html">watchmaker</a>, <a href="../fence/pycparser.html">fence</a>, <a href="../sandpile/pycparser.html">sandpile</a>, <a href="../life/pycparser.html">life</a>, <a href="../kinnebrook/pycparser.html">kinnebrook</a>, <a href="../theseus/pycparser.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "demon on eliben/pycparser", "summary": "What the demon lens found in eliben/pycparser, read from f5ca028, its last commit before 2022-12-01, to c1f7fe5, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest's alone: the pull was not shown to say which functions move."}</script>
+<script id="note" type="application/json">{"title": "demon on eliben/pycparser", "summary": "At the snapshot the demon judged 114 functions in pycparser (each with at least two ties) and found 15 pulled, tied more to another file than to its own. By the tip, 1 of the pulled and 0 of the others had moved file. 1 pulled function stands at the tip; the strongest pull is __init__.parse_file \u2192 utils/internal/memprofiling.py (2, 1). Its files save 36% of what communities found by label propagation save in describing the ties. What moved them: PLYParser._parse_error to c_parser.py, a hit, when plyparser.py was deleted with the PLY dependency (58a302b, 2026-01-17)."}</script>
 </body>
 </html>

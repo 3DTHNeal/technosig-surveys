@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demon on psf/requests &middot; technosig</title>
-<meta name="description" content="What the demon lens found in psf/requests, read from ac3be98, its last commit before 2022-12-01, to 3c7baaa, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.">
+<meta name="description" content="At the snapshot the demon judged 69 functions in requests (each with at least two ties) and found 12 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 13 pulled functions stand at the tip; the strongest pull is _internal_utils.to_native_string → models.py (3, 0). Its files save 20% of what communities found by label propagation save in describing the ties.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,30 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on psf/requests</h1>
-<p>What the demon lens found in <a href="https://github.com/psf/requests">psf/requests</a>, read from <a href="https://github.com/psf/requests/commit/ac3be98b19f4d09c6a970b271a3ae30f3d0858f7"><code>ac3be98</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/psf/requests/commit/3c7baaa05ab4aa49cc819ce3a819d260de19c157"><code>3c7baaa</code></a>, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At the snapshot the demon judged 69 functions in requests (each with at least two ties) and found 12 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 13 pulled functions stand at the tip; the strongest pull is <code>_internal_utils.to_native_string</code> → <code>models.py</code> (3, 0). Its files save 20% of what communities found by label propagation save in describing the ties.</p>
+<p>Read in <a href="https://github.com/psf/requests">psf/requests</a> from <a href="https://github.com/psf/requests/commit/ac3be98b19f4d09c6a970b271a3ae30f3d0858f7"><code>ac3be98</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/psf/requests/commit/3c7baaa05ab4aa49cc819ce3a819d260de19c157"><code>3c7baaa</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The pulled functions standing at the tip, strongest first:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Function</th><th>Pulled toward</th><th>Ties there, at home</th></tr></thead>
+<tbody>
+<tr><td><code>src/requests/_internal_utils.py</code></td><td><code>to_native_string</code></td><td><code>src/requests/models.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/requests/_types.py</code></td><td><code>has_read</code></td><td><code>src/requests/models.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/requests/utils.py</code></td><td><code>select_proxy</code></td><td><code>src/requests/adapters.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/requests/cookies.py</code></td><td><code>extract_cookies_to_jar</code></td><td><code>src/requests/sessions.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/requests/hooks.py</code></td><td><code>default_hooks</code></td><td><code>src/requests/models.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/requests/utils.py</code></td><td><code>super_len</code></td><td><code>src/requests/models.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/requests/utils.py</code></td><td><code>get_netrc_auth</code></td><td><code>src/requests/sessions.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/requests/utils.py</code></td><td><code>prepend_scheme_if_needed</code></td><td><code>src/requests/adapters.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/requests/utils.py</code></td><td><code>get_auth_from_url</code></td><td><code>src/requests/adapters.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/requests/adapters.py</code></td><td><code>HTTPAdapter.get_connection</code></td><td><code>src/requests/utils.py</code></td><td>2, 1</td></tr>
+<tr><td><code>src/requests/adapters.py</code></td><td><code>HTTPAdapter.request_url</code></td><td><code>src/requests/utils.py</code></td><td>2, 1</td></tr>
+<tr><td><code>src/requests/cookies.py</code></td><td><code>merge_cookies</code></td><td><code>src/requests/sessions.py</code></td><td>2, 1</td></tr>
+<tr><td><code>src/requests/sessions.py</code></td><td><code>SessionRedirectMixin.rebuild_proxies</code></td><td><code>src/requests/utils.py</code></td><td>2, 1</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>requests</th></tr></thead>
 <tbody>
@@ -197,14 +217,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Files save</td><td>20%</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../requests.html">requests</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
+<p>Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="requests-through-the-other-lenses">requests through the other lenses</h2>
+<p><a href="../requests.html">watchmaker</a>, <a href="../fence/requests.html">fence</a>, <a href="../sandpile/requests.html">sandpile</a>, <a href="../life/requests.html">life</a>, <a href="../kinnebrook/requests.html">kinnebrook</a>, <a href="../theseus/requests.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "demon on psf/requests", "summary": "What the demon lens found in psf/requests, read from ac3be98, its last commit before 2022-12-01, to 3c7baaa, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest's alone: the pull was not shown to say which functions move."}</script>
+<script id="note" type="application/json">{"title": "demon on psf/requests", "summary": "At the snapshot the demon judged 69 functions in requests (each with at least two ties) and found 12 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 13 pulled functions stand at the tip; the strongest pull is _internal_utils.to_native_string \u2192 models.py (3, 0). Its files save 20% of what communities found by label propagation save in describing the ties."}</script>
 </body>
 </html>

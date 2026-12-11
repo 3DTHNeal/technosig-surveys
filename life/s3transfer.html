@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>life on boto/s3transfer &middot; technosig</title>
-<meta name="description" content="What the life lens found in boto/s3transfer, read from 52b424d, its last commit before 2022-12-01, to f6d040a, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.">
+<meta name="description" content="At the tip, s3transfer&#x27;s call graph has 281 functions, and the 90th percentile of the probe&#x27;s reach is 0.324, so the probe floods it: the list below marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,27 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>life on boto/s3transfer</h1>
-<p>What the life lens found in <a href="https://github.com/boto/s3transfer">boto/s3transfer</a>, read from <a href="https://github.com/boto/s3transfer/commit/52b424d57f24953565cd24cbb5ed1a059f580a76"><code>52b424d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/boto/s3transfer/commit/f6d040a3df06bd06819f8bb74666b5b8358ecbfe"><code>f6d040a</code></a>, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
-<h2 id="the-survey-list-per-repo">The survey list, per repo</h2>
+<p>At the tip, s3transfer&#x27;s call graph has 281 functions, and the 90th percentile of the probe&#x27;s reach is 0.324, so the probe floods it: the list below marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts.</p>
+<p>Read in <a href="https://github.com/boto/s3transfer">boto/s3transfer</a> from <a href="https://github.com/boto/s3transfer/commit/52b424d57f24953565cd24cbb5ed1a059f580a76"><code>52b424d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/boto/s3transfer/commit/f6d040a3df06bd06819f8bb74666b5b8358ecbfe"><code>f6d040a</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most reach beyond what their degree predicts, at the tip:</p>
+<div class="table"><table>
+<thead><tr><th class="num"></th><th>Function</th><th class="num">Reach</th><th class="num">Degree</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>s3transfer/crt.py:BotocoreCRTRequestSerializer._resolve_client_config</code></td><td class="num">0.324</td><td class="num">1</td></tr>
+<tr><td class="num">2</td><td><code>s3transfer/crt.py:S3ClientArgsCreator.get_crt_callback</code></td><td class="num">0.356</td><td class="num">2</td></tr>
+<tr><td class="num">3</td><td><code>s3transfer/processpool.py:ProcessPoolDownloader._shutdown_get_object_workers</code></td><td class="num">0.338</td><td class="num">2</td></tr>
+<tr><td class="num">4</td><td><code>s3transfer/processpool.py:ProcessPoolDownloader._shutdown_submitter</code></td><td class="num">0.338</td><td class="num">2</td></tr>
+<tr><td class="num">5</td><td><code>s3transfer/__init__.py:S3Transfer._multipart_upload</code></td><td class="num">0.327</td><td class="num">2</td></tr>
+<tr><td class="num">6</td><td><code>s3transfer/download.py:DownloadFilenameOutputManager.get_fileobj_for_io_writes</code></td><td class="num">0.327</td><td class="num">2</td></tr>
+<tr><td class="num">7</td><td><code>s3transfer/futures.py:TransferCoordinator.result</code></td><td class="num">0.320</td><td class="num">1</td></tr>
+<tr><td class="num">8</td><td><code>s3transfer/processpool.py:TransferState.decrement_jobs_to_complete</code></td><td class="num">0.320</td><td class="num">1</td></tr>
+<tr><td class="num">9</td><td><code>s3transfer/__init__.py:MultipartUploader.upload_file</code></td><td class="num">0.324</td><td class="num">2</td></tr>
+<tr><td class="num">10</td><td><code>s3transfer/__init__.py:OSUtils.open_file_chunk_reader</code></td><td class="num">0.324</td><td class="num">2</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-list-per-repo">The survey list, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>s3transfer</th></tr></thead>
 <tbody>
@@ -198,14 +215,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>From the top of the list (reach, degree)</td><td><code>BotocoreCRTRequestSerializer._resolve_client_config</code> (0.324, 1)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../s3transfer.html">s3transfer</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
+<p>Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="s3transfer-through-the-other-lenses">s3transfer through the other lenses</h2>
+<p><a href="../s3transfer.html">watchmaker</a>, <a href="../fence/s3transfer.html">fence</a>, <a href="../demon/s3transfer.html">demon</a>, <a href="../sandpile/s3transfer.html">sandpile</a>, <a href="../kinnebrook/s3transfer.html">kinnebrook</a>, <a href="../theseus/s3transfer.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "life on boto/s3transfer", "summary": "What the life lens found in boto/s3transfer, read from 52b424d, its last commit before 2022-12-01, to f6d040a, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [\u22120.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts."}</script>
+<script id="note" type="application/json">{"title": "life on boto/s3transfer", "summary": "At the tip, s3transfer's call graph has 281 functions, and the 90th percentile of the probe's reach is 0.324, so the probe floods it: the list below marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts."}</script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fence on pallets/jinja &middot; technosig</title>
-<meta name="description" content="What the fence lens found in pallets/jinja, read from ae53ea5, its last commit before 2022-12-01, to 5ef7011, its last before 2026-12-01. Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold.">
+<meta name="description" content="At its tip, fence could read the calls of 49 functions in jinja with defaulted parameters. Of those parameters, 18 are never passed by the repo&#x27;s own calls, 10 always get the same value, 57 get varied values and 0 are passed only by tests. The 18 nobody passes are listed below (17 public, 1 private by the underscore rule): for a maintainer to look at, not to remove, since a public one may be there for the library&#x27;s users. Of the parameters nobody passed at the snapshot, in functions still there at the tip, 0 of 19 were removed by the tip.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,35 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>fence on pallets/jinja</h1>
-<p>What the fence lens found in <a href="https://github.com/pallets/jinja">pallets/jinja</a>, read from <a href="https://github.com/pallets/jinja/commit/ae53ea5350c5dd622c7e4b85f8aca5dedc5af7a7"><code>ae53ea5</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pallets/jinja/commit/5ef70112a1ff19c05324ff889dd30405b1002044"><code>5ef7011</code></a>, its last before 2026-12-01. Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Each function&#x27;s parameters that have a default, at the snapshot and at the tip, sorted by how the repo&#x27;s own calls use them: <code>never</code> (no call passes it), <code>same</code> (every call passes the same value), <code>varied</code>, and <code>tests</code> (only tests pass it). The parameters nobody passes at the tip are the lens&#x27;s list: candidates for a maintainer&#x27;s look, not fences to take down, since a public parameter is often there for the library&#x27;s users. A function counts as private when any part of its path starts with an underscore, so the private count is an upper bound: pytest and httpx re-export such modules as their public API.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At its tip, fence could read the calls of 49 functions in jinja with defaulted parameters. Of those parameters, 18 are never passed by the repo&#x27;s own calls, 10 always get the same value, 57 get varied values and 0 are passed only by tests. The 18 nobody passes are listed below (17 public, 1 private by the underscore rule): for a maintainer to look at, not to remove, since a public one may be there for the library&#x27;s users. Of the parameters nobody passed at the snapshot, in functions still there at the tip, 0 of 19 were removed by the tip.</p>
+<p>Read in <a href="https://github.com/pallets/jinja">pallets/jinja</a> from <a href="https://github.com/pallets/jinja/commit/ae53ea5350c5dd622c7e4b85f8aca5dedc5af7a7"><code>ae53ea5</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pallets/jinja/commit/5ef70112a1ff19c05324ff889dd30405b1002044"><code>5ef7011</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>Defaulted parameters no call in the repo passes, at the tip:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Parameter</th><th class="num">Calls to the function</th></tr></thead>
+<tbody>
+<tr><td><code>src/jinja2/ext.py</code></td><td><code>InternationalizationExtension._trim_whitespace(_ws_re=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/utils.py</code></td><td><code>url_quote(charset=...)</code></td><td class="num">3 calls</td></tr>
+<tr><td><code>src/jinja2/compiler.py</code></td><td><code>CodeGenerator.simple_write(node=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Template.make_module(shared=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Template.make_module(locals=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Template.make_module_async(shared=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Template.make_module_async(locals=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/ext.py</code></td><td><code>extract_from_ast(babel_style=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/utils.py</code></td><td><code>import_string(silent=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Environment.call_filter(eval_ctx=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Environment.call_test(eval_ctx=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Environment.lex(name=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/environment.py</code></td><td><code>Environment.lex(filename=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/ext.py</code></td><td><code>Extension.call_method(kwargs=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/ext.py</code></td><td><code>Extension.call_method(dyn_args=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/ext.py</code></td><td><code>Extension.call_method(dyn_kwargs=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/nodes.py</code></td><td><code>Node.set_lineno(override=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>src/jinja2/parser.py</code></td><td><code>Parser.fail_eof(lineno=...)</code></td><td class="num">1 call</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>jinja</th></tr></thead>
 <tbody>
@@ -200,14 +225,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>never at snapshot, removed</td><td>0 of 19</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../jinja.html">jinja</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Each function&#x27;s parameters that have a default, at the snapshot and at the tip, sorted by how the repo&#x27;s own calls use them: <code>never</code> (no call passes it), <code>same</code> (every call passes the same value), <code>varied</code>, and <code>tests</code> (only tests pass it). The parameters nobody passes at the tip are the lens&#x27;s list: candidates for a maintainer&#x27;s look, not fences to take down, since a public parameter is often there for the library&#x27;s users. A function counts as private when any part of its path starts with an underscore, so the private count is an upper bound: pytest and httpx re-export such modules as their public API.</p>
+<p>Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="jinja-through-the-other-lenses">jinja through the other lenses</h2>
+<p><a href="../jinja.html">watchmaker</a>, <a href="../sandpile/jinja.html">sandpile</a>, <a href="../life/jinja.html">life</a>, <a href="../kinnebrook/jinja.html">kinnebrook</a>, <a href="../theseus/jinja.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "fence on pallets/jinja", "summary": "What the fence lens found in pallets/jinja, read from ae53ea5, its last commit before 2022-12-01, to 5ef7011, its last before 2026-12-01. Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold."}</script>
+<script id="note" type="application/json">{"title": "fence on pallets/jinja", "summary": "At its tip, fence could read the calls of 49 functions in jinja with defaulted parameters. Of those parameters, 18 are never passed by the repo's own calls, 10 always get the same value, 57 get varied values and 0 are passed only by tests. The 18 nobody passes are listed below (17 public, 1 private by the underscore rule): for a maintainer to look at, not to remove, since a public one may be there for the library's users. Of the parameters nobody passed at the snapshot, in functions still there at the tip, 0 of 19 were removed by the tip."}</script>
 </body>
 </html>

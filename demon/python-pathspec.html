@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demon on cpburnz/python-pathspec &middot; technosig</title>
-<meta name="description" content="What the demon lens found in cpburnz/python-pathspec, read from c986041, its last commit before 2022-12-01, to 3dfbd91, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.">
+<meta name="description" content="At the snapshot the demon judged 14 functions in python-pathspec (each with at least two ties) and found 7 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 10 pulled functions stand at the tip; the strongest pull is util._is_iterable → pathspec.py (4, 0). Its files save −9% of what communities found by label propagation save in describing the ties.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,27 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on cpburnz/python-pathspec</h1>
-<p>What the demon lens found in <a href="https://github.com/cpburnz/python-pathspec">cpburnz/python-pathspec</a>, read from <a href="https://github.com/cpburnz/python-pathspec/commit/c986041c796c3f39ee007e269545aa3be32e75a5"><code>c986041</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/cpburnz/python-pathspec/commit/3dfbd9192ae36b0058b0e306ea44da132a5a025c"><code>3dfbd91</code></a>, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At the snapshot the demon judged 14 functions in python-pathspec (each with at least two ties) and found 7 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 10 pulled functions stand at the tip; the strongest pull is <code>util._is_iterable</code> → <code>pathspec.py</code> (4, 0). Its files save −9% of what communities found by label propagation save in describing the ties.</p>
+<p>Read in <a href="https://github.com/cpburnz/python-pathspec">cpburnz/python-pathspec</a> from <a href="https://github.com/cpburnz/python-pathspec/commit/c986041c796c3f39ee007e269545aa3be32e75a5"><code>c986041</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/cpburnz/python-pathspec/commit/3dfbd9192ae36b0058b0e306ea44da132a5a025c"><code>3dfbd91</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The pulled functions standing at the tip, strongest first:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Function</th><th>Pulled toward</th><th>Ties there, at home</th></tr></thead>
+<tbody>
+<tr><td><code>pathspec/util.py</code></td><td><code>_is_iterable</code></td><td><code>pathspec/pathspec.py</code></td><td>4, 0</td></tr>
+<tr><td><code>pathspec/util.py</code></td><td><code>normalize_file</code></td><td><code>pathspec/pathspec.py</code></td><td>5, 1</td></tr>
+<tr><td><code>pathspec/_typing.py</code></td><td><code>deprecated</code></td><td><code>pathspec/util.py</code></td><td>3, 0</td></tr>
+<tr><td><code>pathspec/patterns/gitignore/spec.py</code></td><td><code>GitIgnoreSpecPattern.pattern_to_regex</code></td><td><code>pathspec/patterns/gitignore/base.py</code></td><td>3, 0</td></tr>
+<tr><td><code>pathspec/gitignore.py</code></td><td><code>GitIgnoreSpec.from_lines</code></td><td><code>pathspec/util.py</code></td><td>2, 0</td></tr>
+<tr><td><code>pathspec/pathspec.py</code></td><td><code>PathSpec.from_lines</code></td><td><code>pathspec/util.py</code></td><td>2, 0</td></tr>
+<tr><td><code>pathspec/pathspec.py</code></td><td><code>PathSpec.match_files</code></td><td><code>pathspec/util.py</code></td><td>2, 0</td></tr>
+<tr><td><code>pathspec/patterns/gitignore/basic.py</code></td><td><code>GitIgnoreBasicPattern.pattern_to_regex</code></td><td><code>pathspec/patterns/gitignore/base.py</code></td><td>2, 0</td></tr>
+<tr><td><code>pathspec/pathspec.py</code></td><td><code>PathSpec.check_files</code></td><td><code>pathspec/util.py</code></td><td>2, 1</td></tr>
+<tr><td><code>pathspec/pathspec.py</code></td><td><code>PathSpec.match_entries</code></td><td><code>pathspec/util.py</code></td><td>2, 1</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>python-pathspec</th></tr></thead>
 <tbody>
@@ -197,14 +214,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Files save</td><td>−9%</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../python-pathspec.html">python-pathspec</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
+<p>Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="python-pathspec-through-the-other-lenses">python-pathspec through the other lenses</h2>
+<p><a href="../python-pathspec.html">watchmaker</a>, <a href="../fence/python-pathspec.html">fence</a>, <a href="../sandpile/python-pathspec.html">sandpile</a>, <a href="../life/python-pathspec.html">life</a>, <a href="../kinnebrook/python-pathspec.html">kinnebrook</a>, <a href="../theseus/python-pathspec.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "demon on cpburnz/python-pathspec", "summary": "What the demon lens found in cpburnz/python-pathspec, read from c986041, its last commit before 2022-12-01, to 3dfbd91, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest's alone: the pull was not shown to say which functions move."}</script>
+<script id="note" type="application/json">{"title": "demon on cpburnz/python-pathspec", "summary": "At the snapshot the demon judged 14 functions in python-pathspec (each with at least two ties) and found 7 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 10 pulled functions stand at the tip; the strongest pull is util._is_iterable \u2192 pathspec.py (4, 0). Its files save \u22129% of what communities found by label propagation save in describing the ties."}</script>
 </body>
 </html>

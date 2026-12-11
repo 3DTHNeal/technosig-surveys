@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>life on pallets/flask &middot; technosig</title>
-<meta name="description" content="What the life lens found in pallets/flask, read from 066a35d, its last commit before 2022-12-01, to 49943b5, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.">
+<meta name="description" content="At the tip, flask&#x27;s call graph has 215 functions, and the 90th percentile of the probe&#x27;s reach is 0.260, so the probe floods it: the list below marks where a flood starts, not complexity to reduce. 5 functions share the top figure beyond what degree predicts. Over the window, blast radius against the breadth of later change gave +0.075 [−0.108, +0.270] here, against touches −0.014 [−0.155, +0.117] and against fixes −0.247 [−0.372, −0.117]; the pair odds were 1.36 and the change-seeded odds 1.58. One repo&#x27;s figures are mostly noise; the pooled tests did not hold.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,27 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>life on pallets/flask</h1>
-<p>What the life lens found in <a href="https://github.com/pallets/flask">pallets/flask</a>, read from <a href="https://github.com/pallets/flask/commit/066a35dd322f689ec07d7c0e82b19eacadac3c6b"><code>066a35d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e"><code>49943b5</code></a>, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
-<h2 id="per-repo-the-history">Per repo, the history</h2>
+<p>At the tip, flask&#x27;s call graph has 215 functions, and the 90th percentile of the probe&#x27;s reach is 0.260, so the probe floods it: the list below marks where a flood starts, not complexity to reduce. 5 functions share the top figure beyond what degree predicts. Over the window, blast radius against the breadth of later change gave +0.075 [−0.108, +0.270] here, against touches −0.014 [−0.155, +0.117] and against fixes −0.247 [−0.372, −0.117]; the pair odds were 1.36 and the change-seeded odds 1.58. One repo&#x27;s figures are mostly noise; the pooled tests did not hold.</p>
+<p>Read in <a href="https://github.com/pallets/flask">pallets/flask</a> from <a href="https://github.com/pallets/flask/commit/066a35dd322f689ec07d7c0e82b19eacadac3c6b"><code>066a35d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e"><code>49943b5</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most reach beyond what their degree predicts, at the tip:</p>
+<div class="table"><table>
+<thead><tr><th class="num"></th><th>Function</th><th class="num">Reach</th><th class="num">Degree</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>src/flask/app.py:Flask.async_to_sync</code></td><td class="num">0.256</td><td class="num">1</td></tr>
+<tr><td class="num">2</td><td><code>src/flask/sansio/app.py:App.trap_http_exception</code></td><td class="num">0.256</td><td class="num">1</td></tr>
+<tr><td class="num">3</td><td><code>src/flask/views.py:View.as_view.view</code></td><td class="num">0.256</td><td class="num">1</td></tr>
+<tr><td class="num">4</td><td><code>src/flask/views.py:View.as_view.view</code></td><td class="num">0.256</td><td class="num">1</td></tr>
+<tr><td class="num">5</td><td><code>src/flask/views.py:View.dispatch_request</code></td><td class="num">0.256</td><td class="num">1</td></tr>
+<tr><td class="num">6</td><td><code>src/flask/sansio/scaffold.py:Scaffold._get_exc_class_and_code</code></td><td class="num">0.260</td><td class="num">2</td></tr>
+<tr><td class="num">7</td><td><code>src/flask/cli.py:AppGroup.group</code></td><td class="num">0.228</td><td class="num">1</td></tr>
+<tr><td class="num">8</td><td><code>src/flask/json/__init__.py:dumps</code></td><td class="num">0.228</td><td class="num">1</td></tr>
+<tr><td class="num">9</td><td><code>src/flask/json/provider.py:DefaultJSONProvider.dumps</code></td><td class="num">0.228</td><td class="num">1</td></tr>
+<tr><td class="num">10</td><td><code>src/flask/sansio/scaffold.py:Scaffold.after_request</code></td><td class="num">0.228</td><td class="num">1</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="per-repo-the-history">Per repo, the history</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>flask</th></tr></thead>
 <tbody>
@@ -202,7 +219,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>H5 odds</td><td>1.58</td></tr>
 </tbody>
 </table></div>
-<h2 id="the-survey-list-per-repo">The survey list, per repo</h2>
+<h3 id="the-survey-list-per-repo">The survey list, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>flask</th></tr></thead>
 <tbody>
@@ -215,14 +232,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>From the top of the list (reach, degree)</td><td><code>Flask.async_to_sync</code>, <code>App.trap_http_exception</code>, <code>View.dispatch_request</code> (0.256, 1)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../flask.html">flask</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
+<p>Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="flask-through-the-other-lenses">flask through the other lenses</h2>
+<p><a href="../flask.html">watchmaker</a>, <a href="../fence/flask.html">fence</a>, <a href="../demon/flask.html">demon</a>, <a href="../sandpile/flask.html">sandpile</a>, <a href="../kinnebrook/flask.html">kinnebrook</a>, <a href="../theseus/flask.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "life on pallets/flask", "summary": "What the life lens found in pallets/flask, read from 066a35d, its last commit before 2022-12-01, to 49943b5, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [\u22120.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts."}</script>
+<script id="note" type="application/json">{"title": "life on pallets/flask", "summary": "At the tip, flask's call graph has 215 functions, and the 90th percentile of the probe's reach is 0.260, so the probe floods it: the list below marks where a flood starts, not complexity to reduce. 5 functions share the top figure beyond what degree predicts. Over the window, blast radius against the breadth of later change gave +0.075 [\u22120.108, +0.270] here, against touches \u22120.014 [\u22120.155, +0.117] and against fixes \u22120.247 [\u22120.372, \u22120.117]; the pair odds were 1.36 and the change-seeded odds 1.58. One repo's figures are mostly noise; the pooled tests did not hold."}</script>
 </body>
 </html>

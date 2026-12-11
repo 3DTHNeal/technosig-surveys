@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sandpile on psf/black &middot; technosig</title>
-<meta name="description" content="What the sandpile lens found in psf/black, read from d4a8564, its last commit before 2022-12-01, to d501866, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].">
+<meta name="description" content="Over the window, the functions sandpile follows in black were touched 1,112 times, and 137 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.000: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is src/blib2to3/pgen2/tokenize.py +9.6 (62) (in brackets, its touches), and the function generate_tokens +5.3 (18, 5/12) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,31 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>sandpile on psf/black</h1>
-<p>What the sandpile lens found in <a href="https://github.com/psf/black">psf/black</a>, read from <a href="https://github.com/psf/black/commit/d4a85643a465f5fae2113d07d22d021d4af4795a"><code>d4a8564</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/psf/black/commit/d5018668a3b1e1e35239d63639c4737adc175920"><code>d501866</code></a>, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
-<h2 id="the-survey-list">The survey list</h2>
+<p>Over the window, the functions sandpile follows in black were touched 1,112 times, and 137 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.000: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is <code>src/blib2to3/pgen2/tokenize.py</code> +9.6 (62) (in brackets, its touches), and the function <code>generate_tokens</code> +5.3 (18, 5/12) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
+<p>Read in <a href="https://github.com/psf/black">psf/black</a> from <a href="https://github.com/psf/black/commit/d4a85643a465f5fae2113d07d22d021d4af4795a"><code>d4a8564</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/psf/black/commit/d5018668a3b1e1e35239d63639c4737adc175920"><code>d501866</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most follow-ups over the block null:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th class="num">Over the null</th><th class="num">Touches</th><th class="num">Follow-ups</th><th class="num">By one author</th><th class="num">Longest run</th></tr></thead>
+<tbody>
+<tr><td><code>src/blib2to3/pgen2/tokenize.py:generate_tokens</code></td><td class="num">+5.3</td><td class="num">18</td><td class="num">12</td><td class="num">5</td><td class="num">5</td></tr>
+<tr><td><code>src/black/lines.py:EmptyLineTracker._maybe_empty_lines</code></td><td class="num">+3.6</td><td class="num">26</td><td class="num">13</td><td class="num">5</td><td class="num">6</td></tr>
+<tr><td><code>src/black/lines.py:EmptyLineTracker._maybe_empty_lines_for_class_or_def</code></td><td class="num">+2.7</td><td class="num">13</td><td class="num">6</td><td class="num">1</td><td class="num">3</td></tr>
+<tr><td><code>src/black/nodes.py:is_stub_suite</code></td><td class="num">+2.1</td><td class="num">6</td><td class="num">3</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><td><code>src/black/linegen.py:transform_line</code></td><td class="num">+2.0</td><td class="num">14</td><td class="num">4</td><td class="num">2</td><td class="num">3</td></tr>
+</tbody>
+</table></div>
+<p>The files:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th class="num">Over the null</th><th class="num">Touches</th></tr></thead>
+<tbody>
+<tr><td><code>src/blib2to3/pgen2/tokenize.py</code></td><td class="num">+9.6</td><td class="num">62</td></tr>
+<tr><td><code>src/black/lines.py</code></td><td class="num">+7.4</td><td class="num">103</td></tr>
+<tr><td><code>src/black/linegen.py</code></td><td class="num">+6.9</td><td class="num">185</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-list">The survey list</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>black</th></tr></thead>
 <tbody>
@@ -196,14 +217,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Top function: over the null (touches, follow-ups by one author)</td><td><code>generate_tokens</code> +5.3 (18, 5/12)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../black.html">black</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
+<p>Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="black-through-the-other-lenses">black through the other lenses</h2>
+<p><a href="../black.html">watchmaker</a>, <a href="../fence/black.html">fence</a>, <a href="../demon/black.html">demon</a>, <a href="../life/black.html">life</a>, <a href="../kinnebrook/black.html">kinnebrook</a>, <a href="../theseus/black.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "sandpile on psf/black", "summary": "What the sandpile lens found in psf/black, read from d4a8564, its last commit before 2022-12-01, to d501866, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function's excess follow-ups predicted its later touches at +0.021 [\u22120.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]."}</script>
+<script id="note" type="application/json">{"title": "sandpile on psf/black", "summary": "Over the window, the functions sandpile follows in black were touched 1,112 times, and 137 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.000: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is src/blib2to3/pgen2/tokenize.py +9.6 (62) (in brackets, its touches), and the function generate_tokens +5.3 (18, 5/12) (its touches, and of its follow-ups how many were one author's return). No function's figure is tested on its own."}</script>
 </body>
 </html>

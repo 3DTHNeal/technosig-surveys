@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sandpile on boto/boto3 &middot; technosig</title>
-<meta name="description" content="What the sandpile lens found in boto/boto3, read from 1538a0d, its last commit before 2022-12-01, to b623d7c, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].">
+<meta name="description" content="Over the window, the functions sandpile follows in boto3 were touched 53 times, and 10 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.150: its changes come in runs no more than the season gives, so the list below ranks noise around the null. The file with the most follow-ups over the null is boto3/s3/transfer.py +0.8 (6) (in brackets, its touches), and the function create_transfer_manager +0.8 (6, 0/3) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,29 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>sandpile on boto/boto3</h1>
-<p>What the sandpile lens found in <a href="https://github.com/boto/boto3">boto/boto3</a>, read from <a href="https://github.com/boto/boto3/commit/1538a0d94da0409ebb464a7d4cfcf785d3d772eb"><code>1538a0d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/boto/boto3/commit/b623d7ca364a5e24f90a4b4fa43e4a57d5b2c23c"><code>b623d7c</code></a>, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
-<h2 id="the-survey-list">The survey list</h2>
+<p>Over the window, the functions sandpile follows in boto3 were touched 53 times, and 10 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.150: its changes come in runs no more than the season gives, so the list below ranks noise around the null. The file with the most follow-ups over the null is <code>boto3/s3/transfer.py</code> +0.8 (6) (in brackets, its touches), and the function <code>create_transfer_manager</code> +0.8 (6, 0/3) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
+<p>Read in <a href="https://github.com/boto/boto3">boto/boto3</a> from <a href="https://github.com/boto/boto3/commit/1538a0d94da0409ebb464a7d4cfcf785d3d772eb"><code>1538a0d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/boto/boto3/commit/b623d7ca364a5e24f90a4b4fa43e4a57d5b2c23c"><code>b623d7c</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most follow-ups over the block null:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th class="num">Over the null</th><th class="num">Touches</th><th class="num">Follow-ups</th><th class="num">By one author</th><th class="num">Longest run</th></tr></thead>
+<tbody>
+<tr><td><code>boto3/s3/transfer.py:create_transfer_manager</code></td><td class="num">+0.8</td><td class="num">6</td><td class="num">3</td><td class="num">0</td><td class="num">3</td></tr>
+<tr><td><code>boto3/resources/model.py:ResourceModel._load_name_with_category</code></td><td class="num">+0.6</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">2</td></tr>
+<tr><td><code>boto3/session.py:Session.client</code></td><td class="num">+0.6</td><td class="num">4</td><td class="num">1</td><td class="num">1</td><td class="num">2</td></tr>
+</tbody>
+</table></div>
+<p>The files:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th class="num">Over the null</th><th class="num">Touches</th></tr></thead>
+<tbody>
+<tr><td><code>boto3/s3/transfer.py</code></td><td class="num">+0.8</td><td class="num">6</td></tr>
+<tr><td><code>boto3/resources/model.py</code></td><td class="num">+0.6</td><td class="num">3</td></tr>
+<tr><td><code>boto3/session.py</code></td><td class="num">+0.6</td><td class="num">5</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-list">The survey list</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>boto3</th></tr></thead>
 <tbody>
@@ -196,14 +215,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Top function: over the null (touches, follow-ups by one author)</td><td><code>create_transfer_manager</code> +0.8 (6, 0/3)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../boto3.html">boto3</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
+<p>Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="boto3-through-the-other-lenses">boto3 through the other lenses</h2>
+<p><a href="../boto3.html">watchmaker</a>, <a href="../fence/boto3.html">fence</a>, <a href="../demon/boto3.html">demon</a>, <a href="../life/boto3.html">life</a>, <a href="../kinnebrook/boto3.html">kinnebrook</a>, <a href="../theseus/boto3.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "sandpile on boto/boto3", "summary": "What the sandpile lens found in boto/boto3, read from 1538a0d, its last commit before 2022-12-01, to b623d7c, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function's excess follow-ups predicted its later touches at +0.021 [\u22120.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]."}</script>
+<script id="note" type="application/json">{"title": "sandpile on boto/boto3", "summary": "Over the window, the functions sandpile follows in boto3 were touched 53 times, and 10 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.150: its changes come in runs no more than the season gives, so the list below ranks noise around the null. The file with the most follow-ups over the null is boto3/s3/transfer.py +0.8 (6) (in brackets, its touches), and the function create_transfer_manager +0.8 (6, 0/3) (its touches, and of its follow-ups how many were one author's return). No function's figure is tested on its own."}</script>
 </body>
 </html>

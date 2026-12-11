@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fence on boto/botocore &middot; technosig</title>
-<meta name="description" content="What the fence lens found in boto/botocore, read from fcba716, its last commit before 2022-12-01, to 68dc87f, its last before 2026-12-01. Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold.">
+<meta name="description" content="At its tip, fence could read the calls of 70 functions in botocore with defaulted parameters. Of those parameters, 29 are never passed by the repo&#x27;s own calls, 11 always get the same value, 51 get varied values and 13 are passed only by tests. The 29 nobody passes are listed below (16 public, 13 private by the underscore rule): for a maintainer to look at, not to remove, since a public one may be there for the library&#x27;s users. Of the parameters nobody passed at the snapshot, in functions still there at the tip, 0 of 20 were removed by the tip.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,46 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>fence on boto/botocore</h1>
-<p>What the fence lens found in <a href="https://github.com/boto/botocore">boto/botocore</a>, read from <a href="https://github.com/boto/botocore/commit/fcba71661694924937165a15e486f1d29c81882f"><code>fcba716</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/boto/botocore/commit/68dc87f17df7e9645bd73eb81db04c4b956ec865"><code>68dc87f</code></a>, its last before 2026-12-01. Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Each function&#x27;s parameters that have a default, at the snapshot and at the tip, sorted by how the repo&#x27;s own calls use them: <code>never</code> (no call passes it), <code>same</code> (every call passes the same value), <code>varied</code>, and <code>tests</code> (only tests pass it). The parameters nobody passes at the tip are the lens&#x27;s list: candidates for a maintainer&#x27;s look, not fences to take down, since a public parameter is often there for the library&#x27;s users. A function counts as private when any part of its path starts with an underscore, so the private count is an upper bound: pytest and httpx re-export such modules as their public API.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At its tip, fence could read the calls of 70 functions in botocore with defaulted parameters. Of those parameters, 29 are never passed by the repo&#x27;s own calls, 11 always get the same value, 51 get varied values and 13 are passed only by tests. The 29 nobody passes are listed below (16 public, 13 private by the underscore rule): for a maintainer to look at, not to remove, since a public one may be there for the library&#x27;s users. Of the parameters nobody passed at the snapshot, in functions still there at the tip, 0 of 20 were removed by the tip.</p>
+<p>Read in <a href="https://github.com/boto/botocore">boto/botocore</a> from <a href="https://github.com/boto/botocore/commit/fcba71661694924937165a15e486f1d29c81882f"><code>fcba716</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/boto/botocore/commit/68dc87f17df7e9645bd73eb81db04c4b956ec865"><code>68dc87f</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>Defaulted parameters no call in the repo passes, at the tip:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Parameter</th><th class="num">Calls to the function</th></tr></thead>
+<tbody>
+<tr><td><code>botocore/serialize.py</code></td><td><code>CBORSerializer._serialize_data_item(key=...)</code></td><td class="num">6 calls</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3express_events(endpoint_bridge=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3express_events(endpoint_url=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3express_events(client_config=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3express_events(scoped_config=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3_control_events(endpoint_bridge=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3_control_events(endpoint_url=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3_control_events(client_config=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_s3_control_events(scoped_config=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_importexport_events(endpoint_bridge=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_importexport_events(endpoint_url=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_importexport_events(client_config=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/client.py</code></td><td><code>ClientCreator._register_importexport_events(scoped_config=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/__init__.py</code></td><td><code>xform_name(_xform_cache=...)</code></td><td class="num">8 calls</td></tr>
+<tr><td><code>botocore/compat.py</code></td><td><code>ensure_unicode(encoding=...)</code></td><td class="num">7 calls</td></tr>
+<tr><td><code>botocore/compat.py</code></td><td><code>ensure_unicode(errors=...)</code></td><td class="num">7 calls</td></tr>
+<tr><td><code>botocore/compat.py</code></td><td><code>ensure_bytes(encoding=...)</code></td><td class="num">3 calls</td></tr>
+<tr><td><code>botocore/compat.py</code></td><td><code>ensure_bytes(errors=...)</code></td><td class="num">3 calls</td></tr>
+<tr><td><code>botocore/utils.py</code></td><td><code>datetime2timestamp(default_timezone=...)</code></td><td class="num">3 calls</td></tr>
+<tr><td><code>botocore/vendored/six.py</code></td><td><code>exec_(_globs_=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>botocore/vendored/six.py</code></td><td><code>exec_(_locs_=...)</code></td><td class="num">2 calls</td></tr>
+<tr><td><code>botocore/auth.py</code></td><td><code>HmacV1Auth.canonical_string(expires=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/auth.py</code></td><td><code>HmacV1Auth.get_signature(expires=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/eventstream.py</code></td><td><code>EventStreamMessage.to_response_dict(status_code=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/httpsession.py</code></td><td><code>create_urllib3_context(ssl_version=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/httpsession.py</code></td><td><code>create_urllib3_context(cert_reqs=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/httpsession.py</code></td><td><code>create_urllib3_context(options=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/httpsession.py</code></td><td><code>create_urllib3_context(ciphers=...)</code></td><td class="num">1 call</td></tr>
+<tr><td><code>botocore/model.py</code></td><td><code>ServiceModel.shape_for(member_traits=...)</code></td><td class="num">1 call</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>botocore</th></tr></thead>
 <tbody>
@@ -200,14 +236,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>never at snapshot, removed</td><td>0 of 20</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../botocore.html">botocore</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Each function&#x27;s parameters that have a default, at the snapshot and at the tip, sorted by how the repo&#x27;s own calls use them: <code>never</code> (no call passes it), <code>same</code> (every call passes the same value), <code>varied</code>, and <code>tests</code> (only tests pass it). The parameters nobody passes at the tip are the lens&#x27;s list: candidates for a maintainer&#x27;s look, not fences to take down, since a public parameter is often there for the library&#x27;s users. A function counts as private when any part of its path starts with an underscore, so the private count is an upper bound: pytest and httpx re-export such modules as their public API.</p>
+<p>Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="botocore-through-the-other-lenses">botocore through the other lenses</h2>
+<p><a href="../botocore.html">watchmaker</a>, <a href="../demon/botocore.html">demon</a>, <a href="../sandpile/botocore.html">sandpile</a>, <a href="../life/botocore.html">life</a>, <a href="../kinnebrook/botocore.html">kinnebrook</a>, <a href="../theseus/botocore.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "fence on boto/botocore", "summary": "What the fence lens found in boto/botocore, read from fcba716, its last commit before 2022-12-01, to 68dc87f, its last before 2026-12-01. Across the repos, a parameter nobody passes was removed 2 times in 112, against 14 in 546 for one code passes: too few removals to test the lens, which did not hold."}</script>
+<script id="note" type="application/json">{"title": "fence on boto/botocore", "summary": "At its tip, fence could read the calls of 70 functions in botocore with defaulted parameters. Of those parameters, 29 are never passed by the repo's own calls, 11 always get the same value, 51 get varied values and 13 are passed only by tests. The 29 nobody passes are listed below (16 public, 13 private by the underscore rule): for a maintainer to look at, not to remove, since a public one may be there for the library's users. Of the parameters nobody passed at the snapshot, in functions still there at the tip, 0 of 20 were removed by the tip."}</script>
 </body>
 </html>

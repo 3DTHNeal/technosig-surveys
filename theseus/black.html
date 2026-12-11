@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>theseus on psf/black &middot; technosig</title>
-<meta name="description" content="What the theseus lens found in psf/black, read over its whole history to d501866, its last commit before 2026-12-01. Across the repos, the larger contributions seen in ten long-lived repos did not carry over (+0.13 [−0.80, +0.87] on 19), and the one test that passed rests on three repos and is not shown to belong to the AI era.">
+<meta name="description" content="black was read year by year over 2018-2026: 1,409 commits that change Python and 578 visits. It has too few years or too little volume for any of the four tests. It first configured GitHub Actions in 2019, black in 2018. Half its URLs were HTTPS by 2018. 31 commits name a coding agent, 11% of 2026&#x27;s.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,28 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>theseus on psf/black</h1>
-<p>What the theseus lens found in <a href="https://github.com/psf/black">psf/black</a>, read over its whole history to <a href="https://github.com/psf/black/commit/d5018668a3b1e1e35239d63639c4737adc175920"><code>d501866</code></a>, its last commit before 2026-12-01. Across the repos, the larger contributions seen in ten long-lived repos did not carry over (+0.13 [−0.80, +0.87] on 19), and the one test that passed rests on three repos and is not shown to belong to the AI era.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>The repo read year by year, each year&#x27;s figure set against its own 2013-2022 trend. T1 to T4 are the departures in 2023-2026, in units of that trend&#x27;s scatter: new functions&#x27; shapes, authors&#x27; ways of working, the code a visit adds, and repetition in added code (blank where the repo lacks the years or the volume). <em>Agent</em> counts commits that name a coding agent and <em>2026</em> their share that year; the other columns give the first year of GitHub Actions, black and ruff, of files or guide text for AI, and when half the repo&#x27;s URLs became HTTPS. In boto3 and botocore an AWS SDK automation account makes most commits, so their commits and visits describe it more than people.</p>
-<h2 id="the-survey-repo-by-repo">The survey, repo by repo</h2>
+<p>black was read year by year over 2018-2026: 1,409 commits that change Python and 578 visits. It has too few years or too little volume for any of the four tests. It first configured GitHub Actions in 2019, black in 2018. Half its URLs were HTTPS by 2018. 31 commits name a coding agent, 11% of 2026&#x27;s.</p>
+<p>Read in <a href="https://github.com/psf/black">psf/black</a> over its whole history to <a href="https://github.com/psf/black/commit/d5018668a3b1e1e35239d63639c4737adc175920"><code>d501866</code></a>, its last commit before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The year each tool first appears in the repo&#x27;s year-end snapshot:</p>
+<div class="table"><table>
+<thead><tr><th>Tool</th><th class="num">First year</th></tr></thead>
+<tbody>
+<tr><td>actions</td><td class="num">2019</td></tr>
+<tr><td>black</td><td class="num">2018</td></tr>
+<tr><td>dependabot</td><td class="num">2021</td></tr>
+<tr><td>flake8</td><td class="num">2018</td></tr>
+<tr><td>isort</td><td class="num">2022</td></tr>
+<tr><td>mypy</td><td class="num">2018</td></tr>
+<tr><td>pre-commit</td><td class="num">2018</td></tr>
+<tr><td>pyproject</td><td class="num">2018</td></tr>
+<tr><td>security policy</td><td class="num">2023</td></tr>
+<tr><td>setup.py</td><td class="num">2018</td></tr>
+<tr><td>travis</td><td class="num">2018</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-repo-by-repo">The survey, repo by repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>black</th></tr></thead>
 <tbody>
@@ -206,14 +224,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>HTTPS half</td><td>2018</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../black.html">black</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>The repo read year by year, each year&#x27;s figure set against its own 2013-2022 trend. T1 to T4 are the departures in 2023-2026, in units of that trend&#x27;s scatter: new functions&#x27; shapes, authors&#x27; ways of working, the code a visit adds, and repetition in added code (blank where the repo lacks the years or the volume). <em>Agent</em> counts commits that name a coding agent and <em>2026</em> their share that year; the other columns give the first year of GitHub Actions, black and ruff, of files or guide text for AI, and when half the repo&#x27;s URLs became HTTPS. In boto3 and botocore an AWS SDK automation account makes most commits, so their commits and visits describe it more than people.</p>
+<p>Across the repos, the larger contributions seen in ten long-lived repos did not carry over (+0.13 [−0.80, +0.87] on 19), and the one test that passed rests on three repos and is not shown to belong to the AI era. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="black-through-the-other-lenses">black through the other lenses</h2>
+<p><a href="../black.html">watchmaker</a>, <a href="../fence/black.html">fence</a>, <a href="../demon/black.html">demon</a>, <a href="../sandpile/black.html">sandpile</a>, <a href="../life/black.html">life</a>, <a href="../kinnebrook/black.html">kinnebrook</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "theseus on psf/black", "summary": "What the theseus lens found in psf/black, read over its whole history to d501866, its last commit before 2026-12-01. Across the repos, the larger contributions seen in ten long-lived repos did not carry over (+0.13 [\u22120.80, +0.87] on 19), and the one test that passed rests on three repos and is not shown to belong to the AI era."}</script>
+<script id="note" type="application/json">{"title": "theseus on psf/black", "summary": "black was read year by year over 2018-2026: 1,409 commits that change Python and 578 visits. It has too few years or too little volume for any of the four tests. It first configured GitHub Actions in 2019, black in 2018. Half its URLs were HTTPS by 2018. 31 commits name a coding agent, 11% of 2026's."}</script>
 </body>
 </html>

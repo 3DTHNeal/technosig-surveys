@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sandpile on jpadilla/pyjwt &middot; technosig</title>
-<meta name="description" content="What the sandpile lens found in jpadilla/pyjwt, read from 8abfc3a, its last commit before 2022-12-01, to 0d231bf, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].">
+<meta name="description" content="Over the window, the functions sandpile follows in pyjwt were touched 150 times, and 18 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.020: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is jwt/algorithms.py +5.8 (43) (in brackets, its touches), and the function PyJWS.decode_complete +1.8 (6, 2/4) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,31 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>sandpile on jpadilla/pyjwt</h1>
-<p>What the sandpile lens found in <a href="https://github.com/jpadilla/pyjwt">jpadilla/pyjwt</a>, read from <a href="https://github.com/jpadilla/pyjwt/commit/8abfc3a7cfbf33cc3a2862fcf41519a0da1405cd"><code>8abfc3a</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/jpadilla/pyjwt/commit/0d231bfe088fc9af9a102ad04533daa50cbb2ac5"><code>0d231bf</code></a>, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
-<h2 id="the-survey-list">The survey list</h2>
+<p>Over the window, the functions sandpile follows in pyjwt were touched 150 times, and 18 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.020: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is <code>jwt/algorithms.py</code> +5.8 (43) (in brackets, its touches), and the function <code>PyJWS.decode_complete</code> +1.8 (6, 2/4) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
+<p>Read in <a href="https://github.com/jpadilla/pyjwt">jpadilla/pyjwt</a> from <a href="https://github.com/jpadilla/pyjwt/commit/8abfc3a7cfbf33cc3a2862fcf41519a0da1405cd"><code>8abfc3a</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/jpadilla/pyjwt/commit/0d231bfe088fc9af9a102ad04533daa50cbb2ac5"><code>0d231bf</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most follow-ups over the block null:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th class="num">Over the null</th><th class="num">Touches</th><th class="num">Follow-ups</th><th class="num">By one author</th><th class="num">Longest run</th></tr></thead>
+<tbody>
+<tr><td><code>jwt/api_jws.py:PyJWS.decode_complete</code></td><td class="num">+1.8</td><td class="num">6</td><td class="num">4</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><td><code>jwt/jwks_client.py:PyJWKClient.fetch_data</code></td><td class="num">+1.7</td><td class="num">10</td><td class="num">7</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><td><code>jwt/api_jwt.py:PyJWT.decode</code></td><td class="num">+1.7</td><td class="num">6</td><td class="num">4</td><td class="num">1</td><td class="num">4</td></tr>
+<tr><td><code>jwt/api_jws.py:PyJWS._load</code></td><td class="num">+1.2</td><td class="num">4</td><td class="num">3</td><td class="num">3</td><td class="num">4</td></tr>
+<tr><td><code>jwt/algorithms.py:RSAAlgorithm.to_jwk</code></td><td class="num">+1.1</td><td class="num">5</td><td class="num">3</td><td class="num">0</td><td class="num">4</td></tr>
+</tbody>
+</table></div>
+<p>The files:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th class="num">Over the null</th><th class="num">Touches</th></tr></thead>
+<tbody>
+<tr><td><code>jwt/algorithms.py</code></td><td class="num">+5.8</td><td class="num">43</td></tr>
+<tr><td><code>jwt/api_jws.py</code></td><td class="num">+2.5</td><td class="num">28</td></tr>
+<tr><td><code>jwt/jwks_client.py</code></td><td class="num">+0.3</td><td class="num">21</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-list">The survey list</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>pyjwt</th></tr></thead>
 <tbody>
@@ -196,14 +217,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Top function: over the null (touches, follow-ups by one author)</td><td><code>PyJWS.decode_complete</code> +1.8 (6, 2/4)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../pyjwt.html">pyjwt</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
+<p>Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="pyjwt-through-the-other-lenses">pyjwt through the other lenses</h2>
+<p><a href="../pyjwt.html">watchmaker</a>, <a href="../fence/pyjwt.html">fence</a>, <a href="../demon/pyjwt.html">demon</a>, <a href="../life/pyjwt.html">life</a>, <a href="../kinnebrook/pyjwt.html">kinnebrook</a>, <a href="../theseus/pyjwt.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "sandpile on jpadilla/pyjwt", "summary": "What the sandpile lens found in jpadilla/pyjwt, read from 8abfc3a, its last commit before 2022-12-01, to 0d231bf, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function's excess follow-ups predicted its later touches at +0.021 [\u22120.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]."}</script>
+<script id="note" type="application/json">{"title": "sandpile on jpadilla/pyjwt", "summary": "Over the window, the functions sandpile follows in pyjwt were touched 150 times, and 18 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.020: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is jwt/algorithms.py +5.8 (43) (in brackets, its touches), and the function PyJWS.decode_complete +1.8 (6, 2/4) (its touches, and of its follow-ups how many were one author's return). No function's figure is tested on its own."}</script>
 </body>
 </html>

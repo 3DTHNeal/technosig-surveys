@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sandpile on pytest-dev/pytest &middot; technosig</title>
-<meta name="description" content="What the sandpile lens found in pytest-dev/pytest, read from 314e623, its last commit before 2022-12-01, to f0b067d, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].">
+<meta name="description" content="Over the window, the functions sandpile follows in pytest were touched 2,282 times, and 331 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.000: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is src/_pytest/unittest.py +7.8 (61) (in brackets, its touches), and the function _make_xunit_fixture +2.1 (11, 2/4) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,31 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>sandpile on pytest-dev/pytest</h1>
-<p>What the sandpile lens found in <a href="https://github.com/pytest-dev/pytest">pytest-dev/pytest</a>, read from <a href="https://github.com/pytest-dev/pytest/commit/314e623304f32e7e9e31c49d63e58bc73b54dcd0"><code>314e623</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pytest-dev/pytest/commit/f0b067d1921ab1fcb96aa484aa9ce0574e1fe8c0"><code>f0b067d</code></a>, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221].</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
-<h2 id="the-survey-list">The survey list</h2>
+<p>Over the window, the functions sandpile follows in pytest were touched 2,282 times, and 331 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.000: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is <code>src/_pytest/unittest.py</code> +7.8 (61) (in brackets, its touches), and the function <code>_make_xunit_fixture</code> +2.1 (11, 2/4) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
+<p>Read in <a href="https://github.com/pytest-dev/pytest">pytest-dev/pytest</a> from <a href="https://github.com/pytest-dev/pytest/commit/314e623304f32e7e9e31c49d63e58bc73b54dcd0"><code>314e623</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pytest-dev/pytest/commit/f0b067d1921ab1fcb96aa484aa9ce0574e1fe8c0"><code>f0b067d</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most follow-ups over the block null:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th class="num">Over the null</th><th class="num">Touches</th><th class="num">Follow-ups</th><th class="num">By one author</th><th class="num">Longest run</th></tr></thead>
+<tbody>
+<tr><td><code>src/_pytest/unittest.py:_make_xunit_fixture</code></td><td class="num">+2.1</td><td class="num">11</td><td class="num">4</td><td class="num">2</td><td class="num">3</td></tr>
+<tr><td><code>src/_pytest/main.py:Session.__init__</code></td><td class="num">+2.0</td><td class="num">6</td><td class="num">3</td><td class="num">1</td><td class="num">3</td></tr>
+<tr><td><code>src/_pytest/python.py:Metafunc.parametrize</code></td><td class="num">+2.0</td><td class="num">21</td><td class="num">7</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td><code>src/_pytest/unittest.py:UnitTestCase.collect</code></td><td class="num">+1.9</td><td class="num">6</td><td class="num">3</td><td class="num">1</td><td class="num">2</td></tr>
+<tr><td><code>src/_pytest/_code/code.py:FormattedExcinfo.repr_excinfo</code></td><td class="num">+1.9</td><td class="num">14</td><td class="num">6</td><td class="num">3</td><td class="num">5</td></tr>
+</tbody>
+</table></div>
+<p>The files:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th class="num">Over the null</th><th class="num">Touches</th></tr></thead>
+<tbody>
+<tr><td><code>src/_pytest/unittest.py</code></td><td class="num">+7.8</td><td class="num">61</td></tr>
+<tr><td><code>src/_pytest/assertion/rewrite.py</code></td><td class="num">+6.5</td><td class="num">76</td></tr>
+<tr><td><code>src/_pytest/fixtures.py</code></td><td class="num">+6.2</td><td class="num">208</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-list">The survey list</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>pytest</th></tr></thead>
 <tbody>
@@ -196,14 +217,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Top function: over the null (touches, follow-ups by one author)</td><td><code>_make_xunit_fixture</code> +2.1 (11, 2/4)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../pytest.html">pytest</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
+<p>Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="pytest-through-the-other-lenses">pytest through the other lenses</h2>
+<p><a href="../pytest.html">watchmaker</a>, <a href="../fence/pytest.html">fence</a>, <a href="../demon/pytest.html">demon</a>, <a href="../life/pytest.html">life</a>, <a href="../kinnebrook/pytest.html">kinnebrook</a>, <a href="../theseus/pytest.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "sandpile on pytest-dev/pytest", "summary": "What the sandpile lens found in pytest-dev/pytest, read from 314e623, its last commit before 2022-12-01, to f0b067d, its last before 2026-12-01. Over the 11 repos with 20 or more functions to test, a function's excess follow-ups predicted its later touches at +0.021 [\u22120.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]."}</script>
+<script id="note" type="application/json">{"title": "sandpile on pytest-dev/pytest", "summary": "Over the window, the functions sandpile follows in pytest were touched 2,282 times, and 331 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.000: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is src/_pytest/unittest.py +7.8 (61) (in brackets, its touches), and the function _make_xunit_fixture +2.1 (11, 2/4) (its touches, and of its follow-ups how many were one author's return). No function's figure is tested on its own."}</script>
 </body>
 </html>

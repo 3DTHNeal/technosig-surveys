@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kinnebrook on Kludex/uvicorn &middot; technosig</title>
-<meta name="description" content="What the kinnebrook lens found in Kludex/uvicorn, read over its whole history to 20207aa, its last commit before 2026-12-01. On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.248): these libraries have too few authors with enough work to see a habit.">
+<meta name="description" content="uvicorn has 1,005 commits that change Python, 263 author visits and 62 authors, and 164 of the visits share a file and year with another author; it was read by this lens before this run. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.655 vs 0.644, p = 0.429. 3 authors have the ten gaps needed to compare halves, and none of them keeps the sign of their offset. Within files, function length against its authors&#x27; leans (K4): +0.016 (22).">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,19 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>kinnebrook on Kludex/uvicorn</h1>
-<p>What the kinnebrook lens found in <a href="https://github.com/Kludex/uvicorn">Kludex/uvicorn</a>, read over its whole history to <a href="https://github.com/Kludex/uvicorn/commit/20207aa454abe148ff6cbf8af64b8f8fc4b11263"><code>20207aa</code></a>, its last commit before 2026-12-01. On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.248): these libraries have too few authors with enough work to see a habit.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Whether each author has a steady lean, growing the functions a file has (a positive offset) or writing new ones beside them (negative). <em>Set</em> says whether the lens had read the repo before or held it for the test. <em>Visits</em> are an author&#x27;s touches of a file within seven days; <em>Shared</em> are visits in a file and year with another author. K1 sets authors&#x27; share of the spread against shuffled labels, and K4 is whether a function&#x27;s length follows its authors&#x27; leans. <em>Listed</em> are the authors whose two halves keep the sign of their offset, by rank only (A1 has the most touches), never by name: the largest measured offsets, mostly within their errors, not authors&#x27; habits.</p>
-<h2 id="the-survey-what-the-lens-lists-for-each-repo">The survey: what the lens lists for each repo</h2>
+<p>uvicorn has 1,005 commits that change Python, 263 author visits and 62 authors, and 164 of the visits share a file and year with another author; it was read by this lens before this run. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.655 vs 0.644, p = 0.429. 3 authors have the ten gaps needed to compare halves, and none of them keeps the sign of their offset. Within files, function length against its authors&#x27; leans (K4): +0.016 (22).</p>
+<p>Read in <a href="https://github.com/Kludex/uvicorn">Kludex/uvicorn</a> over its whole history to <a href="https://github.com/Kludex/uvicorn/commit/20207aa454abe148ff6cbf8af64b8f8fc4b11263"><code>20207aa</code></a>, its last commit before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>This repo alone: whether an author&#x27;s lean lasts from the first half of their work to the second (over authors), and carries to their other files (over cells), with 95% intervals:</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Halves (authors)</th><th>Other files (cells)</th></tr></thead>
+<tbody>
+<tr><td>grow</td><td>-0.500 [-1.000, +1.000] (3)</td><td>+0.145 [+0.100, +0.145] (11)</td></tr>
+<tr><td>branch</td><td>-0.500 [-1.000, +1.000] (3)</td><td>-0.491 [-0.800, -0.314] (11)</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-what-the-lens-lists-for-each-repo">The survey: what the lens lists for each repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>uvicorn</th></tr></thead>
 <tbody>
@@ -201,14 +210,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>K4 (files)</td><td>+0.016 (22)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../uvicorn.html">uvicorn</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Whether each author has a steady lean, growing the functions a file has (a positive offset) or writing new ones beside them (negative). <em>Set</em> says whether the lens had read the repo before or held it for the test. <em>Visits</em> are an author&#x27;s touches of a file within seven days; <em>Shared</em> are visits in a file and year with another author. K1 sets authors&#x27; share of the spread against shuffled labels, and K4 is whether a function&#x27;s length follows its authors&#x27; leans. <em>Listed</em> are the authors whose two halves keep the sign of their offset, by rank only (A1 has the most touches), never by name: the largest measured offsets, mostly within their errors, not authors&#x27; habits.</p>
+<p>On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.248): these libraries have too few authors with enough work to see a habit. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="uvicorn-through-the-other-lenses">uvicorn through the other lenses</h2>
+<p><a href="../uvicorn.html">watchmaker</a>, <a href="../fence/uvicorn.html">fence</a>, <a href="../sandpile/uvicorn.html">sandpile</a>, <a href="../life/uvicorn.html">life</a>, <a href="../theseus/uvicorn.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "kinnebrook on Kludex/uvicorn", "summary": "What the kinnebrook lens found in Kludex/uvicorn, read over its whole history to 20207aa, its last commit before 2026-12-01. On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.248): these libraries have too few authors with enough work to see a habit."}</script>
+<script id="note" type="application/json">{"title": "kinnebrook on Kludex/uvicorn", "summary": "uvicorn has 1,005 commits that change Python, 263 author visits and 62 authors, and 164 of the visits share a file and year with another author; it was read by this lens before this run. Authors' share of the spread in how they grow code, against shuffled labels (K1): 0.655 vs 0.644, p = 0.429. 3 authors have the ten gaps needed to compare halves, and none of them keeps the sign of their offset. Within files, function length against its authors' leans (K4): +0.016 (22)."}</script>
 </body>
 </html>

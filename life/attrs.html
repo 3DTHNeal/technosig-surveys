@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>life on python-attrs/attrs &middot; technosig</title>
-<meta name="description" content="What the life lens found in python-attrs/attrs, read from 67dc8cc, its last commit before 2022-12-01, to d4bd70b, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.">
+<meta name="description" content="At the tip, attrs&#x27;s call graph has 101 functions, and the 90th percentile of the probe&#x27;s reach is 0.149, so the probe does not flood it. One function holds the top figure beyond what degree predicts.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,27 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>life on python-attrs/attrs</h1>
-<p>What the life lens found in <a href="https://github.com/python-attrs/attrs">python-attrs/attrs</a>, read from <a href="https://github.com/python-attrs/attrs/commit/67dc8cc261a5ef64f576ce73f2281cc9021d8fb4"><code>67dc8cc</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/python-attrs/attrs/commit/d4bd70b1bfd4091e5259a6ca9bcf36aa2dc8a992"><code>d4bd70b</code></a>, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
-<h2 id="the-survey-list-per-repo">The survey list, per repo</h2>
+<p>At the tip, attrs&#x27;s call graph has 101 functions, and the 90th percentile of the probe&#x27;s reach is 0.149, so the probe does not flood it. One function holds the top figure beyond what degree predicts.</p>
+<p>Read in <a href="https://github.com/python-attrs/attrs">python-attrs/attrs</a> from <a href="https://github.com/python-attrs/attrs/commit/67dc8cc261a5ef64f576ce73f2281cc9021d8fb4"><code>67dc8cc</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/python-attrs/attrs/commit/d4bd70b1bfd4091e5259a6ca9bcf36aa2dc8a992"><code>d4bd70b</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most reach beyond what their degree predicts, at the tip:</p>
+<div class="table"><table>
+<thead><tr><th class="num"></th><th>Function</th><th class="num">Reach</th><th class="num">Degree</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>src/attr/_next_gen.py:define</code></td><td class="num">0.238</td><td class="num">2</td></tr>
+<tr><td class="num">2</td><td><code>src/attr/_make.py:_ClassBuilder.add_attrs_init</code></td><td class="num">0.188</td><td class="num">2</td></tr>
+<tr><td class="num">3</td><td><code>src/attr/_make.py:_ClassBuilder.add_init</code></td><td class="num">0.188</td><td class="num">2</td></tr>
+<tr><td class="num">4</td><td><code>src/attr/_compat.py:_get_annotations</code></td><td class="num">0.178</td><td class="num">2</td></tr>
+<tr><td class="num">5</td><td><code>src/attr/_compat.py:_get_annotations</code></td><td class="num">0.178</td><td class="num">2</td></tr>
+<tr><td class="num">6</td><td><code>src/attr/_make.py:attrs</code></td><td class="num">0.248</td><td class="num">6</td></tr>
+<tr><td class="num">7</td><td><code>src/attr/_make.py:attrs.wrap</code></td><td class="num">0.366</td><td class="num">17</td></tr>
+<tr><td class="num">8</td><td><code>src/attr/_make.py:_ClassBuilder.add_eq</code></td><td class="num">0.139</td><td class="num">2</td></tr>
+<tr><td class="num">9</td><td><code>src/attr/_make.py:_ClassBuilder.add_order</code></td><td class="num">0.139</td><td class="num">2</td></tr>
+<tr><td class="num">10</td><td><code>src/attr/_make.py:_ClassBuilder.add_repr</code></td><td class="num">0.139</td><td class="num">2</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-list-per-repo">The survey list, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>attrs</th></tr></thead>
 <tbody>
@@ -198,14 +215,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>From the top of the list (reach, degree)</td><td><code>define</code> (0.238, 2), <code>_ClassBuilder.add_attrs_init</code> (0.188, 2)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../attrs.html">attrs</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
+<p>Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="attrs-through-the-other-lenses">attrs through the other lenses</h2>
+<p><a href="../attrs.html">watchmaker</a>, <a href="../fence/attrs.html">fence</a>, <a href="../demon/attrs.html">demon</a>, <a href="../sandpile/attrs.html">sandpile</a>, <a href="../kinnebrook/attrs.html">kinnebrook</a>, <a href="../theseus/attrs.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "life on python-attrs/attrs", "summary": "What the life lens found in python-attrs/attrs, read from 67dc8cc, its last commit before 2022-12-01, to d4bd70b, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [\u22120.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts."}</script>
+<script id="note" type="application/json">{"title": "life on python-attrs/attrs", "summary": "At the tip, attrs's call graph has 101 functions, and the 90th percentile of the probe's reach is 0.149, so the probe does not flood it. One function holds the top figure beyond what degree predicts."}</script>
 </body>
 </html>

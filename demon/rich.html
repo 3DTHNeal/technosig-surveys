@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demon on Textualize/rich &middot; technosig</title>
-<meta name="description" content="What the demon lens found in Textualize/rich, read from 9c0f164, its last commit before 2022-12-01, to 3a109cc, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.">
+<meta name="description" content="At the snapshot the demon judged 242 functions in rich (each with at least two ties) and found 71 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 74 pulled functions stand at the tip; the strongest pull is _windows_renderer.legacy_windows_render → _win32_console.py (12, 0 at home). Its files save 17% of what communities found by label propagation save in describing the ties.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,32 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on Textualize/rich</h1>
-<p>What the demon lens found in <a href="https://github.com/Textualize/rich">Textualize/rich</a>, read from <a href="https://github.com/Textualize/rich/commit/9c0f164f8bbb8811f6e3ef8a69ac77c5e4464f36"><code>9c0f164</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/Textualize/rich/commit/3a109ccdffe5b2d0e30684a304fbd388e99ce57b"><code>3a109cc</code></a>, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At the snapshot the demon judged 242 functions in rich (each with at least two ties) and found 71 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 74 pulled functions stand at the tip; the strongest pull is <code>_windows_renderer.legacy_windows_render</code> → <code>_win32_console.py</code> (12, 0 at home). Its files save 17% of what communities found by label propagation save in describing the ties.</p>
+<p>Read in <a href="https://github.com/Textualize/rich">Textualize/rich</a> from <a href="https://github.com/Textualize/rich/commit/9c0f164f8bbb8811f6e3ef8a69ac77c5e4464f36"><code>9c0f164</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/Textualize/rich/commit/3a109ccdffe5b2d0e30684a304fbd388e99ce57b"><code>3a109cc</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The pulled functions standing at the tip, strongest first (the first 15):</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Function</th><th>Pulled toward</th><th>Ties there, at home</th></tr></thead>
+<tbody>
+<tr><td><code>rich/_windows_renderer.py</code></td><td><code>legacy_windows_render</code></td><td><code>rich/_win32_console.py</code></td><td>12, 0</td></tr>
+<tr><td><code>rich/color.py</code></td><td><code>Color.downgrade</code></td><td><code>benchmarks/benchmarks.py</code></td><td>7, 0</td></tr>
+<tr><td><code>rich/containers.py</code></td><td><code>Lines.justify</code></td><td><code>rich/text.py</code></td><td>4, 0</td></tr>
+<tr><td><code>rich/control.py</code></td><td><code>strip_control_codes</code></td><td><code>rich/text.py</code></td><td>4, 0</td></tr>
+<tr><td><code>rich/padding.py</code></td><td><code>Padding.__rich_console__</code></td><td><code>rich/console.py</code></td><td>4, 0</td></tr>
+<tr><td><code>rich/_log_render.py</code></td><td><code>LogRender.__call__</code></td><td><code>rich/table.py</code></td><td>3, 0</td></tr>
+<tr><td><code>rich/_loop.py</code></td><td><code>loop_last</code></td><td><code>rich/box.py</code></td><td>3, 0</td></tr>
+<tr><td><code>rich/align.py</code></td><td><code>Align.__rich_console__</code></td><td><code>rich/segment.py</code></td><td>4, 1</td></tr>
+<tr><td><code>rich/console.py</code></td><td><code>ConsoleOptions.update_width</code></td><td><code>rich/table.py</code></td><td>3, 0</td></tr>
+<tr><td><code>rich/console.py</code></td><td><code>group</code></td><td><code>rich/traceback.py</code></td><td>3, 0</td></tr>
+<tr><td><code>rich/console.py</code></td><td><code>Console.get_style</code></td><td><code>rich/markdown.py</code></td><td>5, 2</td></tr>
+<tr><td><code>rich/layout.py</code></td><td><code>Layout.refresh_screen</code></td><td><code>rich/console.py</code></td><td>3, 0</td></tr>
+<tr><td><code>rich/live.py</code></td><td><code>Live.stop</code></td><td><code>rich/console.py</code></td><td>4, 1</td></tr>
+<tr><td><code>rich/panel.py</code></td><td><code>Panel._title</code></td><td><code>rich/text.py</code></td><td>3, 0</td></tr>
+<tr><td><code>rich/panel.py</code></td><td><code>Panel._subtitle</code></td><td><code>rich/text.py</code></td><td>3, 0</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>rich</th></tr></thead>
 <tbody>
@@ -197,14 +219,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Files save</td><td>17%</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../rich.html">rich</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
+<p>Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="rich-through-the-other-lenses">rich through the other lenses</h2>
+<p><a href="../rich.html">watchmaker</a>, <a href="../fence/rich.html">fence</a>, <a href="../sandpile/rich.html">sandpile</a>, <a href="../life/rich.html">life</a>, <a href="../kinnebrook/rich.html">kinnebrook</a>, <a href="../theseus/rich.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "demon on Textualize/rich", "summary": "What the demon lens found in Textualize/rich, read from 9c0f164, its last commit before 2022-12-01, to 3a109cc, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest's alone: the pull was not shown to say which functions move."}</script>
+<script id="note" type="application/json">{"title": "demon on Textualize/rich", "summary": "At the snapshot the demon judged 242 functions in rich (each with at least two ties) and found 71 pulled, tied more to another file than to its own. None of the judged functions had moved file by the tip. 74 pulled functions stand at the tip; the strongest pull is _windows_renderer.legacy_windows_render \u2192 _win32_console.py (12, 0 at home). Its files save 17% of what communities found by label propagation save in describing the ties."}</script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demon on pallets/flask &middot; technosig</title>
-<meta name="description" content="What the demon lens found in pallets/flask, read from 066a35d, its last commit before 2022-12-01, to 49943b5, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.">
+<meta name="description" content="At the snapshot the demon judged 89 functions in flask (each with at least two ties) and found 7 pulled, tied more to another file than to its own. By the tip, 1 of the pulled and 9 of the others had moved file. 10 pulled functions stand at the tip; the strongest pull is globals.ProxyMixin._get_current_object → templating.py (5, 0). Its files save 42% of what communities found by label propagation save in describing the ties. What moved them: the sans-I/O split of app.py and blueprints.py (2023-06).">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,43 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on pallets/flask</h1>
-<p>What the demon lens found in <a href="https://github.com/pallets/flask">pallets/flask</a>, read from <a href="https://github.com/pallets/flask/commit/066a35dd322f689ec07d7c0e82b19eacadac3c6b"><code>066a35d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e"><code>49943b5</code></a>, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At the snapshot the demon judged 89 functions in flask (each with at least two ties) and found 7 pulled, tied more to another file than to its own. By the tip, 1 of the pulled and 9 of the others had moved file. 10 pulled functions stand at the tip; the strongest pull is <code>globals.ProxyMixin._get_current_object</code> → <code>templating.py</code> (5, 0). Its files save 42% of what communities found by label propagation save in describing the ties. What moved them: the sans-I/O split of <code>app.py</code> and <code>blueprints.py</code> (2023-06).</p>
+<p>Read in <a href="https://github.com/pallets/flask">pallets/flask</a> from <a href="https://github.com/pallets/flask/commit/066a35dd322f689ec07d7c0e82b19eacadac3c6b"><code>066a35d</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e"><code>49943b5</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The pulled functions standing at the tip, strongest first:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Function</th><th>Pulled toward</th><th>Ties there, at home</th></tr></thead>
+<tbody>
+<tr><td><code>src/flask/globals.py</code></td><td><code>ProxyMixin._get_current_object</code></td><td><code>src/flask/templating.py</code></td><td>5, 0</td></tr>
+<tr><td><code>src/flask/sansio/app.py</code></td><td><code>App._find_error_handler</code></td><td><code>src/flask/app.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/flask/app.py</code></td><td><code>Flask.run</code></td><td><code>src/flask/helpers.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/flask/app.py</code></td><td><code>Flask.app_context</code></td><td><code>src/flask/cli.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/flask/ctx.py</code></td><td><code>AppContext.pop</code></td><td><code>src/flask/app.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/flask/helpers.py</code></td><td><code>get_debug_flag</code></td><td><code>src/flask/cli.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/flask/helpers.py</code></td><td><code>_CollectErrors.raise_any</code></td><td><code>src/flask/app.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/flask/sansio/app.py</code></td><td><code>App.iter_blueprints</code></td><td><code>src/flask/templating.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/flask/app.py</code></td><td><code>Flask.update_template_context</code></td><td><code>src/flask/templating.py</code></td><td>2, 1</td></tr>
+<tr><td><code>src/flask/app.py</code></td><td><code>Flask.url_for</code></td><td><code>src/flask/sansio/app.py</code></td><td>2, 1</td></tr>
+</tbody>
+</table></div>
+<p>The judged functions that moved file:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th>From</th><th>To</th><th>Pulled</th><th>To where it was pulled</th></tr></thead>
+<tbody>
+<tr><td><code>Flask.make_config</code></td><td><code>src/flask/app.py</code></td><td><code>src/flask/sansio/app.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Flask.auto_find_instance_path</code></td><td><code>src/flask/app.py</code></td><td><code>src/flask/sansio/app.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Flask.iter_blueprints</code></td><td><code>src/flask/app.py</code></td><td><code>src/flask/sansio/app.py</code></td><td>yes</td><td>no</td></tr>
+<tr><td><code>Flask._find_error_handler</code></td><td><code>src/flask/app.py</code></td><td><code>src/flask/sansio/app.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Flask.inject_url_defaults</code></td><td><code>src/flask/app.py</code></td><td><code>src/flask/sansio/app.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Blueprint.record</code></td><td><code>src/flask/blueprints.py</code></td><td><code>src/flask/sansio/blueprints.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Blueprint.record_once</code></td><td><code>src/flask/blueprints.py</code></td><td><code>src/flask/sansio/blueprints.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Blueprint.add_app_template_filter</code></td><td><code>src/flask/blueprints.py</code></td><td><code>src/flask/sansio/blueprints.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Blueprint.add_app_template_test</code></td><td><code>src/flask/blueprints.py</code></td><td><code>src/flask/sansio/blueprints.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>Blueprint.add_app_template_global</code></td><td><code>src/flask/blueprints.py</code></td><td><code>src/flask/sansio/blueprints.py</code></td><td>no</td><td>no</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>flask</th></tr></thead>
 <tbody>
@@ -197,7 +230,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Files save</td><td>42%</td></tr>
 </tbody>
 </table></div>
-<h2 id="the-moves">The moves</h2>
+<h3 id="the-moves">The moves</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>flask</th></tr></thead>
 <tbody>
@@ -206,14 +239,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>What moved them</td><td>the sans-I/O split of <code>app.py</code> and <code>blueprints.py</code> (2023-06), as in the starter</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../flask.html">flask</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
+<p>Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="flask-through-the-other-lenses">flask through the other lenses</h2>
+<p><a href="../flask.html">watchmaker</a>, <a href="../fence/flask.html">fence</a>, <a href="../sandpile/flask.html">sandpile</a>, <a href="../life/flask.html">life</a>, <a href="../kinnebrook/flask.html">kinnebrook</a>, <a href="../theseus/flask.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "demon on pallets/flask", "summary": "What the demon lens found in pallets/flask, read from 066a35d, its last commit before 2022-12-01, to 49943b5, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest's alone: the pull was not shown to say which functions move."}</script>
+<script id="note" type="application/json">{"title": "demon on pallets/flask", "summary": "At the snapshot the demon judged 89 functions in flask (each with at least two ties) and found 7 pulled, tied more to another file than to its own. By the tip, 1 of the pulled and 9 of the others had moved file. 10 pulled functions stand at the tip; the strongest pull is globals.ProxyMixin._get_current_object \u2192 templating.py (5, 0). Its files save 42% of what communities found by label propagation save in describing the ties. What moved them: the sans-I/O split of app.py and blueprints.py (2023-06)."}</script>
 </body>
 </html>

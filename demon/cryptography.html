@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demon on pyca/cryptography &middot; technosig</title>
-<meta name="description" content="What the demon lens found in pyca/cryptography, read from 420075c, its last commit before 2022-12-01, to 5b17176, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.">
+<meta name="description" content="At the snapshot the demon judged 292 functions in cryptography (each with at least two ties) and found 58 pulled, tied more to another file than to its own. By the tip, 0 of the pulled and 3 of the others had moved file. 12 pulled functions stand at the tip; the strongest pull is backend.Backend.mldsa_supported → asymmetric/mldsa.py (9, 0). Its files save 36% of what communities found by label propagation save in describing the ties. What moved them: cipher helpers into new private modules _cipheralgorithm.py and _modes.py.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,38 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on pyca/cryptography</h1>
-<p>What the demon lens found in <a href="https://github.com/pyca/cryptography">pyca/cryptography</a>, read from <a href="https://github.com/pyca/cryptography/commit/420075c4feb66919a6c8a42af00a8055d536705b"><code>420075c</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pyca/cryptography/commit/5b171762d91e8398c592f789334744322c402ceb"><code>5b17176</code></a>, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At the snapshot the demon judged 292 functions in cryptography (each with at least two ties) and found 58 pulled, tied more to another file than to its own. By the tip, 0 of the pulled and 3 of the others had moved file. 12 pulled functions stand at the tip; the strongest pull is <code>backend.Backend.mldsa_supported</code> → <code>asymmetric/mldsa.py</code> (9, 0). Its files save 36% of what communities found by label propagation save in describing the ties. What moved them: cipher helpers into new private modules <code>_cipheralgorithm.py</code> and <code>_modes.py</code>.</p>
+<p>Read in <a href="https://github.com/pyca/cryptography">pyca/cryptography</a> from <a href="https://github.com/pyca/cryptography/commit/420075c4feb66919a6c8a42af00a8055d536705b"><code>420075c</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pyca/cryptography/commit/5b171762d91e8398c592f789334744322c402ceb"><code>5b17176</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The pulled functions standing at the tip, strongest first:</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Function</th><th>Pulled toward</th><th>Ties there, at home</th></tr></thead>
+<tbody>
+<tr><td><code>src/cryptography/hazmat/backends/openssl/backend.py</code></td><td><code>Backend.mldsa_supported</code></td><td><code>src/cryptography/hazmat/primitives/asymmetric/mldsa.py</code></td><td>9, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/primitives/_cipheralgorithm.py</code></td><td><code>_verify_key_size</code></td><td><code>src/cryptography/hazmat/decrepit/ciphers/algorithms.py</code></td><td>8, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/backends/openssl/backend.py</code></td><td><code>Backend.mlkem_supported</code></td><td><code>src/cryptography/hazmat/primitives/asymmetric/mlkem.py</code></td><td>6, 0</td></tr>
+<tr><td><code>src/cryptography/utils.py</code></td><td><code>_check_byteslike</code></td><td><code>src/cryptography/hazmat/primitives/ciphers/modes.py</code></td><td>4, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/backends/openssl/backend.py</code></td><td><code>Backend.x25519_supported</code></td><td><code>src/cryptography/hazmat/primitives/asymmetric/x25519.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/backends/openssl/backend.py</code></td><td><code>Backend.x448_supported</code></td><td><code>src/cryptography/hazmat/primitives/asymmetric/x448.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/backends/openssl/backend.py</code></td><td><code>Backend.ed448_supported</code></td><td><code>src/cryptography/hazmat/primitives/asymmetric/ed448.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/primitives/ciphers/modes.py</code></td><td><code>CTR.validate_for_algorithm</code></td><td><code>src/cryptography/hazmat/primitives/_modes.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/primitives/ciphers/modes.py</code></td><td><code>GCM.__init__</code></td><td><code>src/cryptography/utils.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/cryptography/utils.py</code></td><td><code>_check_bytes</code></td><td><code>src/cryptography/x509/ocsp.py</code></td><td>2, 0</td></tr>
+<tr><td><code>src/cryptography/hazmat/primitives/_modes.py</code></td><td><code>_check_aes_key_length</code></td><td><code>src/cryptography/hazmat/primitives/ciphers/modes.py</code></td><td>2, 1</td></tr>
+<tr><td><code>src/cryptography/hazmat/primitives/serialization/ssh.py</code></td><td><code>_SSHFormatRSA.load_private</code></td><td><code>src/cryptography/hazmat/primitives/asymmetric/rsa.py</code></td><td>2, 1</td></tr>
+</tbody>
+</table></div>
+<p>The judged functions that moved file:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th>From</th><th>To</th><th>Pulled</th><th>To where it was pulled</th></tr></thead>
+<tbody>
+<tr><td><code>_verify_key_size</code></td><td><code>src/cryptography/hazmat/primitives/ciphers/algorithms.py</code></td><td><code>src/cryptography/hazmat/primitives/_cipheralgorithm.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_check_aes_key_length</code></td><td><code>src/cryptography/hazmat/primitives/ciphers/modes.py</code></td><td><code>src/cryptography/hazmat/primitives/_modes.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_check_iv_and_key_length</code></td><td><code>src/cryptography/hazmat/primitives/ciphers/modes.py</code></td><td><code>src/cryptography/hazmat/primitives/_modes.py</code></td><td>no</td><td>no</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>cryptography</th></tr></thead>
 <tbody>
@@ -197,7 +225,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Files save</td><td>36%</td></tr>
 </tbody>
 </table></div>
-<h2 id="the-moves">The moves</h2>
+<h3 id="the-moves">The moves</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>cryptography</th></tr></thead>
 <tbody>
@@ -206,14 +234,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>What moved them</td><td>cipher helpers into new private modules <code>_cipheralgorithm.py</code> and <code>_modes.py</code></td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../cryptography.html">cryptography</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
+<p>Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="cryptography-through-the-other-lenses">cryptography through the other lenses</h2>
+<p><a href="../cryptography.html">watchmaker</a>, <a href="../fence/cryptography.html">fence</a>, <a href="../sandpile/cryptography.html">sandpile</a>, <a href="../life/cryptography.html">life</a>, <a href="../kinnebrook/cryptography.html">kinnebrook</a>, <a href="../theseus/cryptography.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "demon on pyca/cryptography", "summary": "What the demon lens found in pyca/cryptography, read from 420075c, its last commit before 2022-12-01, to 5b17176, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest's alone: the pull was not shown to say which functions move."}</script>
+<script id="note" type="application/json">{"title": "demon on pyca/cryptography", "summary": "At the snapshot the demon judged 292 functions in cryptography (each with at least two ties) and found 58 pulled, tied more to another file than to its own. By the tip, 0 of the pulled and 3 of the others had moved file. 12 pulled functions stand at the tip; the strongest pull is backend.Backend.mldsa_supported \u2192 asymmetric/mldsa.py (9, 0). Its files save 36% of what communities found by label propagation save in describing the ties. What moved them: cipher helpers into new private modules _cipheralgorithm.py and _modes.py."}</script>
 </body>
 </html>

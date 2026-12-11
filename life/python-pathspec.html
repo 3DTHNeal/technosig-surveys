@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>life on cpburnz/python-pathspec &middot; technosig</title>
-<meta name="description" content="What the life lens found in cpburnz/python-pathspec, read from c986041, its last commit before 2022-12-01, to 3dfbd91, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.">
+<meta name="description" content="At the tip, python-pathspec&#x27;s call graph has 56 functions, and the 90th percentile of the probe&#x27;s reach is 0.196, so the probe does not flood it. One function holds the top figure beyond what degree predicts.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,27 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>life on cpburnz/python-pathspec</h1>
-<p>What the life lens found in <a href="https://github.com/cpburnz/python-pathspec">cpburnz/python-pathspec</a>, read from <a href="https://github.com/cpburnz/python-pathspec/commit/c986041c796c3f39ee007e269545aa3be32e75a5"><code>c986041</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/cpburnz/python-pathspec/commit/3dfbd9192ae36b0058b0e306ea44da132a5a025c"><code>3dfbd91</code></a>, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
-<h2 id="the-survey-list-per-repo">The survey list, per repo</h2>
+<p>At the tip, python-pathspec&#x27;s call graph has 56 functions, and the 90th percentile of the probe&#x27;s reach is 0.196, so the probe does not flood it. One function holds the top figure beyond what degree predicts.</p>
+<p>Read in <a href="https://github.com/cpburnz/python-pathspec">cpburnz/python-pathspec</a> from <a href="https://github.com/cpburnz/python-pathspec/commit/c986041c796c3f39ee007e269545aa3be32e75a5"><code>c986041</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/cpburnz/python-pathspec/commit/3dfbd9192ae36b0058b0e306ea44da132a5a025c"><code>3dfbd91</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The functions with the most reach beyond what their degree predicts, at the tip:</p>
+<div class="table"><table>
+<thead><tr><th class="num"></th><th>Function</th><th class="num">Reach</th><th class="num">Degree</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>pathspec/util.py:TreeEntry.stat</code></td><td class="num">0.161</td><td class="num">1</td></tr>
+<tr><td class="num">2</td><td><code>pathspec/pathspec.py:PathSpec.match_tree_files</code></td><td class="num">0.214</td><td class="num">4</td></tr>
+<tr><td class="num">3</td><td><code>pathspec/util.py:iter_tree_files</code></td><td class="num">0.250</td><td class="num">6</td></tr>
+<tr><td class="num">4</td><td><code>pathspec/util.py:iter_tree_entries</code></td><td class="num">0.196</td><td class="num">5</td></tr>
+<tr><td class="num">5</td><td><code>pathspec/pathspec.py:PathSpec.match_files</code></td><td class="num">0.500</td><td class="num">23</td></tr>
+<tr><td class="num">6</td><td><code>pathspec/util.py:match_files</code></td><td class="num">0.411</td><td class="num">22</td></tr>
+<tr><td class="num">7</td><td><code>pathspec/util.py:_iter_tree_entries_next</code></td><td class="num">0.214</td><td class="num">6</td></tr>
+<tr><td class="num">8</td><td><code>benchmarks/bench_fs.py:run_iter_tree_files_v0</code></td><td class="num">0.161</td><td class="num">2</td></tr>
+<tr><td class="num">9</td><td><code>benchmarks/bench_gitignore_150p_to_6500f.py:run_match</code></td><td class="num">0.161</td><td class="num">2</td></tr>
+<tr><td class="num">10</td><td><code>benchmarks/bench_gitignore_15p_to_400f.py:run_match</code></td><td class="num">0.161</td><td class="num">2</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-list-per-repo">The survey list, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>python-pathspec</th></tr></thead>
 <tbody>
@@ -198,14 +215,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>From the top of the list (reach, degree)</td><td><code>TreeEntry.stat</code> (0.161, 1)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../python-pathspec.html">python-pathspec</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. Nothing here shows the list marks complexity that could be reduced.</p>
+<p>Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="python-pathspec-through-the-other-lenses">python-pathspec through the other lenses</h2>
+<p><a href="../python-pathspec.html">watchmaker</a>, <a href="../fence/python-pathspec.html">fence</a>, <a href="../demon/python-pathspec.html">demon</a>, <a href="../sandpile/python-pathspec.html">sandpile</a>, <a href="../kinnebrook/python-pathspec.html">kinnebrook</a>, <a href="../theseus/python-pathspec.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "life on cpburnz/python-pathspec", "summary": "What the life lens found in cpburnz/python-pathspec, read from c986041, its last commit before 2022-12-01, to 3dfbd91, its last before 2026-12-01. Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [\u22120.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, so the list marks where a flood starts."}</script>
+<script id="note" type="application/json">{"title": "life on cpburnz/python-pathspec", "summary": "At the tip, python-pathspec's call graph has 56 functions, and the 90th percentile of the probe's reach is 0.196, so the probe does not flood it. One function holds the top figure beyond what degree predicts."}</script>
 </body>
 </html>

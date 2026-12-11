@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demon on pytest-dev/pytest &middot; technosig</title>
-<meta name="description" content="What the demon lens found in pytest-dev/pytest, read from 314e623, its last commit before 2022-12-01, to f0b067d, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.">
+<meta name="description" content="At the snapshot the demon judged 691 functions in pytest (each with at least two ties) and found 88 pulled, tied more to another file than to its own. By the tip, 0 of the pulled and 22 of the others had moved file. 105 pulled functions stand at the tip; the strongest pull is compat.legacy_path → legacypath.py (23, 0). Its files save 47% of what communities found by label propagation save in describing the ties. What moved them: 12 comparison helpers out of assertion/util.py into new files (58d8b55be, 2026-05-25); running_on_ci from assertion/util.py to compat.py (082a27e30, 2025-09-30); 9 fixture-display functions from python.py to fixtures.py (b63bea952, 2024-04-02).">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -182,10 +182,60 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <main>
 <article class="prose">
 <h1>demon on pytest-dev/pytest</h1>
-<p>What the demon lens found in <a href="https://github.com/pytest-dev/pytest">pytest-dev/pytest</a>, read from <a href="https://github.com/pytest-dev/pytest/commit/314e623304f32e7e9e31c49d63e58bc73b54dcd0"><code>314e623</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pytest-dev/pytest/commit/f0b067d1921ab1fcb96aa484aa9ce0574e1fe8c0"><code>f0b067d</code></a>, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move.</p>
-<h2 id="what-the-lens-reads">What the lens reads</h2>
-<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
-<h2 id="the-survey-per-repo">The survey, per repo</h2>
+<p>At the snapshot the demon judged 691 functions in pytest (each with at least two ties) and found 88 pulled, tied more to another file than to its own. By the tip, 0 of the pulled and 22 of the others had moved file. 105 pulled functions stand at the tip; the strongest pull is <code>compat.legacy_path</code> → <code>legacypath.py</code> (23, 0). Its files save 47% of what communities found by label propagation save in describing the ties. What moved them: 12 comparison helpers out of <code>assertion/util.py</code> into new files (<a href="https://github.com/pytest-dev/pytest/commit/58d8b55be">58d8b55be</a>, 2026-05-25); <code>running_on_ci</code> from <code>assertion/util.py</code> to <code>compat.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/082a27e30">082a27e30</a>, 2025-09-30); 9 fixture-display functions from <code>python.py</code> to <code>fixtures.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/b63bea952">b63bea952</a>, 2024-04-02).</p>
+<p>Read in <a href="https://github.com/pytest-dev/pytest">pytest-dev/pytest</a> from <a href="https://github.com/pytest-dev/pytest/commit/314e623304f32e7e9e31c49d63e58bc73b54dcd0"><code>314e623</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/pytest-dev/pytest/commit/f0b067d1921ab1fcb96aa484aa9ce0574e1fe8c0"><code>f0b067d</code></a>, its last before 2026-12-01.</p>
+<h2 id="what-it-lists-here">What it lists here</h2>
+<p>The pulled functions standing at the tip, strongest first (the first 15):</p>
+<div class="table"><table>
+<thead><tr><th>File</th><th>Function</th><th>Pulled toward</th><th>Ties there, at home</th></tr></thead>
+<tbody>
+<tr><td><code>src/_pytest/compat.py</code></td><td><code>legacy_path</code></td><td><code>src/_pytest/legacypath.py</code></td><td>23, 0</td></tr>
+<tr><td><code>src/_pytest/_py/error.py</code></td><td><code>ErrorMaker.checked_call</code></td><td><code>src/_pytest/_py/path.py</code></td><td>22, 1</td></tr>
+<tr><td><code>src/_pytest/_io/terminalwriter.py</code></td><td><code>TerminalWriter.markup</code></td><td><code>src/_pytest/terminal.py</code></td><td>7, 1</td></tr>
+<tr><td><code>src/_pytest/assertion/_compare_any.py</code></td><td><code>_compare_eq_any</code></td><td><code>src/_pytest/assertion/_guards.py</code></td><td>7, 1</td></tr>
+<tr><td><code>src/_pytest/config/__init__.py</code></td><td><code>PytestPluginManager.getplugin</code></td><td><code>src/_pytest/capture.py</code></td><td>6, 0</td></tr>
+<tr><td><code>src/_pytest/reports.py</code></td><td><code>BaseReport.fspath</code></td><td><code>src/_pytest/_py/path.py</code></td><td>9, 3</td></tr>
+<tr><td><code>src/_pytest/_io/saferepr.py</code></td><td><code>saferepr</code></td><td><code>src/_pytest/_code/code.py</code></td><td>5, 0</td></tr>
+<tr><td><code>src/_pytest/_io/terminalwriter.py</code></td><td><code>TerminalWriter.sep</code></td><td><code>src/_pytest/terminal.py</code></td><td>5, 0</td></tr>
+<tr><td><code>src/_pytest/deprecated.py</code></td><td><code>check_ispytest</code></td><td><code>src/_pytest/cacheprovider.py</code></td><td>5, 0</td></tr>
+<tr><td><code>src/_pytest/reports.py</code></td><td><code>BaseReport._get_verbose_word_with_markup</code></td><td><code>src/_pytest/terminal.py</code></td><td>5, 0</td></tr>
+<tr><td><code>src/_pytest/mark/__init__.py</code></td><td><code>pytest_cmdline_main</code></td><td><code>src/_pytest/config/__init__.py</code></td><td>4, 0</td></tr>
+<tr><td><code>src/_pytest/python.py</code></td><td><code>Function._traceback_filter</code></td><td><code>src/_pytest/_code/code.py</code></td><td>4, 0</td></tr>
+<tr><td><code>src/_pytest/assertion/__init__.py</code></td><td><code>pytest_assertrepr_compare</code></td><td><code>src/_pytest/config/__init__.py</code></td><td>3, 0</td></tr>
+<tr><td><code>src/_pytest/compat.py</code></td><td><code>getlocation</code></td><td><code>src/_pytest/fixtures.py</code></td><td>4, 1</td></tr>
+<tr><td><code>src/_pytest/compat.py</code></td><td><code>safe_getattr</code></td><td><code>src/_pytest/python.py</code></td><td>3, 0</td></tr>
+</tbody>
+</table></div>
+<p>The judged functions that moved file:</p>
+<div class="table"><table>
+<thead><tr><th>Function</th><th>From</th><th>To</th><th>Pulled</th><th>To where it was pulled</th></tr></thead>
+<tbody>
+<tr><td><code>istext</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_guards.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>isnamedtuple</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_guards.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>isattrs</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_guards.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>isiterable</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_guards.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>has_default_eq</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_guards.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_compare_eq_any</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_compare_any.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_diff_text</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/compare_text.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_compare_eq_iterable</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_compare_sequence.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_compare_eq_sequence</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_compare_sequence.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_compare_eq_set</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_compare_set.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_compare_eq_cls</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/_compare_any.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_notin_text</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/assertion/compare_text.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>running_on_ci</code></td><td><code>src/_pytest/assertion/util.py</code></td><td><code>src/_pytest/compat.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_pretty_fixture_path</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>show_fixtures_per_test</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_show_fixtures_per_test</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_show_fixtures_per_test.get_best_relpath</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_show_fixtures_per_test.write_fixture</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_show_fixtures_per_test.write_item</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>showfixtures</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>_showfixtures_main</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+<tr><td><code>write_docstring</code></td><td><code>src/_pytest/python.py</code></td><td><code>src/_pytest/fixtures.py</code></td><td>no</td><td>no</td></tr>
+</tbody>
+</table></div>
+<h2 id="the-figures">The figures</h2>
+<h3 id="the-survey-per-repo">The survey, per repo</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>pytest</th></tr></thead>
 <tbody>
@@ -197,7 +247,7 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>Files save</td><td>47%</td></tr>
 </tbody>
 </table></div>
-<h2 id="the-moves">The moves</h2>
+<h3 id="the-moves">The moves</h3>
 <div class="table"><table>
 <thead><tr><th></th><th>pytest</th></tr></thead>
 <tbody>
@@ -206,14 +256,17 @@ mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 <tr><td>What moved them</td><td>12 comparison helpers out of <code>assertion/util.py</code> into new files (<a href="https://github.com/pytest-dev/pytest/commit/58d8b55be">58d8b55be</a>, 2026-05-25); <code>running_on_ci</code> from <code>assertion/util.py</code> to <code>compat.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/082a27e30">082a27e30</a>, 2025-09-30); 9 fixture-display functions from <code>python.py</code> to <code>fixtures.py</code> (<a href="https://github.com/pytest-dev/pytest/commit/b63bea952">b63bea952</a>, 2024-04-02)</td></tr>
 </tbody>
 </table></div>
-<h2 id="across-the-site-s-repos">Across the site&#x27;s repos</h2>
-<p>These rows are copied from the run&#x27;s write-up, whose figures an adversarial review reproduced. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the run&#x27;s tests, what held and what didn&#x27;t, and the caveats that apply to every page here. The watchmaker&#x27;s survey of this repo is <a href="../pytest.html">pytest</a>.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>Which functions are tied (by calls) more to another file than to their own: <em>pulled</em> functions, at least two ties to one other file and more there than at home. <em>Moved</em> counts the judged functions that were in a different file by the tip. <em>Files save</em> is how much the repo&#x27;s own files save in describing the ties, as a share of what communities found by label propagation save. The strongest pull is a tie to read, not a function to move: over all the repos, 57% of the standing pulls are the weakest the rule allows, and 54% are methods, which can&#x27;t move without their class.</p>
+<p>Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest&#x27;s alone: the pull was not shown to say which functions move. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<h2 id="pytest-through-the-other-lenses">pytest through the other lenses</h2>
+<p><a href="../pytest.html">watchmaker</a>, <a href="../fence/pytest.html">fence</a>, <a href="../sandpile/pytest.html">sandpile</a>, <a href="../life/pytest.html">life</a>, <a href="../kinnebrook/pytest.html">kinnebrook</a>, <a href="../theseus/pytest.html">theseus</a>.</p>
 </article>
 <footer>
 <p>Code and names quoted here belong to the repos they come from, under their own licences.
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "demon on pytest-dev/pytest", "summary": "What the demon lens found in pytest-dev/pytest, read from 314e623, its last commit before 2022-12-01, to f0b067d, its last before 2026-12-01. Across 26 repos, a pulled function moved 3 times in 404, against 37 in 2,163 for the rest, odds of 0.58 [0.00, 2.12], a point below 1 that is pytest's alone: the pull was not shown to say which functions move."}</script>
+<script id="note" type="application/json">{"title": "demon on pytest-dev/pytest", "summary": "At the snapshot the demon judged 691 functions in pytest (each with at least two ties) and found 88 pulled, tied more to another file than to its own. By the tip, 0 of the pulled and 22 of the others had moved file. 105 pulled functions stand at the tip; the strongest pull is compat.legacy_path \u2192 legacypath.py (23, 0). Its files save 47% of what communities found by label propagation save in describing the ties. What moved them: 12 comparison helpers out of assertion/util.py into new files (58d8b55be, 2026-05-25); running_on_ci from assertion/util.py to compat.py (082a27e30, 2025-09-30); 9 fixture-display functions from python.py to fixtures.py (b63bea952, 2024-04-02)."}</script>
 </body>
 </html>

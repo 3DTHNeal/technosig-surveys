@@ -47,8 +47,11 @@ h2 { font-size: 13px; letter-spacing: 0.18em; color: var(--dim); font-weight: no
   padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px;
   align-items: baseline; }
 .surveys .name { font-size: 17px; }
-.surveys .facts, .surveys .licence { color: var(--dim); font-size: 13px; }
-.surveys .licence { grid-column: 1 / -1; }
+.surveys .facts, .surveys .licence, .surveys .verdict { color: var(--dim); font-size: 13px; }
+.surveys .licence, .surveys .verdict { grid-column: 1 / -1; }
+.lens-pages { margin: 0 0 12px; }
+.lens-pages > summary { cursor: pointer; color: var(--glow); padding: 6px 0; }
+.lens-pages .surveys { margin-top: 8px; }
 .surveys .open { white-space: nowrap; }
 h2 + .surveys { margin-top: 12px; }
 @media (max-width: 560px) { .surveys li { grid-template-columns: 1fr; } }
@@ -192,10 +195,10 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <!-- /technosig:nav -->
 <main>
 <h1>TECHNOSIG</h1>
-<p class="lede">Thought experiments from physics, philosophy and the history of science, turned into ways of reading Python code, in search of complexity that its size doesn't explain and that could be reduced. Each of these <a class="term" href="notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lenses</a> is tested like a scientific claim: against the cheapest measure that might do as well, against what the code did later, and on repos it has not seen, with its prediction written down first. Most lenses failed those tests. Every one is published either way, with what was tried, what was found, and where it stopped.</p>
+<p class="lede">Of seven <a class="term" href="notes/glossary.html#lens" title="A way of reading a repo built on a hypothesis, taken from a thought experiment, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lenses</a> tested here like scientific claims, one <a class="term" href="notes/glossary.html#claim-kind" title="What kind of claim a result is: a main test, a side test, exploratory, a description, or read by eye.">main test</a> held and <a class="term" href="notes/glossary.html#label" title="One of the three labels a test can get on this site, Held, Did not hold or Too little data, by the pass mark and rule written down before the run.">did not hold</a> again, two held only weakly, and four did not hold. The table below gives each. Each lens is a thought experiment from physics, philosophy or the history of science, turned into a way of reading Python code built on a hypothesis about complexity its size doesn't explain, and every one is published either way, with what was tried, what was found, and where it stopped.</p>
 <h2>LENSES</h2>
 <div class="tsnav-cards">
-<a class="tsnav-card" data-tsnav="watchmaker" href="notes/assembly-theory-on-code.html"><span class="tsnav-card-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</span><span class="tsnav-card-title">Simon&#x27;s two watchmakers</span><span class="tsnav-card-q">How much work does each part take to build from what the repo already has?</span><span class="tsnav-card-has">7 notes &middot; 2 explainers &middot; 37 surveys</span></a>
+<a class="tsnav-card" data-tsnav="watchmaker" href="notes/assembly-theory-on-code.html"><span class="tsnav-card-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.4v2.2l1.6 1.1M4.5 1h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>watchmaker</span><span class="tsnav-card-title">Simon&#x27;s two watchmakers</span><span class="tsnav-card-q">How far does each part compress against the rest of the repo? The name is a label: Simon&#x27;s parable is not tested.</span><span class="tsnav-card-has">7 notes &middot; 2 explainers &middot; 37 surveys</span></a>
 <a class="tsnav-card" data-tsnav="fence" href="explainers/fence.html"><span class="tsnav-card-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11V4.2l1.2-1.7 1.2 1.7V11zM4.8 11V4.2L6 2.5l1.2 1.7V11zM8.6 11V4.2l1.2-1.7 1.2 1.7V11z" fill="currentColor"/></svg>fence</span><span class="tsnav-card-title">Chesterton&#x27;s fence</span><span class="tsnav-card-q">Was what a library deleted still in use?</span><span class="tsnav-card-has">explainer &middot; 3 notes &middot; 31 surveys</span></a>
 <a class="tsnav-card" data-tsnav="life" href="explainers/life.html"><span class="tsnav-card-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><rect x="4.4" y="0.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="4.4" width="3.2" height="3.2" fill="currentColor"/><rect x="0.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="4.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/><rect x="8.4" y="8.4" width="3.2" height="3.2" fill="currentColor"/></svg>life</span><span class="tsnav-card-title">Conway&#x27;s Game of Life</span><span class="tsnav-card-q">How far does a seed spread along a repo&#x27;s calls?</span><span class="tsnav-card-has">explainer &middot; 3 notes &middot; 24 surveys</span></a>
 <a class="tsnav-card" data-tsnav="demon" href="explainers/demon.html"><span class="tsnav-card-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2.6h4v6.8H1zM7 2.6h4v6.8H7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1" fill="currentColor"/></svg>demon</span><span class="tsnav-card-title">Maxwell&#x27;s demon</span><span class="tsnav-card-q">Are the functions sorted into the right files?</span><span class="tsnav-card-has">explainer &middot; 3 notes &middot; 26 surveys</span></a>
@@ -204,55 +207,83 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <a class="tsnav-card" data-tsnav="theseus" href="explainers/theseus.html"><span class="tsnav-card-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="tsnav-card-title">The ship of Theseus</span><span class="tsnav-card-q">What changed in a long-lived repo, year by year, and when?</span><span class="tsnav-card-has">explainer &middot; 3 notes &middot; 31 surveys</span></a>
 </div>
 <div class="prose">
-<p>So far, of seven lenses: the watchmaker's test on planted <a class="term" href="notes/glossary.html#copy-paste-slip" title="A token copied from a neighbouring line and left unedited in a run of parallel lines, such as x = p.x followed by y = p.x; not a bug that slipped through review.">copy-paste slips</a> held against the rival named in advance, but only in a simulation whose design makes its margin close to arithmetic, and a cheap rule that checks columns that should match comes within about a point of it; its results on code history held but add nothing to the <a class="term" href="notes/glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap measures</a>; kinnebrook's author habit held, small, on eight repos chosen for it, and did not hold again on twenty of the site's libraries; theseus's main test did not hold, and its one side test that held, on ten repos, did not carry over; the other four did not hold. <a href="notes/how-results-are-tested.html">How results are tested</a> gives the rule for which result sets each label.</p>
+<p>Of the 64 registered tests on the methods page, 17 held, 36 did not hold, 1 had too little data, 4 <a class="term" href="notes/glossary.html#could-hardly-fail" title="A marker, not a pass, for a test whose result was close to built in by how the test was made.">could hardly fail</a> and 6 are <a class="term" href="notes/glossary.html#not-counted" title="A marker, not a pass, for a test that passed its rule in a way that is not evidence.">not counted</a>, since they pass about one time in eight by chance, were read against 0.5 with no size-only <a class="term" href="notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a>, or passed on a run that was partly a re-reading or on repos already read; those last 10 are not counted as held. The re-readings of repos already read are counted apart: 5, of which 2 did not hold and 3 are not counted. That count is taken from <a href="methods/index.html">Methods, side by side</a>, which builds it from the results tables of the pages in depth: one row for each main test or side test on each set of repos, with the <a class="term" href="notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">eras</a> of one run counted once, and exploratory runs, descriptions and readings by eye left out. Chance alone would let a few of them pass.</p>
+<h2 id="results-at-a-glance">Results at a glance</h2>
+<p>Each label follows the rule in <a href="notes/how-results-are-tested.html">how results are tested</a>, read from the run named in the lens&#x27;s card below. The second clause gives what a later run found: &quot;again&quot; only where it read new repos only, &quot;a re-reading&quot; where it read repos already read, and &quot;partly a re-reading&quot; for a mix of the two. For the watchmaker, &quot;partly a re-reading&quot; in the first clause marks that the second part, R5a, was scored only on repos already read. A failure on such a run is counted in the tally like any other; a pass is marked Not counted. Life&#x27;s label is read from the two libraries new to it in such a run.</p>
+<div class="table"><table>
+<thead><tr><th>Lens</th><th>Main test</th><th>Label</th><th>In one line</th></tr></thead>
+<tbody>
+<tr><td>watchmaker</td><td>New code that adds the most new structure is what later fixes <a class="term" href="notes/glossary.html#fix-and-blame" title="A fix is a commit whose subject says it fixes something (fix, bug, regression, crash, broken); the commits it blames are the ones that last touched the lines it changed, found with git blame.">blame</a>, and this adds to a model of <a class="term" href="notes/glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, commit count, zlib, novel pairs or Kamei&#x27;s measures.">cheap measures</a></td><td>Did not hold, partly a re-reading. December&#x27;s recheck, a re-reading, did not hold either</td><td>The first part held on <a class="term" href="notes/glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held-out</a> repos; the second, adding to the cheap measures, failed.</td></tr>
+<tr><td>fence</td><td>A defaulted parameter nobody passes is removed more often than one code passes</td><td>Held in one era of three. Did not hold on the site&#x27;s libraries, partly a re-reading, on few events</td><td>About twice as often on ten large repos in every era, clear of chance in one.</td></tr>
+<tr><td>life</td><td>A <a class="term" href="notes/glossary.html#reach" title="For life, the share of a call graph a seed ever brings alive, under the lens&#x27;s rule: a graph cellular automaton with birth and survival bands.">seed's reach</a> along the calls predicts the breadth of later change</td><td>Did not hold on the two libraries new to life</td><td>On all nine repos of its run it could not discriminate, and two side tests went the other way.</td></tr>
+<tr><td>demon</td><td>A function tied more to another file than its own moves there</td><td>Did not hold, and went the other way in 2018-2022. Did not hold on the site&#x27;s libraries, partly a re-reading, on few events</td><td>A pulled function was not moved more often in any era on ten large repos.</td></tr>
+<tr><td>sandpile</td><td>A function's runs of follow-up touches predict its later touches, beyond its <a class="term" href="notes/glossary.html#commit-count" title="How often code changes: the number of commits that touch a file or function.">commit count</a></td><td>Held in one era of three, and went the other way in another. Did not hold on the site&#x27;s libraries, partly a re-reading</td><td>Commit count alone carries what the runs do not.</td></tr>
+<tr><td>kinnebrook</td><td>Authors differ in how they add code, beyond shuffled labels</td><td>Held. Did not hold again</td><td>A small lean, read from eight repos where many maintainers share files; not on twenty of the site&#x27;s libraries.</td></tr>
+<tr><td>theseus</td><td>New functions&#x27; shapes grow more alike in 2023-2026</td><td>Did not hold. Did not hold on the site&#x27;s libraries, partly a re-reading, on few repos</td><td>No drift detected on ten long-lived repos.</td></tr>
+</tbody>
+</table></div>
+<p>Fence&#x27;s and sandpile&#x27;s runs on ten large repos were committed to read each era alone (docs/popular.md, commit 3063b6f). For each, three eras were tried and one passed, which is weak evidence; the every-era rule the site uses now, added in December 2026 after these runs, would read both as did not hold.</p>
+<h2 id="what-a-team-could-use">What a team could use</h2>
+<p>Findings already on the site that could change what a team does, each marked with its kind:</p>
+<ul>
+<li><strong>Start with size.</strong> In a model of which commits later fixes blame, scored on each repo after fitting on the others, size alone reaches an <a class="term" href="notes/glossary.html#auc" title="How often a score ranks a true case above a false one, from 0 to 1: 0.5 is a coin toss, 1 always right, and below 0.5 the score ranks backwards.">AUC</a> of 0.743, and the best model, with every cheap measure and the watchmaker's <a class="term" href="notes/glossary.html#discovery-and-production" title="A commit&#x27;s discovery is the structure it builds for the first time; its production is what it copies from what the repo already had.">discovery</a>, 0.759 (the second part of the watchmaker's main test). <a href="notes/watchmaker-history-in-depth.html">Testing discovery against history</a>.</li>
+<li><strong>A dead-code finder sees a minority of deletions.</strong> A function nothing calls is deleted about four times as often as one in use (fence&#x27;s side test, held on libraries held out for it), but such functions were 19% of the functions it read that five held-out libraries deleted, and 8% of those the six libraries explored first deleted (a description). <a href="notes/what-libraries-delete.html">What libraries delete</a>.</li>
+<li><strong>A parameter nobody inside a library passes is mostly public surface.</strong> Of 55 such parameters found at the snapshots, 50 were in public functions, there for the library&#x27;s users, not dead code (a description, on six explored libraries). <a href="notes/three-starter-lenses.html">Three starter lenses</a>.</li>
+<li><strong>To find large but simple code, compress it.</strong> Judged blind, <a class="term" href="notes/glossary.html#compressor" title="A program that shrinks data by finding repetition, here zlib, the method inside gzip; a unit&#x27;s compressed size is a cheap measure of how much it repeats.">zlib</a>'s ranking of <a class="term" href="notes/glossary.html#quiet-giant" title="A survey&#x27;s name for a unit far simpler than its size suggests, because it is made of pieces repeated many times.">quiet giants</a> was right for 52 of 58 <a class="term" href="notes/glossary.html#unit" title="What the watchmaker scores: one function or method, or the code of a file outside its functions.">units</a>, against 39 of 60 for the watchmaker's own measure, so the <a class="term" href="notes/glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">survey</a> now uses zlib (exploratory; judged blind by an AI model, not a maintainer). <a href="notes/how-to-read-a-survey.html">How to read a survey</a>.</li>
+</ul>
 <h2 id="start-here">Start here</h2>
 <ul>
 <li><a href="explainers/demon.html">Maxwell&#x27;s demon in code</a>: an illustrated example of one lens at work on a real library.</li>
-<li><a href="notes/how-results-are-tested.html">How results are tested</a>: the four checks every result faces, with one result worked through them and what each verdict means.</li>
-<li><a href="notes/symmetry-breaking.html">Symmetry breaking</a>: the watchmaker&#x27;s one test that held against its committed rival, on planted copy-paste slips, why that margin is close to arithmetic from the planting, and how far it falls short of a working tool.</li>
+<li><a href="notes/how-results-are-tested.html">How results are tested</a>: the five checks, the fifth added in December 2026 (earlier tests did not face it); the label rule, with three labels and two markers, Could hardly fail and Not counted; one result worked through the checks; and when each <a class="term" href="notes/glossary.html#pre-registration" title="Writing down a test&#x27;s predictions, repos, settings and pass marks, and committing them to git, before reading the data that will judge them.">pre-registration</a> was first committed.</li>
+<li><a href="notes/symmetry-breaking.html">The symmetry test</a>: the watchmaker's test on planted <a class="term" href="notes/glossary.html#copy-paste-slip" title="A token copied from a neighbouring line and left unedited in a run of parallel lines, such as x = p.x followed by y = p.x; not a bug that slipped through review.">copy-paste slips</a>, why it could hardly fail, and how far it falls short of a working tool.</li>
 <li><a href="notes/glossary.html">The glossary</a>: the working words. Every page links a word to it where it first uses it.</li>
 </ul>
 <h2 id="why-explore-this-way">Why explore this way</h2>
 <p>I think in categories, and that habit lets me carry an idea across from a field that has nothing to do with code: a parable about watchmakers from the study of organizations, a fence from political philosophy, a demon from thermodynamics, an astronomer&#x27;s dismissed assistant. Most of these crossings won&#x27;t pay off, and I would rather find that out properly than not try.</p>
-<p>So I don't read a lens that a line count matches as a failure. It is a path walked to its end and marked: here is what I tried, here is what the data said, here is where it stops. You can take a different turn, or start from where it left off. That is why every result gets the same treatment, held or not: the hypotheses written down before the <a class="term" href="notes/glossary.html#held-out-repo" title="A repo set aside and not read until the test that uses it, so the idea was not tuned on its data.">held-out</a> repos are read, the cheap baseline always beside it, and the code and math laid out so that anyone can rebuild it.</p>
+<p>So I don&#x27;t read a lens that a line count matches as a failure. It is a path walked to its end and marked: here is what I tried, here is what the data said, here is where it stops. You can take a different turn, or start from where it left off. That is why every result gets the same treatment, held or not: the hypotheses written down before the held-out repos are read, the cheap baseline always beside it, and the code and math laid out so that anyone can rebuild it.</p>
+<p>The aim behind all of it is to find complexity in code that could be reduced. That is the motivation, not a result: no lens has yet tested whether a unit it flags could be simplified.</p>
 <h2 id="the-lenses">The lenses</h2>
+<p>Each lens is named for a thought experiment. Where the site has found that the name is only a label, the row says so. Each row leads with its main test&#x27;s label; what a later run found is in the results table above.</p>
 <div class="table"><table>
-<thead><tr><th>Lens</th><th>Thought experiment</th><th>Where it stands</th></tr></thead>
+<thead><tr><th>Lens</th><th>What it measures</th><th>Where it stands</th></tr></thead>
 <tbody>
-<tr><td><strong>watchmaker</strong></td><td>Herbert Simon's two watchmakers, who build the same watch part by part or from sub-assemblies, read through the <a class="term" href="notes/glossary.html#assembly-index" title="The fewest joins that build an object from its basic parts, reusing anything already built; for code, the fewest joins that build a unit&#x27;s tokens.">assembly index</a> of <a class="term" href="notes/glossary.html#assembly-theory" title="A theory from chemistry that measures how much building an object took by the fewest joins that make it, when any part built once can be reused for free.">assembly theory</a>. Simon's parable is about sub-assemblies that survive an interruption, and no measure here tests that: what the lens measures is how far code compresses</td><td><strong>Held, but adds nothing.</strong> On one <a class="term" href="notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">snapshot</a>, its measure ranks code almost exactly as a <a class="term" href="notes/glossary.html#compressor" title="A program that shrinks data by finding repetition, here zlib, the method inside gzip; a unit&#x27;s compressed size is a cheap measure of how much it repeats.">compressor</a> does. Across a repo's history, the code a later fix <a class="term" href="notes/glossary.html#fix-and-blame" title="A fix is a commit whose subject says it fixes something (fix, bug, regression, crash, broken); the commits it blames are the ones that last touched the lines it changed, found with git blame.">blames</a> tends to be the code that adds the most new structure, and that held on repos held out for it, but the cheap measures together know as much; December's reruns held with narrower claims. For lines and files much of the signal is how compressible new code is: on the file-level form a parse with no repo history does as well, and within a commit it nearly does. Between commits most of it survives holding that parse fixed, +0.10 of +0.14 on four repos. Two limits stay open: no test yet tells "predicts later fixes" from "new code gets edited again", and the strong baseline is four of <a class="term" href="notes/glossary.html#kamei-s-measures" title="Four of the standard cheap figures for predicting which commits bring bugs: lines added and deleted, files touched, and how the change spreads across them (from Kamei and colleagues, 2013).">Kamei's measures</a>, not the full set. Its planted copy-paste slip test held again on 30 of the site's own libraries, 63.5% against 50% (60.8% on the 22 never planted before), though it is a simulation whose margin is close to arithmetic from the planting, every real mark it made at the tips was intended code, and a cheap rule found afterwards, which flags two columns that match in most rows but not this one, gets 62.3%, 1.2 points behind. <a href="notes/assembly-theory-on-code.html">What assembly theory finds in code</a>, and <a href="notes/how-to-read-a-survey.html">how to read a survey</a>.</td></tr>
-<tr><td><strong>fence</strong></td><td>Chesterton&#x27;s fence: don&#x27;t take a fence down until you know why it was put up. The lens tests the reformer&#x27;s rule, unused so removable, which is the inference Chesterton warns against, and the public surface it keeps finding is the fence&#x27;s hidden reason: users outside the repo</td><td><strong>Did not hold.</strong> <strong>Too little data to check it again on the site&#x27;s libraries.</strong> Its main test is that a parameter with a default nobody passes is removed more often than one code passes. On six libraries there were too few removals to test it, 0 of 52 against 11 of 225, and on six more held out for it, 11 drops where 30 were needed. On ten large repos, where 400 were removed, such a parameter was removed about twice as often in every <a class="term" href="notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">era</a>, but the <a class="term" href="notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> cleared 1 in only one era of three; parameters whose whole function was deleted were left out there too, and what that did was not measured. On the site's own libraries there were two such removals, too few to answer, and parameters whose whole function was deleted could swing it either way. Of its side tests of functions, committed before five held-out libraries, two held, a third held there and failed on six more, and its tests of shallow functions failed. What held: a function nothing calls is deleted four to five times as often as one in use, which is what a dead-code finder already says, and most of what libraries delete is still in use when it goes. <a href="notes/what-libraries-delete.html">What libraries delete</a>, <a href="notes/three-starter-lenses.html">three starter lenses</a>, and <a href="explainers/fence.html">its explainer</a>.</td></tr>
-<tr><td><strong>life</strong></td><td>Conway&#x27;s Game of Life, run along a repo&#x27;s calls. What runs is a threshold cascade: a function comes alive when the share of its neighbours alive falls in a set range. Little of Conway&#x27;s rule survives, and what the lens found, containment, is a fact about the call graph, not about Life</td><td><strong>Did not hold.</strong> <strong>It did not hold again on the site&#x27;s libraries.</strong> A seed's reach predicts nothing about later change, and did not again on nine of the site's own libraries, seven of them read before. The runs that set the label predate a December 2026 fix to how functions are followed through history and were not rerun; only the site's run was. As a description, real code holds a spreading seed in better than <a class="term" href="notes/glossary.html#rewired-copy" title="A copy of a call graph with its links shuffled while keeping some of its shape, such as how many links each function has, its files or its communities.">rewired copies</a> of its call graph, most likely because its chains of calls run longer; no copy of a network that is not code was tried. <a href="notes/life-on-a-call-graph.html">Life on a call graph</a>, and <a href="explainers/life.html">its explainer</a>.</td></tr>
-<tr><td><strong>demon</strong></td><td>Maxwell&#x27;s demon: are the functions sorted into the right files? The demon reads one property, a molecule&#x27;s speed; files sort functions by several things at once, and calls are only one of them</td><td><strong>Did not hold.</strong> <strong>Too little data to check it again on the site&#x27;s libraries.</strong> Too few functions moved between files in six libraries for a test, and on ten large repos, where thousands moved, the prediction failed in all three eras, once in reverse: the moves were mostly whole reorganizations. On 26 of the site&#x27;s own libraries, 40 judged functions moved in four years, too few to say either way. Functions deleted by the tip are left out of the test, on the ten large repos as on the site&#x27;s libraries, where they far outnumber the moves (445 against 40), so a function inlined into the file that pulled it is never counted; what leaving them out did to the ten repos&#x27; figures was not measured. <a href="notes/three-starter-lenses.html">Three starter lenses</a>, and <a href="explainers/demon.html">its explainer</a>.</td></tr>
-<tr><td><strong>sandpile</strong></td><td>Bak&#x27;s sandpile: does a change settle, or set off more? The lens measures runs of touches on one function. Nothing topples onto neighbours and no avalanche sizes were fitted, so the sandpile&#x27;s own claim, self-organised criticality, was never tested</td><td><strong>Did not hold.</strong> <strong>It did not hold again on the site&#x27;s libraries.</strong> Changes come in runs, mostly by season, and the runs predict nothing reliable that <a class="term" href="notes/glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">churn</a> does not, on six libraries, on ten large repos in three eras, or on the site's own libraries. The runs on the six and the ten predate a December 2026 fix to how functions are followed through history and were not rerun; only the site's run was. In the same note, and <a href="explainers/sandpile.html">its explainer</a>.</td></tr>
-<tr><td><strong>kinnebrook</strong></td><td>The personal equation: Maskelyne dismissed his assistant Kinnebrook for timing stars later than he did, and Bessel found that every observer has a steady offset. No star is timed twice in a repo: two authors never make the same change, and the habit measured depends on the job as much as the hand</td><td><strong>Held.</strong> <strong>Small, on eight repos chosen for it; it did not hold again on the site&#x27;s libraries.</strong> Where many maintainers share files, an author&#x27;s lean toward growing functions in place or writing new ones lasts, a little: about 3% of the spread, with two of the four tests resting on sympy. It barely shapes the code: a function&#x27;s length follows how many people wrote it. On the libraries before that, with one or two maintainers, its main test passed and its length test failed, and with 27 authors who had enough work to compare halves, the two tests of a lasting habit had too little data. On twenty of the site&#x27;s libraries it had not read, its main test failed with as many shared visits as it expected, 2,145, though an excess the size found on the eight is not ruled out, and the length test went the wrong way, −0.067 [−0.118, −0.011]. Only 37 authors there had enough work to compare halves, against 368 on the eight, too few to answer the two tests of a lasting habit: one of that size could still sit inside their intervals. Its fix rule reads django&#x27;s &quot;Fixed #N&quot; feature commits as fixes, so in django, one of the eight, the split of visits into fixes and the rest does little. <a href="notes/kinnebrook.html">Do committers have a personal equation?</a>, and <a href="explainers/kinnebrook.html">its explainer</a>.</td></tr>
-<tr><td><strong>theseus</strong></td><td>The ship of Theseus, its planks replaced in turn. The lens never asks the ship&#x27;s question, whether the repo is still the same repo: it is a year-by-year study of breaks in trend, and these repos grow rather than having their planks replaced</td><td><strong>Did not hold.</strong> <strong>Too little data to check it again on the site&#x27;s libraries.</strong> Ten repos read year by year. In the AI era no drift toward uniform code was detected, though the intervals reach nearly a baseline scatter either way, so a modest drift could hide in them. One side test held there: contributions about a line larger, resting partly on cpython, and larger than at every <a class="term" href="notes/glossary.html#placebo" title="A version of the test with the real signal taken out, such as a figure built from size alone or a fake break year, run to see what the test scores when nothing is there.">placebo</a> year, a check that a break with no effect would pass one time in eight. HTTPS, CI and linters leave dated marks and vulnerabilities don't, though these are matches read by eye against a timeline, never tested against chance. On the site's own libraries the larger contributions did not carry over, every earlier break departed more, and only three repos had the volume for the main test. Authors' ways of working grew more alike on the same three repos, but with three repos the interval is only the range of their three figures, so that is too little data too. <a href="notes/theseus.html">Ten long-lived repos, year by year</a>, and <a href="explainers/theseus.html">its explainer</a>.</td></tr>
+<tr><td><strong>watchmaker</strong></td><td>How far new code compresses against the repo: <a class="term" href="notes/glossary.html#assembly-theory" title="A theory from chemistry that measures how much building an object took by the fewest joins that make it, when any part built once can be reused for free.">assembly theory</a>'s index, the <a class="term" href="notes/glossary.html#join" title="One step that puts two pieces already built side by side to make a larger piece.">fewest joins</a> that build it. The name is a label: Herbert Simon's parable of two watchmakers is not tested, and the one test of it, whether a function built from joins borrowed from the repo survives longer, found nothing, −0.03 [−0.11, +0.04]</td><td><strong>Did not hold</strong>, partly a re-reading. The main test needed both its committed parts. The first, R1a, held on five held-out repos: commits adding the most new structure are more often the ones later fixes blame, +0.05 [+0.02, +0.09] beyond size and <a class="term" href="notes/glossary.html#novel-pairs" title="The adjacent pairs of tokens a commit adds that the repo never had before; rare token pairs are the same idea for one unit against its repo.">novel pairs</a>. In December's re-reading it rests on textual alone (without it −0.01 [−0.04, +0.03]; with repos as the sample, +0.01 [−0.07, +0.09]). The second, R5a, adding to a held-out model of cheap measures, failed. It was committed after R1a's result (docs/follow-ups.md, a22a8e5) and scored only on nine repos already read, a re-reading that still decides its part. Not run: a check against later changes that are not fixes, or with a commit's age held, either of which could shrink the first part; and the tests committed for the ten large repos (docs/popular.md, 3063b6f), which set no label, though a result there could change it. <a href="notes/watchmaker-history-in-depth.html">Testing discovery against history</a>, <a href="notes/assembly-theory-on-code.html">what assembly theory finds in code</a>, <a href="notes/discovery-against-production.html">discovery against production</a>, and <a href="notes/how-to-read-a-survey.html">how to read a survey</a>.</td></tr>
+<tr><td><strong>fence</strong></td><td>Whether what a library removes was in use: how often a parameter or function that nothing in the repo passes or calls is removed. Named for Chesterton&#x27;s fence, don&#x27;t take a fence down until you know why it was put up, it tests the reformer&#x27;s rule, unused so removable, which Chesterton warns against. Whether a removal was wise is not measured</td><td><strong>Held</strong> in one era of three. Read from ten large repos, where 400 parameters were removed, each era read alone as their design committed (see the note under the results table): one nobody passes was removed about twice as often in every era, and the <a class="term" href="notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> cleared 1 in 2014-2018 only (with pip's vendored code counted, as committed; without it, 2018-2022 passes instead). On six libraries held out for it there were 11 drops of the 30 its rule needed, too little data; on the site's libraries, two removals. Parameters whose whole function was deleted were left out. On the ten, what that did was not measured, and a reading that counts them could move the label either way; on the site's libraries, recoded every way afterwards, the odds run from 0.12 to 20.56, so those alone could decide it either way. Of the deleted functions it can read (module-level, undecorated, uniquely named: about half of all deletions), 40% to 53% had a caller that stayed. Also committed for the ten large repos (docs/popular.md, 3063b6f) and not completed: the census tests F1, O1, P1, P2 and S1 to S3. Unrun, so they set no label; a result there could change this lens's label. <a href="notes/what-libraries-delete.html">What libraries delete</a>, <a href="notes/three-starter-lenses.html">three starter lenses</a>, and <a href="explainers/fence.html">its explainer</a>.</td></tr>
+<tr><td><strong>life</strong></td><td>How far a seed spreads along a repo&#x27;s call graph, under a graph cellular automaton with birth and survival bands, and whether that reach predicts later change. The name is a label: little of Conway&#x27;s Game of Life survives, and what the lens found, containment, is a fact about the call graph, not about Life</td><td><strong>Did not hold</strong> on the two libraries new to life, +0.009 [−0.069, +0.090] (a side reading of the committed run: its other seven libraries had been read before, five of them where H1-H4 were shaped). On all nine, partly a re-reading, the main test did not hold either; it could not discriminate, since the probe floods 8 of the 9 graphs. Coreness, how deep a function sits in the graph's densest part, is the rival a flooding probe resembles, and was not tested. Two side tests went the other way, contradictions of the prediction: reach against later touches, −0.047 [−0.082, −0.010], resting on pycparser, and against later fixes, −0.042 [−0.078, −0.006], resting on any one of four repos. H5 on five held-out libraries, written into the script first but committed only with its result, is exploratory and did not hold either. H5 and the runs on the six predate the December 2026 fix and were not rerun; the site run was rerun, and no verdict changed. A rerun of those could move reach's prediction either way. Also committed for the ten large repos (docs/popular.md, 3063b6f) and not completed: H1 to H5. Unrun, so they set no label; a result there could change this lens's label. As a description, real code holds a spreading seed in better than <a class="term" href="notes/glossary.html#rewired-copy" title="A copy of a call graph with its links shuffled while keeping some of its shape, such as how many links each function has, its files or its communities.">rewired copies</a> of its call graph (below). <a href="notes/life-on-a-call-graph.html">Life on a call graph</a>, and <a href="explainers/life.html">its explainer</a>.</td></tr>
+<tr><td><strong>demon</strong></td><td>Whether a function tied more to another file than its own later moves there, from calls matched by name. Named for Maxwell&#x27;s demon, which sorts molecules by one property; files sort functions by several things at once, and a later move is not the same as being misfiled</td><td><strong>Did not hold</strong>, and went the other way in 2018-2022. Read from ten large repos, each era read alone as committed, where thousands of functions moved: a pulled function was not moved more often in any of three eras, and in 2018-2022 it went the other way, 0.53 [0.37, 0.75], a contradiction driven by whole folders moving (scipy moved 45% of its judged functions). A reading without whole-file and folder moves was not run; it could remove the reversal. On 26 of the site's libraries, 40 judged functions moved in four years. Functions deleted by the <a class="term" href="notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a> are left out of the test, and on the site's libraries they far outnumber the moves (445 against 40). A reading that counts them has not been run: if pulled functions are more often deleted or inlined into the pulling file, counting them could lift the odds above 1. <a href="notes/three-starter-lenses.html">Three starter lenses</a>, and <a href="explainers/demon.html">its explainer</a>.</td></tr>
+<tr><td><strong>sandpile</strong></td><td>Runs of touches on one function within ten commits, and whether they predict its later touches beyond its commit count. The name is a label: nothing topples onto neighbours and no avalanche sizes were fitted, so Bak&#x27;s sandpile&#x27;s own claim, self-organised criticality, was never tested</td><td><strong>Held</strong> in one era of three, and went the other way in another. Read from ten large repos, each era read alone as committed: it held in 2018-2022, with the one window of ten commits and blocks of fifty tried, and no null that keeps each author&#x27;s commits together; either check, not run, could remove that pass. In 2022-2026 it went the other way, −0.045 [−0.068, −0.023], a contradiction. The runs on the ten predate the December 2026 fix to how functions are followed and were not rerun; a rerun could remove the 2018-2022 pass as well as the contradiction (the fix moved the site run&#x27;s figure from +0.021 to +0.011, and the 2018-2022 pass&#x27;s lower end is +0.004). On 11 of the site&#x27;s libraries, six of them read before, it found nothing, while commit count alone carried over. Changes come in runs, mostly by season. <a href="notes/three-starter-lenses.html">Three starter lenses</a>, and <a href="explainers/sandpile.html">its explainer</a>.</td></tr>
+<tr><td><strong>kinnebrook</strong></td><td>Whether authors differ, beyond shuffled labels, in how they add code: growing the functions a file has, or writing new ones. Named for the personal equation: Maskelyne dismissed his assistant Kinnebrook for timing stars later than he did, and Bessel found that every observer has a steady offset. No star is timed twice in a repo, so whether an author&#x27;s lean is a habit or a role, the gauge cannot say</td><td><strong>Held</strong>. Read from eight repos where many maintainers share files (p = 0.002); it held first on the eleven held-out libraries (p = 0.034). On the eight, the main test's excess was about 3% of the spread; its side tests found a small lean that lasts through an author's run of work (halves cut by order, not years; +0.27) and follows authors to other files (+0.16), two of the four resting on sympy. On twenty of the site's libraries it had not read, its main test did not hold again, with as many <a class="term" href="notes/glossary.html#shared-visit" title="For kinnebrook, a visit, one author&#x27;s commits to one file within 7 days, made to a file that another author also visited in the same year.">shared visits</a> as it expected, 2,145 (p = 0.301), though an excess the size found on the eight is not ruled out; its length test went the other way, −0.067 [−0.118, −0.011], and only 37 authors had enough work for the two tests of a lasting lean, which did not hold, on few events. Its fix rule reads django's "Fixed #N" feature commits as fixes, and the eight have not been run without django: without django <a class="term" href="notes/glossary.html#k-and-t-codes" title="Names for one lens&#x27;s committed tests: K1 to K4 are kinnebrook&#x27;s, T1 to T5 are theseus&#x27;s, and the same pattern runs elsewhere, such as fence&#x27;s A1 or the watchmaker&#x27;s R1a.">K1</a>'s excess could rise or fall. <a href="notes/kinnebrook.html">Do committers have a personal equation?</a>, and <a href="explainers/kinnebrook.html">its explainer</a>.</td></tr>
+<tr><td><strong>theseus</strong></td><td>Breaks in each repo&#x27;s year-by-year trend in 2023-2026: how alike new functions are, how much a visit adds, how well added code compresses. The name is a label: it never asks the ship of Theseus&#x27;s question, whether the repo is still the same repo, and these repos grow rather than having their planks replaced</td><td><strong>Did not hold</strong>. Read from ten long-lived repos: no drift toward uniform code was detected, though the intervals reach nearly the trend <a class="term" href="notes/glossary.html#scatter" title="For theseus, the trend line&#x27;s own scatter: the residual standard deviation of a repo&#x27;s yearly figures about its 2013-2022 trend.">line's own scatter</a> (its <a class="term" href="notes/glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">residual</a> SD) either way, so a modest drift could hide in them. On the site's libraries the main test did not hold, on few repos: only three had the volume for it. On three of the site's libraries a side test, T2, passed its rule, but pytest, one of the three, is one of the ten and was not held out, so it is marked Not counted: passed its rule, partly a re-reading. Another side test, T3, held on the ten: contributions grew by about a line beyond each repo's trend, resting partly on cpython, added outside the rule, with a percentile interval over ten repos, the only one computed. Not run: departures scaled by the trend's forecast error, which grows past 2022, and a check for a change in how work lands, such as more squash merges; either could shrink it. Its check against <a class="term" href="notes/glossary.html#placebo" title="A version of the test with the real signal taken out, such as a figure built from size alone or a fake break year, run to see what the test scores when nothing is there.">placebo</a> years would pass one time in eight by chance and is not counted. T3 did not hold on 19 of the site's libraries. HTTPS, CI and linters leave dated marks, read by eye against a timeline, never tested against chance. <a href="notes/theseus.html">Ten long-lived repos, year by year</a>, and <a href="explainers/theseus.html">its explainer</a>.</td></tr>
 </tbody>
 </table></div>
 <h2 id="every-lens-on-the-site-s-own-repos">Every lens on the site&#x27;s own repos</h2>
-<p>Every lens above was also run on up to 31 of the public repos surveyed below (the demon on 26, leaving four unread by it for a later test), the watchmaker through its symmetry test since it already <a class="term" href="notes/glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">surveys</a> them, each with its predictions committed first. So was conway, a reading of Conway's law (not the Game of Life) with no page of its own yet, as a description with no test. Only symmetry's planted test held again, and a cheap rule found afterwards comes within 1.2 points of it. Sandpile and life did not hold again, with fairly tight nulls, and nor did kinnebrook's main test, with as much data as it expected. Fence, demon and theseus had too little data to check again: too few events or repos with the volume to test. <a href="notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a>. Each lens&#x27;s card above leads to its surveys: a page per repo it read, with what the lens found and listed in that repo and its figures from the run.</p>
-<h2 id="what-has-held-up">What has held up</h2>
-<p>Each of these held on repos that the idea had not been shaped on, by a test committed first. Where a figure below also counts the repos it was shaped on, it says so. Two are a lens&#x27;s main test, the watchmaker&#x27;s on commits and kinnebrook&#x27;s; the others are side tests, marked as such, and do not set a lens&#x27;s label.</p>
+<p>Every lens was run on 31 of the 37 repos below, each reading those it could, with its predictions committed first; the watchmaker ran its symmetry test, and conway, a reading of Conway&#x27;s law (not the Game of Life) with no page of its own yet, ran as a description with no test. No main test held there, and no side test held: theseus&#x27;s T2 passed its rule on three repos but is not counted, the run being partly a re-reading. Each lens&#x27;s card above gives its result, and leads to its surveys: a page per repo it read, with what the lens found and listed in that repo and its figures from the run. <a href="notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> has the whole run.</p>
+<h2 id="passed-once-on-repos-held-out">Passed once, on repos held out</h2>
+<p>Each of these passed a test committed first, on repos held out for it. Only kinnebrook&#x27;s is a whole main test, and none of the others sets a lens&#x27;s label. Each is given here in one line; its caveats are stated once, in the place named. Fence&#x27;s and sandpile&#x27;s main tests, Held in one era of three, are left out here as weak evidence; see the results table.</p>
 <ul>
-<li><strong>Commits that add new structure are more often the ones later fixes blame</strong>, at a partial rank correlation of +0.11 <a class="term" href="notes/glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">with size taken out</a> on five repos held out for it and +0.17 on six more; over all fifteen, the four it was shaped on included, it is +0.14 over 8,071 commits. In a model already holding the cheap change measures, it adds nothing. No test yet sets it against lines later changed by commits that are not fixes, so "predicts later fixes" can't yet be told from "new code gets edited again". <a href="notes/discovery-against-production.html">Discovery against production</a>, and <a href="explainers/discovery.html">its explainer</a>. Rerun in December 2026 with fixes found by subject alone, its pooled figure held with four of Kamei's standard measures taken out too (not his full set), though not with repos as the sample on the five later repos alone, and its edge over <a class="term" href="notes/glossary.html#novel-pairs" title="The adjacent pairs of tokens a commit adds that the repo never had before; rare token pairs are the same idea for one unit against its repo.">novel pairs</a> rests on one repo in each set.</li>
-<li><strong>Within one commit, the lines a fix later blames tend to be the ones that add the most new structure</strong> (a side test: it does not set the lens's label): a per-commit <a class="term" href="notes/glossary.html#auc" title="How often a score ranks a true case above a false one, from 0 to 1: 0.5 is a coin toss, 1 always right, and below 0.5 the score ranks backwards.">AUC</a> of 0.589 on six repos the test had not seen, read against chance, 0.5. The only size-only placebo within a commit, at the file grain, scored 0.588, so this figure may not clear size alone. In the same note. A December rerun on the same repos gave 0.600 on the six. Over all fifteen it found that the same parse with no repo history nearly matches <a class="term" href="notes/glossary.html#discovery-and-production" title="A commit&#x27;s discovery is the structure it builds for the first time; its production is what it copies from what the repo already had.">discovery</a> on its own, 0.602 against 0.611, so much of it is how compressible a line is. With that parse held fixed, discovery keeps 0.553, read against chance, 0.5, and not yet against a size-only placebo; at the file grain the same remainder sat near what such a placebo scores.</li>
-<li><strong>Within one commit, the file a fix later blames compresses worse than its size predicts</strong> (a side test: it does not set the lens&#x27;s label): +0.04 of AUC over a size-only placebo on four repos nobody in this project had read. A parse with no repo history does as well, so nothing shows the repo&#x27;s history adds anything. In the same note.</li>
+<li><strong>Authors differ in how they add code, a little, where many maintainers share files</strong> (kinnebrook&#x27;s main test). Not on twenty of the site&#x27;s libraries. Its card, above.</li>
+<li><strong>Commits that add new structure are more often the ones later fixes blame</strong>, beyond size and novel pairs (the first part of the watchmaker&#x27;s main test, which did not hold as a whole; in December&#x27;s re-reading it rests on textual alone). Its caveats are on its card, above.</li>
+<li><strong>The file a later fix blames is the more discovered one</strong> (the watchmaker&#x27;s side test): +0.040 [+0.014, +0.068] of AUC over a size-only placebo, on four repos nobody here had read. A parse with no repo history does as well (+0.041), so this is how compressible new code is, not the repo&#x27;s history. <a href="notes/discovery-against-production.html">Discovery against production</a>, and <a href="explainers/discovery.html">its explainer</a>.</li>
+<li><strong>What nothing calls is deleted more often</strong> (fence&#x27;s side test). In the box above.</li>
+<li><strong>In 2023-2026, contributions to ten long-lived repos grew by about a line</strong> (theseus&#x27;s side test), with caveats and two checks not run (over 2023-2025 alone its interval crosses 0: +0.71 [−0.03, +1.48]). Not on the site&#x27;s libraries. Its card, above.</li>
 </ul>
-<p>The December reruns found that the way size is taken out can leave some of size behind, so each figure needs a size-only placebo, a figure built from size and noise alone, as its bar. For the commit figure that bar is about +0.01, and discovery&#x27;s +0.13 (with fixes found by subject) clears it by about +0.12, so it stands nearly whole (an exploratory check, not committed in advance). For the file form the bar was about 0.59, which is why its edge is only +0.04. The line figure has not been checked against one. The only placebo within a commit, at the file grain, scored 0.588, the size of the line figure itself (0.589), so the line figure may not clear size alone.</p>
+<h2 id="could-hardly-fail-or-not-counted">Could hardly fail, or not counted</h2>
+<p>These side tests passed their rules but are not counted as held: the planted-slip test could hardly fail, wherever it was run; the line test was read against a bar that may not be its null; and others passed on runs that read repos already read: the watchmaker&#x27;s R7a and R7b and theseus&#x27;s T2 on runs that were partly re-readings, and the watchmaker&#x27;s R5b on nine repos already read. Theseus&#x27;s check against placebo years (T5) is not counted either, since it passes one time in eight by chance. December&#x27;s rechecks of the line and file tests, wholly re-readings of repos already read, passed their rules and are counted apart, not as held.</p>
 <ul>
-<li><strong>In a run of parallel lines with a copy-paste slip planted in one row, the assembly score picks that row</strong> (a side test: it does not set the lens's label) 65.1% of the time on five libraries held out for it (66.5% on the four it was shaped on), against 50% for the plain <a class="term" href="notes/glossary.html#near-miss-rule" title="The cheap way to find a copy-paste slip: two columns that vary together in every line but one.">near-miss rule</a>, 61 to 63% on ten large repos at three points in time, and 60.8% on 22 of the libraries surveyed here that it had never been planted in. That beats the rival named in advance, not every cheap rule. On the site's 30, a rule that picks the lower of the two flagged rows scores 99.8%, because the plant always copies from above. A near-miss rule that breaks its ties by checking two columns that should match, without knowing the slip's direction, picks the row 62.3% of the time, so the score's lead over it is 1.2 points [+0.8, +1.7] (exploratory: that rule was tried after the run). The margin over the committed rival is close to arithmetic from the planting: about half the share of slips whose repair saves a join, with the rest tied at 50%, so the test could hardly fail. And every real mark at the tips was intended code: 7 of 7 at four libraries and 38 of 38 at the site's 31. <a href="notes/symmetry-breaking.html">Symmetry breaking</a>, and <a href="explainers/symmetry.html">its explainer</a>.</li>
-<li><strong>Where many maintainers share files, an author&#x27;s habit lasts.</strong> Whether they grow the functions a file has or write new ones beside them: on eight repos chosen for shared files, all four hypotheses pass, though the habit is about 3% of the spread and two of the four rest on sympy. On twenty of the site&#x27;s libraries it did not hold again: the main test failed with as many shared visits as it expected, though an excess the size found on the eight is not ruled out, and only 37 authors had enough work to compare halves, against 368 on the eight. <a href="notes/kinnebrook.html">Do committers have a personal equation?</a></li>
-<li><strong>In 2023-2026, contributions to ten long-lived repos grew by about a line</strong> (a side test: it does not set the lens&#x27;s label) beyond each repo&#x27;s trend, more than at any of seven placebo years, a check that a break with no effect would pass one time in eight, while no drift toward uniform code was detected. Without cpython the interval only just clears 0. On the site&#x27;s own libraries the larger contributions did not carry over, and there every placebo year departed more than the era. <a href="notes/theseus.html">Ten long-lived repos, year by year</a>.</li>
+<li><strong>Planted copy-paste slips.</strong> In a run of parallel lines with a slip planted in one row, the assembly score picks that row 63.5% of the time on 30 of the site's libraries, against 50% for the <a class="term" href="notes/glossary.html#near-miss-rule" title="The cheap way to find a copy-paste slip: two columns that vary together in every line but one.">near-miss rule</a>. Its margin is close to arithmetic from the planting: a rule that picks the lower of the two flagged rows scores 99.8%, a rule found afterwards comes within 1.2 points, and every real mark it made at the tips was intended code. <a href="notes/symmetry-breaking.html">The symmetry test</a>, and <a href="explainers/symmetry.html">its explainer</a>.</li>
+<li><strong>Lines within a commit.</strong> The lines a fix later blames lean new: a per-commit AUC of 0.589 on six repos the test had not seen. Not counted: read against 0.5, and no size-only null was run for lines. A size-only placebo at the file grain scored 0.588, so size alone may clear 0.5. <a href="notes/discovery-against-production.html">Discovery against production</a>.</li>
+<li><strong>Files within a commit, on fifteen repos</strong> (the watchmaker&#x27;s R7a): 0.636 [0.619, 0.651] against 0.5, clear of the size-only null found later, but nine of the fifteen had been read before. R7b, with novel pairs also held fixed, 0.596 [0.580, 0.612], is marked the same way. Not counted: passed its rule, partly a re-reading. The file test on four unseen repos, above, held.</li>
+<li><strong>Authors grow more alike, on three of the site&#x27;s libraries</strong> (theseus&#x27;s T2): −1.28 [−2.01, −0.69], with pytest, one of the ten, among them. Not counted: passed its rule, partly a re-reading. Its card, above.</li>
 </ul>
-<h2 id="facts-about-code-found-on-the-way">Facts about code found on the way</h2>
-<p>These describe code itself rather than test a lens&#x27;s idea, so neither sets a lens&#x27;s label. The first is a side test that held, like the marked ones above; the second is a description.</p>
+<h2 id="found-on-the-way-descriptions">Found on the way (descriptions)</h2>
+<p>This describes code itself rather than tests a lens&#x27;s idea, so it sets no label.</p>
 <ul>
-<li><strong>A function nothing calls is deleted about four times as often as one in use.</strong> It held as fence&#x27;s side test, committed before libraries held out for it, but it is what a dead-code finder already says, and about two thirds or more of the functions libraries delete were still in use. <a href="notes/what-libraries-delete.html">What libraries delete</a>.</li>
-<li><strong>Real call graphs contain spread.</strong> On five held-out repos under three rules, a Life-like seed reached less of the real repo than of every rewired copy, 15 times in 15, whether the copies kept its degrees, its files or its communities. Its chains of calls run longer than every copy&#x27;s, the likeliest reason; no copy of a network that is not code was tried. <a href="notes/life-on-a-call-graph.html">Life on a call graph</a>.</li>
+<li><strong>Real call graphs contain spread</strong> (a description). On five held-out repos under three rules, a Life-like seed reached less of the real repo than of all three rewired copies of a kind, 15 times in 15 for each of five kinds, whether the copies kept its degrees, its files, its communities, the degrees at both ends of each link, or its triangles; whether this is true of code or of any sparse graph is untested. Its chains of calls run longer than every copy&#x27;s, the likeliest reason, untested: a null keeping mean distance was not run, and could show that something else explains it. <a href="notes/life-on-a-call-graph.html">Life on a call graph</a>.</li>
 </ul>
 <h2 id="how-this-site-is-checked">How this site is checked</h2>
 <p>Before a publish, every page is drawn in a browser at a desktop&#x27;s width and a phone&#x27;s, and every lens page&#x27;s figures are checked by <a href="https://github.com/3DTHNeal/drillcore">drillcore</a>, a separate fact-checking tool, against that lens&#x27;s own write-up and run outputs. Those checks are warnings for now: a few lens pages still carry figures that the write-ups give in another form. Every figure names the repos and commits it came from.</p>
 <h2 id="in-depth">In depth</h2>
-<p>Each lens also has a page that goes through its code and its math step by step: every rule, constant and random seed, each statistic as a formula, a worked example small enough to follow by hand, the figures a rebuild should reach, and where the thought experiment stops fitting real code. They are long, and written so that the results can be rebuilt without technosig. <a href="methods/index.html">Methods, side by side</a> sets their methods next to each other, stage by stage, with each cell leading to the section that gives the whole of it.</p>
+<p>Each lens also has a page that goes through its code and its math step by step: every rule, constant and random seed, each statistic as a formula, a worked example small enough to follow by hand, the figures a rebuild should reach, and where the thought experiment stops fitting real code. They are long, and written so that the results can be rebuilt without technosig. <a href="methods/index.html">Methods, side by side</a> sets their methods next to each other, stage by stage, with each cell leading to the section that gives the whole of it, and lists every test with its kind and label.</p>
 <ul>
 <li><strong>watchmaker</strong>: <a href="notes/watchmaker-in-depth.html">the assembly index of code</a>, and <a href="notes/watchmaker-history-in-depth.html">testing discovery against history</a>.</li>
 <li><strong>fence</strong>: <a href="notes/fence-in-depth.html">Fence in depth</a>.</li>
@@ -266,58 +297,63 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <h2>NOTES</h2>
 <ul class="notes">
 <li><a href="notes/how-results-are-tested.html">How results are tested</a>
-  <span class="summary">Every lens on this site is a guess, and most guesses are wrong, so each one faces the same four checks before the site says it held. This page explains those checks in plain terms, works one result through all four, and says what the checks cannot catch.</span></li>
-<li><a href="notes/symmetry-breaking.html">Symmetry breaking: a copy-paste slip in a run of parallel lines</a>
-  <span class="summary">A slip, here, is a copy-paste error: in a run of lines of the same shape, one token in a column that varies, copied from another row and left unedited. The slips planted below all copy from the row above; the real ones found later were judged by their fix, not by where the token came from. It is not a bug that slipped past review into a release, though a slip can become one.</span></li>
+  <span class="summary">Most lenses on this site did not hold, and this page says how that was decided. Every lens is a guess, so each faces the same five checks, the fifth added in December 2026; earlier tests did not face it. Each result gets one of three labels and two markers, Could hardly fail and Not counted, by a rule written below. The page works one result through the checks, gives the label rule, lists when each pre-registration was first committed, and says what the checks cannot catch.</span></li>
+<li><a href="notes/watchmaker-history-in-depth.html">The watchmaker in depth: testing discovery against history</a>
+  <span class="summary">Verdict: Did not hold, partly a re-reading. The main test had two committed parts. The first held: on five repos held out for it, discovery goes with a later fix at +0.05 [+0.02, +0.09] with size and novel pairs held fixed (R1a). The second did not: discovery adds +0.0010 [−0.0004, +0.0024] to a held-out model of cheap measures (R5a).</span></li>
+<li><a href="notes/what-libraries-delete.html">About half of the module-level functions a library deletes had a caller that stayed</a>
+  <span class="summary">Verdict: Held in one era of three. Did not hold on the site&#x27;s libraries, partly a re-reading, on few events. The fence lens&#x27;s main test is on parameters; its first side test, on functions, held.</span></li>
+<li><a href="notes/three-starter-lenses.html">Three starter lenses: two held in one era of three, and two results went the other way</a>
+  <span class="summary">Verdict: fence, Held in one era of three; sandpile, Held in one era of three, and went the other way in another; demon, Did not hold, and went the other way in 2018-2022. All three were read on ten large repos in three eras, and again on the site&#x27;s libraries, where none held.</span></li>
+<li><a href="notes/how-to-read-a-survey.html">How to read a survey</a>
+  <span class="summary">What these lists are worth, so far, is little: tested blind and against later fixes, they find less than they seem to. Each survey lists <a class="term" href="notes/glossary.html#candidate" title="A unit a survey lists because it stands out among units of its size in the same repo: a place to start reading, not a finding.">candidates</a>, units whose cost to build stands out among others of their size in the same repo. The <a class="term" href="notes/glossary.html#lone-knot" title="A survey&#x27;s name for a unit that takes more joins than others of its size and borrows little of what the rest of the repo built.">lone knots</a> at the top were no more extreme than in shuffled copies of the code on pyrite and requests, the two repos tried, the quiet giants are zlib's ranking, the <a class="term" href="notes/glossary.html#repeated-signal" title="A fragment of code built in several places and never given a name of its own: duplication.">repeated signals</a> are a clone finder, and a unit's place in the ranking did not predict later fixes once its size was known. Read them as places to start, not as findings.</span></li>
+<li><a href="notes/symmetry-breaking.html">The symmetry test: a copy-paste slip in a run of parallel lines</a>
+  <span class="summary">Verdict: Could hardly fail. The planted test passed its committed rule, on five repos it had not seen and on the site&#x27;s libraries, eight of whose 30 had slips planted before, but its margin follows from how the slips were planted, so it is not counted as held. It is a side test of the watchmaker lens, and every row it marked at today&#x27;s tips was intended code: 7 of 7 at four libraries, 38 of 38 at the site&#x27;s 31.</span></li>
 <li><a href="notes/glossary.html">Glossary</a>
   <span class="summary">The working words this site uses, each in plain terms, with why it matters to a result. Every page links a word here where it first uses it, and hovering over the link shows the first line.</span></li>
 <li><a href="notes/assembly-theory-on-code.html">What assembly theory finds in code</a>
-  <span class="summary">On one snapshot of a repo, a <a class="term" href="notes/glossary.html#unit" title="What the watchmaker scores: one function or method, or the code of a file outside its functions.">unit</a>'s assembly index says little that a compressor or a count of rare token pairs doesn't already say. On change, what a commit adds that the repo didn't already have goes with the commits and lines later fixes blame, on repos held out for the test, but a model built from cheap measures knows as much, and within a commit and at the grain of files much of that signal is how compressible new code is.</span></li>
-<li><a href="notes/how-to-read-a-survey.html">How to read a survey</a>
-  <span class="summary">Each survey lists candidates: units whose cost to build stands out among others of their size in the same repo. Tested blind and against later fixes, the lists find less than they seem to, so read them as places to start, not as findings.</span></li>
-<li><a href="notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>
-  <span class="summary">In the full histories of 17 public Python libraries, between two thirds and four fifths of the functions deleted were still being called in the commit before. Unused functions are deleted more often, but they are a fifth or less of what goes.</span></li>
-<li><a href="notes/three-starter-lenses.html">Three starter lenses: none held in more than one era of three, though the fence&#x27;s effect is steady where removals are plentiful</a>
-  <span class="summary">Three thought experiments, Chesterton&#x27;s fence, Maxwell&#x27;s demon and Bak&#x27;s sandpile, became ways of reading Python code: on six libraries too little code was removed or moved to test the fence and the demon, and the sandpile&#x27;s runs added nothing reliable to churn. On ten large repos in three eras, where removals and moves were plentiful, the demon and the sandpile did not hold, and a parameter nobody passes was removed about twice as often as one code passes in every era, though the interval cleared 1 in only one of three.</span></li>
-<li><a href="notes/life-on-a-call-graph.html">Life on a call graph: code holds spread in, and the spread predicts nothing</a>
-  <span class="summary">Run along the calls of 11 public Python libraries, a rule modelled on Conway&#x27;s Game of Life almost always spreads less far in real code than in copies rewired to keep its degrees, files, communities or clustering, most likely because its chains of calls run longer. But where a probe spreads says nothing about later change that cheap graph figures or a three-step random walk don&#x27;t, and the one lead that survived failed on five repos it had not seen.</span></li>
-<li><a href="notes/kinnebrook.html">Kinnebrook: do committers have a personal equation?</a>
-  <span class="summary">A gauge study of the people who write a repo&#x27;s code asks whether an author has a steady way of adding it, growing the functions a file already has or writing new ones beside them. On eight repos chosen because many maintainers share files, all four hypotheses, committed before the repos were read, pass, but the habit is small, two of the four rest on sympy, and a function&#x27;s length follows how many people wrote it far more than whose habits they had; in libraries with one or two maintainers too few authors had enough work to tell whether it lasts, and on twenty of the site&#x27;s libraries the primary test failed with as much data as it expected.</span></li>
-<li><a href="notes/theseus.html">Ten long-lived repos, year by year: no drift to uniform code detected, and a larger-contributions step that did not carry over</a>
-  <span class="summary">Ten Python repos that have lived for twenty years or more were read one year at a time, to see whether the years since AI assistants became common show code growing more uniform, and what other changes of technology left a dated mark. No drift toward more alike code was detected in any of the three ways tested, though the intervals reach nearly a baseline scatter either way; contributions grew by about a line, a step that rests partly on cpython and did not carry over to the site&#x27;s smaller libraries; and the clearest breaks in the record line up with platforms, such as HTTPS in 2018, rather than vulnerabilities, matched by eye against a timeline and never tested against chance.</span></li>
-<li><a href="notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s 31 repos: one held again</a>
-  <span class="summary">Every lens was run on 31 of the public libraries this site names, the watchmaker through its symmetry test since it already surveys them, with each prediction written down before the run. Only symmetry&#x27;s test of planted copy-paste slips held again, and a cheap rule found afterwards comes within 1.2 points of it; sandpile and life did not hold, with fairly tight nulls, as on earlier repos, and nor did kinnebrook&#x27;s primary test, with as much data as it expected; fence, demon and theseus had too little data, too few events or repos with the volume to test; and conway had no test.</span></li>
+  <span class="summary">Verdict: Did not hold, partly a re-reading. The watchmaker's main test had two parts. What a commit adds that the repo didn't already have goes with later fixes on repos held out for the test, but it adds nothing to a model of cheap measures scored on repos it was not fitted to, and the test needed both. On one snapshot of a repo, a unit's <a class="term" href="notes/glossary.html#assembly-index" title="The fewest joins that build an object from its basic parts, reusing anything already built; for code, the fewest joins that build a unit&#x27;s tokens.">assembly index</a> says little that a compressor or a count of rare token pairs doesn't already say. The lens's planted copy-paste slip test passed, but it could hardly fail.</span></li>
 <li><a href="notes/discovery-against-production.html">Discovery against production: what a fix blames leans new, but cheap measures know as much</a>
-  <span class="summary">Read the way assembly theory reads chemistry, a commit is part production, copies of what the repo already has, and part discovery, structure built for the first time. The commits and lines a later fix blames lean toward the more discovered, at a partial correlation of +0.14 with size removed over 8,071 commits and a per-commit AUC of 0.577 over 2,480 in fifteen public Python libraries, but cheap measures taken together know as much. For lines and files much of the signal is how compressible new code is, which a parse with no repo history also sees; between commits most of it survives holding that parse fixed. The line figure has not yet been read against a size-only placebo, and no test yet tells a later fix from new code simply being edited again.</span></li>
+  <span class="summary">Verdict: Did not hold, partly a re-reading. The watchmaker&#x27;s main test had two committed parts. The first, that a commit&#x27;s discovery goes with a later fix with size and novel pairs held fixed, held: +0.05 [+0.02, +0.09], resampling commits. The second, that discovery adds to a model of cheap measures, did not.</span></li>
+<li><a href="notes/life-on-a-call-graph.html">Life on a call graph: code holds spread in, and whether the spread predicts later change, the test could not tell</a>
+  <span class="summary">Verdict: Did not hold on the two libraries new to life, +0.009 [−0.069, +0.090] (a side reading of the committed run: its other seven libraries had been read before, five of them where H1-H4 were shaped). The label is read from the two libraries new to life, cryptography and pycparser, in a run on nine of the site&#x27;s libraries committed first.</span></li>
+<li><a href="notes/kinnebrook.html">Kinnebrook: do committers have a personal equation?</a>
+  <span class="summary">Verdict: Held. Did not hold again. The label is read from eight repos where many maintainers share files, where the main test, K1, held (p = 0.002); it held first on the eleven held-out libraries (p = 0.034). It did not hold again on twenty of the site&#x27;s libraries, which gave it as much data as it expected.</span></li>
+<li><a href="notes/theseus.html">Ten long-lived repos, year by year: no drift to uniform code detected, and a larger-contributions step that did not carry over</a>
+  <span class="summary">Verdict: Did not hold. Did not hold on the site&#x27;s libraries, partly a re-reading, on few repos. The main test, T1, did not hold on the ten long-lived repos, and on three of the site&#x27;s libraries. No drift toward more alike code was detected in any of the three ways tested, though the intervals reach nearly a baseline scatter either way.</span></li>
+<li><a href="notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s 31 repos: no main test held</a>
+  <span class="summary">Verdict: no main test held on these repos, and no side test held. Every lens was run on them with its predictions committed first.</span></li>
 <li><a href="notes/watchmaker-in-depth.html">The watchmaker in depth: the assembly index of code</a>
-  <span class="summary">A survey reads one snapshot of a Python repo as strings of tokens, builds them all with one <a class="term" href="notes/glossary.html#grammar" title="A set of rules that builds every unit of a repo from shared fragments, found by repeatedly giving the most common pair of adjacent tokens a name of its own (the Re-Pair method).">grammar</a>, charges each function its share of <a class="term" href="notes/glossary.html#join" title="One step that puts two pieces already built side by side to make a larger piece.">the joins</a>, and compares it only with units of its own size; this page gives every rule, constant and tie-break needed to rebuild that. On a snapshot the measure ranks like a compressor and a count of rare token pairs, its top is no more extreme than shuffled copies of the repo produce, and a third of that top moves with the grammar chosen.</span></li>
-<li><a href="notes/watchmaker-history-in-depth.html">The watchmaker in depth: testing discovery against history</a>
-  <span class="summary">Every test of the watchmaker against what code did later, in enough detail to rebuild it: the discovery of a commit and of a line against the repo before it, the SZZ links from fixes back to the lines they blame, the score for copy-paste slips in parallel lines (a token copied from another row and left unedited), and each statistic with its interval and held-out design. Discovery goes with later fixes at every grain from commits down to lines, though much of it is how compressible new code is and the line figures have not been read against a size-only placebo; a one-token repair picks out a planted slip against the rival named in advance, by a margin close to arithmetic from the planting and only 1.2 points over a cheap rule found later; discovery adds nothing to a held-out model of cheap measures, and real slips are too rare to count.</span></li>
+  <span class="summary">Verdict: no test on this page; the lens&#x27;s label, Did not hold, partly a re-reading, is set on the companion page. Everything here is description or exploratory. On a snapshot the measure ranks like a compressor, its top is no more extreme than shuffled copies of the repo produce, and judged blind its lists do little better than cheap ones.</span></li>
 <li><a href="notes/fence-in-depth.html">Fence in depth: what libraries take down, and whether anyone was using it</a>
-  <span class="summary">Chesterton&#x27;s fence, read as code, says that a function nothing calls or a parameter nobody passes has lost its reason, so it is what a library will take down. This page rebuilds the test from nothing, with every rule, constant and statistic, a worked example and the figures to check against, and shows where the idea stops fitting: it holds for the few unused functions and cannot see the many in use.</span></li>
+  <span class="summary">Verdict: Held in one era of three. Read from the ten large repos: the main test, that a parameter nobody passes is removed more often than one code passes, leaned the same way in every era, at odds near 2, and its interval cleared 1 in 2014-2018 only.</span></li>
 <li><a href="notes/life-in-depth.html">Life in depth: a Game of Life on a call graph, rebuilt from the parse up</a>
-  <span class="summary">Every definition, constant and statistic behind the life lens, which runs a degree-normalised Game of Life along the calls of eleven public Python libraries, with a worked example small enough to do by hand and a checklist for getting the same numbers. Real code holds the spread in against every kind of rewired copy tried, most likely because its chains of calls run longer, and where a seed spreads says nothing about later change that a three-step random walk doesn&#x27;t already say, again on nine of the site&#x27;s own libraries.</span></li>
+  <span class="summary">Verdict: Did not hold on the two libraries new to life, +0.009 [−0.069, +0.090] (a side reading of the committed run: its other seven libraries had been read before, five of them where H1-H4 were shaped). The label is read from the two libraries new to life, cryptography and pycparser, in the run on nine of the site&#x27;s libraries, committed first.</span></li>
 <li><a href="notes/demon-in-depth.html">Demon in depth: are a library&#x27;s functions filed beside their ties?</a>
-  <span class="summary">The demon lens treats a library's files as Maxwell's chambers and its functions as molecules: it ties each function to the functions it calls or is called by, names those with more ties in another file than at home, and prices how well the files sort the ties with the <a class="term" href="notes/glossary.html#map-equation" title="A score, in bits, of how well a grouping of a graph describes a random walk over it: the better the groups keep the walk inside them, the fewer bits (Rosvall and Bergstrom, 2008).">map equation</a>. This page gives every rule, constant and seed needed to rebuild it, works a six-function example by hand, and shows where the analogy fails: the demon reads one property, while files sort functions by more than their calls.</span></li>
+  <span class="summary">Verdict: Did not hold, and went the other way in 2018-2022. Read from the ten large repos, committed before the runs: a pulled function was not moved more often in any of three eras, and in 2018-2022 it moved less often, a contradiction driven by whole folders moving. A reading without whole-file and folder moves was not run; it could remove the reversal. On 26 of the site&#x27;s libraries: Did not hold on the site&#x27;s libraries, partly a re-reading, on few events (40 moves).</span></li>
 <li><a href="notes/sandpile-in-depth.html">Sandpile in depth: runs of change, rebuilt from the commits up</a>
-  <span class="summary">The sandpile lens reads a function touched again within ten commits as a grain that set off an avalanche, and asks whether those runs say where change will come next; this page gives every rule, constant and statistic needed to rebuild it and get the same figures. Touches do come in runs, but mostly by season, and the runs add nothing reliable to a plain count of touches on six libraries, on ten large repos in three eras, or on the site&#x27;s own libraries; nothing topples onto neighbours and no avalanche sizes were fitted, so the sandpile&#x27;s own claim, self-organised criticality, was never tested.</span></li>
+  <span class="summary">Verdict: Held in one era of three, and went the other way in another. Read from the ten large repos, committed before the runs: a function&#x27;s runs beyond its season predicted later touches in 2018-2022, and in 2022-2026 went the other way, −0.045 [−0.068, −0.023], a contradiction.</span></li>
 <li><a href="notes/kinnebrook-in-depth.html">Kinnebrook in depth: the committer&#x27;s personal equation, rebuilt from the commits up</a>
-  <span class="summary">The kinnebrook lens counts a commit&#x27;s author as part of the instrument that makes the code, and asks whether authors who change the same file in the same year differ by a steady amount in how they add to it, growing the functions it has or writing new ones beside them. This page gives every rule, constant, seed and statistic needed to rebuild it and reach the same figures: on eight repos chosen because many maintainers share files the difference is real, lasting and small, two of the four tests rest on sympy, and a function&#x27;s length follows how many people wrote it far more than whose habits they had.</span></li>
+  <span class="summary">Verdict: Held. Did not hold again. The label is read from eight repos chosen because maintainers share files, where the main test, K1, held (p = 0.002); it held first on the eleven held-out libraries (p = 0.034). It did not hold again on twenty of the site&#x27;s libraries: 2,145 shared visits, as many as it expected, p = 0.301, and an excess of +0.007, below the +0.01 to +0.04 registered. What was shown is that authors who share a file in a year differ more than shuffled labels give; whether that is habit or role, the gauge cannot say.</span></li>
 <li><a href="notes/theseus-in-depth.html">Theseus in depth: ten long-lived repos, rebuilt year by year</a>
-  <span class="summary">The theseus lens reads ten Python repos that have lived since 2010 or earlier one year at a time, and asks whether the AI era, 2023 to 2026, breaks from each repo&#x27;s own trend toward more uniform code; this page gives every rule, pattern, constant and statistic needed to rebuild it and reach the same figures. No drift toward more uniform code was detected on any of the three measures tested, though the intervals reach nearly a baseline scatter either way; contributions grew by about a line per visit beyond the trend, a step that did not carry over to the site&#x27;s own libraries; and the technology in the code moved with platforms rather than with vulnerabilities.</span></li>
+  <span class="summary">Verdict: Did not hold. Did not hold on the site&#x27;s libraries, partly a re-reading, on few repos. The main test, T1, that new functions&#x27; shapes grow more alike in the AI era, did not hold on the ten: −0.16 [−0.94, +0.62], and on three of the site&#x27;s libraries it gave +0.43 [−1.32, +2.19].</span></li>
 </ul>
 <h2>SURVEYS</h2>
-<p>technosig's watchmaker lens reads a repo and asks, of each function, class and module, how much
-work it takes to build from parts the rest of the repo already has. Each survey below is one page: a map of its
-units, and three lists of <a class="term" href="notes/glossary.html#candidate" title="A unit a survey lists because it stands out among units of its size in the same repo: a place to start reading, not a finding.">candidates</a>. The lists are places to start reading, not findings.</p>
+<p>technosig's watchmaker lens reads a repo and measures how far each function, class and module
+compresses against the rest of the repo (assembly theory's index). The name is a label: Simon's parable of the two
+watchmakers is not tested. Each survey below is one page: a map of its units, and three lists of candidates. The
+lists are places to start reading, not findings. Under them, each other lens lists its own page of each repo it
+read, with its verdict and what it read there.</p>
 <p>These are snapshots, each of one commit. A page needs nothing but a browser and sends nothing
 anywhere.</p>
+<p class="label">Every survey below has the same label, the label of the lens&#x27;s main test: Did not hold, partly a re-reading. It is read from the lens&#x27;s history tests, not from any one page. Each entry says whether those tests read its repo.</p>
+<p class="commits">The watchmaker surveyed python-attrs/attrs, psf/black, boto/boto3, boto/botocore, pallets/click, pyca/cryptography, tox-dev/filelock, eliben/pycparser, pytest-dev/pytest, cpburnz/python-pathspec, python-jsonschema/referencing, psf/requests, boto/s3transfer, Kludex/starlette, pydantic/typing-inspection, python/typing_extensions and Kludex/uvicorn at another commit than the one the other lenses read; each entry gives its commit.</p>
 <ul class="surveys">
 <li>
   <span class="name"><a href="annotated-types.html">annotated-types/annotated-types</a></span>
   <a class="open" href="annotated-types.html">Open survey &rarr;</a>
   <span class="facts">39 units &middot; 4,982 tokens &middot; at <a href="https://github.com/annotated-types/annotated-types/tree/96eef3cb9a8f06804d2f61f465d20212af6ee90e">96eef3c</a>
     &middot; 0.2 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/annotated-types/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -325,6 +361,7 @@ anywhere.</p>
   <a class="open" href="anyio.html">Open survey &rarr;</a>
   <span class="facts">2,543 units &middot; 197,753 tokens &middot; at <a href="https://github.com/agronholm/anyio/tree/ab0a88f80c7cb4c0e55b7c30ecb8f998b16f3f75">ab0a88f</a>
     &middot; 2.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/anyio/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -332,6 +369,7 @@ anywhere.</p>
   <a class="open" href="attrs.html">Open survey &rarr;</a>
   <span class="facts">976 units &middot; 88,267 tokens &middot; at <a href="https://github.com/python-attrs/attrs/tree/d58e3a2c63cb392ffae9503ba49f547a3033a403">d58e3a2</a>
     &middot; 1.1 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was held out for the main test&#x27;s first part (R1a), one of its five repos; the second part (R5a) was scored on it after R1a&#x27;s result.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/attrs/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -339,6 +377,7 @@ anywhere.</p>
   <a class="open" href="black.html">Open survey &rarr;</a>
   <span class="facts">3,352 units &middot; 735,805 tokens &middot; at <a href="https://github.com/psf/black/tree/6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1">6afc958</a>
     &middot; 8.0 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was explored: the history tests were shaped on it, though the main test&#x27;s second part (R5a) was later scored on it, a re-reading.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/black/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -346,13 +385,15 @@ anywhere.</p>
   <a class="open" href="boto3.html">Open survey &rarr;</a>
   <span class="facts">1,194 units &middot; 88,520 tokens &middot; at <a href="https://github.com/boto/boto3/tree/08134dd01748fca8856ba0e701b1614b75e4ac80">08134dd</a>
     &middot; 1.4 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/boto3/LICENSE.txt">LICENSE</a>, <a href="licenses/boto3/NOTICE.txt">NOTICE</a></span>
 </li>
 <li>
   <span class="name"><a href="botocore.html">boto/botocore</a></span>
   <a class="open" href="botocore.html">Open survey &rarr;</a>
   <span class="facts">7,063 units &middot; 533,407 tokens &middot; at <a href="https://github.com/boto/botocore/tree/6fef750439c40925c6eb527933ebfa1def1fbf05">6fef750</a>
-    &middot; 6.8 MB page, full source</span>
+    &middot; 6.9 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/botocore/LICENSE.txt">LICENSE</a>, <a href="licenses/botocore/NOTICE.txt">NOTICE</a></span>
 </li>
 <li>
@@ -360,27 +401,31 @@ anywhere.</p>
   <a class="open" href="click.html">Open survey &rarr;</a>
   <span class="facts">1,397 units &middot; 164,024 tokens &middot; at <a href="https://github.com/pallets/click/tree/656c391b60c93f2cb052967f7e9c66a8d678900d">656c391</a>
     &middot; 1.8 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was held out for the main test&#x27;s first part (R1a), one of its five repos; the second part (R5a) was scored on it after R1a&#x27;s result.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/click/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="cryptography.html">pyca/cryptography</a></span>
   <a class="open" href="cryptography.html">Open survey &rarr;</a>
   <span class="facts">4,352 units &middot; 398,623 tokens &middot; at <a href="https://github.com/pyca/cryptography/tree/a7e4d927512ac0a6b3a856d1b4263540b9e74eeb">a7e4d92</a>
-    &middot; 4.6 MB page, full source</span>
+    &middot; 4.7 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/cryptography/LICENSE.APACHE.txt">LICENSE.APACHE</a>, <a href="licenses/cryptography/LICENSE.BSD.txt">LICENSE.BSD</a>, <a href="licenses/cryptography/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="dateutil.html">dateutil/dateutil</a></span>
   <a class="open" href="dateutil.html">Open survey &rarr;</a>
   <span class="facts">1,638 units &middot; 156,320 tokens &middot; at <a href="https://github.com/dateutil/dateutil/tree/261e2913961865300032cf30df1d59f4f0ff6f1a">261e291</a>
-    &middot; 1.7 MB page, full source</span>
+    &middot; 1.8 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/dateutil/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="filelock.html">tox-dev/filelock</a></span>
   <a class="open" href="filelock.html">Open survey &rarr;</a>
-  <span class="facts">3,409 units &middot; 431,075 tokens &middot; at <a href="https://github.com/tox-dev/filelock/tree/dac454f0d5048e7bc5279e6846211262c37b8db8">dac454f</a>
+  <span class="facts">3,412 units &middot; 431,543 tokens &middot; at <a href="https://github.com/tox-dev/filelock/tree/e538e759c28e707ce8fe38e4bd003ba197a74a71">e538e75</a>
     &middot; 4.0 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/filelock/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -388,6 +433,7 @@ anywhere.</p>
   <a class="open" href="flask.html">Open survey &rarr;</a>
   <span class="facts">937 units &middot; 86,122 tokens &middot; at <a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e">49943b5</a>
     &middot; 1.1 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was explored: the history tests were shaped on it, though the main test&#x27;s second part (R5a) was later scored on it, a re-reading.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/flask/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -395,6 +441,7 @@ anywhere.</p>
   <a class="open" href="h11.html">Open survey &rarr;</a>
   <span class="facts">240 units &middot; 29,097 tokens &middot; at <a href="https://github.com/python-hyper/h11/tree/62c5068c971579d61fa1b55373390e12f25fd856">62c5068</a>
     &middot; 0.5 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/h11/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -402,6 +449,7 @@ anywhere.</p>
   <a class="open" href="httpcore.html">Open survey &rarr;</a>
   <span class="facts">685 units &middot; 65,100 tokens &middot; at <a href="https://github.com/encode/httpcore/tree/10a658221deb38a4c5b16db55ab554b0bf731707">10a6582</a>
     &middot; 1.0 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/httpcore/LICENSE.md.txt">LICENSE.md</a></span>
 </li>
 <li>
@@ -409,13 +457,15 @@ anywhere.</p>
   <a class="open" href="httpx.html">Open survey &rarr;</a>
   <span class="facts">1,111 units &middot; 93,693 tokens &middot; at <a href="https://github.com/encode/httpx/tree/e347fb5e93b91f7cf63a575f595f33db8d90fe20">e347fb5</a>
     &middot; 1.2 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was held out for the main test&#x27;s first part (R1a), one of its five repos; the second part (R5a) was scored on it after R1a&#x27;s result.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/httpx/LICENSE.md.txt">LICENSE.md</a></span>
 </li>
 <li>
   <span class="name"><a href="iniconfig.html">pytest-dev/iniconfig</a></span>
   <a class="open" href="iniconfig.html">Open survey &rarr;</a>
   <span class="facts">92 units &middot; 6,853 tokens &middot; at <a href="https://github.com/pytest-dev/iniconfig/tree/9ca67e309af254ff7b6ff0622fb4b1cd9d227551">9ca67e3</a>
-    &middot; 0.2 MB page, full source</span>
+    &middot; 0.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/iniconfig/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -423,27 +473,31 @@ anywhere.</p>
   <a class="open" href="jinja.html">Open survey &rarr;</a>
   <span class="facts">1,525 units &middot; 119,409 tokens &middot; at <a href="https://github.com/pallets/jinja/tree/5ef70112a1ff19c05324ff889dd30405b1002044">5ef7011</a>
     &middot; 1.5 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was held out in the second round of the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/jinja/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="jsonschema.html">python-jsonschema/jsonschema</a></span>
   <a class="open" href="jsonschema.html">Open survey &rarr;</a>
   <span class="facts">703 units &middot; 59,411 tokens &middot; at <a href="https://github.com/python-jsonschema/jsonschema/tree/c17aa66023580f5cdf901a11009984427c62f4d9">c17aa66</a>
-    &middot; 0.8 MB page, full source</span>
+    &middot; 0.9 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/jsonschema/COPYING.txt">COPYING</a></span>
 </li>
 <li>
   <span class="name"><a href="markupsafe.html">pallets/markupsafe</a></span>
   <a class="open" href="markupsafe.html">Open survey &rarr;</a>
   <span class="facts">100 units &middot; 5,365 tokens &middot; at <a href="https://github.com/pallets/markupsafe/tree/4e111271b1494995708a9e878a10829b5e10c7ba">4e11127</a>
-    &middot; 0.2 MB page, full source</span>
+    &middot; 0.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/markupsafe/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="pluggy.html">pytest-dev/pluggy</a></span>
   <a class="open" href="pluggy.html">Open survey &rarr;</a>
   <span class="facts">391 units &middot; 39,641 tokens &middot; at <a href="https://github.com/pytest-dev/pluggy/tree/463c151ec8625a30bfe5b6c53be1f7e1d88e6dac">463c151</a>
-    &middot; 0.5 MB page, full source</span>
+    &middot; 0.6 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pluggy/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -451,6 +505,7 @@ anywhere.</p>
   <a class="open" href="pycparser.html">Open survey &rarr;</a>
   <span class="facts">1,012 units &middot; 105,299 tokens &middot; at <a href="https://github.com/eliben/pycparser/tree/af8e8181ba24b2bafa4b9ff0ae2728fdd6909d12">af8e818</a>
     &middot; 1.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pycparser/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -458,20 +513,23 @@ anywhere.</p>
   <a class="open" href="pyjwt.html">Open survey &rarr;</a>
   <span class="facts">559 units &middot; 51,012 tokens &middot; at <a href="https://github.com/jpadilla/pyjwt/tree/0d231bfe088fc9af9a102ad04533daa50cbb2ac5">0d231bf</a>
     &middot; 0.8 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pyjwt/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="pyrite.html">3DTHNeal/pyrite</a></span>
   <a class="open" href="pyrite.html">Open survey &rarr;</a>
-  <span class="facts">5,011 units &middot; 683,376 tokens &middot; at <a href="https://github.com/3DTHNeal/pyrite/tree/0593f494ddae754b1e9b710c2b8f5e2379e61ee7">0593f49</a>
-    &middot; 5.9 MB page, full source</span>
+  <span class="facts">5,287 units &middot; 730,426 tokens &middot; at <a href="https://github.com/3DTHNeal/pyrite/tree/4e0ad9d2fee639805588570ba093b84d116b5955">4e0ad9d</a>
+    &middot; 6.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests. Its lone knots were tested against shuffled copies of it, and none stood out.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pyrite/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="pytest.html">pytest-dev/pytest</a></span>
   <a class="open" href="pytest.html">Open survey &rarr;</a>
   <span class="facts">6,345 units &middot; 525,869 tokens &middot; at <a href="https://github.com/pytest-dev/pytest/tree/31c93e405dc606df16555c12e75f86052e58a2ec">31c93e4</a>
-    &middot; 6.5 MB page, full source</span>
+    &middot; 6.6 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pytest/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -479,6 +537,7 @@ anywhere.</p>
   <a class="open" href="python-certifi.html">Open survey &rarr;</a>
   <span class="facts">13 units &middot; 654 tokens &middot; at <a href="https://github.com/certifi/python-certifi/tree/bf6a4859116b0cba96673893e394298bbe529b1f">bf6a485</a>
     &middot; 0.2 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/python-certifi/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -486,6 +545,7 @@ anywhere.</p>
   <a class="open" href="python-dotenv.html">Open survey &rarr;</a>
   <span class="facts">204 units &middot; 20,338 tokens &middot; at <a href="https://github.com/theskumar/python-dotenv/tree/4fbc6ff07215367ece731006855e732d1405992c">4fbc6ff</a>
     &middot; 0.4 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/python-dotenv/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -493,13 +553,15 @@ anywhere.</p>
   <a class="open" href="python-pathspec.html">Open survey &rarr;</a>
   <span class="facts">999 units &middot; 89,187 tokens &middot; at <a href="https://github.com/cpburnz/python-pathspec/tree/74b1b133598d30c10203db11d7ac50b780e769c0">74b1b13</a>
     &middot; 1.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/python-pathspec/LICENSE-MIT.txt">LICENSE-MIT</a>, <a href="licenses/python-pathspec/LICENSE-MPL-2.0.txt">LICENSE-MPL-2.0</a></span>
 </li>
 <li>
   <span class="name"><a href="pyyaml.html">yaml/pyyaml</a></span>
   <a class="open" href="pyyaml.html">Open survey &rarr;</a>
   <span class="facts">582 units &middot; 61,487 tokens &middot; at <a href="https://github.com/yaml/pyyaml/tree/29d7735966c3dbb9043bb3975a372d12f3e2fe75">29d7735</a>
-    &middot; 0.7 MB page, full source</span>
+    &middot; 0.8 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pyyaml/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -507,20 +569,23 @@ anywhere.</p>
   <a class="open" href="referencing.html">Open survey &rarr;</a>
   <span class="facts">221 units &middot; 18,432 tokens &middot; at <a href="https://github.com/python-jsonschema/referencing/tree/da335d1687ba6e8dbf58e4b76f1a70316b2d495a">da335d1</a>
     &middot; 0.4 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/referencing/COPYING.txt">COPYING</a></span>
 </li>
 <li>
   <span class="name"><a href="requests.html">psf/requests</a></span>
   <a class="open" href="requests.html">Open survey &rarr;</a>
   <span class="facts">674 units &middot; 58,757 tokens &middot; at <a href="https://github.com/psf/requests/tree/76dfda3dbbe33933fa68700320ad889a3b97aa6a">76dfda3</a>
-    &middot; 0.8 MB page, full source</span>
+    &middot; 0.9 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was explored: the history tests were shaped on it, though the main test&#x27;s second part (R5a) was later scored on it, a re-reading. Its lone knots were tested against shuffled copies of it, and none stood out.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/requests/LICENSE.txt">LICENSE</a>, <a href="licenses/requests/NOTICE.txt">NOTICE</a></span>
 </li>
 <li>
   <span class="name"><a href="rich.html">Textualize/rich</a></span>
   <a class="open" href="rich.html">Open survey &rarr;</a>
   <span class="facts">1,904 units &middot; 269,552 tokens &middot; at <a href="https://github.com/Textualize/rich/tree/3a109ccdffe5b2d0e30684a304fbd388e99ce57b">3a109cc</a>
-    &middot; 3.0 MB page, full source</span>
+    &middot; 3.1 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was explored: the history tests were shaped on it, though the main test&#x27;s second part (R5a) was later scored on it, a re-reading.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/rich/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
@@ -528,6 +593,7 @@ anywhere.</p>
   <a class="open" href="s3transfer.html">Open survey &rarr;</a>
   <span class="facts">1,847 units &middot; 124,276 tokens &middot; at <a href="https://github.com/boto/s3transfer/tree/6762ead828d1a272d45d7e66ab5ec16a1ffb6c7e">6762ead</a>
     &middot; 1.8 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/s3transfer/LICENSE.txt">LICENSE</a>, <a href="licenses/s3transfer/NOTICE.txt">NOTICE</a></span>
 </li>
 <li>
@@ -535,13 +601,15 @@ anywhere.</p>
   <a class="open" href="six.html">Open survey &rarr;</a>
   <span class="facts">149 units &middot; 12,933 tokens &middot; at <a href="https://github.com/benjaminp/six/tree/c8e394065cd541a16c040515dc0afb85cf22a7c3">c8e3940</a>
     &middot; 0.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/six/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="starlette.html">Kludex/starlette</a></span>
   <a class="open" href="starlette.html">Open survey &rarr;</a>
   <span class="facts">1,456 units &middot; 152,796 tokens &middot; at <a href="https://github.com/Kludex/starlette/tree/3b1f01ec1e1900837158b08651377a41d25e9817">3b1f01e</a>
-    &middot; 1.6 MB page, full source</span>
+    &middot; 1.7 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was held out in the second round of the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/starlette/LICENSE.md.txt">LICENSE.md</a></span>
 </li>
 <li>
@@ -549,35 +617,900 @@ anywhere.</p>
   <a class="open" href="typing-inspection.html">Open survey &rarr;</a>
   <span class="facts">61 units &middot; 7,866 tokens &middot; at <a href="https://github.com/pydantic/typing-inspection/tree/57d4318924a0e7e71742636be4521054e5e31767">57d4318</a>
     &middot; 0.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/typing-inspection/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="typing_extensions.html">python/typing_extensions</a></span>
   <a class="open" href="typing_extensions.html">Open survey &rarr;</a>
   <span class="facts">770 units &middot; 86,249 tokens &middot; at <a href="https://github.com/python/typing_extensions/tree/c621a060e586827d4b7adda97d1606cf892df94f">c621a06</a>
-    &middot; 0.9 MB page, full source</span>
+    &middot; 1.0 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/typing_extensions/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="urllib3.html">urllib3/urllib3</a></span>
   <a class="open" href="urllib3.html">Open survey &rarr;</a>
   <span class="facts">1,766 units &middot; 191,140 tokens &middot; at <a href="https://github.com/urllib3/urllib3/tree/90afd7d87cb348c16094cc24493971324be928a0">90afd7d</a>
-    &middot; 2.2 MB page, full source</span>
+    &middot; 2.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was read by the December file test, a side test on four repos nobody here had read, and not by the main test.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/urllib3/LICENSE.txt">LICENSE</a></span>
 </li>
 <li>
   <span class="name"><a href="uvicorn.html">Kludex/uvicorn</a></span>
   <a class="open" href="uvicorn.html">Open survey &rarr;</a>
-  <span class="facts">995 units &middot; 113,503 tokens &middot; at <a href="https://github.com/Kludex/uvicorn/tree/f2f65902f0b8780bb9e404fb1998a47bc47c64c8">f2f6590</a>
+  <span class="facts">1,024 units &middot; 116,075 tokens &middot; at <a href="https://github.com/Kludex/uvicorn/tree/e6a0beeff64f1ebb94f68d98069b1e8d37045827">e6a0bee</a>
     &middot; 1.3 MB page, full source</span>
+  <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/uvicorn/LICENSE.md.txt">LICENSE.md</a></span>
 </li>
 </ul>
+<details class="lens-pages" id="surveys-fence">
+<summary>fence: Held in one era of three. Did not hold on the site&#x27;s libraries, partly a re-reading, on few events. 31 pages of a repo each, with what it read there</summary>
+<ul class="surveys">
+<li>
+  <span class="name"><a href="fence/annotated-types.html">annotated-types</a></span>
+  <a class="open" href="fence/annotated-types.html">Open page &rarr;</a>
+  <span class="verdict">Here: no function&#x27;s calls read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/attrs.html">attrs</a></span>
+  <a class="open" href="fence/attrs.html">Open page &rarr;</a>
+  <span class="verdict">Here: 6 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/black.html">black</a></span>
+  <a class="open" href="fence/black.html">Open page &rarr;</a>
+  <span class="verdict">Here: 57 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/boto3.html">boto3</a></span>
+  <a class="open" href="fence/boto3.html">Open page &rarr;</a>
+  <span class="verdict">Here: 11 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/botocore.html">botocore</a></span>
+  <a class="open" href="fence/botocore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 70 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/click.html">click</a></span>
+  <a class="open" href="fence/click.html">Open page &rarr;</a>
+  <span class="verdict">Here: 25 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/cryptography.html">cryptography</a></span>
+  <a class="open" href="fence/cryptography.html">Open page &rarr;</a>
+  <span class="verdict">Here: 6 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/filelock.html">filelock</a></span>
+  <a class="open" href="fence/filelock.html">Open page &rarr;</a>
+  <span class="verdict">Here: 14 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/flask.html">flask</a></span>
+  <a class="open" href="fence/flask.html">Open page &rarr;</a>
+  <span class="verdict">Here: 5 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/h11.html">h11</a></span>
+  <a class="open" href="fence/h11.html">Open page &rarr;</a>
+  <span class="verdict">Here: 3 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/httpcore.html">httpcore</a></span>
+  <a class="open" href="fence/httpcore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 2 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/httpx.html">httpx</a></span>
+  <a class="open" href="fence/httpx.html">Open page &rarr;</a>
+  <span class="verdict">Here: 21 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/iniconfig.html">iniconfig</a></span>
+  <a class="open" href="fence/iniconfig.html">Open page &rarr;</a>
+  <span class="verdict">Here: 2 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/jinja.html">jinja</a></span>
+  <a class="open" href="fence/jinja.html">Open page &rarr;</a>
+  <span class="verdict">Here: 49 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/markupsafe.html">markupsafe</a></span>
+  <a class="open" href="fence/markupsafe.html">Open page &rarr;</a>
+  <span class="verdict">Here: no function&#x27;s calls read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/pycparser.html">pycparser</a></span>
+  <a class="open" href="fence/pycparser.html">Open page &rarr;</a>
+  <span class="verdict">Here: 23 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/pyjwt.html">pyjwt</a></span>
+  <a class="open" href="fence/pyjwt.html">Open page &rarr;</a>
+  <span class="verdict">Here: 10 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/pytest.html">pytest</a></span>
+  <a class="open" href="fence/pytest.html">Open page &rarr;</a>
+  <span class="verdict">Here: 85 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/python-certifi.html">python-certifi</a></span>
+  <a class="open" href="fence/python-certifi.html">Open page &rarr;</a>
+  <span class="verdict">Here: no function&#x27;s calls read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/python-dotenv.html">python-dotenv</a></span>
+  <a class="open" href="fence/python-dotenv.html">Open page &rarr;</a>
+  <span class="verdict">Here: 6 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/python-pathspec.html">python-pathspec</a></span>
+  <a class="open" href="fence/python-pathspec.html">Open page &rarr;</a>
+  <span class="verdict">Here: 6 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/pyyaml.html">pyyaml</a></span>
+  <a class="open" href="fence/pyyaml.html">Open page &rarr;</a>
+  <span class="verdict">Here: 17 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/referencing.html">referencing</a></span>
+  <a class="open" href="fence/referencing.html">Open page &rarr;</a>
+  <span class="verdict">Here: 8 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/requests.html">requests</a></span>
+  <a class="open" href="fence/requests.html">Open page &rarr;</a>
+  <span class="verdict">Here: 14 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/rich.html">rich</a></span>
+  <a class="open" href="fence/rich.html">Open page &rarr;</a>
+  <span class="verdict">Here: 65 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/s3transfer.html">s3transfer</a></span>
+  <a class="open" href="fence/s3transfer.html">Open page &rarr;</a>
+  <span class="verdict">Here: 8 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/six.html">six</a></span>
+  <a class="open" href="fence/six.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1 function read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/starlette.html">starlette</a></span>
+  <a class="open" href="fence/starlette.html">Open page &rarr;</a>
+  <span class="verdict">Here: 7 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/typing-inspection.html">typing-inspection</a></span>
+  <a class="open" href="fence/typing-inspection.html">Open page &rarr;</a>
+  <span class="verdict">Here: 2 functions read; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/typing_extensions.html">typing_extensions</a></span>
+  <a class="open" href="fence/typing_extensions.html">Open page &rarr;</a>
+  <span class="verdict">Here: 5 functions read; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="fence/uvicorn.html">uvicorn</a></span>
+  <a class="open" href="fence/uvicorn.html">Open page &rarr;</a>
+  <span class="verdict">Here: 8 functions read; in the test.</span>
+</li>
+</ul>
+</details>
+<details class="lens-pages" id="surveys-life">
+<summary>life: Did not hold on the two libraries new to life. 24 pages of a repo each, with what it read there</summary>
+<ul class="surveys">
+<li>
+  <span class="name"><a href="life/attrs.html">attrs</a></span>
+  <a class="open" href="life/attrs.html">Open page &rarr;</a>
+  <span class="verdict">Here: 101 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/black.html">black</a></span>
+  <a class="open" href="life/black.html">Open page &rarr;</a>
+  <span class="verdict">Here: 604 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/boto3.html">boto3</a></span>
+  <a class="open" href="life/boto3.html">Open page &rarr;</a>
+  <span class="verdict">Here: 113 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/botocore.html">botocore</a></span>
+  <a class="open" href="life/botocore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1277 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/click.html">click</a></span>
+  <a class="open" href="life/click.html">Open page &rarr;</a>
+  <span class="verdict">Here: 344 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/cryptography.html">cryptography</a></span>
+  <a class="open" href="life/cryptography.html">Open page &rarr;</a>
+  <span class="verdict">Here: 186 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/filelock.html">filelock</a></span>
+  <a class="open" href="life/filelock.html">Open page &rarr;</a>
+  <span class="verdict">Here: 704 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/flask.html">flask</a></span>
+  <a class="open" href="life/flask.html">Open page &rarr;</a>
+  <span class="verdict">Here: 215 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/h11.html">h11</a></span>
+  <a class="open" href="life/h11.html">Open page &rarr;</a>
+  <span class="verdict">Here: 33 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/httpcore.html">httpcore</a></span>
+  <a class="open" href="life/httpcore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 152 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/httpx.html">httpx</a></span>
+  <a class="open" href="life/httpx.html">Open page &rarr;</a>
+  <span class="verdict">Here: 219 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/jinja.html">jinja</a></span>
+  <a class="open" href="life/jinja.html">Open page &rarr;</a>
+  <span class="verdict">Here: 532 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/pycparser.html">pycparser</a></span>
+  <a class="open" href="life/pycparser.html">Open page &rarr;</a>
+  <span class="verdict">Here: 222 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/pyjwt.html">pyjwt</a></span>
+  <a class="open" href="life/pyjwt.html">Open page &rarr;</a>
+  <span class="verdict">Here: 84 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/pytest.html">pytest</a></span>
+  <a class="open" href="life/pytest.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1691 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/python-dotenv.html">python-dotenv</a></span>
+  <a class="open" href="life/python-dotenv.html">Open page &rarr;</a>
+  <span class="verdict">Here: 48 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/python-pathspec.html">python-pathspec</a></span>
+  <a class="open" href="life/python-pathspec.html">Open page &rarr;</a>
+  <span class="verdict">Here: 56 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/pyyaml.html">pyyaml</a></span>
+  <a class="open" href="life/pyyaml.html">Open page &rarr;</a>
+  <span class="verdict">Here: 221 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/referencing.html">referencing</a></span>
+  <a class="open" href="life/referencing.html">Open page &rarr;</a>
+  <span class="verdict">Here: 32 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/requests.html">requests</a></span>
+  <a class="open" href="life/requests.html">Open page &rarr;</a>
+  <span class="verdict">Here: 164 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/rich.html">rich</a></span>
+  <a class="open" href="life/rich.html">Open page &rarr;</a>
+  <span class="verdict">Here: 619 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/s3transfer.html">s3transfer</a></span>
+  <a class="open" href="life/s3transfer.html">Open page &rarr;</a>
+  <span class="verdict">Here: 281 functions at the tip; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/starlette.html">starlette</a></span>
+  <a class="open" href="life/starlette.html">Open page &rarr;</a>
+  <span class="verdict">Here: 289 functions at the tip; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="life/uvicorn.html">uvicorn</a></span>
+  <a class="open" href="life/uvicorn.html">Open page &rarr;</a>
+  <span class="verdict">Here: 194 functions at the tip; not in the test.</span>
+</li>
+</ul>
+</details>
+<details class="lens-pages" id="surveys-demon">
+<summary>demon: Did not hold, and went the other way in 2018-2022. Did not hold on the site&#x27;s libraries, partly a re-reading, on few events. 26 pages of a repo each, with what it read there</summary>
+<ul class="surveys">
+<li>
+  <span class="name"><a href="demon/annotated-types.html">annotated-types</a></span>
+  <a class="open" href="demon/annotated-types.html">Open page &rarr;</a>
+  <span class="verdict">Here: no functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/attrs.html">attrs</a></span>
+  <a class="open" href="demon/attrs.html">Open page &rarr;</a>
+  <span class="verdict">Here: 60 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/black.html">black</a></span>
+  <a class="open" href="demon/black.html">Open page &rarr;</a>
+  <span class="verdict">Here: 289 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/boto3.html">boto3</a></span>
+  <a class="open" href="demon/boto3.html">Open page &rarr;</a>
+  <span class="verdict">Here: 50 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/botocore.html">botocore</a></span>
+  <a class="open" href="demon/botocore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 531 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/click.html">click</a></span>
+  <a class="open" href="demon/click.html">Open page &rarr;</a>
+  <span class="verdict">Here: 143 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/cryptography.html">cryptography</a></span>
+  <a class="open" href="demon/cryptography.html">Open page &rarr;</a>
+  <span class="verdict">Here: 292 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/filelock.html">filelock</a></span>
+  <a class="open" href="demon/filelock.html">Open page &rarr;</a>
+  <span class="verdict">Here: 2 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/flask.html">flask</a></span>
+  <a class="open" href="demon/flask.html">Open page &rarr;</a>
+  <span class="verdict">Here: 89 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/h11.html">h11</a></span>
+  <a class="open" href="demon/h11.html">Open page &rarr;</a>
+  <span class="verdict">Here: 32 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/httpcore.html">httpcore</a></span>
+  <a class="open" href="demon/httpcore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 29 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/iniconfig.html">iniconfig</a></span>
+  <a class="open" href="demon/iniconfig.html">Open page &rarr;</a>
+  <span class="verdict">Here: 4 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/markupsafe.html">markupsafe</a></span>
+  <a class="open" href="demon/markupsafe.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1 function judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/pycparser.html">pycparser</a></span>
+  <a class="open" href="demon/pycparser.html">Open page &rarr;</a>
+  <span class="verdict">Here: 114 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/pyjwt.html">pyjwt</a></span>
+  <a class="open" href="demon/pyjwt.html">Open page &rarr;</a>
+  <span class="verdict">Here: 22 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/pytest.html">pytest</a></span>
+  <a class="open" href="demon/pytest.html">Open page &rarr;</a>
+  <span class="verdict">Here: 691 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/python-certifi.html">python-certifi</a></span>
+  <a class="open" href="demon/python-certifi.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1 function judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/python-dotenv.html">python-dotenv</a></span>
+  <a class="open" href="demon/python-dotenv.html">Open page &rarr;</a>
+  <span class="verdict">Here: 25 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/python-pathspec.html">python-pathspec</a></span>
+  <a class="open" href="demon/python-pathspec.html">Open page &rarr;</a>
+  <span class="verdict">Here: 14 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/pyyaml.html">pyyaml</a></span>
+  <a class="open" href="demon/pyyaml.html">Open page &rarr;</a>
+  <span class="verdict">Here: 185 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/referencing.html">referencing</a></span>
+  <a class="open" href="demon/referencing.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1 function judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/requests.html">requests</a></span>
+  <a class="open" href="demon/requests.html">Open page &rarr;</a>
+  <span class="verdict">Here: 69 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/rich.html">rich</a></span>
+  <a class="open" href="demon/rich.html">Open page &rarr;</a>
+  <span class="verdict">Here: 242 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/s3transfer.html">s3transfer</a></span>
+  <a class="open" href="demon/s3transfer.html">Open page &rarr;</a>
+  <span class="verdict">Here: 113 functions judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/six.html">six</a></span>
+  <a class="open" href="demon/six.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1 function judged; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="demon/typing_extensions.html">typing_extensions</a></span>
+  <a class="open" href="demon/typing_extensions.html">Open page &rarr;</a>
+  <span class="verdict">Here: 12 functions judged; in the test.</span>
+</li>
+</ul>
+</details>
+<details class="lens-pages" id="surveys-sandpile">
+<summary>sandpile: Held in one era of three, and went the other way in another. Did not hold on the site&#x27;s libraries, partly a re-reading. 23 pages of a repo each, with what it read there</summary>
+<ul class="surveys">
+<li>
+  <span class="name"><a href="sandpile/attrs.html">attrs</a></span>
+  <a class="open" href="sandpile/attrs.html">Open page &rarr;</a>
+  <span class="verdict">Here: 32 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/black.html">black</a></span>
+  <a class="open" href="sandpile/black.html">Open page &rarr;</a>
+  <span class="verdict">Here: 132 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/boto3.html">boto3</a></span>
+  <a class="open" href="sandpile/boto3.html">Open page &rarr;</a>
+  <span class="verdict">Here: 10 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/botocore.html">botocore</a></span>
+  <a class="open" href="sandpile/botocore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 31 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/click.html">click</a></span>
+  <a class="open" href="sandpile/click.html">Open page &rarr;</a>
+  <span class="verdict">Here: 73 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/cryptography.html">cryptography</a></span>
+  <a class="open" href="sandpile/cryptography.html">Open page &rarr;</a>
+  <span class="verdict">Here: 218 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/flask.html">flask</a></span>
+  <a class="open" href="sandpile/flask.html">Open page &rarr;</a>
+  <span class="verdict">Here: 20 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/httpcore.html">httpcore</a></span>
+  <a class="open" href="sandpile/httpcore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 21 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/httpx.html">httpx</a></span>
+  <a class="open" href="sandpile/httpx.html">Open page &rarr;</a>
+  <span class="verdict">Here: 9 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/jinja.html">jinja</a></span>
+  <a class="open" href="sandpile/jinja.html">Open page &rarr;</a>
+  <span class="verdict">Here: 8 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/markupsafe.html">markupsafe</a></span>
+  <a class="open" href="sandpile/markupsafe.html">Open page &rarr;</a>
+  <span class="verdict">Here: fewer than 3 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/pycparser.html">pycparser</a></span>
+  <a class="open" href="sandpile/pycparser.html">Open page &rarr;</a>
+  <span class="verdict">Here: 22 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/pyjwt.html">pyjwt</a></span>
+  <a class="open" href="sandpile/pyjwt.html">Open page &rarr;</a>
+  <span class="verdict">Here: 18 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/pytest.html">pytest</a></span>
+  <a class="open" href="sandpile/pytest.html">Open page &rarr;</a>
+  <span class="verdict">Here: 320 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/python-dotenv.html">python-dotenv</a></span>
+  <a class="open" href="sandpile/python-dotenv.html">Open page &rarr;</a>
+  <span class="verdict">Here: 7 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/python-pathspec.html">python-pathspec</a></span>
+  <a class="open" href="sandpile/python-pathspec.html">Open page &rarr;</a>
+  <span class="verdict">Here: 3 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/referencing.html">referencing</a></span>
+  <a class="open" href="sandpile/referencing.html">Open page &rarr;</a>
+  <span class="verdict">Here: fewer than 3 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/requests.html">requests</a></span>
+  <a class="open" href="sandpile/requests.html">Open page &rarr;</a>
+  <span class="verdict">Here: 5 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/rich.html">rich</a></span>
+  <a class="open" href="sandpile/rich.html">Open page &rarr;</a>
+  <span class="verdict">Here: 28 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/s3transfer.html">s3transfer</a></span>
+  <a class="open" href="sandpile/s3transfer.html">Open page &rarr;</a>
+  <span class="verdict">Here: fewer than 3 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/starlette.html">starlette</a></span>
+  <a class="open" href="sandpile/starlette.html">Open page &rarr;</a>
+  <span class="verdict">Here: 61 functions tested; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/typing_extensions.html">typing_extensions</a></span>
+  <a class="open" href="sandpile/typing_extensions.html">Open page &rarr;</a>
+  <span class="verdict">Here: 5 functions tested; not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="sandpile/uvicorn.html">uvicorn</a></span>
+  <a class="open" href="sandpile/uvicorn.html">Open page &rarr;</a>
+  <span class="verdict">Here: 9 functions tested; not in the test.</span>
+</li>
+</ul>
+</details>
+<details class="lens-pages" id="surveys-kinnebrook">
+<summary>kinnebrook: Held. Did not hold again. 31 pages of a repo each, with what it read there</summary>
+<ul class="surveys">
+<li>
+  <span class="name"><a href="kinnebrook/annotated-types.html">annotated-types</a></span>
+  <a class="open" href="kinnebrook/annotated-types.html">Open page &rarr;</a>
+  <span class="verdict">Here: 6 visits by 4 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/attrs.html">attrs</a></span>
+  <a class="open" href="kinnebrook/attrs.html">Open page &rarr;</a>
+  <span class="verdict">Here: 177 visits by 61 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/black.html">black</a></span>
+  <a class="open" href="kinnebrook/black.html">Open page &rarr;</a>
+  <span class="verdict">Here: 578 visits by 195 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/boto3.html">boto3</a></span>
+  <a class="open" href="kinnebrook/boto3.html">Open page &rarr;</a>
+  <span class="verdict">Here: 109 visits by 15 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/botocore.html">botocore</a></span>
+  <a class="open" href="kinnebrook/botocore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 848 visits by 73 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/click.html">click</a></span>
+  <a class="open" href="kinnebrook/click.html">Open page &rarr;</a>
+  <span class="verdict">Here: 321 visits by 119 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/cryptography.html">cryptography</a></span>
+  <a class="open" href="kinnebrook/cryptography.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1,009 visits by 109 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/filelock.html">filelock</a></span>
+  <a class="open" href="kinnebrook/filelock.html">Open page &rarr;</a>
+  <span class="verdict">Here: 182 visits by 36 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/flask.html">flask</a></span>
+  <a class="open" href="kinnebrook/flask.html">Open page &rarr;</a>
+  <span class="verdict">Here: 310 visits by 80 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/h11.html">h11</a></span>
+  <a class="open" href="kinnebrook/h11.html">Open page &rarr;</a>
+  <span class="verdict">Here: 45 visits by 6 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/httpcore.html">httpcore</a></span>
+  <a class="open" href="kinnebrook/httpcore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 243 visits by 16 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/httpx.html">httpx</a></span>
+  <a class="open" href="kinnebrook/httpx.html">Open page &rarr;</a>
+  <span class="verdict">Here: 397 visits by 55 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/iniconfig.html">iniconfig</a></span>
+  <a class="open" href="kinnebrook/iniconfig.html">Open page &rarr;</a>
+  <span class="verdict">Here: 11 visits by 3 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/jinja.html">jinja</a></span>
+  <a class="open" href="kinnebrook/jinja.html">Open page &rarr;</a>
+  <span class="verdict">Here: 260 visits by 48 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/markupsafe.html">markupsafe</a></span>
+  <a class="open" href="kinnebrook/markupsafe.html">Open page &rarr;</a>
+  <span class="verdict">Here: 28 visits by 7 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/pycparser.html">pycparser</a></span>
+  <a class="open" href="kinnebrook/pycparser.html">Open page &rarr;</a>
+  <span class="verdict">Here: 105 visits by 32 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/pyjwt.html">pyjwt</a></span>
+  <a class="open" href="kinnebrook/pyjwt.html">Open page &rarr;</a>
+  <span class="verdict">Here: 128 visits by 55 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/pytest.html">pytest</a></span>
+  <a class="open" href="kinnebrook/pytest.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1,862 visits by 381 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/python-certifi.html">python-certifi</a></span>
+  <a class="open" href="kinnebrook/python-certifi.html">Open page &rarr;</a>
+  <span class="verdict">Here: 8 visits by 7 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/python-dotenv.html">python-dotenv</a></span>
+  <a class="open" href="kinnebrook/python-dotenv.html">Open page &rarr;</a>
+  <span class="verdict">Here: 59 visits by 25 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/python-pathspec.html">python-pathspec</a></span>
+  <a class="open" href="kinnebrook/python-pathspec.html">Open page &rarr;</a>
+  <span class="verdict">Here: 128 visits by 30 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/pyyaml.html">pyyaml</a></span>
+  <a class="open" href="kinnebrook/pyyaml.html">Open page &rarr;</a>
+  <span class="verdict">Here: 63 visits by 8 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/referencing.html">referencing</a></span>
+  <a class="open" href="kinnebrook/referencing.html">Open page &rarr;</a>
+  <span class="verdict">Here: 35 visits by 2 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/requests.html">requests</a></span>
+  <a class="open" href="kinnebrook/requests.html">Open page &rarr;</a>
+  <span class="verdict">Here: 291 visits by 133 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/rich.html">rich</a></span>
+  <a class="open" href="kinnebrook/rich.html">Open page &rarr;</a>
+  <span class="verdict">Here: 530 visits by 49 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/s3transfer.html">s3transfer</a></span>
+  <a class="open" href="kinnebrook/s3transfer.html">Open page &rarr;</a>
+  <span class="verdict">Here: 128 visits by 18 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/six.html">six</a></span>
+  <a class="open" href="kinnebrook/six.html">Open page &rarr;</a>
+  <span class="verdict">Here: 24 visits by 17 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/starlette.html">starlette</a></span>
+  <a class="open" href="kinnebrook/starlette.html">Open page &rarr;</a>
+  <span class="verdict">Here: 313 visits by 80 authors; read before, not in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/typing-inspection.html">typing-inspection</a></span>
+  <a class="open" href="kinnebrook/typing-inspection.html">Open page &rarr;</a>
+  <span class="verdict">Here: 6 visits by 2 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/typing_extensions.html">typing_extensions</a></span>
+  <a class="open" href="kinnebrook/typing_extensions.html">Open page &rarr;</a>
+  <span class="verdict">Here: 94 visits by 35 authors; in the test.</span>
+</li>
+<li>
+  <span class="name"><a href="kinnebrook/uvicorn.html">uvicorn</a></span>
+  <a class="open" href="kinnebrook/uvicorn.html">Open page &rarr;</a>
+  <span class="verdict">Here: 263 visits by 62 authors; read before, not in the test.</span>
+</li>
+</ul>
+</details>
+<details class="lens-pages" id="surveys-theseus">
+<summary>theseus: Did not hold. Did not hold on the site&#x27;s libraries, partly a re-reading, on few repos. 31 pages of a repo each, with what it read there</summary>
+<ul class="surveys">
+<li>
+  <span class="name"><a href="theseus/annotated-types.html">annotated-types</a></span>
+  <a class="open" href="theseus/annotated-types.html">Open page &rarr;</a>
+  <span class="verdict">Here: 66 commits over 2022-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/attrs.html">attrs</a></span>
+  <a class="open" href="theseus/attrs.html">Open page &rarr;</a>
+  <span class="verdict">Here: 788 commits over 2015-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/black.html">black</a></span>
+  <a class="open" href="theseus/black.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1,409 commits over 2018-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/boto3.html">boto3</a></span>
+  <a class="open" href="theseus/boto3.html">Open page &rarr;</a>
+  <span class="verdict">Here: 813 commits over 2014-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/botocore.html">botocore</a></span>
+  <a class="open" href="theseus/botocore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 3,087 commits over 2012-2026; in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/click.html">click</a></span>
+  <a class="open" href="theseus/click.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1,318 commits over 2014-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/cryptography.html">cryptography</a></span>
+  <a class="open" href="theseus/cryptography.html">Open page &rarr;</a>
+  <span class="verdict">Here: 5,458 commits over 2013-2026; in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/filelock.html">filelock</a></span>
+  <a class="open" href="theseus/filelock.html">Open page &rarr;</a>
+  <span class="verdict">Here: 481 commits over 2014-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/flask.html">flask</a></span>
+  <a class="open" href="theseus/flask.html">Open page &rarr;</a>
+  <span class="verdict">Here: 2,002 commits over 2010-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/h11.html">h11</a></span>
+  <a class="open" href="theseus/h11.html">Open page &rarr;</a>
+  <span class="verdict">Here: 310 commits over 2016-2025; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/httpcore.html">httpcore</a></span>
+  <a class="open" href="theseus/httpcore.html">Open page &rarr;</a>
+  <span class="verdict">Here: 299 commits over 2020-2025; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/httpx.html">httpx</a></span>
+  <a class="open" href="theseus/httpx.html">Open page &rarr;</a>
+  <span class="verdict">Here: 977 commits over 2019-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/iniconfig.html">iniconfig</a></span>
+  <a class="open" href="theseus/iniconfig.html">Open page &rarr;</a>
+  <span class="verdict">Here: 94 commits over 2010-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/jinja.html">jinja</a></span>
+  <a class="open" href="theseus/jinja.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1,517 commits over 2007-2025; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/markupsafe.html">markupsafe</a></span>
+  <a class="open" href="theseus/markupsafe.html">Open page &rarr;</a>
+  <span class="verdict">Here: 177 commits over 2010-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/pycparser.html">pycparser</a></span>
+  <a class="open" href="theseus/pycparser.html">Open page &rarr;</a>
+  <span class="verdict">Here: 518 commits over 2010-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/pyjwt.html">pyjwt</a></span>
+  <a class="open" href="theseus/pyjwt.html">Open page &rarr;</a>
+  <span class="verdict">Here: 526 commits over 2011-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/pytest.html">pytest</a></span>
+  <a class="open" href="theseus/pytest.html">Open page &rarr;</a>
+  <span class="verdict">Here: 8,588 commits over 2007-2026; in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/python-certifi.html">python-certifi</a></span>
+  <a class="open" href="theseus/python-certifi.html">Open page &rarr;</a>
+  <span class="verdict">Here: 119 commits over 2011-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/python-dotenv.html">python-dotenv</a></span>
+  <a class="open" href="theseus/python-dotenv.html">Open page &rarr;</a>
+  <span class="verdict">Here: 262 commits over 2013-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/python-pathspec.html">python-pathspec</a></span>
+  <a class="open" href="theseus/python-pathspec.html">Open page &rarr;</a>
+  <span class="verdict">Here: 363 commits over 2013-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/pyyaml.html">pyyaml</a></span>
+  <a class="open" href="theseus/pyyaml.html">Open page &rarr;</a>
+  <span class="verdict">Here: 225 commits over 2006-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/referencing.html">referencing</a></span>
+  <a class="open" href="theseus/referencing.html">Open page &rarr;</a>
+  <span class="verdict">Here: 255 commits over 2022-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/requests.html">requests</a></span>
+  <a class="open" href="theseus/requests.html">Open page &rarr;</a>
+  <span class="verdict">Here: 2,681 commits over 2011-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/rich.html">rich</a></span>
+  <a class="open" href="theseus/rich.html">Open page &rarr;</a>
+  <span class="verdict">Here: 2,271 commits over 2019-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/s3transfer.html">s3transfer</a></span>
+  <a class="open" href="theseus/s3transfer.html">Open page &rarr;</a>
+  <span class="verdict">Here: 370 commits over 2016-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/six.html">six</a></span>
+  <a class="open" href="theseus/six.html">Open page &rarr;</a>
+  <span class="verdict">Here: 253 commits over 2010-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/starlette.html">starlette</a></span>
+  <a class="open" href="theseus/starlette.html">Open page &rarr;</a>
+  <span class="verdict">Here: 1,074 commits over 2018-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/typing-inspection.html">typing-inspection</a></span>
+  <a class="open" href="theseus/typing-inspection.html">Open page &rarr;</a>
+  <span class="verdict">Here: 33 commits over 2025-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/typing_extensions.html">typing_extensions</a></span>
+  <a class="open" href="theseus/typing_extensions.html">Open page &rarr;</a>
+  <span class="verdict">Here: 306 commits over 2017-2026; not in the main test.</span>
+</li>
+<li>
+  <span class="name"><a href="theseus/uvicorn.html">uvicorn</a></span>
+  <a class="open" href="theseus/uvicorn.html">Open page &rarr;</a>
+  <span class="verdict">Here: 993 commits over 2017-2026; not in the main test.</span>
+</li>
+</ul>
+</details>
 <footer>
 <p>Each page includes source code from the repo it surveys, so any unit can be opened. That code
 belongs to its authors and stays under its own licence, linked beside each survey.</p>
 <p>technosig itself is not open source.</p>
 </footer>
 </main>
+<p class="ts-dates" style="max-width:760px;margin:32px auto 24px;padding:0 16px;color:inherit;opacity:.6;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center"><span style="white-space:nowrap">First published <time datetime="2026-11-20">2026-11-20</time></span> &middot; <span style="white-space:nowrap">Last updated <time datetime="2026-12-12">2026-12-12</time></span></p>
 </body>
 </html>

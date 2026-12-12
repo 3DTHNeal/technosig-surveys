@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>life on encode/httpx &middot; technosig</title>
-<meta name="description" content="At the tip, httpx&#x27;s call graph has 219 functions, and the 90th percentile of the probe&#x27;s reach is 0.484, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts. Over the window, from the graph at the snapshot, blast radius against the breadth of later change gave +0.053 [−0.158, +0.262] here, against touches −0.017 [−0.159, +0.126] and against fixes −0.130 [−0.214, −0.029]; the pair odds were 0.97 and the change-seeded odds 1.10. One repo&#x27;s figure is not a test: the tests pool the nine repos, and they did not hold.">
+<meta name="description" content="At the tip, httpx&#x27;s call graph has 219 functions, and the 90th percentile of the probe&#x27;s reach is 0.484, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts. Over the window, from the graph at the snapshot, blast radius against the breadth of later change gave +0.092 [−0.123, +0.309] here, against touches +0.004 [−0.140, +0.141] and against fixes −0.096 [−0.184, +0.004]; the pair odds were 1.05 and the change-seeded odds 0.96. One repo&#x27;s figure is not a test: the tests pool the nine repos, and they did not hold.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -185,7 +185,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <main>
 <article class="prose">
 <h1>life on encode/httpx</h1>
-<p>At the <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a>, httpx's call graph has 219 functions, and the 90th percentile of the probe's reach is 0.484, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts. Over the window, from the graph at the snapshot, blast radius against the breadth of later change gave +0.053 [−0.158, +0.262] here, against touches −0.017 [−0.159, +0.126] and against fixes −0.130 [−0.214, −0.029]; the pair odds were 0.97 and the change-seeded odds 1.10. One repo's figure is not a test: the tests pool the nine repos, and they did not hold.</p>
+<p>At the <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a>, httpx's call graph has 219 functions, and the 90th percentile of the probe's reach is 0.484, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts. Over the window, from the graph at the snapshot, blast radius against the breadth of later change gave +0.092 [−0.123, +0.309] here, against touches +0.004 [−0.140, +0.141] and against fixes −0.096 [−0.184, +0.004]; the pair odds were 1.05 and the change-seeded odds 0.96. One repo's figure is not a test: the tests pool the nine repos, and they did not hold.</p>
 <p>Read in <a href="https://github.com/encode/httpx">encode/httpx</a> from <a href="https://github.com/encode/httpx/commit/5098f47444160991a7152784c73cb984805c7dd9"><code>5098f47</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/encode/httpx/commit/e347fb5e93b91f7cf63a575f595f33db8d90fe20"><code>e347fb5</code></a>, its last before 2026-12-01.</p>
 <p><strong>What you&#x27;re looking at.</strong> The life <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks how far a change could spread along a repo's calls. Here: does a function's reach along its calls predict how widely later change spreads from it? This page describes what it found in one repo, httpx; one repo can't test it. Its prediction was written down first and tested on 9 of the site's repos, seven of them read by this lens before, and it did not hold: reach was not shown to predict later change, and the probe spread through almost the whole call graph in 8 of the 9. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="what-it-lists-here">What it lists here</h2>
@@ -213,14 +213,14 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <tr><td>Functions</td><td>215</td></tr>
 <tr><td>Commits (sweeps)</td><td>144 (1)</td></tr>
 <tr><td>Touched</td><td>97</td></tr>
-<tr><td>Fixed</td><td>20</td></tr>
+<tr><td>Fixed</td><td>14</td></tr>
 <tr><td>Reach p90</td><td>0.428</td></tr>
 <tr><td>Floods</td><td>yes</td></tr>
-<tr><td>H1 breadth</td><td>+0.053 [−0.158, +0.262]</td></tr>
-<tr><td>H2 touches</td><td>−0.017 [−0.159, +0.126]</td></tr>
-<tr><td>H3 fixes</td><td>−0.130 [−0.214, −0.029]</td></tr>
-<tr><td>H4 odds</td><td>0.97</td></tr>
-<tr><td>H5 odds</td><td>1.10</td></tr>
+<tr><td>H1 breadth</td><td>+0.092 [−0.123, +0.309]</td></tr>
+<tr><td>H2 touches</td><td>+0.004 [−0.140, +0.141]</td></tr>
+<tr><td>H3 fixes</td><td>−0.096 [−0.184, +0.004]</td></tr>
+<tr><td>H4 odds</td><td>1.05</td></tr>
+<tr><td>H5 odds</td><td>0.96</td></tr>
 </tbody>
 </table></div>
 <h3 id="the-survey-list-per-repo">The survey list, per repo</h3>
@@ -238,7 +238,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 </table></div>
 <h2 id="how-to-read-it">How to read it</h2>
 <p>A Life-like probe run along the repo&#x27;s calls. A function&#x27;s <em>reach</em> is the share of the call graph a probe started there ever lights; a graph <em>floods</em> when its 90th percentile of reach is above 0.25. The history columns test whether reach predicts later change (H1 to H5). The list gives the functions with the most reach beyond what their degree predicts; <em>Tied</em> counts how many share the top figure, and where that is more than ten, the ones shown are cut from the tie by name. The history table's figures are from the graph at the snapshot and the <a class="term" href="../notes/glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">survey</a> list's from the graph at the tip, so the two can differ in functions and in whether the graph floods. Nothing here shows the list marks complexity that could be reduced.</p>
-<p>Across nine repos with the history to test, blast radius predicted nothing about later change (+0.004 [−0.048, +0.054]), and the probe flooded 19 of 24 graphs at the tips, where the top of the list marks where a flood starts. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<p>Across nine repos with the history to test, blast radius predicted nothing about later change (−0.007 [−0.057, +0.043]), and the probe flooded 19 of 24 graphs at the tips, where the top of the list marks where a flood starts. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
 <h2 id="httpx-through-the-other-lenses">httpx through the other lenses</h2>
 <p><a href="../httpx.html">watchmaker</a>, <a href="../fence/httpx.html">fence</a>, <a href="../sandpile/httpx.html">sandpile</a>, <a href="../kinnebrook/httpx.html">kinnebrook</a>, <a href="../theseus/httpx.html">theseus</a>.</p>
 </article>
@@ -247,6 +247,6 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "life on encode/httpx", "summary": "At the tip, httpx's call graph has 219 functions, and the 90th percentile of the probe's reach is 0.484, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts. Over the window, from the graph at the snapshot, blast radius against the breadth of later change gave +0.053 [\u22120.158, +0.262] here, against touches \u22120.017 [\u22120.159, +0.126] and against fixes \u22120.130 [\u22120.214, \u22120.029]; the pair odds were 0.97 and the change-seeded odds 1.10. One repo's figure is not a test: the tests pool the nine repos, and they did not hold."}</script>
+<script id="note" type="application/json">{"title": "life on encode/httpx", "summary": "At the tip, httpx's call graph has 219 functions, and the 90th percentile of the probe's reach is 0.484, so the probe floods it: a function on the list below whose reach meets that level marks where a flood starts, not complexity to reduce. One function holds the top figure beyond what degree predicts. Over the window, from the graph at the snapshot, blast radius against the breadth of later change gave +0.092 [\u22120.123, +0.309] here, against touches +0.004 [\u22120.140, +0.141] and against fixes \u22120.096 [\u22120.184, +0.004]; the pair odds were 1.05 and the change-seeded odds 0.96. One repo's figure is not a test: the tests pool the nine repos, and they did not hold."}</script>
 </body>
 </html>

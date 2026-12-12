@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kinnebrook on boto/s3transfer &middot; technosig</title>
-<meta name="description" content="s3transfer has 422 commits that change Python, 134 author visits and 19 authors, and 92 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.378 vs 0.340, p = 0.204; one repo&#x27;s p is not a test, which pools the twenty. 1 author has the ten gaps needed to compare halves, and keeps the sign of their offset; listed, the steadiest by offset against its error, at most three: A1 −0.140 (53). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.124 (12).">
+<meta name="description" content="s3transfer has 422 commits that change Python, 128 author visits and 18 authors, and 88 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.339 vs 0.313, p = 0.299; one repo&#x27;s p is not a test, which pools the twenty. 1 author has the ten gaps needed to compare halves, and keeps the sign of their offset; listed, the steadiest by offset against its error, at most three: A1 −0.147 (53). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.128 (12).">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -185,7 +185,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <main>
 <article class="prose">
 <h1>kinnebrook on boto/s3transfer</h1>
-<p>s3transfer has 422 commits that change Python, 134 author visits and 19 authors, and 92 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.378 vs 0.340, p = 0.204; one repo&#x27;s p is not a test, which pools the twenty. 1 author has the ten gaps needed to compare halves, and keeps the sign of their offset; listed, the steadiest by offset against its error, at most three: A1 −0.140 (53). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.124 (12).</p>
+<p>s3transfer has 422 commits that change Python, 128 author visits and 18 authors, and 88 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.339 vs 0.313, p = 0.299; one repo&#x27;s p is not a test, which pools the twenty. 1 author has the ten gaps needed to compare halves, and keeps the sign of their offset; listed, the steadiest by offset against its error, at most three: A1 −0.147 (53). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.128 (12).</p>
 <p>Read in <a href="https://github.com/boto/s3transfer">boto/s3transfer</a> over its whole history to <a href="https://github.com/boto/s3transfer/commit/f6d040a3df06bd06819f8bb74666b5b8358ecbfe"><code>f6d040a</code></a>, its last commit before 2026-12-01.</p>
 <p><strong>What you&#x27;re looking at.</strong> The kinnebrook <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks whether each author has a steady way of adding code, growing the functions a file already has or writing new ones beside them. Here: do authors differ in this more than shuffling who wrote what gives? This page describes what it found in one repo, s3transfer; one repo can't test it. Its prediction was written down first and tested on the 20 of the site's repos it had not read before, and none of its four predictions held there: those repos have too few authors with enough work to see a habit. Across all 31, including repos it had read before, its first test does pass, which describes them but tests nothing. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="the-figures">The figures</h2>
@@ -195,19 +195,19 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <tbody>
 <tr><td>Set</td><td>test</td></tr>
 <tr><td>Commits</td><td>422</td></tr>
-<tr><td>Visits</td><td>134</td></tr>
-<tr><td>Authors</td><td>19</td></tr>
-<tr><td>Shared</td><td>92</td></tr>
-<tr><td>K1: share against shuffled, p</td><td>0.378 vs 0.340, p = 0.204</td></tr>
+<tr><td>Visits</td><td>128</td></tr>
+<tr><td>Authors</td><td>18</td></tr>
+<tr><td>Shared</td><td>88</td></tr>
+<tr><td>K1: share against shuffled, p</td><td>0.339 vs 0.313, p = 0.299</td></tr>
 <tr><td>10+ gaps</td><td>1</td></tr>
 <tr><td>Steady</td><td>1</td></tr>
-<tr><td>Listed: grow offset (gaps)</td><td>A1 −0.140 (53)</td></tr>
-<tr><td>K4 (files)</td><td>−0.124 (12)</td></tr>
+<tr><td>Listed: grow offset (gaps)</td><td>A1 −0.147 (53)</td></tr>
+<tr><td>K4 (files)</td><td>−0.128 (12)</td></tr>
 </tbody>
 </table></div>
 <h2 id="how-to-read-it">How to read it</h2>
 <p>Whether each author has a steady lean, growing the functions a file has (a positive offset) or writing new ones beside them (negative). <em>Set</em> says whether the lens had read the repo before or held it for the test. <em>Visits</em> are an author&#x27;s touches of a file within seven days; <em>Shared</em> are visits in a file and year with another author. K1 sets authors&#x27; share of the spread against shuffled labels, and K4 is whether a function&#x27;s length follows its authors&#x27; leans. <em>Listed</em> are the authors whose two halves keep the sign of their offset, by rank only (A1 has the most touches), never by name: the largest measured offsets, mostly within their errors, not authors&#x27; habits.</p>
-<p>On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.248): these libraries have too few authors with enough work to see a habit. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<p>On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.301): these libraries have too few authors with enough work to see a habit. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
 <h2 id="s3transfer-through-the-other-lenses">s3transfer through the other lenses</h2>
 <p><a href="../s3transfer.html">watchmaker</a>, <a href="../fence/s3transfer.html">fence</a>, <a href="../demon/s3transfer.html">demon</a>, <a href="../sandpile/s3transfer.html">sandpile</a>, <a href="../life/s3transfer.html">life</a>, <a href="../theseus/s3transfer.html">theseus</a>.</p>
 </article>
@@ -216,6 +216,6 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "kinnebrook on boto/s3transfer", "summary": "s3transfer has 422 commits that change Python, 134 author visits and 19 authors, and 92 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors' share of the spread in how they grow code, against shuffled labels (K1): 0.378 vs 0.340, p = 0.204; one repo's p is not a test, which pools the twenty. 1 author has the ten gaps needed to compare halves, and keeps the sign of their offset; listed, the steadiest by offset against its error, at most three: A1 \u22120.140 (53). These are measured offsets, not shown to be habits. Within files, function length against its authors' leans (K4): \u22120.124 (12)."}</script>
+<script id="note" type="application/json">{"title": "kinnebrook on boto/s3transfer", "summary": "s3transfer has 422 commits that change Python, 128 author visits and 18 authors, and 88 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors' share of the spread in how they grow code, against shuffled labels (K1): 0.339 vs 0.313, p = 0.299; one repo's p is not a test, which pools the twenty. 1 author has the ten gaps needed to compare halves, and keeps the sign of their offset; listed, the steadiest by offset against its error, at most three: A1 \u22120.147 (53). These are measured offsets, not shown to be habits. Within files, function length against its authors' leans (K4): \u22120.128 (12)."}</script>
 </body>
 </html>

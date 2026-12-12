@@ -586,6 +586,7 @@ per-pair AUC   = Σ_c (pairs won in c) / Σ_c |P_c| × |N_c|</code></pre>
 <tr><td><strong>Pooled</strong></td><td class="num">772</td><td class="num">226</td><td class="num"><strong>+0.29 [+0.22, +0.36]</strong></td><td class="num"><strong>+0.04 [−0.03, +0.11]</strong></td><td class="num">+0.11 [+0.04, +0.17]</td><td class="num">+0.04 [−0.03, +0.11]</td><td class="num">+0.08 [+0.01, +0.14]</td></tr>
 </tbody>
 </table></div>
+<p>Rerun in December 2026 with a fix to how functions are followed through history, black&#x27;s fixed functions go from 105 to 102 and the pooled cyclomatic figure from +0.08 to +0.09; the pooled <code>share</code> figure stays +0.04, and no reading changes.</p>
 <p>Under the shape alphabet the pooled <code>share</code> figure is −0.01 [−0.08, +0.06]. With fixes by label, on rich and black only, it is +0.09 [+0.01, +0.18] under mixed, one of six pooled <code>share</code> figures and the only one to clear zero, with rare pairs at +0.11 and zlib at +0.15 on the same fixes. The top 5% by <code>dev</code>, 37 functions, had 6 fixed where size predicts 9.6, with size alone giving 5 to 15 95% of the time.</p>
 <p><strong>Reading.</strong> Size predicts fixes in every repo; <code>dev</code> adds nothing measurable beyond it under either alphabet, and per-unit zlib, which needs no grammar, does a little better. This is why every later test measures change rather than a snapshot.</p>
 <h3 id="discovery-between-commits-h4-then-r1-and-r6e">Discovery between commits (H4, then R1 and R6e)</h3>

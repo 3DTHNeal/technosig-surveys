@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sandpile on eliben/pycparser &middot; technosig</title>
-<meta name="description" content="Over the window, the functions sandpile follows in pycparser were touched 1,391 times, and 55 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.395: the shuffle finds no runs beyond what the season gives, so the list below may rank noise around the null. The file with the most follow-ups over the null is pycparser/c_parser.py +5.4 (254) (in brackets, its touches); the function with the most is CParser.p_decl_body +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.">
+<meta name="description" content="Over the window, the functions sandpile follows in pycparser were touched 432 times, and 22 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.040: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is pycparser/c_parser.py +6.0 (252) (in brackets, its touches); the function with the most is CParser.p_decl_body +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -185,7 +185,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <main>
 <article class="prose">
 <h1>sandpile on eliben/pycparser</h1>
-<p>Over the window, the functions sandpile follows in pycparser were touched 1,391 times, and 55 had enough touches to test. Against a shuffle that keeps the season, its <a class="term" href="../notes/glossary.html#p-value" title="The chance of a figure at least this large if only the null were at work; a block p is one from shuffling in blocks that keep the season.">block p</a> is 0.395: the shuffle finds no runs beyond what the season gives, so the list below may rank noise around the <a class="term" href="../notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a>. The file with the most follow-ups over the null is <code>pycparser/c_parser.py</code> +5.4 (254) (in brackets, its touches); the function with the most is <code>CParser.p_decl_body</code> +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
+<p>Over the window, the functions sandpile follows in pycparser were touched 432 times, and 22 had enough touches to test. Against a shuffle that keeps the season, its <a class="term" href="../notes/glossary.html#p-value" title="The chance of a figure at least this large if only the null were at work; a block p is one from shuffling in blocks that keep the season.">block p</a> is 0.040: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the <a class="term" href="../notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> is <code>pycparser/c_parser.py</code> +6.0 (252) (in brackets, its touches); the function with the most is <code>CParser.p_decl_body</code> +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author&#x27;s return). No function&#x27;s figure is tested on its own.</p>
 <p>Read in <a href="https://github.com/eliben/pycparser">eliben/pycparser</a> from <a href="https://github.com/eliben/pycparser/commit/f5ca0284e2c1c9ac2a5be45735735f2f287073cc"><code>f5ca028</code></a>, its last commit before 2022-12-01, to <a href="https://github.com/eliben/pycparser/commit/c1f7fe5a5902d8d1d23bb9151f50712e885fd50e"><code>c1f7fe5</code></a>, its last before 2026-12-01.</p>
 <p><strong>What you&#x27;re looking at.</strong> The sandpile <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks whether a change settles or sets off more. Here: do a function's runs of follow-up changes predict how often it is touched later, beyond <a class="term" href="../notes/glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">churn</a>? This page describes what it found in one repo, pycparser; one repo can't test it. Its prediction was written down first and tested on the 11 of the site's repos with 20 or more functions to test, and it did not hold: the runs were not shown to predict later touches beyond churn. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="what-it-lists-here">What it lists here</h2>
@@ -204,9 +204,9 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <div class="table"><table>
 <thead><tr><th>File</th><th class="num">Over the null</th><th class="num">Touches</th></tr></thead>
 <tbody>
-<tr><td><code>pycparser/c_parser.py</code></td><td class="num">+5.4</td><td class="num">254</td></tr>
+<tr><td><code>pycparser/c_parser.py</code></td><td class="num">+6.0</td><td class="num">252</td></tr>
+<tr><td><code>pycparser/c_lexer.py</code></td><td class="num">+4.6</td><td class="num">51</td></tr>
 <tr><td><code>pycparser/c_generator.py</code></td><td class="num">+3.5</td><td class="num">110</td></tr>
-<tr><td><code>pycparser/c_lexer.py</code></td><td class="num">+2.0</td><td class="num">1008</td></tr>
 </tbody>
 </table></div>
 <h2 id="the-figures">The figures</h2>
@@ -214,16 +214,16 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <div class="table"><table>
 <thead><tr><th></th><th>pycparser</th></tr></thead>
 <tbody>
-<tr><td>Touches</td><td>1,391</td></tr>
-<tr><td>Block p</td><td>0.395</td></tr>
-<tr><td>Tested</td><td>55</td></tr>
-<tr><td>Top file: over the null (touches)</td><td><code>pycparser/c_parser.py</code> +5.4 (254)</td></tr>
+<tr><td>Touches</td><td>432</td></tr>
+<tr><td>Block p</td><td>0.040</td></tr>
+<tr><td>Tested</td><td>22</td></tr>
+<tr><td>Top file: over the null (touches)</td><td><code>pycparser/c_parser.py</code> +6.0 (252)</td></tr>
 <tr><td>Top function: over the null (touches, follow-ups by one author)</td><td><code>CParser.p_decl_body</code> +2.6 (12, 9/9)</td></tr>
 </tbody>
 </table></div>
 <h2 id="how-to-read-it">How to read it</h2>
 <p>Whether a function&#x27;s changes came in runs: a <em>follow-up</em> is a touch of the same function within ten commits, and <em>over the null</em> is how many more follow-ups it had than when commits are shuffled within blocks of 50, which keeps the season. <em>Block p</em> says whether the repo&#x27;s runs exceed the season at all; only where it is small (0.05 or less) is the list more than the season, and no function&#x27;s figure is tested on its own. The list says where change came back, not that anything there needs cutting.</p>
-<p>Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.021 [−0.042, +0.084] beyond churn, so the test did not hold, while churn alone gave +0.164 [+0.102, +0.221]. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<p>Over the 11 repos with 20 or more functions to test, a function&#x27;s excess follow-ups predicted its later touches at +0.011 [−0.054, +0.065] beyond churn, so the test did not hold, while churn alone gave +0.139 [+0.075, +0.199]. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
 <h2 id="pycparser-through-the-other-lenses">pycparser through the other lenses</h2>
 <p><a href="../pycparser.html">watchmaker</a>, <a href="../fence/pycparser.html">fence</a>, <a href="../demon/pycparser.html">demon</a>, <a href="../life/pycparser.html">life</a>, <a href="../kinnebrook/pycparser.html">kinnebrook</a>, <a href="../theseus/pycparser.html">theseus</a>.</p>
 </article>
@@ -232,6 +232,6 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "sandpile on eliben/pycparser", "summary": "Over the window, the functions sandpile follows in pycparser were touched 1,391 times, and 55 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.395: the shuffle finds no runs beyond what the season gives, so the list below may rank noise around the null. The file with the most follow-ups over the null is pycparser/c_parser.py +5.4 (254) (in brackets, its touches); the function with the most is CParser.p_decl_body +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author's return). No function's figure is tested on its own."}</script>
+<script id="note" type="application/json">{"title": "sandpile on eliben/pycparser", "summary": "Over the window, the functions sandpile follows in pycparser were touched 432 times, and 22 had enough touches to test. Against a shuffle that keeps the season, its block p is 0.040: its changes come back in runs beyond what the season gives. The file with the most follow-ups over the null is pycparser/c_parser.py +6.0 (252) (in brackets, its touches); the function with the most is CParser.p_decl_body +2.6 (12, 9/9) (its touches, and of its follow-ups how many were one author's return). No function's figure is tested on its own."}</script>
 </body>
 </html>

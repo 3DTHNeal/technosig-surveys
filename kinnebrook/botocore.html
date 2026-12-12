@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>kinnebrook on boto/botocore &middot; technosig</title>
-<meta name="description" content="botocore has 5,047 commits that change Python, 867 author visits and 74 authors, and 662 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.498 vs 0.479, p = 0.216; one repo&#x27;s p is not a test, which pools the twenty. 17 authors have the ten gaps needed to compare halves, and 6 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A13 −0.207 (18), a release bot, not a person; A11 +0.186 (20); A10 +0.163 (14). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.010 (47).">
+<meta name="description" content="botocore has 5,047 commits that change Python, 848 author visits and 73 authors, and 640 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.483 vs 0.474, p = 0.355; one repo&#x27;s p is not a test, which pools the twenty. 15 authors have the ten gaps needed to compare halves, and 6 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A11 +0.185 (20); A10 +0.163 (14); A1 −0.040 (161). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.033 (47).">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -185,7 +185,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <main>
 <article class="prose">
 <h1>kinnebrook on boto/botocore</h1>
-<p>botocore has 5,047 commits that change Python, 867 author visits and 74 authors, and 662 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.498 vs 0.479, p = 0.216; one repo&#x27;s p is not a test, which pools the twenty. 17 authors have the ten gaps needed to compare halves, and 6 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A13 −0.207 (18), a release bot, not a person; A11 +0.186 (20); A10 +0.163 (14). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.010 (47).</p>
+<p>botocore has 5,047 commits that change Python, 848 author visits and 73 authors, and 640 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors&#x27; share of the spread in how they grow code, against shuffled labels (K1): 0.483 vs 0.474, p = 0.355; one repo&#x27;s p is not a test, which pools the twenty. 15 authors have the ten gaps needed to compare halves, and 6 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A11 +0.185 (20); A10 +0.163 (14); A1 −0.040 (161). These are measured offsets, not shown to be habits. Within files, function length against its authors&#x27; leans (K4): −0.033 (47).</p>
 <p>Read in <a href="https://github.com/boto/botocore">boto/botocore</a> over its whole history to <a href="https://github.com/boto/botocore/commit/68dc87f17df7e9645bd73eb81db04c4b956ec865"><code>68dc87f</code></a>, its last commit before 2026-12-01.</p>
 <p><strong>What you&#x27;re looking at.</strong> The kinnebrook <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> asks whether each author has a steady way of adding code, growing the functions a file already has or writing new ones beside them. Here: do authors differ in this more than shuffling who wrote what gives? This page describes what it found in one repo, botocore; one repo can't test it. Its prediction was written down first and tested on the 20 of the site's repos it had not read before, and none of its four predictions held there: those repos have too few authors with enough work to see a habit. Across all 31, including repos it had read before, its first test does pass, which describes them but tests nothing. <a href="../notes/lenses-on-the-site-repos.html">The scorecard</a> gives the evidence, and <a href="../notes/how-results-are-tested.html">how results are tested</a> explains the checks.</p>
 <h2 id="what-it-lists-here">What it lists here</h2>
@@ -193,8 +193,8 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <div class="table"><table>
 <thead><tr><th></th><th>Halves (authors)</th><th>Other files (cells)</th></tr></thead>
 <tbody>
-<tr><td>grow</td><td>-0.228 [-0.671, +0.339] (17 authors)</td><td>-0.412 [-0.711, -0.242] (59 cells, 11 authors)</td></tr>
-<tr><td>branch</td><td>+0.603 [+0.181, +0.843] (17 authors)</td><td>+0.186 [-0.214, +0.384] (59 cells, 11 authors)</td></tr>
+<tr><td>grow</td><td>-0.486 [-0.825, +0.077] (15 authors)</td><td>-0.424 [-0.692, -0.265] (59 cells, 11 authors)</td></tr>
+<tr><td>branch</td><td>+0.814 [+0.561, +0.910] (15 authors)</td><td>+0.172 [-0.246, +0.358] (59 cells, 11 authors)</td></tr>
 </tbody>
 </table></div>
 <h2 id="the-figures">The figures</h2>
@@ -204,19 +204,19 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <tbody>
 <tr><td>Set</td><td>test</td></tr>
 <tr><td>Commits</td><td>5,047</td></tr>
-<tr><td>Visits</td><td>867</td></tr>
-<tr><td>Authors</td><td>74</td></tr>
-<tr><td>Shared</td><td>662</td></tr>
-<tr><td>K1: share against shuffled, p</td><td>0.498 vs 0.479, p = 0.216</td></tr>
-<tr><td>10+ gaps</td><td>17</td></tr>
+<tr><td>Visits</td><td>848</td></tr>
+<tr><td>Authors</td><td>73</td></tr>
+<tr><td>Shared</td><td>640</td></tr>
+<tr><td>K1: share against shuffled, p</td><td>0.483 vs 0.474, p = 0.355</td></tr>
+<tr><td>10+ gaps</td><td>15</td></tr>
 <tr><td>Steady</td><td>6</td></tr>
-<tr><td>Listed: grow offset (gaps)</td><td>A13 −0.207 (18), a release bot, not a person; A11 +0.186 (20); A10 +0.163 (14)</td></tr>
-<tr><td>K4 (files)</td><td>−0.010 (47)</td></tr>
+<tr><td>Listed: grow offset (gaps)</td><td>A11 +0.185 (20); A10 +0.163 (14); A1 −0.040 (161)</td></tr>
+<tr><td>K4 (files)</td><td>−0.033 (47)</td></tr>
 </tbody>
 </table></div>
 <h2 id="how-to-read-it">How to read it</h2>
 <p>Whether each author has a steady lean, growing the functions a file has (a positive offset) or writing new ones beside them (negative). <em>Set</em> says whether the lens had read the repo before or held it for the test. <em>Visits</em> are an author&#x27;s touches of a file within seven days; <em>Shared</em> are visits in a file and year with another author. K1 sets authors&#x27; share of the spread against shuffled labels, and K4 is whether a function&#x27;s length follows its authors&#x27; leans. <em>Listed</em> are the authors whose two halves keep the sign of their offset, by rank only (A1 has the most touches), never by name: the largest measured offsets, mostly within their errors, not authors&#x27; habits.</p>
-<p>On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.248): these libraries have too few authors with enough work to see a habit. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
+<p>On the twenty repos the lens had not read, none of its four tests passed (K1 p = 0.301): these libraries have too few authors with enough work to see a habit. <a href="../notes/lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run and the caveats that apply to it.</p>
 <h2 id="botocore-through-the-other-lenses">botocore through the other lenses</h2>
 <p><a href="../botocore.html">watchmaker</a>, <a href="../fence/botocore.html">fence</a>, <a href="../demon/botocore.html">demon</a>, <a href="../sandpile/botocore.html">sandpile</a>, <a href="../life/botocore.html">life</a>, <a href="../theseus/botocore.html">theseus</a>.</p>
 </article>
@@ -225,6 +225,6 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "kinnebrook on boto/botocore", "summary": "botocore has 5,047 commits that change Python, 867 author visits and 74 authors, and 662 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors' share of the spread in how they grow code, against shuffled labels (K1): 0.498 vs 0.479, p = 0.216; one repo's p is not a test, which pools the twenty. 17 authors have the ten gaps needed to compare halves, and 6 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A13 \u22120.207 (18), a release bot, not a person; A11 +0.186 (20); A10 +0.163 (14). These are measured offsets, not shown to be habits. Within files, function length against its authors' leans (K4): \u22120.010 (47)."}</script>
+<script id="note" type="application/json">{"title": "kinnebrook on boto/botocore", "summary": "botocore has 5,047 commits that change Python, 848 author visits and 73 authors, and 640 of the visits share a file and year with another author; it was one of the twenty held for the test. Authors' share of the spread in how they grow code, against shuffled labels (K1): 0.483 vs 0.474, p = 0.355; one repo's p is not a test, which pools the twenty. 15 authors have the ten gaps needed to compare halves, and 6 of them keep the sign of their offset; listed, the steadiest by offset against its error, at most three: A11 +0.185 (20); A10 +0.163 (14); A1 \u22120.040 (161). These are measured offsets, not shown to be habits. Within files, function length against its authors' leans (K4): \u22120.033 (47)."}</script>
 </body>
 </html>

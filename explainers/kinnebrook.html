@@ -244,7 +244,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
     <div class="head">
       <div>
         <div class="kicker">technosig · the kinnebrook <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
-        <h1>Where many share files, committers have a personal equation, a small one</h1>
+        <h1>On eight repos where many share files, committers showed a small personal equation; it did not hold again on twenty libraries</h1>
         <p class="lede">In 1796 the Astronomer Royal dismissed his assistant, David Kinnebrook, whose times for stars crossing the telescope's wire ran later than his own. Bessel later found that every observer differs from the others by a steady amount: the observer is part of the instrument. Here the instrument makes code, and the observers are the authors who changed the same file in the same year.</p>
       </div>
       <div class="figs">
@@ -281,7 +281,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
     <div>
       <h2>From the transit to a repo</h2>
       <p>The measure is one habit, <strong>grow</strong>: of the code a visit adds to a file's functions, the share that grows functions the file already had. One author extends what is there, another writes a new function beside it. Each visit's grow is taken less the repo's mean for visits of its size and kind, a fix or not, and its <strong>gap</strong> is what is left less the other authors' mean in that file that year: Kinnebrook against Maskelyne, on the same star. An author's <strong>offset</strong> is the mean of their gaps.</p>
-      <p>A gauge study in manufacturing splits a measurement's spread three ways: between the parts, between the operators, and what is left when one operator measures the same part again. Here the parts are files in a year, the operators are authors, and every comparison is made on the same part.</p>
+      <p>A gauge study in manufacturing splits a measurement's spread three ways: between the parts, between the operators, and what is left when one operator measures the same part again. Here the parts are files in a year, the operators are authors, and every comparison is made on the same part. The story fits only so far: no star is timed twice in a repo, since two authors never make the same change, and grow depends on the job as much as on the hand.</p>
     </div>
     <div>
       <h3>K1: more of the spread lies between authors than shuffled names give</h3>
@@ -297,7 +297,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
   <div class="wrap two">
     <div>
       <h2>Four hypotheses, three designs</h2>
-      <p>Committed before each set of repos was read. The libraries could not show a lasting lean: one or two maintainers change most files there, and across seventeen libraries only 51 authors have the ten gaps the second test asks for. The eight were screened for files many maintainers share, from the commit log alone, before the lens read them.</p>
+      <p>Committed before each set of repos was read. The libraries could not show a lasting lean: one or two maintainers change most files there, and across seventeen libraries only 51 authors have the ten gaps the second test asks for. The eight were screened for files many maintainers share, from the commit log alone, before the lens read them. Later, on twenty of the site's own libraries, the first test had as many shared visits as it expected, 2,145, and failed, though an excess the size found on the eight is not ruled out, and the length test went the wrong way, −0.067 [−0.118, −0.011]. Only 37 authors there had enough work to compare halves, against 368 in the eight, too few to answer the second and third tests: a lasting habit of that size could still sit inside their <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">intervals</a>. The twenty cannot see one, and give no sign of one. The fix rule, which sorts visits before authors are compared, reads django's "Fixed #N" feature commits as fixes, so in django, one of the eight, that sorting does little.</p>
       <div class="scroll">
         <table>
           <thead><tr><th></th><th>Six libraries, explored</th><th>Eleven, held out</th><th>The eight, shared files</th><th>Without sympy</th></tr></thead>
@@ -309,7 +309,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
           </tbody>
         </table>
       </div>
-      <p class="kicker" style="margin-top:8px">Blue: the test passed as committed, its <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">95% interval</a> clear of zero or p below 0.05. K2 to K4 are rank correlations. The last column, in grey, was run after the result was read, so it is a check, not a test.</p>
+      <p class="kicker" style="margin-top:8px">Blue: the test passed as committed, its 95% interval clear of zero or p below 0.05. K2 to K4 are rank correlations. The last column, in grey, was run after the result was read, so it is a check, not a test.</p>
     </div>
     <div>
       <h2>Hands beat habits</h2>
@@ -330,7 +330,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
       <ol class="means">
         <li><strong>A personal equation exists where the design can see it.</strong> Where many maintainers share files, an author's lean toward growing in place or writing beside lasts from the first half of their work to the second.</li>
         <li><strong>It is small</strong>: about 3% more of the spread than chance, the same size as in the libraries. What changed is that enough authors were measured often enough to see that it lasts.</li>
-        <li><strong>It is not a way to find complexity to reduce.</strong> The lens stays open as a description of authors. <a href="../notes/theseus.html">Ten long-lived repos, year by year</a> follows its first test through time, to see whether authors grew more alike after 2023. They did not.</li>
+        <li><strong>It is not a way to find complexity to reduce.</strong> The lens stays open as a description of authors. <a href="../notes/theseus.html">Ten long-lived repos, year by year</a> follows its first test through time, to see whether authors grew more alike after 2023. On the ten, no such change was detected.</li>
       </ol>
     </div>
     <div>

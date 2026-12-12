@@ -139,6 +139,7 @@ code, .mono { font-family: var(--mono); }
 .readout { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); font-size: 13px; }
 .readout b { color: var(--ink); font: 700 13px var(--mono); font-variant-numeric: tabular-nums; }
 .lede { color: var(--ink-2); max-width: 72ch; margin-bottom: 14px; }
+.caveat { max-width: 72ch; margin: -6px 0 14px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .card + .card { margin-top: 14px; }
 .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px 0; font: 650 12px/1.3 var(--mono);
@@ -467,7 +468,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
     <div class="brand"><span class="mark" id="mark"></span><h1 class="wordmark" id="wordmark"><span hidden>technosig</span></h1></div>
     <div class="rail-group">Scan</div>
     <div class="rail-nav" id="nav-scan"></div>
-    <div class="rail-group">Findings</div>
+    <div class="rail-group">Candidates</div>
     <div class="rail-nav" id="nav-findings"></div>
     <div class="rail-foot" id="rail-foot"></div>
   </nav>
@@ -505,6 +506,12 @@ const LEDES = {
   giants: "Large units that compress well for their size: tables, parsers made of one repeated call, long runs of similar branches. A size- or branch-based tool would flag these; this survey clears them. Ranked by zlib, not by assembly: judged blind, compression's list was the better one.",
 };
 const STANDOUT = 0.02; // the top or bottom 2% of a unit's neighbours
+// Shown on the sky map and above each list: what the research found each to be, and no more. The shuffle
+// null was run on pyrite and requests, and tests only the upper tail, so it speaks for lone knots alone.
+const SKY_CAVEAT = "Where a star sits is a measurement, not a finding: on pyrite and requests, the units furthest above the horizon were no more extreme than shuffled copies of those repos produce. Read the map as places to start, not as findings.";
+const KNOTS_CAVEAT = "Judged blind on four repos, about one in five of this list's top units was worth a look, little better than a cheap count of token pairs no other unit has. The judge was an AI model, not a maintainer. On pyrite and requests, its top was no more extreme than shuffled copies of the repo produce. Read it as places to start, not as findings.";
+const GIANTS_CAVEAT = "This list is ranked by zlib because, judged blind on four repos, zlib's top units were large but simple 52 of 58 times, against 39 of 60 for the assembly measure's. The judge was an AI model, not a maintainer, and no shuffle test was run on this list. Read it as places to start, not as findings.";
+const SIGNALS_CAVEAT = "This is clone detection that ignores literal values: every string is one token and every number another, so copies that differ only in a string or a number count as repeats. Set beside pylint's duplicate-code check on four repos, a few were worth a refactor; no blind or shuffle test was run on this list.";
 const DISPOSITIONS = {
   essential: { label: "Essential", hint: "Real complexity that earns its place" },
   refactor: { label: "Refactor", hint: "Complexity or duplication to pay down" },
@@ -807,7 +814,7 @@ function renderNav() {
             },
             el("span", { class: "rail-icon", art: v.icon }),
             el("span", { class: "rail-label", text: v.label }),
-            count === null ? null : el("span", { class: "rail-count" + (key === "knots" && count ? " hot" : ""), text: num(count), title: key === "signals" ? "repeated pieces" : key === "logbook" ? "discoveries logged" : "in the top or bottom 2% of their size" }),
+            count === null ? null : el("span", { class: "rail-count" + (key === "knots" && count ? " hot" : ""), text: num(count), title: key === "signals" ? "repeated pieces" : key === "logbook" ? "discoveries logged" : "in the top or bottom 2% for their size" }),
           );
         }),
     );
@@ -859,8 +866,8 @@ function skyView() {
     "div",
     { class: "readout" },
     el("span", {}, el("b", { text: num(ranked) }), " units on the map"),
-    el("span", {}, el("b", { text: num(standouts("knots")) }), " stand out above"),
-    el("span", {}, el("b", { text: num(standouts("giants")) }), " below"),
+    el("span", {}, el("b", { text: num(standouts("knots")) }), ` in the top ${pct(STANDOUT)} for their size`),
+    el("span", {}, el("b", { text: num(standouts("giants")) }), ` in the bottom ${pct(STANDOUT)}`),
     el("span", {}, el("b", { text: num(lists.signals.length) }), " repeated pieces"),
     logEntries().length ? el("span", {}, el("b", { text: num(logEntries().length) }), " logged") : null,
   );
@@ -897,6 +904,7 @@ function skyView() {
       class: "lede",
       text: `Each star is a unit of ${data.min_tokens} tokens or more, placed left to right by size and up or down by how far its share of the repo's assembly sits from the units nearest it in size among its role and kind. The horizon is the usual cost for a size: above it costs more than size explains, below it costs less. Pick a star to see its code.`,
     }),
+    el("p", { class: "muted caveat", text: SKY_CAVEAT }),
     hiddenPart(),
     sky,
     folderCard(),
@@ -959,7 +967,7 @@ function folderCard() {
     "div",
     { class: "card" },
     el("div", { class: "card-head", text: "Where they cluster" }),
-    el(
+    scrollable(el(
       "table",
       { class: "fits", style: "margin-top: 8px" },
       el("thead", {}, el("tr", {}, ...["Folder", "Units", "Knots", "Signals", "Giants", ""].map((t) => el("th", { text: t })))),
@@ -979,9 +987,14 @@ function folderCard() {
           ),
         ),
       ),
-    ),
-    el("p", { class: "muted", style: "padding: 10px 16px 14px" }, `Knots and giants count units in the top or bottom ${pct(STANDOUT)} of their size; signals count repeated pieces with a copy in the folder. A number opens just those, in their list.`),
+    )),
+    el("p", { class: "muted", style: "padding: 10px 16px 14px" }, `Knots and giants count units in the top or bottom ${pct(STANDOUT)} for their size; signals count repeated pieces with a copy in the folder. A number opens just those, in their list.`),
   );
+}
+
+// A table wider than a phone scrolls inside its card, rather than the page scrolling sideways.
+function scrollable(table) {
+  return el("div", { class: "table-scroll" }, table);
 }
 
 function fitsCard() {
@@ -1010,12 +1023,12 @@ function fitsCard() {
     "div",
     { class: "card" },
     el("div", { class: "card-head", text: "How each measure grows with size" }),
-    el(
+    scrollable(el(
       "table",
       { class: "fits", style: "margin-top: 8px" },
       el("thead", {}, el("tr", {}, ...["Measure", "Exponent", "Size explains", "Units", "Set aside"].map((t) => el("th", { text: t })))),
       el("tbody", {}, ...rows),
-    ),
+    )),
     summary,
     ...warnings,
     ...bracket(),
@@ -1093,7 +1106,7 @@ function baselines() {
   if (!data.baselines || !data.baselines.length) return [];
   return [
     el("div", { class: "section-title", style: "padding: 4px 16px 0", text: "Against simpler measures" }),
-    el(
+    scrollable(el(
       "table",
       { class: "fits", style: "margin-top: 8px" },
       el("thead", {}, el("tr", {}, ...["Measures, size removed", "Spearman", "Units"].map((t) => el("th", { text: t })))),
@@ -1104,7 +1117,7 @@ function baselines() {
           el("tr", {}, el("td", { text: `${MEASURES[first]} ~ ${MEASURES[second]}` }), el("td", { class: "num", text: rho.toFixed(2) }), el("td", { class: "num", text: num(n) })),
         ),
       ),
-    ),
+    )),
     el("p", { class: "muted", style: "padding: 10px 16px 14px", text: "Rank correlation once size is removed from both: 1.00 ranks the units in the same order. A list drawn from a measure that ranks like zlib would add little to compression, and a share that ranks like the count of unshared token pairs would add little to counting them." }),
   ];
 }
@@ -1373,7 +1386,7 @@ function roleTag(u) {
 // Above a list opened from the folder table: which folder, and a way back to the whole list.
 function scopeBar(view) {
   if (!state.scope || state.scope.view !== view) return null;
-  const what = view === "signals" ? "with a copy" : `in the ${view === "knots" ? "top" : "bottom"} ${pct(STANDOUT)} of their size`;
+  const what = view === "signals" ? "with a copy" : `in the ${view === "knots" ? "top" : "bottom"} ${pct(STANDOUT)} for their size`;
   return el(
     "div",
     { class: "log-tools" },
@@ -1408,14 +1421,14 @@ function unitListView(view) {
   const readout = el(
     "div",
     { class: "readout" },
-    el("span", {}, el("b", { text: num(standouts(view)) }), ` in the ${view === "knots" ? "top" : "bottom"} ${pct(STANDOUT)} of their size`),
+    el("span", {}, el("b", { text: num(standouts(view)) }), ` in the ${view === "knots" ? "top" : "bottom"} ${pct(STANDOUT)} for their size`),
     view === "knots" && data.null
       ? el("span", { title: `against ${data.null.rounds} ${data.null.shuffle}-shuffled copies of the repo` }, el("b", { text: num(lists.knots.filter((u) => units[u][F.q] !== null && units[u][F.q] <= data.null.level).length) }), ` at a ${pct(data.null.level)} false-discovery rate`)
       : null,
   );
-  const parts = [header(view, readout), el("p", { class: "lede", text: LEDES[view] }), hiddenPart()];
+  const parts = [header(view, readout), el("p", { class: "lede", text: LEDES[view] }), el("p", { class: "muted caveat", text: view === "knots" ? KNOTS_CAVEAT : GIANTS_CAVEAT }), hiddenPart()];
   if (!lists[view].length) {
-    parts.push(empty(hiddenNote() ? HIDDEN_EMPTY : view === "knots" ? "Nothing here stands out from the units its size." : "No large unit is unusually cheap to build."));
+    parts.push(empty(hiddenNote() ? HIDDEN_EMPTY : view === "knots" ? "No unit sits far above the units its size." : "No large unit is unusually cheap to build."));
     return parts;
   }
   return [...parts, ...listParts(view)];
@@ -1454,6 +1467,7 @@ function signalView() {
   const parts = [
     header("signals", el("div", { class: "readout" }, el("span", {}, el("b", { text: num(lists.signals.length) }), " repeated pieces"))),
     el("p", { class: "lede", text: LEDES.signals }),
+    el("p", { class: "muted caveat", text: SIGNALS_CAVEAT }),
   ];
   const signatures = data.signals.filter((s) => s.signature).length;
   if (signatures) parts.push(el("p", { class: "muted", style: "margin-top: -6px", text: `${num(signatures)} more lie wholly within def lines, such as the parameters of __exit__: the language asks for those, so they are left out.` }));

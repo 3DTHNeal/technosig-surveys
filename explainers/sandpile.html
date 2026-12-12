@@ -216,7 +216,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
   <div class="wrap">
     <div class="kicker">technosig · the sandpile <a class="term" href="../notes/glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a></div>
     <h1>Change comes in runs, mostly by season, and the runs predict nothing reliable</h1>
-    <p class="lede">Drop grains on a sandpile one at a time: most do nothing, and a few set off an avalanche. In a library's history a commit is a grain, and a function touched again within ten commits has toppled. Touches do come in runs. But most of that is a function's busy season, and how often it was touched says nearly everything its runs do.</p>
+    <p class="lede">Drop grains on a sandpile one at a time: most do nothing, and a few set off an avalanche. In a library's history a commit is a grain, and a function touched again within ten commits has toppled. Touches do come in runs. But most of that is a function's busy season, and how often it was touched says nearly everything its runs do. The page borrows the pile's picture, not its claim: in code nothing topples onto neighbours and no avalanche sizes were fitted, so self-organised criticality was never tested.</p>
     <div class="hero">
       <div class="fig table" id="pile"><canvas aria-label="A live Bak-Tang-Wiesenfeld sandpile seen from above: grains fall at the centre, cells coloured from dark umber with no grain to pale sand with three, toppling cells flashing turquoise"></canvas></div>
       <div class="side">
@@ -226,7 +226,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
         </div>
         <div>
           <div class="fig hist" id="hist" role="img" aria-label="How many avalanches of each size the pile has had, on log scales"></div>
-          <p class="small" style="margin-top:8px">Avalanches by size, on log scales. A straight-ish line, many small and a few huge with no typical size, is the mark of what Bak called self-organised criticality.</p>
+          <p class="small" style="margin-top:8px">Avalanches by size, on log scales. A straight-ish line, many small and a few huge with no typical size, is the mark of what Bak called self-organised criticality. This plot is the idea, drawn from the toy pile on this page, not a result: code's runs were never fitted to it, and the longest run is 10 touches on six libraries and 9 on the site's own.</p>
         </div>
         <div class="row"><button id="pour" type="button" aria-pressed="false">Pour faster</button><button id="pause" type="button">Pause</button></div>
       </div>
@@ -279,6 +279,8 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
       <h2>And the runs predict nothing reliable that churn doesn't</h2>
       <p>The followed commits were cut in half. A function's excess is its first-half follow-ups less what the block null gives it. With first-half touches and its size held fixed, excess predicts neither touches nor fixing touches in the second half. <a class="term" href="../notes/glossary.html#churn" title="How often code changes: the number of commits that touch a file or function.">Churn</a> alone, how often a function was touched, carries over.</p>
       <div class="fig chart short" id="forest" role="img" aria-label="Partial correlations with 95% intervals: excess against later touches and fixes, both crossing zero, and churn against later touches, well above it"></div>
+      <h3 style="margin-top:20px">Again, on more repos</h3>
+      <p>The same test, unchanged, on ten large repos in three four-year <a class="term" href="../notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">eras</a>: excess predicts later touches at +0.015 [−0.007, +0.039], +0.022 [+0.004, +0.043] and −0.045 [−0.068, −0.023], one pass and one reversal, while churn alone gives +0.20, +0.22 and +0.17. On the site's own libraries, with the prediction committed first, it is +0.011 [−0.054, +0.065], and churn alone +0.139 [+0.075, +0.199], or +0.129 [+0.006, +0.252] with repos rather than functions as the sample. It did not hold again.</p>
     </div>
   </div>
 </section>
@@ -295,7 +297,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
     </div>
     <div>
       <h2>How it was tested</h2>
-      <p>Six libraries, snapshots near 2022-01-01 to tips in late 2026: requests <code>17e6e27</code>, flask <code>660994e</code>, click <code>051d57c</code>, attrs <code>c162c78</code>, rich <code>aa4546a</code>, black <code>4f5268a</code>. Both hypotheses were written into the script before the history was read, though not committed first, and all six had been read by earlier experiments, so this is exploratory. Correlations are <a class="term" href="../notes/glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">partial Spearman</a>, functions resampled within library, pooled by function count; fixes are read from commit subjects, in the four libraries with at least five fixed functions.</p>
+      <p>Six libraries, snapshots near 2022-01-01 to tips in late 2026: requests <code>17e6e27</code>, flask <code>660994e</code>, click <code>051d57c</code>, attrs <code>c162c78</code>, rich <code>aa4546a</code>, black <code>4f5268a</code>. Both hypotheses were written into the script before the history was read, though not committed first, and all six had been read by earlier experiments, so this is exploratory. Correlations are <a class="term" href="../notes/glossary.html#size-taken-out" title="A figure computed after removing what size alone explains, by partial Spearman correlation or by working on the residuals of a fit to size.">partial Spearman</a>, functions resampled within library, pooled by function count; fixes are read from commit subjects, in the four libraries with at least five fixed functions. These figures, and those on the ten large repos, predate a December 2026 fix to how functions are followed through history, which stops following a function once a commit replaces all of its lines, and were not rerun with it; only the run on the site's own libraries was.</p>
     </div>
   </div>
 </section>

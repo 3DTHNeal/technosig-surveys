@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kinnebrook: do committers have a personal equation? &middot; technosig</title>
-<meta name="description" content="A gauge study of the people who write a repo&#x27;s code asks whether an author has a steady way of adding it, growing the functions a file already has or writing new ones beside them, and in libraries with one or two maintainers the difference did not last. Where many maintainers share files, all four hypotheses, committed before the repos were read, pass, but the habit is small: a function&#x27;s length follows how many people wrote it far more than whose habits they had.">
+<meta name="description" content="A gauge study of the people who write a repo&#x27;s code asks whether an author has a steady way of adding it, growing the functions a file already has or writing new ones beside them. On eight repos chosen because many maintainers share files, all four hypotheses, committed before the repos were read, pass, but the habit is small, two of the four rest on sympy, and a function&#x27;s length follows how many people wrote it far more than whose habits they had; in libraries with one or two maintainers too few authors had enough work to tell whether it lasts, and on twenty of the site&#x27;s libraries the primary test failed with as much data as it expected.">
 <style>
 :root { color-scheme: dark; --bg: #0b0f0c; --panel: #111812; --line: #1f2b21; --text: #cfe3d0;
   --dim: #7f9982; --glow: #7dff8a; }
@@ -185,7 +185,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <main>
 <article class="prose">
 <h1>Kinnebrook: do committers have a personal equation?</h1>
-<p>A gauge study of the people who write a repo&#x27;s code asks whether an author has a steady way of adding it, growing the functions a file already has or writing new ones beside them, and in libraries with one or two maintainers the difference did not last. Where many maintainers share files, all four hypotheses, committed before the repos were read, pass, but the habit is small: a function&#x27;s length follows how many people wrote it far more than whose habits they had.</p>
+<p>A gauge study of the people who write a repo&#x27;s code asks whether an author has a steady way of adding it, growing the functions a file already has or writing new ones beside them. On eight repos chosen because many maintainers share files, all four hypotheses, committed before the repos were read, pass, but the habit is small, two of the four rest on sympy, and a function&#x27;s length follows how many people wrote it far more than whose habits they had; in libraries with one or two maintainers too few authors had enough work to tell whether it lasts, and on twenty of the site&#x27;s libraries the primary test failed with as much data as it expected.</p>
 <p class="deeper"><span>Every rule, constant and seed, to rebuild it:</span> <a href="kinnebrook-in-depth.html">The kinnebrook lens in depth</a></p>
 <p><a href="../explainers/kinnebrook.html">An illustrated explainer</a> puts the authors of one file in one year in a transit eyepiece, and every author&#x27;s first half beside their second, with a button that shuffles who is who.</p>
 <h2 id="the-lens">The lens</h2>
@@ -194,6 +194,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <ul>
 <li><strong>grow</strong>: of the code a commit adds to a file&#x27;s functions, the share that grows functions the file already had. One author extends what is there, another writes a new function beside it. A line changed in place is not growth.</li>
 </ul>
+<p>The story fits only so far. No star is timed twice in a repo: two authors never make the same change, so there is no true value to read early or late against, and grow depends on the job as much as on the hand.</p>
 <p>Grow is a habit that leaves something behind. An author who grows functions in place makes long ones, and one who adds beside them makes many small ones.</p>
 <p>Authors are compared only with others who changed the same file in the same year, and the <a class="term" href="glossary.html#unit" title="What the watchmaker scores: one function or method, or the code of a file outside its functions.">unit</a> is a visit: an author's changes to one file within a week, so a pull request's review fixes count once. Each visit's grow is taken less the repo's mean for visits of its size and kind (a fix or not), and its <em>gap</em> is what is left less the other authors&#x27; mean in that file that year. An author&#x27;s <em>offset</em> is the mean of their gaps: Kinnebrook against Maskelyne, on the same star. Authors are numbered, never named. The story's point is that a steady difference is not an error, and a <a class="term" href="glossary.html#lens" title="A thought experiment turned into one question asked of every repo, such as Maxwell&#x27;s demon asking whether functions sit in the right files.">lens</a> that graded people would repeat Maskelyne's mistake.</p>
 <h2 id="the-four-hypotheses">The four hypotheses</h2>
@@ -207,19 +208,20 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 </tbody>
 </table></div>
 <p>K1 alone could be a division of work: one author takes a file's features this year, another its fixes. K2 and K3 tell a method from that. An offset that does not last, or does not show in an author's other files, was the year's work and not the worker. The <a class="term" href="glossary.html#cheap-measures" title="The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.">cheap rival</a> for K4 is the number of hands: a function many people grew is long, whoever they were.</p>
-<h2 id="libraries-a-small-difference-that-does-not-last">Libraries: a small difference that does not last</h2>
+<h2 id="libraries-a-small-difference-and-too-few-authors-to-see-whether-it-lasts">Libraries: a small difference, and too few authors to see whether it lasts</h2>
 <p>The hypotheses were written down while the lens was explored on six libraries (requests, flask, click, attrs, rich and black), then committed before eleven more were read: werkzeug, jinja, httpx, starlette, marshmallow, uvicorn, structlog, packaging, pip-tools, cattrs and responses.</p>
 <div class="table"><table>
 <thead><tr><th></th><th>The six, explored</th><th>The eleven, held out</th><th></th></tr></thead>
 <tbody>
 <tr><td>K1</td><td>0.654 against 0.635 shuffled, p = 0.12</td><td>0.631 against 0.603, p = 0.034</td><td><strong>Passes</strong>, on the eleven</td></tr>
-<tr><td>K2</td><td>−0.169 [−0.600, +0.335], 24 authors</td><td>−0.086 [−0.487, +0.336], 27 authors</td><td><strong>Fails</strong></td></tr>
-<tr><td>K3</td><td>−0.173 [−0.442, +0.146], 74 cells</td><td>+0.066 [−0.231, +0.276], 107 cells</td><td><strong>Fails</strong></td></tr>
+<tr><td>K2</td><td>−0.169 [−0.600, +0.335], 24 authors</td><td>−0.086 [−0.487, +0.336], 27 authors</td><td><strong>Too little data</strong></td></tr>
+<tr><td>K3</td><td>−0.173 [−0.442, +0.146], 74 cells</td><td>+0.066 [−0.231, +0.276], 107 cells</td><td><strong>Too little data</strong></td></tr>
 <tr><td>K4</td><td>+0.053 [−0.003, +0.108]</td><td>−0.006 [−0.075, +0.050]</td><td><strong>Fails</strong></td></tr>
 </tbody>
 </table></div>
 <ul>
 <li><strong>K1 passes pooled and in no repo alone.</strong> The excess is about 3% of the spread inside a file and year.</li>
+<li><strong>K2 and K3 had too few authors to answer.</strong> K2 had 24 and 27 authors with ten gaps, and its intervals are wide enough to hold the eight&#x27;s +0.267, below: the libraries could not see a lasting habit, which is not the same as there being none. K4, over 2,224 functions on the eleven, failed.</li>
 <li><strong>The widest gaps are tasks, not habits.</strong> Adding a decorator, as in click&#x27;s &quot;add pass_meta_key decorator&quot;, puts every line in a new function, and a fix, as in click&#x27;s &quot;Fix reconciliation of envvar with default, flag_value and type&quot;, puts every line in place. The authors whose offsets look strongest are those whose few visits happened to be of one kind.</li>
 <li><strong>These libraries are the wrong design for a gauge study</strong>, which needs several operators measuring the same parts more than once. Here one or two maintainers change most files and many contributors come once: across the seventeen libraries, only 51 authors have the ten gaps K2 asks for.</li>
 </ul>
@@ -258,15 +260,15 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <ol>
 <li><strong>Committers have a personal equation, a small one, where the design can see it.</strong> The libraries could not show one because they had no crossed design. Where many maintainers share files, an author&#x27;s lean toward growing in place or adding beside lasts from the first half of their work to the second.</li>
 <li><strong>Method or role, the gauge cannot say.</strong> A maintainer who mostly fixes and extends and a contributor who mostly adds features would both show a lasting offset. Either is a property of the person rather than of the part.</li>
-<li><strong>It is not a way to find complexity to reduce.</strong> For a function&#x27;s length, the number of people who wrote it counts for eighteen times as much as their habits. The lens stays open as a description of authors. <a href="theseus.html">Ten repos year by year</a> follows its K1 through time, to see whether authors grew more alike after 2023. They did not.</li>
+<li><strong>It is not a way to find complexity to reduce.</strong> For a function&#x27;s length, the number of people who wrote it counts for eighteen times as much as their habits. The lens stays open as a description of authors. <a href="theseus.html">Ten repos year by year</a> follows its K1 through time, to see whether authors grew more alike after 2023. On the ten, no such change was detected.</li>
 </ol>
 <h2 id="on-the-site-s-31-repos">On the site&#x27;s 31 repos</h2>
-<p>The four hypotheses were run again on the 31 public libraries the site <a class="term" href="glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">surveys</a>, with twenty that this lens had not read as the test, and predictions committed first. None passed on the twenty: authors' share of the spread was 0.500 against 0.493 shuffled, p = 0.301 (rerun with the AWS SDK's automation account counted as a bot). This is the libraries' finding again. Those twenty give 37 authors with enough work to compare, against 368 in the eight repos above, so a habit of that size could hide inside their intervals. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
+<p>The four hypotheses were run again on the 31 public libraries the site <a class="term" href="glossary.html#survey" title="One lens&#x27;s reading of one repo at one commit: what it found there, the list it makes, and its figures.">surveys</a>, with twenty that this lens had not read as the test, and predictions committed first. None passed on the twenty, and two of them could not be answered there. The primary test, K1, had the data it expected, 2,145 shared visits against the 1,500 to 4,000 written down first, and failed: authors' share of the spread was 0.500 against 0.493 shuffled, p = 0.301 (rerun with the AWS SDK's automation account counted as a bot), though an excess the size found on the eight, +0.029, is not ruled out. K4 went the wrong way, below 0 at −0.067 [−0.118, −0.011], resting on filelock. This is the libraries' finding again. Those twenty give only 37 authors with enough work to compare halves, against 368 in the eight repos above, too few to answer K2 and K3: a lasting habit of that size could still sit inside their intervals. These repos cannot see one, and give no sign of one. <a href="lenses-on-the-site-repos.html">Eight lenses on the site&#x27;s repos</a> gives the whole run.</p>
 <h2 id="how-it-was-tested">How it was tested</h2>
 <ul>
 <li><strong>Committed before reading.</strong> The hypotheses were fixed on the six explored libraries, then committed before the eleven were read, and again before the eight.</li>
 <li><strong>One correction came before either test.</strong> The first run counted every line a commit added inside an existing function as growth, so a formatter&#x27;s edits read as growth; it also read vendored folders as code. Reading the widest gaps found both, and the measure was corrected before the hypotheses were committed.</li>
-<li><strong>What it can&#x27;t tell apart</strong> is a method from a kind of task. Holding fixes apart by their commit subject narrows it, but many fixes and features don&#x27;t say which they are.</li>
+<li><strong>What it can&#x27;t tell apart</strong> is a method from a kind of task. Holding fixes apart by their commit subject narrows it, but many fixes and features don&#x27;t say which they are. In django, one of the eight, the rule reads the feature commits as fixes too, since django closes every ticket with &quot;Fixed #N --&quot;, so there the split does little. Its effect was not measured.</li>
 <li><strong>The scripts are part of technosig</strong>, which is not open source, so these results can&#x27;t be rerun from this site. The repos and commits are listed so they can be checked another way, and <a href="kinnebrook-in-depth.html">Kinnebrook in depth</a> gives every rule, constant and seed needed to rebuild them.</li>
 </ul>
 </article>
@@ -275,6 +277,6 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 technosig itself is not open source.</p>
 </footer>
 </main>
-<script id="note" type="application/json">{"title": "Kinnebrook: do committers have a personal equation?", "summary": "A gauge study of the people who write a repo's code asks whether an author has a steady way of adding it, growing the functions a file already has or writing new ones beside them, and in libraries with one or two maintainers the difference did not last. Where many maintainers share files, all four hypotheses, committed before the repos were read, pass, but the habit is small: a function's length follows how many people wrote it far more than whose habits they had."}</script>
+<script id="note" type="application/json">{"title": "Kinnebrook: do committers have a personal equation?", "summary": "A gauge study of the people who write a repo's code asks whether an author has a steady way of adding it, growing the functions a file already has or writing new ones beside them. On eight repos chosen because many maintainers share files, all four hypotheses, committed before the repos were read, pass, but the habit is small, two of the four rest on sympy, and a function's length follows how many people wrote it far more than whose habits they had; in libraries with one or two maintainers too few authors had enough work to tell whether it lasts, and on twenty of the site's libraries the primary test failed with as much data as it expected."}</script>
 </body>
 </html>

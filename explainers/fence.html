@@ -258,8 +258,8 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
     <div>
       <h2>The fence, and the reformer</h2>
       <blockquote>Don't take a fence down until you know why it was put up.</blockquote>
-      <p>G. K. Chesterton's reformer, in <em>The Thing</em> (1929), finds a fence across a road and sees no use for it. The wiser one sends him to find out why it is there first. In a library, the cheapest reason on record is a caller. A function nothing calls is a fence with no reason left, and a dead-code finder is the reformer.</p>
-      <p>So the fence lens predicts that a function nothing calls is the one that goes. It does go more often. But it is a small part of what goes.</p>
+      <p>G. K. Chesterton's reformer, in <em>The Thing</em> (1929), finds a fence across a road and sees no use for it. The wiser one sends him to find out why it is there first. In a library, the cheapest reason on record is a caller. A function nothing calls is a fence with no reason left, and a dead-code finder is the reformer. So the lens tests the reformer's rule, unused so removable, which is the inference Chesterton warns against, and the public functions it keeps finding, used from outside the library, are the hidden reason he says to look for.</p>
+      <p>So the fence lens predicts that a function nothing calls is the one that goes. It does go more often, in a side test that held. But it is a small part of what goes, and the lens's main test, on parameters, did not hold (below).</p>
     </div>
     <div class="scroll">
       <table>
@@ -313,6 +313,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
       <h3 style="margin-top:34px">The parameter nobody passes</h3>
       <p>The first fence was a parameter with a default that no caller passes. Between snapshots five years apart, six libraries removed none of 52 such parameters, and 11 of 225 that code passed. Fifty of the 55 were public surface, 37 of them in rich, such as <code>Table.add_column(min_width=...)</code>.</p>
       <div class="waffles"><div><div class="waffle" id="wNever" style="--cols:8"></div><p class="wcap"><b>0 of 52</b> nobody passes, removed</p></div><div><div class="waffle" id="wPassed" style="--cols:25"></div><p class="wcap"><b>11 of 225</b> code passes, removed</p></div></div>
+      <p>This is the lens's main test, the one that sets its label on the home page. Eleven removals were too few to test it, and six libraries held out for it gave 11 drops, where its pass mark needed 30. On ten large repos in three four-year <a class="term" href="../notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">eras</a>, where 400 defaulted parameters were removed, one nobody passes went about twice as often as one code passes in every era, but the <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">interval</a> cleared 1 in only one era of three, so the test did not hold. Parameters whose whole function was deleted by the <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a> were left out there, and what that did to those figures was not measured. On the site's own libraries there were two such removals, too few to check it again, and parameters whose whole function was deleted could swing it either way.</p>
     </div>
   </div>
 </section>
@@ -330,14 +331,14 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
     <div>
       <h2>How it was tested</h2>
       <p>Hypotheses and scripts were committed before the five held-out libraries were read (werkzeug, jinja, httpx, starlette, marshmallow), and again before six no experiment had read (uvicorn, structlog, packaging, pip-tools, cattrs, responses). A deleted function is judged in the commit just before it went, when it sits at module level, its name is defined once and it has no decorator: about half of the deletions.</p>
-      <p>Odds ratios are Mantel-Haenszel within strata of library, reading and public or private name; <a class="term" href="../notes/glossary.html#interval" title="A range around a figure that shows how precisely the data pin it down, written like +0.04 [+0.01, +0.08]: the figure, then the low and high ends of a 95% interval.">intervals</a> resample readings within each library. Folders such as <code>scripts</code> count as code, files today's Python can't parse are skipped, and methods are left out.</p>
+      <p>Odds ratios are Mantel-Haenszel within strata of library, reading and public or private name; intervals resample readings within each library. Folders such as <code>scripts</code> count as code, files today's Python can't parse are skipped, and methods are left out.</p>
     </div>
   </div>
 </section>
 
 <footer class="band">
   <div class="wrap">
-    <p>The fence's paths and the yearly counts are drawn from the census itself, run over the libraries' public histories to tips from 2025 and 2026. The other figures are from the note <a href="../notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>, which lists every <a class="term" href="../notes/glossary.html#tip-and-snapshot" title="The tip is the last commit read in a repo&#x27;s history; a snapshot is the repo&#x27;s files as they stood at one commit.">tip</a> and interval. technosig is not open source, but <a href="../notes/fence-in-depth.html">Fence in depth</a> gives every rule, constant and seed needed to rebuild these runs, and <a href="../methods/index.html#fence">Methods, side by side</a> sets its method beside the other lenses'.</p>
+    <p>The fence's paths and the yearly counts are drawn from the census itself, run over the libraries' public histories to tips from 2025 and 2026. The other figures are from the note <a href="../notes/what-libraries-delete.html">Most of what a library deletes is still in use</a>, which lists every tip and interval. technosig is not open source, but <a href="../notes/fence-in-depth.html">Fence in depth</a> gives every rule, constant and seed needed to rebuild these runs, and <a href="../methods/index.html#fence">Methods, side by side</a> sets its method beside the other lenses'.</p>
   </div>
 </footer>
 

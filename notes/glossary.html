@@ -233,13 +233,13 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <p>Why it matters: it is a sub-assembly the repo keeps making by hand, and so a candidate for a shared function.</p>
 <h2 id="discovery-and-production">Discovery and production</h2>
 <p>A commit&#x27;s discovery is the structure it builds for the first time; its production is what it copies from what the repo already had.</p>
-<p>Why it matters: discovery is the watchmaker&#x27;s strongest result on real history. The lines and commits a later fix blames tend to be the more discovered ones, though cheap measures together know as much.</p>
+<p>Why it matters: discovery is the watchmaker&#x27;s strongest result on real history. The lines and commits a later fix blames tend to be the more discovered ones, though cheap measures together know as much. For lines and files much of it is how compressible new code is; between commits most of it is not.</p>
 <h2 id="copy-paste-slip">Copy-paste slip</h2>
 <p>A token copied from a neighbouring line and left unedited in a run of parallel lines, such as <code>x = p.x</code> followed by <code>y = p.x</code>; not a bug that slipped through review.</p>
-<p>Why it matters: it is what the symmetry test plants and then asks the watchmaker to find. Real ones are rare.</p>
+<p>Why it matters: it is what the symmetry test plants and then asks the watchmaker to find. Real ones are rare, and every row the watchmaker marked at today&#x27;s tips was intended code.</p>
 <h2 id="near-miss-rule">Near-miss rule</h2>
 <p>The cheap way to find a copy-paste slip: two columns that vary together in every line but one.</p>
-<p>Why it matters: it flags both the slipped line and the line it was copied from, so it picks the right one half the time. The watchmaker has to beat that 50%.</p>
+<p>Why it matters: it flags both the slipped line and the line it was copied from, so it picks the right one half the time. The watchmaker has to beat that 50%. On the nine libraries of its first runs, four it was shaped on and five held out, it does, by 15 to 16 points. On 30 of the site&#x27;s libraries, the latest run, it does by +13.5 points (+10.8 on the 22 never planted before). But that is the rival named in advance, not the strongest cheap one. On the 30, a rule that picks the lower line scores 99.8%, because the planted slips copy from above, and the near-miss rule with its ties broken by two columns that should match comes within 1.2 points of the watchmaker. Its margin over the near-miss rule is close to arithmetic from the planting.</p>
 <h2 id="fix-and-blame">Fix and blame</h2>
 <p>A fix is a commit whose subject says it fixes something (fix, bug, regression, crash, broken); the commits it blames are the ones that last touched the lines it changed, found with <code>git blame</code>.</p>
 <p>Some tests also count a commit tied to an issue labelled as a bug. Why it matters: &quot;later blamed by a fix&quot; is how the site judges, after the fact, which code went wrong. It is the standard method in research on defects (named SZZ), and it is noisy: not every fix says so, and not every blamed line was the bug.</p>
@@ -247,11 +247,11 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <p>How often code changes: the number of commits that touch a file or function.</p>
 <p>Why it matters: code that changed often tends to change again, so churn is the first thing a lens that predicts change must beat.</p>
 <h2 id="kamei-s-measures">Kamei&#x27;s measures</h2>
-<p>Four of the standard cheap figures for predicting which commits bring bugs: lines added and deleted, files touched, and how the change spreads across them (from Kamei and colleagues, 2013).</p>
+<p>Four of the standard cheap figures for predicting which commits bring bugs: lines added and deleted, files touched, and how the change spreads across them (from Kamei and colleagues, 2013). They are four of Kamei&#x27;s measures, not the full set.</p>
 <p>Why it matters: they are what a practitioner would use already. A measure that adds nothing beyond them would not change what a team does.</p>
 <h2 id="cheap-measures">Cheap measures</h2>
 <p>The simplest figures that might answer a lens&#x27;s question as well, such as size, churn, zlib, novel pairs or Kamei&#x27;s measures.</p>
-<p>Why it matters: a lens earns its place only by beating them, or by adding to a model that already has them. Most lenses here did not.</p>
+<p>Why it matters: a lens is worth its cost only if it beats them, or adds to a model that already has them. Most lenses here did not.</p>
 <h2 id="pre-registration">Pre-registration</h2>
 <p>Writing down a test&#x27;s predictions, repos, settings and pass marks, and committing them to git, before reading the data that will judge them.</p>
 <p>Why it matters: it stops the test being bent to fit the result. Each write-up names the commit that holds its predictions; technosig&#x27;s repository is private, so readers take that order on trust.</p>

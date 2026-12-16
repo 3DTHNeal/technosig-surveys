@@ -207,7 +207,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <a class="tsnav-card" data-tsnav="theseus" href="explainers/theseus.html"><span class="tsnav-card-name"><svg class="tsnav-mark" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 7.6h10l-1.9 3H2.9z" fill="currentColor"/><path d="M5.6 1v6.6" stroke="currentColor" stroke-width="1.1"/><path d="M6.4 1.8 10 6.6H6.4z" fill="currentColor"/></svg>theseus</span><span class="tsnav-card-title">The ship of Theseus</span><span class="tsnav-card-q">What changed in a long-lived repo, year by year, and when?</span><span class="tsnav-card-has">explainer &middot; 3 notes &middot; 31 surveys</span></a>
 </div>
 <div class="prose">
-<p>Of the 64 registered tests on the methods page, 17 held, 36 did not hold, 1 had too little data, 4 <a class="term" href="notes/glossary.html#could-hardly-fail" title="A marker, not a pass, for a test whose result was close to built in by how the test was made.">could hardly fail</a> and 6 are <a class="term" href="notes/glossary.html#not-counted" title="A marker, not a pass, for a test that passed its rule in a way that is not evidence.">not counted</a>, since they pass about one time in eight by chance, were read against 0.5 with no size-only <a class="term" href="notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a>, or passed on a run that was partly a re-reading or on repos already read; those last 10 are not counted as held. The re-readings of repos already read are counted apart: 5, of which 2 did not hold and 3 are not counted. That count is taken from <a href="methods/index.html">Methods, side by side</a>, which builds it from the results tables of the pages in depth: one row for each main test or side test on each set of repos, with the <a class="term" href="notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">eras</a> of one run counted once, and exploratory runs, descriptions and readings by eye left out. Chance alone would let a few of them pass.</p>
+<p>Of the 64 registered tests on the methods page, 17 held, 36 did not hold, 1 had too little data, 4 <a class="term" href="notes/glossary.html#could-hardly-fail" title="A marker, not a pass, for a test whose result was close to built in by how the test was made.">could hardly fail</a> and 6 are <a class="term" href="notes/glossary.html#not-counted" title="A marker, not a pass, for a test that passed its rule in a way that is not evidence.">not counted</a>, since they pass about one time in eight by chance, were read against 0.5 before a size-only <a class="term" href="notes/glossary.html#null" title="What a figure would be if the lens&#x27;s idea were wrong, usually found by shuffling the data many times; &quot;over the null&quot; is how far the real figure sits above that.">null</a> was run, or passed on a run that was partly a re-reading or on repos already read; those last 10 are not counted as held. The re-readings of repos already read are counted apart: 6, of which 2 did not hold and 4 are not counted. That count is taken from <a href="methods/index.html">Methods, side by side</a>, which builds it from the results tables of the pages in depth: one row for each main test or side test on each set of repos, with the <a class="term" href="notes/glossary.html#window-and-era" title="A window is the span of history a test reads, such as December 2022 to December 2026; an era is one of several spans compared, such as four-year blocks from 2014, 2018 and 2022, or the AI era, 2023 to 2026.">eras</a> of one run counted once, and exploratory runs, descriptions and readings by eye left out. Chance alone would let a few of them pass.</p>
 <h2 id="results-at-a-glance">Results at a glance</h2>
 <p>Each label follows the rule in <a href="notes/how-results-are-tested.html">how results are tested</a>, read from the run named in the lens&#x27;s card below. The second clause gives what a later run found: &quot;again&quot; only where it read new repos only, &quot;a re-reading&quot; where it read repos already read, and &quot;partly a re-reading&quot; for a mix of the two. For the watchmaker, &quot;partly a re-reading&quot; in the first clause marks that the second part, R5a, was scored only on repos already read. A failure on such a run is counted in the tally like any other; a pass is marked Not counted. Life&#x27;s label is read from the two libraries new to it in such a run.</p>
 <div class="table"><table>
@@ -268,10 +268,10 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <li><strong>In 2023-2026, contributions to ten long-lived repos grew by about a line</strong> (theseus&#x27;s side test), with caveats and two checks not run (over 2023-2025 alone its interval crosses 0: +0.71 [−0.03, +1.48]). Not on the site&#x27;s libraries. Its card, above.</li>
 </ul>
 <h2 id="could-hardly-fail-or-not-counted">Could hardly fail, or not counted</h2>
-<p>These side tests passed their rules but are not counted as held: the planted-slip test could hardly fail, wherever it was run; the line test was read against a bar that may not be its null; and others passed on runs that read repos already read: the watchmaker&#x27;s R7a and R7b and theseus&#x27;s T2 on runs that were partly re-readings, and the watchmaker&#x27;s R5b on nine repos already read. Theseus&#x27;s check against placebo years (T5) is not counted either, since it passes one time in eight by chance. December&#x27;s rechecks of the line and file tests, wholly re-readings of repos already read, passed their rules and are counted apart, not as held.</p>
+<p>These side tests passed their rules but are not counted as held: the planted-slip test could hardly fail, wherever it was run; the line test was read against 0.5 before its size-only null was run; and others passed on runs that read repos already read: the watchmaker&#x27;s R7a and R7b and theseus&#x27;s T2 on runs that were partly re-readings, and the watchmaker&#x27;s R5b on nine repos already read. Theseus&#x27;s check against placebo years (T5) is not counted either, since it passes one time in eight by chance. December&#x27;s rechecks of the line and file tests, and the line test&#x27;s size-only null, wholly re-readings of repos already read, passed their rules and are counted apart, not as held.</p>
 <ul>
 <li><strong>Planted copy-paste slips.</strong> In a run of parallel lines with a slip planted in one row, the assembly score picks that row 63.5% of the time on 30 of the site's libraries, against 50% for the <a class="term" href="notes/glossary.html#near-miss-rule" title="The cheap way to find a copy-paste slip: two columns that vary together in every line but one.">near-miss rule</a>. Its margin is close to arithmetic from the planting: a rule that picks the lower of the two flagged rows scores 99.8%, a rule found afterwards comes within 1.2 points, and every real mark it made at the tips was intended code. <a href="notes/symmetry-breaking.html">The symmetry test</a>, and <a href="explainers/symmetry.html">its explainer</a>.</li>
-<li><strong>Lines within a commit.</strong> The lines a fix later blames lean new: a per-commit AUC of 0.589 on six repos the test had not seen. Not counted: read against 0.5, and no size-only null was run for lines. A size-only placebo at the file grain scored 0.588, so size alone may clear 0.5. <a href="notes/discovery-against-production.html">Discovery against production</a>.</li>
+<li><strong>Lines within a commit.</strong> The lines a fix later blames lean new: a per-commit AUC of 0.589 on six repos the test had not seen. Not counted: read against 0.5 before a size-only null for lines was run. That null, run later on a re-reading, scores 0.506, and the lines clear it by about +0.08 over the fifteen with size counted in tokens, though a parse with no repo history clears its own placebos nearly as well. <a href="notes/discovery-against-production.html">Discovery against production</a>.</li>
 <li><strong>Files within a commit, on fifteen repos</strong> (the watchmaker&#x27;s R7a): 0.636 [0.619, 0.651] against 0.5, clear of the size-only null found later, but nine of the fifteen had been read before. R7b, with novel pairs also held fixed, 0.596 [0.580, 0.612], is marked the same way. Not counted: passed its rule, partly a re-reading. The file test on four unseen repos, above, held.</li>
 <li><strong>Authors grow more alike, on three of the site&#x27;s libraries</strong> (theseus&#x27;s T2): −1.28 [−2.01, −0.69], with pytest, one of the ten, among them. Not counted: passed its rule, partly a re-reading. Its card, above.</li>
 </ul>
@@ -281,7 +281,7 @@ a.term{color:inherit;text-decoration:underline dotted;text-decoration-thickness:
 <li><strong>Real call graphs contain spread</strong> (a description). On five held-out repos under three rules, a Life-like seed reached less of the real repo than of all three rewired copies of a kind, 15 times in 15 for each of five kinds, whether the copies kept its degrees, its files, its communities, the degrees at both ends of each link, or its triangles; whether this is true of code or of any sparse graph is untested. Its chains of calls run longer than every copy&#x27;s, the likeliest reason, untested: a null keeping mean distance was not run, and could show that something else explains it. <a href="notes/life-on-a-call-graph.html">Life on a call graph</a>.</li>
 </ul>
 <h2 id="how-this-site-is-checked">How this site is checked</h2>
-<p>Before a publish, every page is drawn in a browser at a desktop&#x27;s width and a phone&#x27;s, and every lens page&#x27;s figures are checked by <a href="https://github.com/3DTHNeal/drillcore">drillcore</a>, a separate fact-checking tool, against that lens&#x27;s own write-up and run outputs. Those checks are warnings for now: a few lens pages still carry figures that the write-ups give in another form. Every figure names the repos and commits it came from.</p>
+<p>Before a publish, every page is drawn in a browser at a desktop&#x27;s width and a phone&#x27;s, and every lens page&#x27;s figures are checked by <a href="https://github.com/3DTHNeal/drillcore">drillcore</a>, a separate fact-checking tool, against that lens&#x27;s own write-up and run outputs. A lens page that states a count or a percentage those sources don&#x27;t give is not published. The check misses some errors: it sets dates, versions and commit hashes aside, doesn&#x27;t compare signs, and passes a wrong figure that the sources happen to give for something else. Every figure names the repos and commits it came from.</p>
 <h2 id="in-depth">In depth</h2>
 <p>Each lens also has a page that goes through its code and its math step by step: every rule, constant and random seed, each statistic as a formula, a worked example small enough to follow by hand, the figures a rebuild should reach, and where the thought experiment stops fitting real code. They are long, and written so that the results can be rebuilt without technosig. <a href="methods/index.html">Methods, side by side</a> sets their methods next to each other, stage by stage, with each cell leading to the section that gives the whole of it, and lists every test with its kind and label.</p>
 <ul>
@@ -346,7 +346,7 @@ read, with its verdict and what it read there.</p>
 <p>These are snapshots, each of one commit. A page needs nothing but a browser and sends nothing
 anywhere.</p>
 <p class="label">Every survey below has the same label, the label of the lens&#x27;s main test: Did not hold, partly a re-reading. It is read from the lens&#x27;s history tests, not from any one page. Each entry says whether those tests read its repo.</p>
-<p class="commits">The watchmaker surveyed python-attrs/attrs, psf/black, boto/boto3, boto/botocore, pallets/click, pyca/cryptography, tox-dev/filelock, eliben/pycparser, pytest-dev/pytest, cpburnz/python-pathspec, yaml/pyyaml, python-jsonschema/referencing, psf/requests, Textualize/rich, boto/s3transfer, Kludex/starlette, pydantic/typing-inspection, python/typing_extensions and Kludex/uvicorn at another commit than the one the other lenses read; each entry gives its commit.</p>
+<p class="commits">The watchmaker surveyed python-attrs/attrs, psf/black, boto/boto3, boto/botocore, pallets/click, pyca/cryptography, tox-dev/filelock, python-hyper/h11, pytest-dev/iniconfig, eliben/pycparser, pytest-dev/pytest, cpburnz/python-pathspec, yaml/pyyaml, python-jsonschema/referencing, psf/requests, Textualize/rich, boto/s3transfer, Kludex/starlette, pydantic/typing-inspection, python/typing_extensions and Kludex/uvicorn at another commit than the one the other lenses read; each entry gives its commit.</p>
 <ul class="surveys">
 <li>
   <span class="name"><a href="annotated-types.html">annotated-types/annotated-types</a></span>
@@ -367,7 +367,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="attrs.html">python-attrs/attrs</a></span>
   <a class="open" href="attrs.html">Open survey &rarr;</a>
-  <span class="facts">978 units &middot; 88,352 tokens &middot; at <a href="https://github.com/python-attrs/attrs/tree/93c0e70e65bf5201bbd9cd5638187665df3d8c59">93c0e70</a>
+  <span class="facts">978 units &middot; 88,352 tokens &middot; at <a href="https://github.com/python-attrs/attrs/tree/89350d09c3756e115917cf5c472cdb1313a239fd">89350d0</a>
     &middot; 1.2 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was held out for the main test&#x27;s first part (R1a), one of its five repos; the second part (R5a) was scored on it after R1a&#x27;s result.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/attrs/LICENSE.txt">LICENSE</a></span>
@@ -383,7 +383,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="boto3.html">boto/boto3</a></span>
   <a class="open" href="boto3.html">Open survey &rarr;</a>
-  <span class="facts">1,196 units &middot; 88,726 tokens &middot; at <a href="https://github.com/boto/boto3/tree/0e994c2bc2e9996fe8baf190e3dfeebb819f1ae9">0e994c2</a>
+  <span class="facts">1,196 units &middot; 88,726 tokens &middot; at <a href="https://github.com/boto/boto3/tree/b591beac31cef177ae91af3ae2e86d035e93ec63">b591bea</a>
     &middot; 1.4 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/boto3/LICENSE.txt">LICENSE</a>, <a href="licenses/boto3/NOTICE.txt">NOTICE</a></span>
@@ -391,7 +391,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="botocore.html">boto/botocore</a></span>
   <a class="open" href="botocore.html">Open survey &rarr;</a>
-  <span class="facts">7,305 units &middot; 556,035 tokens &middot; at <a href="https://github.com/boto/botocore/tree/cee20c7da65e6df1ed38802d483bf56d3521a3d4">cee20c7</a>
+  <span class="facts">7,305 units &middot; 556,035 tokens &middot; at <a href="https://github.com/boto/botocore/tree/68db4e5ed7a0013ec20ecb11b6f7ab0a49fdee15">68db4e5</a>
     &middot; 7.1 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/botocore/LICENSE.txt">LICENSE</a>, <a href="licenses/botocore/NOTICE.txt">NOTICE</a></span>
@@ -407,7 +407,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="cryptography.html">pyca/cryptography</a></span>
   <a class="open" href="cryptography.html">Open survey &rarr;</a>
-  <span class="facts">4,355 units &middot; 398,753 tokens &middot; at <a href="https://github.com/pyca/cryptography/tree/59e713438e8f5a37004cb44c63db6eaaa422029a">59e7134</a>
+  <span class="facts">4,355 units &middot; 398,853 tokens &middot; at <a href="https://github.com/pyca/cryptography/tree/5d57b57252d6d6e49410b0b794c1b2cfa4565d53">5d57b57</a>
     &middot; 4.7 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/cryptography/LICENSE.APACHE.txt">LICENSE.APACHE</a>, <a href="licenses/cryptography/LICENSE.BSD.txt">LICENSE.BSD</a>, <a href="licenses/cryptography/LICENSE.txt">LICENSE</a></span>
@@ -423,7 +423,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="filelock.html">tox-dev/filelock</a></span>
   <a class="open" href="filelock.html">Open survey &rarr;</a>
-  <span class="facts">3,431 units &middot; 435,646 tokens &middot; at <a href="https://github.com/tox-dev/filelock/tree/3516eb9234b5cf009a6c1ed24b6197f36d3b4671">3516eb9</a>
+  <span class="facts">3,431 units &middot; 435,646 tokens &middot; at <a href="https://github.com/tox-dev/filelock/tree/4c4abac519b50d008119a103f010562b308be53a">4c4abac</a>
     &middot; 4.1 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/filelock/LICENSE.txt">LICENSE</a></span>
@@ -439,7 +439,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="h11.html">python-hyper/h11</a></span>
   <a class="open" href="h11.html">Open survey &rarr;</a>
-  <span class="facts">240 units &middot; 29,097 tokens &middot; at <a href="https://github.com/python-hyper/h11/tree/62c5068c971579d61fa1b55373390e12f25fd856">62c5068</a>
+  <span class="facts">240 units &middot; 29,097 tokens &middot; at <a href="https://github.com/python-hyper/h11/tree/db194cfc436a6f803cc5f0640029f5453d025f0e">db194cf</a>
     &middot; 0.5 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/h11/LICENSE.txt">LICENSE</a></span>
@@ -463,7 +463,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="iniconfig.html">pytest-dev/iniconfig</a></span>
   <a class="open" href="iniconfig.html">Open survey &rarr;</a>
-  <span class="facts">92 units &middot; 6,853 tokens &middot; at <a href="https://github.com/pytest-dev/iniconfig/tree/9ca67e309af254ff7b6ff0622fb4b1cd9d227551">9ca67e3</a>
+  <span class="facts">92 units &middot; 6,853 tokens &middot; at <a href="https://github.com/pytest-dev/iniconfig/tree/3ea727eafdc787a008a9ba5f481abd4623607941">3ea727e</a>
     &middot; 0.3 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/iniconfig/LICENSE.txt">LICENSE</a></span>
@@ -495,7 +495,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="pluggy.html">pytest-dev/pluggy</a></span>
   <a class="open" href="pluggy.html">Open survey &rarr;</a>
-  <span class="facts">391 units &middot; 39,641 tokens &middot; at <a href="https://github.com/pytest-dev/pluggy/tree/7e2c0657f372c4e721e92fdeeb7a70be97fe5dd9">7e2c065</a>
+  <span class="facts">391 units &middot; 39,641 tokens &middot; at <a href="https://github.com/pytest-dev/pluggy/tree/b282bc0d92e1eb51838d2e1d6d78609fc40ba598">b282bc0</a>
     &middot; 0.6 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pluggy/LICENSE.txt">LICENSE</a></span>
@@ -503,7 +503,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="pycparser.html">eliben/pycparser</a></span>
   <a class="open" href="pycparser.html">Open survey &rarr;</a>
-  <span class="facts">1,039 units &middot; 108,395 tokens &middot; at <a href="https://github.com/eliben/pycparser/tree/e7be63484b8474ce3ad7d4f1a4206dd798d5c496">e7be634</a>
+  <span class="facts">1,047 units &middot; 109,534 tokens &middot; at <a href="https://github.com/eliben/pycparser/tree/b57988b8a3bcabdfe8f11e91b9e8010d4cff3821">b57988b</a>
     &middot; 1.3 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pycparser/LICENSE.txt">LICENSE</a></span>
@@ -519,7 +519,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="pytest.html">pytest-dev/pytest</a></span>
   <a class="open" href="pytest.html">Open survey &rarr;</a>
-  <span class="facts">6,345 units &middot; 525,869 tokens &middot; at <a href="https://github.com/pytest-dev/pytest/tree/25a8658c901c5534760a287e03e43b165513b27d">25a8658</a>
+  <span class="facts">6,350 units &middot; 526,209 tokens &middot; at <a href="https://github.com/pytest-dev/pytest/tree/49ea458e0338e9911d2739fb8474aeccf25eab4b">49ea458</a>
     &middot; 6.6 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/pytest/LICENSE.txt">LICENSE</a></span>
@@ -615,7 +615,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="typing_extensions.html">python/typing_extensions</a></span>
   <a class="open" href="typing_extensions.html">Open survey &rarr;</a>
-  <span class="facts">770 units &middot; 86,249 tokens &middot; at <a href="https://github.com/python/typing_extensions/tree/c621a060e586827d4b7adda97d1606cf892df94f">c621a06</a>
+  <span class="facts">775 units &middot; 86,477 tokens &middot; at <a href="https://github.com/python/typing_extensions/tree/f6a5a1fec9ddf3a728234b8288bf615473b022b9">f6a5a1f</a>
     &middot; 1.0 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/typing_extensions/LICENSE.txt">LICENSE</a></span>
@@ -623,7 +623,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="urllib3.html">urllib3/urllib3</a></span>
   <a class="open" href="urllib3.html">Open survey &rarr;</a>
-  <span class="facts">1,766 units &middot; 191,140 tokens &middot; at <a href="https://github.com/urllib3/urllib3/tree/e0baba33dcb9c0b2fbae44d9b12a87b6ade7fa98">e0baba3</a>
+  <span class="facts">1,770 units &middot; 191,591 tokens &middot; at <a href="https://github.com/urllib3/urllib3/tree/2cb4be9effbdb919d95b20b7142d71826f5d103b">2cb4be9</a>
     &middot; 2.3 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was read by the December file test, a side test on four repos nobody here had read, and not by the main test.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/urllib3/LICENSE.txt">LICENSE</a></span>
@@ -631,7 +631,7 @@ anywhere.</p>
 <li>
   <span class="name"><a href="uvicorn.html">Kludex/uvicorn</a></span>
   <a class="open" href="uvicorn.html">Open survey &rarr;</a>
-  <span class="facts">1,024 units &middot; 116,075 tokens &middot; at <a href="https://github.com/Kludex/uvicorn/tree/e6a0beeff64f1ebb94f68d98069b1e8d37045827">e6a0bee</a>
+  <span class="facts">1,019 units &middot; 116,063 tokens &middot; at <a href="https://github.com/Kludex/uvicorn/tree/68d85a7a9ca890f3f1aaf692c7960f9f5ef04d98">68d85a7</a>
     &middot; 1.3 MB page, full source</span>
   <span class="verdict">This page describes one snapshot; the repo was not read by the history tests.</span>
   <span class="licence">Code shown is &copy; its authors, under its licence: <a href="licenses/uvicorn/LICENSE.md.txt">LICENSE.md</a></span>
@@ -1503,6 +1503,6 @@ belongs to its authors and stays under its own licence, linked beside each surve
 <p>technosig itself is not open source.</p>
 </footer>
 </main>
-<p class="ts-dates" style="max-width:760px;margin:32px auto 24px;padding:0 16px;color:inherit;opacity:.6;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center"><span style="white-space:nowrap">First published <time datetime="2026-11-20">2026-11-20</time></span> &middot; <span style="white-space:nowrap">Last updated <time datetime="2026-12-14">2026-12-14</time></span></p>
+<p class="ts-dates" style="max-width:760px;margin:32px auto 24px;padding:0 16px;color:inherit;opacity:.6;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center"><span style="white-space:nowrap">First published <time datetime="2026-11-20">2026-11-20</time></span> &middot; <span style="white-space:nowrap">Last updated <time datetime="2026-12-16">2026-12-16</time></span></p>
 </body>
 </html>
